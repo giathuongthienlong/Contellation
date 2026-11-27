@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\Cores\BLL\BLL.csproj" />
+    <ProjectReference Include="..\..\..\..\Libraries\WindowsPresentationFoundation\Contellation.Custom\Contellation.Custom.csproj" />
+  </ItemGroup>
+  <Import Project="..\Systems.ViewModels\Systems.ViewModels.projitems" Label="Shared" />
+
+  <Import Project="..\Systems.ResourceDictionaries\Systems.ResourceDictionaries.projitems" Label="Shared" />
+
+  <Import Project="..\Systems.Interfaces\Systems.Interfaces.projitems" Label="Shared" />
+</Project>

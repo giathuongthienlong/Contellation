@@ -1,0 +1,35 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+
+    <system:Double x:Key="DefaultFontSize">14</system:Double>
+    <CornerRadius x:Key="DefaultCornerRadius">4,4,4,4</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">4,4,4,4</CornerRadius>
+    <CornerRadius x:Key="PopupCornerRadius">8,8,8,8</CornerRadius>
+
+    <Thickness x:Key="DefaultPadding">11,5,11,6</Thickness>
+    <Thickness x:Key="DefaultThickness">1</Thickness>
+    <Thickness x:Key="ButtonIconMargin">0,0,8,0</Thickness>
+
+
+    <ContextMenu x:Key="DefaultControlContextMenu">
+        <MenuItem Command="ApplicationCommands.Copy" />
+        <MenuItem Command="ApplicationCommands.Cut" />
+        <MenuItem Command="ApplicationCommands.Paste" />
+    </ContextMenu>
+
+    <Style x:Key="DefaultControlFocusVisualStyle">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle RadiusX="4" RadiusY="4"
+                               StrokeThickness="1" SnapsToDevicePixels="True"
+                               Stroke="{DynamicResource Col_87FFFFFF}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="{x:Static SystemParameters.FocusVisualStyleKey}" BasedOn="{StaticResource DefaultControlFocusVisualStyle}" />
+    
+</ResourceDictionary>

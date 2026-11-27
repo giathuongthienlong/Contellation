@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>04cd4ed3-8a72-4831-8e59-b3714d47a42c</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Custom.Interops</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Collector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Common.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Dwmapi.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)InteropMethods.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shell32.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ShObjIdl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Unsafes\UnsafeNativeMethods.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Unsafes\UnsafeReflection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)User32.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UxTheme.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Win32\Utilities.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="$(MSBuildThisFileDirectory)Win32\" />
+  </ItemGroup>
+</Project>

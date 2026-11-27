@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.General.Interfaces</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Config\In_XML.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Https\In_Http.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_Connect.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_QuerySQLServer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlExecute.cs" />
+  </ItemGroup>
+</Project>

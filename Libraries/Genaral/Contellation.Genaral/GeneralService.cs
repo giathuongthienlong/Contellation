@@ -1,0 +1,20 @@
+﻿using Contellation.General;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Contellation.Genaral
+{
+    /// <summary>
+    /// Provides extension methods for configuring general application services.
+    /// </summary>
+    public static class GeneralService
+    {
+        /// <summary>
+        ///Adds application services to the specified service collection.
+        /// </summary>
+        /// <param name="services">The service collection to add services to.</param>
+        public static void ConfigureServices(this IServiceCollection services)
+        {
+            services.AddSingleton<In_Connect, Connect.Connect>();
+        }
+    }
+}

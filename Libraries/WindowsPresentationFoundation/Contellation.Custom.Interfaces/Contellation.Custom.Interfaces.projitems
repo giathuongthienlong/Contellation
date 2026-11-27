@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>c82544c1-ccd7-4ec0-b303-78b2327d1f75</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Custom.Interfaces</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\ILanguageDictionary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\ICancelable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IInterLayoutClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IItemsOrganiser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IManualInterTabClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\INewTabHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\IInterTabClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\INumberFormatter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\INumberParser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIconService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Window\IDialogResultable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)IValueRange.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="$(MSBuildThisFileDirectory)Control\TrayIcon\" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>cb5eeca5-5c3b-4062-af05-8a3a25d76437</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Custom.Handlers</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragCompletedEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragDeltaEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragStartedEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzItemEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\FloatRequestedEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\NotifyIconEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\TrayHandler.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="$(MSBuildThisFileDirectory)Control\TrayIcon\" />
+  </ItemGroup>
+</Project>

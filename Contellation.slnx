@@ -1,0 +1,43 @@
+<Solution>
+  <Folder Name="/Cores/">
+    <Project Path="Cores/BLL/BLL.csproj" />
+    <Project Path="Cores/DAL/DAL.csproj" />
+    <Project Path="Cores/DTO/DTO.csproj" />
+  </Folder>
+  <Folder Name="/Libraries/" />
+  <Folder Name="/Libraries/Genaral/">
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Connect/Contellation.Genaral.Connect.shproj" Id="78b6337f-adbd-4407-bbc8-1d2e3e6a8585" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Enums/Contellation.Genaral.Enums.shproj" Id="7cb79711-80f9-4b9a-ab27-fe9fab42a74c" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Heplers/Contellation.Genaral.Heplers.shproj" Id="7b6370f6-14c4-47c7-96d5-91d76558d7d5" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
+    <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
+    <Project Path="Libraries/Genaral/Contellation.General.Extensions/Contellation.General.Extensions.shproj" Id="7b4897f5-c2fa-4bce-8a1a-f3d38afe2225" />
+    <Project Path="Libraries/Genaral/Contellation.General.Interfaces/Contellation.General.Interfaces.shproj" Id="0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b" />
+  </Folder>
+  <Folder Name="/Libraries/WindowsPresentationFoundation/">
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Controls/Contellation.Custom.Controls.shproj" Id="06f558cb-246e-405c-9d96-92d9211c4a20" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Converters/Contellation.Custom.Converters.shproj" Id="e33492e2-67ed-4b9a-aaa9-6c74615a74e1" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Enums/Contellation.Custom.Enums.shproj" Id="7e8c6b8b-6db5-4b5c-b6f9-f296b16ebb04" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Events/Contellation.Custom.Events.shproj" Id="2b67df84-d231-43bb-8224-89f123fb4bf2" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Extensions/Contellation.Custom.Extensions.shproj" Id="8b21d221-e3d9-4338-840e-fc94524a77c1" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Handlers/Contellation.Custom.Handlers.shproj" Id="cb5eeca5-5c3b-4062-af05-8a3a25d76437" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Helpers/Contellation.Custom.Helpers.shproj" Id="c4c49311-613a-4941-8880-62e38d681e8c" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interactivities/Contellation.Custom.Interactivities.shproj" Id="8d88b1bc-b41b-4e8d-b43c-ca6363ae1746" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interfaces/Contellation.Custom.Interfaces.shproj" Id="c82544c1-ccd7-4ec0-b303-78b2327d1f75" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interops/Contellation.Custom.Interops.shproj" Id="04cd4ed3-8a72-4831-8e59-b3714d47a42c" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Structs/Contellation.Custom.Structs.shproj" Id="ce5ee9d7-8a06-4c4d-9ca9-994856fd54fd" />
+    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom/Contellation.Custom.csproj" />
+  </Folder>
+  <Folder Name="/Systems/" />
+  <Folder Name="/Systems/API/">
+    <Project Path="Systems/APIs/Contellation.API/Contellation.API.csproj" Id="216b25e1-2943-4596-8aff-853cbbf6e4e9" />
+  </Folder>
+  <Folder Name="/Systems/Desktops/" />
+  <Folder Name="/Systems/Desktops/WindowsPresentationFoundation/">
+    <Project Path="Systems/Desktops/WindowsPresentationFoundation/Contellation/Contellation.csproj" />
+    <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems.Interfaces/Systems.Interfaces.shproj" Id="a10bfde0-3e88-48fc-91c5-f789535e8761" />
+    <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems.ResourceDictionaries/Systems.ResourceDictionaries.shproj" Id="30d8596e-50f3-4030-9c17-97d590659ba6" />
+    <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems.ViewModels/Systems.ViewModels.shproj" Id="71f85d8a-b7e4-4594-95ce-862103f6d29a" />
+    <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems/Systems.csproj" Id="4d018653-51c0-47d9-9261-cf8411195d22" />
+  </Folder>
+</Solution>

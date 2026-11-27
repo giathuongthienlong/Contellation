@@ -1,0 +1,23 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <DataTemplate x:Key="MainDataTemplate" DataType="{x:Type vmi:In_MainViewModel}">
+        <DockPanel>
+            <Menu DockPanel.Dock="Top">
+                <MenuItem Header="_Người Dùng">
+                    <MenuItem Header="Logout" Command="{Binding Path=LoginCommand}" CommandParameter="true" />
+                </MenuItem>
+                <MenuItem Header="_Hệ thống">
+                    <MenuItem Header="_EDI" Command="{Binding Path=SystemAutoCommand}" CommandParameter="AutoEDI"/>
+                </MenuItem>
+            </Menu>
+            <Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <!--<TextBlock Text="{Binding Path=Header}"/>-->
+                <ui:TextBox Width="320" Height="42" ui:Element.Placeholder="Nhập họ và tên..." />
+            </Grid>
+        </DockPanel>
+    </DataTemplate>
+
+</ResourceDictionary>
