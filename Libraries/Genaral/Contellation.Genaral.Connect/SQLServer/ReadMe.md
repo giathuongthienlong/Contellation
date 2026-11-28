@@ -19,7 +19,7 @@ Thư mục này là phần kết nối SQL Server của `Contellation.Genaral.Co
 - Hỗ trợ `OUTPUT` cho INSERT / UPDATE / DELETE.
 - Gọi stored procedure bằng `BuildExecute`. Giá trị `null` hoặc chuỗi rỗng được đổi thành `NULL`.
 - Chuỗi được viết dạng `N'...'` (Unicode, dấu `'` được nhân đôi), `bool` thành `1/0`, `enum` thành số, `DateTime` thành `yyyy-MM-dd HH:mm:ss`.
-- Thực thi đa dạng: lấy `DataTable`, `DataSet`, một giá trị đơn, map dòng dữ liệu sang object, chạy lệnh không trả dữ liệu, và `SqlBulkCopy` để chèn hàng loạt.
+- Thực thi đa dạng: lấy `DataTable`, `DataSet`, danh sách object, một giá trị đơn, chạy lệnh không trả dữ liệu, và `SqlBulkCopy` để chèn hàng loạt.
 
 ## Hướng dẫn sử dụng
 
@@ -94,20 +94,24 @@ var db = connect.SqlExecute!;
 DataTable dt = await db.GetDataTableAsync(select);
 DataSet ds = await db.GetDataSetTableAsync("SELECT * FROM [DA]; SELECT * FROM [Users]");
 
-// Lấy một giá trị đơn (dòng đầu, cột đầu)
-int count = await db.Field<int>("SELECT COUNT(*) FROM [DA]");
+// Lấy danh sách object, cột khớp với property theo tên (không phân biệt hoa thường)
+List<En_DA> all = await db.GetListData<En_DA>(select);
 
-// Map từng dòng sang object (khớp theo tên property, không phân biệt hoa thường)
+// Map từng dòng sang object bằng DataReader, cần truyền hàm tạo object
 IList<En_DA?> list = await db.GetDataReader(select, () => new En_DA());
 En_DA? one = await db.GetDataReaderSingle(select, () => new En_DA());
 
-// Chạy lệnh không trả dữ liệu (mặc định ExecuteNonQuery) hoặc lấy giá trị đầu
+// Chạy lệnh không trả dữ liệu (mặc định ExecuteNonQuery, trả về số dòng bị ảnh hưởng)
 await db.ExecuteData(insert);
-await db.ExecuteData("SELECT SCOPE_IDENTITY()", "ExecuteScalar");
+
+// Lấy một giá trị đơn (dòng đầu, cột đầu)
+object count = await db.ExecuteData("SELECT COUNT(*) FROM [DA]", "ExecuteScalar");
 
 // Chèn hàng loạt
 await db.ExecBulkCopy(listEntities, "DA");
 ```
+
+Lưu ý: `type` của `ExecuteData` chỉ nhận `"ExecuteNonQuery"` hoặc `"ExecuteScalar"`, giá trị khác sẽ ném `ArgumentException`.
 
 ## Lưu ý
 
