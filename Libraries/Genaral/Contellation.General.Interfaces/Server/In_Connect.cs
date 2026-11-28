@@ -9,10 +9,10 @@ namespace Contellation.General
         /// </summary>
         string StringConnect { get; set; }
 
-        /// <summary>
-        /// Gets or sets the SQL Server connection information.
-        /// </summary>
-        In_QuerySQLServer? Build { get; set; }
+        ///// <summary>
+        ///// Gets or sets the SQL Server connection information.
+        ///// </summary>
+        //In_QuerySQLServer? Build { get; set; }
 
         /// <summary>
         /// Gets or sets the SQL Server connection information.

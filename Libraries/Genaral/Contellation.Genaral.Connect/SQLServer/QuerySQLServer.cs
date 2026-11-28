@@ -4,23 +4,48 @@ using System.Text;
 
 namespace Contellation.Genaral.Connect.SQLServer
 {
-    internal class QuerySQLServer : In_QuerySQLServer
+    public static class QuerySQLServer
     {
-        public string BuildSelect<T>(T? _whereEntity = default, string? _tableName = "",
-            IEnumerable<string>? _columns = null)
+        /// <summary>
+        /// SELECT hỗ trợ TOP, JOIN, ORDER BY, WHERE, Phân trang (OFFSET/FETCH)
+        /// </summary>
+        public static string BuildSelect<T>(
+            T? whereEntity = default,
+            string? tableName = null,
+            IEnumerable<string>? columns = null,
+            int? top = null,
+            string? joins = null,           // ví dụ: "INNER JOIN [OtherTable] ot ON ot.Id = t.Id"
+            string? orderBy = null,         // ví dụ: "[UpdateTime] DESC, [CO_DACode] ASC"
+            int? pageNumber = null,         // Trang bắt đầu từ 1
+            int? pageSize = null            // Số dòng mỗi trang
+            )
         {
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            string selectPart = (_columns != null && _columns.Any())
-                ? string.Join(", ", _columns.Select(c => c.StartsWith("[") ? c : $"[{c}]")) : "*";
+            string selectPart = (columns != null && columns.Any())
+                ? string.Join(", ", columns.Select(c => c.StartsWith("[") ? c : $"[{c}]"))
+                : "*";
 
             var sb = new StringBuilder();
-            sb.Append($"SELECT {selectPart} FROM {_tableName}");
+            sb.Append("SELECT ");
 
-            if (_whereEntity != null)
+            // TOP chỉ dùng khi không phân trang
+            if (top.HasValue && top.Value > 0 && !pageNumber.HasValue)
+                sb.Append($"TOP ({top.Value}) ");
+
+            sb.Append(selectPart);
+            sb.Append($" FROM [{tableName}]");
+
+            if (!string.IsNullOrWhiteSpace(joins))
             {
-                var whereClauses = BuildWhereClauses(_whereEntity, properties);
+                sb.Append(" ");
+                sb.Append(joins.Trim());
+            }
+
+            if (whereEntity != null)
+            {
+                var whereClauses = BuildWhereClauses(whereEntity, properties);
                 if (whereClauses.Count > 0)
                 {
                     sb.Append(" WHERE ");
@@ -28,14 +53,38 @@ namespace Contellation.Genaral.Connect.SQLServer
                 }
             }
 
+            // ORDER BY bắt buộc khi dùng phân trang
+            bool usePaging = pageNumber.HasValue && pageSize.HasValue && pageNumber > 0 && pageSize > 0;
+
+            if (usePaging)
+            {
+                if (string.IsNullOrWhiteSpace(orderBy))
+                    throw new ArgumentException("Khi dùng phân trang bắt buộc phải có orderBy.");
+
+                sb.Append(" ORDER BY ");
+                sb.Append(orderBy.Trim());
+
+                int offset = (pageNumber.Value - 1) * pageSize.Value;
+                sb.Append($" OFFSET {offset} ROWS FETCH NEXT {pageSize.Value} ROWS ONLY");
+            }
+            else if (!string.IsNullOrWhiteSpace(orderBy))
+            {
+                sb.Append(" ORDER BY ");
+                sb.Append(orderBy.Trim());
+            }
+
             return sb.ToString();
         }
 
-        public string BuildInsert<T>(T _entity, string? _tableName = "")
+        public static string BuildInsert<T>(
+            T entity,
+            string? tableName = null,
+            string? outputClause = null     // ví dụ: "OUTPUT INSERTED.Id, INSERTED.CO_DACode"
+            )
         {
-            if (_entity == null) throw new ArgumentNullException(nameof(_entity));
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
             var columns = new List<string>();
@@ -43,51 +92,74 @@ namespace Contellation.Genaral.Connect.SQLServer
 
             foreach (var prop in properties)
             {
-                var value = prop.GetValue(_entity);
-
-                // null hoặc string.Empty → bỏ qua
-                if (IsNullOrEmpty(value!)) { continue; }
+                var value = prop.GetValue(entity);
+                if (IsNullOrEmpty(value)) continue;
 
                 columns.Add($"[{prop.Name}]");
-                values.Add(FormatValue(value!));
+                values.Add(FormatValue(value));
             }
 
-            if (columns.Count == 0) { throw new InvalidOperationException("Không có cột nào để thêm."); }
+            if (columns.Count == 0)
+                throw new InvalidOperationException("Không có cột nào để insert.");
 
-            return $"INSERT INTO {_tableName} ({string.Join(", ", columns)}) VALUES ({string.Join(", ", values)})";
+            var sb = new StringBuilder();
+            sb.Append($"INSERT INTO [{tableName}] ({string.Join(", ", columns)})");
+
+            if (!string.IsNullOrWhiteSpace(outputClause))
+            {
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
+            }
+
+            sb.AppendLine();
+            sb.Append($"VALUES ({string.Join(", ", values)})");
+
+            return sb.ToString();
         }
 
-        public string BuildInsertSelect<T>(T _entity, string _sourceTable, T? _whereEntity = default,
-            string? _tableName = "", IEnumerable<string>? _selectColumns = null)
+        public static string BuildInsertSelect<T>(
+            T entity,
+            string sourceTable,
+            T? whereEntity = default,
+            string? tableName = null,
+            IEnumerable<string>? selectColumns = null,
+            string? outputClause = null
+            )
         {
-            if (_entity == null) { throw new ArgumentNullException(nameof(_entity)); }
-            if (string.IsNullOrWhiteSpace(_sourceTable))
-            {
-                throw new ArgumentException($"{nameof(_sourceTable)} không được để trống.");
-            }
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (string.IsNullOrWhiteSpace(sourceTable))
+                throw new ArgumentException($"{nameof(sourceTable)} không được để trống.");
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            var targetColumns = properties.Where(p => !IsNullOrEmpty(p.GetValue(_entity)))
+            var targetColumns = properties.Where(p => !IsNullOrEmpty(p.GetValue(entity)))
                 .Select(p => $"[{p.Name}]").ToList();
 
-            if (targetColumns.Count == 0) { throw new InvalidOperationException("Không có cột nào để insert."); }
+            if (targetColumns.Count == 0)
+                throw new InvalidOperationException("Không có cột nào để insert.");
 
-            string selectPart = (_selectColumns != null && _selectColumns.Any())
-                ? string.Join(", ", _selectColumns)
+            string selectPart = (selectColumns != null && selectColumns.Any())
+                ? string.Join(", ", selectColumns)
                 : string.Join(", ", targetColumns);
 
             var sb = new StringBuilder();
-            sb.Append($"INSERT INTO [{_tableName}] ({string.Join(", ", targetColumns)})");
+            sb.Append($"INSERT INTO [{tableName}] ({string.Join(", ", targetColumns)})");
+
+            if (!string.IsNullOrWhiteSpace(outputClause))
+            {
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
+            }
+
             sb.AppendLine();
             sb.Append($"SELECT {selectPart}");
             sb.AppendLine();
-            sb.Append($"FROM [{_sourceTable}]");
+            sb.Append($"FROM [{sourceTable}]");
 
-            if (_whereEntity != null)
+            if (whereEntity != null)
             {
-                var whereClauses = BuildWhereClauses(_whereEntity, properties);
+                var whereClauses = BuildWhereClauses(whereEntity, properties);
                 if (whereClauses.Count > 0)
                 {
                     sb.AppendLine();
@@ -99,14 +171,19 @@ namespace Contellation.Genaral.Connect.SQLServer
             return sb.ToString();
         }
 
-        public string BuildUpdate<T>(T _entity, string? _primaryKey = "", string? _tableName = "")
+        public static string BuildUpdate<T>(
+            T entity,
+            string? primaryKey = null,
+            string? tableName = null,
+            string? outputClause = null
+            )
         {
-            if (_entity == null) { throw new ArgumentNullException(nameof(_entity)); }
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            _primaryKey ??= properties.FirstOrDefault()?.Name
+            primaryKey ??= properties.FirstOrDefault()?.Name
                            ?? throw new InvalidOperationException("Không tìm thấy property nào.");
 
             var setClauses = new List<string>();
@@ -114,115 +191,184 @@ namespace Contellation.Genaral.Connect.SQLServer
 
             foreach (var prop in properties)
             {
-                var value = prop.GetValue(_entity);
+                var value = prop.GetValue(entity);
 
-                if (prop.Name.Equals(_primaryKey, StringComparison.OrdinalIgnoreCase))
+                if (prop.Name.Equals(primaryKey, StringComparison.OrdinalIgnoreCase))
                 {
                     pkValue = value;
-                    continue; // không update khóa chính
+                    continue;
                 }
 
-                // null hoặc string.Empty → bỏ qua
-                if (IsNullOrEmpty(value!)) { continue; }
+                if (IsNullOrEmpty(value)) continue;
 
-                setClauses.Add($"[{prop.Name}] = {FormatValue(value!)}");
+                setClauses.Add($"[{prop.Name}] = {FormatValue(value)}");
             }
 
-            if (IsNullOrEmpty(pkValue!))
-            {
-                throw new InvalidOperationException($"Giá trị khóa chính '{_primaryKey}' bị null hoặc rỗng.");
-            }
+            if (IsNullOrEmpty(pkValue))
+                throw new InvalidOperationException($"Giá trị khóa chính '{primaryKey}' bị null hoặc rỗng.");
 
             if (setClauses.Count == 0)
+                throw new InvalidOperationException("Không có cột nào để update.");
+
+            var sb = new StringBuilder();
+            sb.Append($"UPDATE [{tableName}] SET {string.Join(", ", setClauses)}");
+
+            if (!string.IsNullOrWhiteSpace(outputClause))
             {
-                throw new InvalidOperationException("Không có cột nào để thay đổi.");
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
             }
 
-            return $"UPDATE {_tableName} SET {string.Join(", ", setClauses)} WHERE [{_primaryKey}] = {FormatValue(pkValue)}";
+            sb.Append($" WHERE [{primaryKey}] = {FormatValue(pkValue)}");
+
+            return sb.ToString();
         }
 
-        public string BuildUpdate<T>(T _entity, T _whereEntity, string? _tableName = "")
+        public static string BuildUpdate<T>(
+            T entity,
+            T whereEntity,
+            string? tableName = null,
+            string? outputClause = null)
         {
-            if (_entity == null) { throw new ArgumentNullException(nameof(_entity)); }
-            if (_whereEntity == null) { throw new ArgumentNullException(nameof(_whereEntity)); }
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (whereEntity == null) throw new ArgumentNullException(nameof(whereEntity));
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            // SET clauses
             var setClauses = new List<string>();
             foreach (var prop in properties)
             {
-                var value = prop.GetValue(_entity);
-                if (IsNullOrEmpty(value!)) { continue; }
+                var value = prop.GetValue(entity);
+                if (IsNullOrEmpty(value)) continue;
 
-                setClauses.Add($"[{prop.Name}] = {FormatValue(value!)}");
+                setClauses.Add($"[{prop.Name}] = {FormatValue(value)}");
             }
 
-            if (setClauses.Count == 0) { throw new InvalidOperationException("Không có cột nào để update."); }
+            if (setClauses.Count == 0)
+                throw new InvalidOperationException("Không có cột nào để update.");
 
-            // WHERE clauses (từ _whereEntity)
-            var whereClauses = BuildWhereClauses(_whereEntity, properties);
+            var whereClauses = BuildWhereClauses(whereEntity, properties);
+            if (whereClauses.Count == 0)
+                throw new InvalidOperationException("Không có điều kiện WHERE nào.");
 
-            if (whereClauses.Count == 0) { throw new InvalidOperationException("Không có điều kiện WHERE nào."); }
+            var sb = new StringBuilder();
+            sb.Append($"UPDATE [{tableName}] SET {string.Join(", ", setClauses)}");
 
-            return $"UPDATE [{_tableName}] SET {string.Join(", ", setClauses)} WHERE {string.Join(" AND ", whereClauses)}";
+            if (!string.IsNullOrWhiteSpace(outputClause))
+            {
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
+            }
+
+            sb.Append($" WHERE {string.Join(" AND ", whereClauses)}");
+
+            return sb.ToString();
         }
 
-        public string BuildDelete<T>(T _entity, string? _primaryKey = "", string? _tableName = "")
+        public static string BuildDelete<T>(
+            T entity,
+            string? primaryKey = null,
+            string? tableName = null,
+            string? outputClause = null
+            )
         {
-            if (_entity == null) { throw new ArgumentNullException(nameof(_entity)); }
+            if (entity == null) throw new ArgumentNullException(nameof(entity));
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            _primaryKey ??= properties.FirstOrDefault()?.Name
+            primaryKey ??= properties.FirstOrDefault()?.Name
                            ?? throw new InvalidOperationException("Không tìm thấy property nào.");
 
-            var pkProp = properties.FirstOrDefault(p => p.Name.Equals(_primaryKey, StringComparison.OrdinalIgnoreCase));
+            var pkProp = properties.FirstOrDefault(p =>
+                p.Name.Equals(primaryKey, StringComparison.OrdinalIgnoreCase));
 
             if (pkProp == null)
-            {
-                throw new ArgumentException($"Không tìm thấy property khóa chính '{_primaryKey}'.");
-            }
+                throw new ArgumentException($"Không tìm thấy property khóa chính '{primaryKey}'.");
 
-            var pkValue = pkProp.GetValue(_entity);
-
+            var pkValue = pkProp.GetValue(entity);
             if (IsNullOrEmpty(pkValue))
+                throw new InvalidOperationException($"Giá trị khóa chính '{primaryKey}' bị null hoặc rỗng.");
+
+            var sb = new StringBuilder();
+            sb.Append($"DELETE FROM [{tableName}]");
+
+            if (!string.IsNullOrWhiteSpace(outputClause))
             {
-                throw new InvalidOperationException($"Giá trị khóa chính '{_primaryKey}' bị null hoặc rỗng.");
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
             }
 
-            return $"DELETE FROM {_tableName} WHERE [{_primaryKey}] = {FormatValue(pkValue)}";
+            sb.Append($" WHERE [{primaryKey}] = {FormatValue(pkValue)}");
+
+            return sb.ToString();
         }
 
-        public string BuildDeleteByCondition<T>(T _whereEntity, string? _tableName = "")
+        // =====================================================
+        // 7. DELETE với WHERE tự động từ object (+ OUTPUT)
+        // =====================================================
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="whereEntity"></param>
+        /// <param name="tableName"></param>
+        /// <param name="outputClause"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        public static string BuildDeleteByCondition<T>(
+            T whereEntity,
+            string? tableName = null,
+            string? outputClause = null
+            )
         {
-            if (_whereEntity == null) { throw new ArgumentNullException(nameof(_whereEntity)); }
+            if (whereEntity == null) throw new ArgumentNullException(nameof(whereEntity));
 
-            _tableName ??= GetTableName(typeof(T));
+            tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            var whereClauses = BuildWhereClauses(_whereEntity, properties);
+            var whereClauses = BuildWhereClauses(whereEntity, properties);
             if (whereClauses.Count == 0)
-            {
                 throw new InvalidOperationException("Không có điều kiện WHERE nào (tránh xóa toàn bộ bảng).");
+
+            var sb = new StringBuilder();
+            sb.Append($"DELETE FROM [{tableName}]");
+
+            if (!string.IsNullOrWhiteSpace(outputClause))
+            {
+                sb.AppendLine();
+                sb.Append(outputClause.Trim());
             }
 
-            return $"DELETE FROM {_tableName} WHERE {string.Join(" AND ", whereClauses)}";
+            sb.Append($" WHERE {string.Join(" AND ", whereClauses)}");
+
+            return sb.ToString();
         }
 
-        public string BuildExecute(string spName, object? parameters = null)
+        // =====================================================
+        // 8. EXECUTE Stored Procedure
+        // null / string.Empty → NULL
+        // =====================================================
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="_spName"></param>
+        /// <param name="_parameters"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        public static string BuildExecute(
+            string _spName, 
+            object? _parameters = null
+            )
         {
-            if (string.IsNullOrWhiteSpace(spName))
-            {
+            if (string.IsNullOrWhiteSpace(_spName))
                 throw new ArgumentException("Tên stored procedure không được để trống.");
-            }
 
-            //EXECUTE
-            if (parameters == null) { return $"EXEC {spName}"; }
+            if (_parameters == null) { return $"EXEC {_spName}"; }
 
-            var props = parameters.GetType()
+            var props = _parameters.GetType()
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance)
                 .Where(p => p.CanRead && p.GetIndexParameters().Length == 0);
 
@@ -230,93 +376,74 @@ namespace Contellation.Genaral.Connect.SQLServer
 
             foreach (var prop in props)
             {
-                var value = prop.GetValue(parameters);
-                if (IsNullOrEmpty(value!)) { continue; }          // bỏ param null/empty
+                var value = prop.GetValue(_parameters);
 
-                // Hỗ trợ cả @ParamName hoặc ParamName
                 string paramName = prop.Name.StartsWith("@") ? prop.Name : "@" + prop.Name;
-                paramList.Add($"{paramName} = {FormatValue(value!)}");
+
+                // null hoặc string.Empty → NULL
+                if (IsNullOrEmpty(value))
+                {
+                    paramList.Add($"{paramName} = NULL");
+                }
+                else
+                {
+                    paramList.Add($"{paramName} = {FormatValue(value)}");
+                }
             }
 
-            if (paramList.Count == 0) { return $"EXEC {spName}"; }
+            if (paramList.Count == 0)
+                return $"EXEC {_spName}";
 
-            return $"EXEC {spName} {string.Join(", ", paramList)}";
+            return $"EXEC {_spName} {string.Join(", ", paramList)}";
         }
 
         // ==================== Helper ====================
 
-        /// <summary>
-        /// Xây dựng các mệnh đề đẳng thức cho các giá trị thuộc tính khác rỗng.
-        /// </summary>
-        /// <typeparam name="T">Kiểu của thực thể chứa các giá trị.</typeparam>
-        /// <param name="_whereEntity">Thực thể mà các giá trị thuộc tính của nó được sử dụng để xây dựng các mệnh đề.</param>
-        /// <param name="_properties">Các thuộc tính cần kiểm tra.</param>
-        /// <returns>Danh sách các mệnh đề đẳng thức được định dạng dành cho các thuộc tính có giá trị khác rỗng.</returns>
-        private static List<string> BuildWhereClauses<T>(T _whereEntity, PropertyInfo[] _properties)
+        private static List<string> BuildWhereClauses<T>(
+            T whereEntity, 
+            PropertyInfo[] properties
+            )
         {
             var whereClauses = new List<string>();
 
-            foreach (var prop in _properties)
+            foreach (var prop in properties)
             {
-                var value = prop.GetValue(_whereEntity);
-                if (IsNullOrEmpty(value!)) { continue; }
+                var value = prop.GetValue(whereEntity);
+                if (IsNullOrEmpty(value)) continue;
 
-                whereClauses.Add($"[{prop.Name}] = {FormatValue(value!)}");
+                whereClauses.Add($"[{prop.Name}] = {FormatValue(value)}");
             }
 
             return whereClauses;
         }
 
-        /// <summary>
-        /// Gets the table name derived from a type.
-        /// </summary>
-        /// <remarks>The prefix comparison is case-insensitive.</remarks>
-        /// <param name="_type">The type used to derive the table name.</param>
-        /// <param name="_name">The prefix to remove from the type name.</param>
-        /// <returns>The type name with the specified prefix removed, if present.</returns>
-        private static string GetTableName(Type _type, string _name = "En_")
+        private static string GetTableName(Type type)
         {
-            var name = _type.Name;
-            if (name.StartsWith($"{_name}", StringComparison.OrdinalIgnoreCase))
-            {
+            var name = type.Name;
+            if (name.StartsWith("En_", StringComparison.OrdinalIgnoreCase))
                 name = name.Substring(3);
-            }
             return name;
         }
 
-        /// <summary>
-        /// Lấy danh sách property có thể ghi của class, loại bỏ các property chỉ đọc và indexer
-        /// </summary>
-        /// <param name="_type"></param>
-        /// <returns></returns>
-        private static PropertyInfo[] GetWritableProperties(Type _type)
+        private static PropertyInfo[] GetWritableProperties(Type type)
         {
-            return _type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                       .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0).ToArray();
+            return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                       .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0)
+                       .ToArray();
         }
 
-        /// <summary>
-        /// Kiểm tra null hoặc string.Empty
-        /// </summary>
-        private static bool IsNullOrEmpty(object _value)
+        private static bool IsNullOrEmpty(object value)
         {
-            if (_value == null) { return true; }
-            if (_value is string s && string.IsNullOrEmpty(s)) { return true; }
+            if (value == null) return true;
+            if (value is string s && string.IsNullOrEmpty(s)) return true;
             return false;
         }
 
-        /// <summary>
-        /// Định dạng giá trị cho SQL
-        /// </summary>
-        /// <param name="_value"></param>
-        /// <returns></returns>
-        private static string FormatValue(object _value)
+        private static string FormatValue(object value)
         {
-            // Đến đây _value chắc chắn không null/empty
-            switch (_value)
+            switch (value)
             {
                 case string s:
-                    // Thêm N phía trước để hỗ trợ Unicode
                     return $"N'{Escape(s)}'";
 
                 case DateTime dt:
@@ -332,39 +459,13 @@ namespace Contellation.Genaral.Connect.SQLServer
                     return Convert.ToInt32(e).ToString();
 
                 default:
-                    return _value.ToString().Replace(',', '.');
+                    return value.ToString().Replace(',', '.');
             }
         }
 
-        /// <summary>
-        /// Thoát các dấu nháy đơn trong giá trị chuỗi dành cho SQL
-        /// </summary>
-        /// <param name="_value"></param>
-        /// <returns></returns>
-        private static string Escape(string _value)
+        private static string Escape(string value)
         {
-            return _value?.Replace("'", "''") ?? "";
-        }
-
-        public string IsNullValues(string _value, int _type = 0)
-        {
-            string result = $"{_value?.Trim()}";
-            if (_value == null || _value.Length == 0)
-            {
-                result = "NULL";
-            }
-            else
-            {
-                if (_type == 1) // int
-                {
-                    result = $"{_value?.Trim()}";
-                }
-                else
-                {
-                    result = $"N'{_value?.Trim()}'";
-                }
-            }
-            return result;
+            return value?.Replace("'", "''") ?? "";
         }
     }
 }
