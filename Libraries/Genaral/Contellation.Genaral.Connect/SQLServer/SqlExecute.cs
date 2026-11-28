@@ -1,5 +1,6 @@
-﻿using Contellation.General.Converters;
+using Contellation.General.Converters;
 using Contellation.General.Interfaces.Server;
+using System.Collections.Concurrent;
 using System.Data;
 using System.Data.SqlClient;
 using System.Reflection;
@@ -8,6 +9,9 @@ namespace Contellation.Genaral.Connect.SQLServer
 {
     internal class SqlExecute : In_SqlExecute
     {
+        // Cache các property ghi được của từng kiểu để không phải reflection lại mỗi dòng
+        private static readonly ConcurrentDictionary<Type, PropertyInfo[]> WritablePropertiesCache = new();
+
         private readonly string Connect;
 
         public SqlExecute(string connectionString)
@@ -17,74 +21,38 @@ namespace Contellation.Genaral.Connect.SQLServer
 
         public async Task<DataTable> GetDataTableAsync(string sql)
         {
-            DataTable dt = new DataTable();
-            using (SqlConnection con = new SqlConnection(Connect))
-            {
-                await con.OpenAsync();
+            var dt = new DataTable();
 
-                SqlDataAdapter da = new SqlDataAdapter(sql, con)!;
-                da.Fill(dt);
+            using var con = await OpenConnectionAsync();
+            using var da = new SqlDataAdapter(sql, con);
+            da.Fill(dt);
 
-                await con.CloseAsync();
-            }
-            ;
             return dt;
         }
 
         public async Task<DataSet> GetDataSetTableAsync(string sql)
         {
-            DataSet ds = new DataSet();
+            var ds = new DataSet();
 
-            using (SqlConnection con = new SqlConnection(Connect))
-            {
-                await con.OpenAsync();
-
-                SqlDataAdapter da = new SqlDataAdapter(sql, con);
-                da.Fill(ds);
-
-                await con.CloseAsync();
-            }
+            using var con = await OpenConnectionAsync();
+            using var da = new SqlDataAdapter(sql, con);
+            da.Fill(ds);
 
             return ds;
         }
 
-        public async Task<T?> GetData<T>(string sql)
-        {
-            T? row = default(T?);
-            using (SqlConnection con = new SqlConnection(Connect))
-            {
-                await con.OpenAsync();
-
-                using SqlCommand cmd = new SqlCommand(sql, con);
-
-                row = (T?)await cmd.ExecuteScalarAsync();
-
-                await con.CloseAsync();
-            }
-            ;
-            return row;
-        }
-
         public async Task<IList<T?>> GetDataReader<T>(string sql, Func<T> factory)
         {
-            List<T?> data = new List<T?>();
+            var data = new List<T?>();
 
-            using (SqlConnection con = new SqlConnection(Connect))
+            using var con = await OpenConnectionAsync();
+            using var cmd = new SqlCommand(sql, con);
+            using var reader = await cmd.ExecuteReaderAsync();
+
+            var columnNames = GetColumnNames(reader);
+            while (await reader.ReadAsync())
             {
-                await con.OpenAsync();
-
-                using (SqlCommand cmd = new SqlCommand(sql, con))
-                using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                {
-                    var columnNames = GetColumnNames(reader);
-
-                    while (await reader.ReadAsync())
-                    {
-                        data.Add(MapToObject(reader, columnNames, factory));
-                    }
-                }
-
-                await con.CloseAsync();
+                data.Add(MapToObject(reader, columnNames, factory));
             }
 
             return data;
@@ -92,246 +60,156 @@ namespace Contellation.Genaral.Connect.SQLServer
 
         public async Task<T?> GetDataReaderSingle<T>(string sql, Func<T> factory)
         {
-            using (SqlConnection con = new SqlConnection(Connect))
-            {
-                await con.OpenAsync();
+            using var con = await OpenConnectionAsync();
+            using var cmd = new SqlCommand(sql, con);
+            using var reader = await cmd.ExecuteReaderAsync(CommandBehavior.SingleRow);
 
-                using (SqlCommand cmd = new SqlCommand(sql, con))
-                using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-                {
-                    if (await reader.ReadAsync())
-                    {
-                        var columnNames = GetColumnNames(reader);
-                        return MapToObject(reader, columnNames, factory);
-                    }
-                }
-                await con.CloseAsync();
+            if (await reader.ReadAsync())
+            {
+                return MapToObject(reader, GetColumnNames(reader), factory);
             }
 
             return default;
         }
 
-        //public async Task<IList<T?>> GetDataReader<T>(string sql, Func<T> factory)
-        //{
-        //    List<T?> data = new List<T?>();
-
-        //    using (SqlConnection con = new SqlConnection(Connect))
-        //    {
-        //        await con.OpenAsync();
-
-        //        using (SqlCommand cmd = new SqlCommand(sql, con))
-        //        using (SqlDataReader reader = await cmd.ExecuteReaderAsync())
-        //        {
-        //            var columnNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        //            for (int i = 0; i < reader.FieldCount; i++)
-        //                columnNames.Add(reader.GetName(i));
-
-        //            while (await reader.ReadAsync())
-        //            {
-        //                T obj = factory();   // <-- tạo object bằng factory thay vì new T()
-
-        //                foreach (PropertyInfo prop in typeof(T).GetProperties())
-        //                {
-        //                    if (!prop.CanWrite) continue;
-
-        //                    if (columnNames.Contains(prop.Name))
-        //                    {
-        //                        object? value = reader[prop.Name];
-        //                        if (value != DBNull.Value && value != null)
-        //                        {
-        //                            object? convertedValue = ChangeTypeSafe(value, prop.PropertyType);
-        //                            prop.SetValue(obj, convertedValue);
-        //                        }
-        //                    }
-        //                }
-        //                data.Add(obj);
-        //            }
-        //        }
-        //        await con.CloseAsync();
-        //    }
-
-        //    return data;
-        //}
-
         public async Task<List<T>> GetListData<T>(string sql)
         {
-            DataTable dt = new DataTable();
-            // Khởi tạo danh sách để chứa các đối tượng T
-            List<T> list = new List<T>();
-            try
-            {
-                // Lấy DataTable từ cơ sở dữ liệu bằng câu lệnh SQL
-                await GetDataTableAsync(sql);
-                // Duyệt qua từng DataRow trong DataTable và chuyển đổi thành đối tượng T
-                foreach (DataRow row in dt.Rows)
-                {
-                    // Chuyển đổi DataRow thành đối tượng T
-                    T item = GetItem<T>(row);
+            // Trước đây kết quả của GetDataTableAsync không được gán vào dt nên danh sách luôn rỗng.
+            // Lỗi SQL giờ được ném ra cho nơi gọi xử lý thay vì bị nuốt và trả về danh sách rỗng.
+            DataTable dt = await GetDataTableAsync(sql);
 
-                    // Thêm đối tượng vào danh sách
-                    list.Add(item);
-                }
-            }
-            catch (Exception ex)
+            var list = new List<T>(dt.Rows.Count);
+            foreach (DataRow row in dt.Rows)
             {
-                // Log the exception or handle it as needed
-                Console.WriteLine(ex.Message);
+                list.Add(GetItem<T>(row));
             }
 
-            // Trả về danh sách các đối tượng T đã được tạo từ DataTable
             return list;
         }
 
         public async Task<object> ExecuteData(string sql, string type = "ExecuteNonQuery")
         {
-            object? a = null;
+            using var con = await OpenConnectionAsync();
+            using var cmd = new SqlCommand(sql, con);
 
-            using (SqlConnection con = new SqlConnection(Connect))
+            return type switch
             {
-                await con.OpenAsync();
-
-                SqlCommand cmd = new SqlCommand(sql, con);
-
-                switch (type)
-                {
-                    case "ExecuteNonQuery":
-                        a = await cmd.ExecuteNonQueryAsync();
-                        break;
-                    case "ExecuteScalar":
-                        a = await cmd.ExecuteScalarAsync();
-                        break;
-                }
-
-                // Đóng kết nối sau khi thực thi xong
-                await con.CloseAsync();
-            }
-
-            return a!;
+                "ExecuteNonQuery" => await cmd.ExecuteNonQueryAsync(),
+                "ExecuteScalar" => (await cmd.ExecuteScalarAsync())!,
+                _ => throw new ArgumentException($"Loại thực thi không hợp lệ: '{type}'. Chỉ hỗ trợ ExecuteNonQuery hoặc ExecuteScalar.", nameof(type))
+            };
         }
 
         public async Task ExecBulkCopy<T>(IList<T> list, string destinationTableName)
         {
-            // Kiểm tra nếu danh sách rỗng hoặc null, trả về true hoặc ném ngoại lệ tùy yêu cầu
             if (list == null || list.Count == 0)
             {
-                return; // hoặc throw exception tùy yêu cầu
+                return;
             }
 
             if (string.IsNullOrWhiteSpace(destinationTableName))
             {
                 destinationTableName = typeof(T).Name;
-                // Nếu muốn thêm "s" cho giống chuẩn: destinationTableName = typeof(T).Name + "s";
             }
 
-            // Chuyển IList<T> thành DataTable
-            DataTable dt = TypeData.ConvertListToDataTable(list.ToList());
+            DataTable dt = TypeData.ConvertListToDataTable(list as List<T> ?? list.ToList());
 
-            // Mở kết nối đến cơ sở dữ liệu
-            using (SqlConnection conn = new SqlConnection(Connect))
-            {
-                //
-                // Mở kết nối một cách bất đồng bộ
-                await conn.OpenAsync();
+            using var con = await OpenConnectionAsync();
+            using var bulkCopy = new SqlBulkCopy(con) { DestinationTableName = destinationTableName };
 
-                // Sử dụng SqlBulkCopy để chèn dữ liệu từ DataTable vào bảng đích
-                using (SqlBulkCopy bulkCopy = new SqlBulkCopy(conn))
-                {
-                    // Đặt tên bảng đích
-                    bulkCopy.DestinationTableName = destinationTableName;
-
-                    // Tùy chọn: nếu muốn mapping rõ ràng tên cột
-                    // bulkCopy.ColumnMappings.Add("PropertyName", "ColumnNameInDB");
-
-                    // Thực hiện chèn dữ liệu từ DataTable vào bảng đích một cách bất đồng bộ
-                    await bulkCopy.WriteToServerAsync(dt);
-                }
-                // Đóng kết nối một cách bất đồng bộ
-                await conn.CloseAsync();
-            }
+            // Nếu tên cột trong DB khác tên property: bulkCopy.ColumnMappings.Add("PropertyName", "ColumnNameInDB");
+            await bulkCopy.WriteToServerAsync(dt);
         }
-
-        public async Task<T> Field<T>(string sql)
-        {
-            // Khởi tạo biến result để lưu kết quả truy vấn
-            SqlConnection con = new SqlConnection(Connect);
-
-            // Mở kết nối một cách bất đồng bộ
-            await con.OpenAsync();
-
-            // Tạo một SqlCommand để thực thi câu lệnh SQL
-            SqlCommand cmd = new SqlCommand(sql, con);
-
-            // Thực thi câu lệnh SQL và lấy giá trị đầu tiên (ExecuteScalarAsync)
-            var result = await cmd.ExecuteScalarAsync();
-
-            // Đóng kết nối sau khi thực thi xong
-            await con.CloseAsync();
-
-            // Chuyển đổi kết quả thành kiểu T và trả về
-            return (T)Convert.ChangeType(result!, typeof(T));
-        }
-
-        #region
 
         /// <summary>
-        /// Chuyển đổi kiểu dữ liệu một cách an toàn, xử lý cả trường hợp nullable và giá trị DBNull
+        /// Lấy giá trị đầu tiên (dòng đầu, cột đầu) và đổi sang kiểu T. Trả về default nếu kết quả là NULL.
         /// </summary>
-        /// <param name="value"> Giá trị cần chuyển đổi </param>
-        /// <param name="targetType"> Kiểu dữ liệu mục tiêu </param>
-        /// <returns> Giá trị đã được chuyển đổi </returns>
+        public async Task<T?> Field<T>(string sql)
+        {
+            using var con = await OpenConnectionAsync();
+            using var cmd = new SqlCommand(sql, con);
+
+            object? result = await cmd.ExecuteScalarAsync();
+            if (result == null || result == DBNull.Value)
+            {
+                return default;
+            }
+
+            return (T?)ChangeTypeSafe(result, typeof(T));
+        }
+
+        #region Helpers
+
+        /// <summary>
+        /// Mở kết nối mới; nơi gọi dùng using để đóng kết nối khi xong (không cần gọi CloseAsync).
+        /// </summary>
+        private async Task<SqlConnection> OpenConnectionAsync()
+        {
+            var con = new SqlConnection(Connect);
+            try
+            {
+                await con.OpenAsync();
+                return con;
+            }
+            catch
+            {
+                con.Dispose();
+                throw;
+            }
+        }
+
+        private static PropertyInfo[] GetWritableProperties(Type type)
+        {
+            return WritablePropertiesCache.GetOrAdd(type, t =>
+                t.GetProperties().Where(p => p.CanWrite && p.GetIndexParameters().Length == 0).ToArray());
+        }
+
+        /// <summary>
+        /// Chuyển kiểu dữ liệu an toàn: xử lý nullable, enum và giá trị DBNull.
+        /// </summary>
         private static object? ChangeTypeSafe(object? value, Type targetType)
         {
-            // Nếu giá trị là null hoặc DBNull, trả về null (hoặc default cho value type nếu cần)
             if (value == null || value == DBNull.Value)
                 return null;
 
-            // Nếu kiểu mục tiêu là nullable, lấy kiểu gốc để chuyển đổi
-            // Lấy kiểu gốc nếu là nullable (decimal? → decimal)
+            // decimal? -> decimal
             Type underlyingType = Nullable.GetUnderlyingType(targetType) ?? targetType;
 
-            // Nếu giá trị đã có kiểu dữ liệu phù hợp, trả về giá trị đó mà không cần chuyển đổi
             if (underlyingType == value.GetType())
                 return value;
 
-            // Chuyển đổi
+            if (underlyingType.IsEnum)
+                return Enum.ToObject(underlyingType, value);
+
             return Convert.ChangeType(value, underlyingType);
         }
 
         /// <summary>
-        /// Chuyển đổi một DataRow thành một đối tượng của kiểu T bằng cách ánh xạ các cột trong DataRow với các thuộc tính của T
+        /// Gán giá trị vào property, bỏ qua NULL (giữ nguyên giá trị mặc định của object).
         /// </summary>
-        /// <typeparam name="T"> Kiểu dữ liệu của đối tượng cần tạo </typeparam>
-        /// <param name="dr"> DataRow cần chuyển đổi </param>
-        /// <returns> Đối tượng của kiểu T </returns>
+        private static void SetPropertyValue(object target, PropertyInfo prop, object? value)
+        {
+            if (value == null || value == DBNull.Value)
+                return;
+
+            prop.SetValue(target, ChangeTypeSafe(value, prop.PropertyType));
+        }
+
+        /// <summary>
+        /// Chuyển một DataRow thành đối tượng T, khớp cột với property theo tên (không phân biệt hoa thường).
+        /// </summary>
         private static T GetItem<T>(DataRow dr)
         {
-            // Lấy kiểu dữ liệu của T
-            Type temp = typeof(T);
-
-            // Tạo một đối tượng mới của T
             T obj = Activator.CreateInstance<T>();
 
-            // Duyệt qua từng cột trong DataRow
-            foreach (DataColumn column in dr.Table.Columns)
+            foreach (PropertyInfo prop in GetWritableProperties(typeof(T)))
             {
-                // Duyệt qua từng property của T
-                foreach (PropertyInfo pro in temp.GetProperties())
+                if (dr.Table.Columns.Contains(prop.Name))
                 {
-                    // Kiểm tra nếu tên property trùng với tên cột trong DataRow
-                    if (pro.Name == column.ColumnName)
-                    {
-                        // Gán giá trị từ DataRow cho property của đối tượng, nếu giá trị không phải là DBNull
-                        pro.SetValue(obj, dr[column.ColumnName], null);
-                    }
-                    else
-                    {
-                        // Nếu tên property không trùng với tên cột, tiếp tục kiểm tra property tiếp theo
-                        continue;
-                    }
+                    SetPropertyValue(obj!, prop, dr[prop.Name]);
                 }
             }
 
-            // Trả về đối tượng đã được gán giá trị từ DataRow
             return obj;
         }
 
@@ -349,18 +227,11 @@ namespace Contellation.Genaral.Connect.SQLServer
         {
             T obj = factory();
 
-            foreach (PropertyInfo prop in typeof(T).GetProperties())
+            foreach (PropertyInfo prop in GetWritableProperties(typeof(T)))
             {
-                if (!prop.CanWrite) continue;
-
                 if (columnNames.Contains(prop.Name))
                 {
-                    object? value = reader[prop.Name];
-                    if (value != DBNull.Value && value != null)
-                    {
-                        object? convertedValue = ChangeTypeSafe(value, prop.PropertyType);
-                        prop.SetValue(obj, convertedValue);
-                    }
+                    SetPropertyValue(obj!, prop, reader[prop.Name]);
                 }
             }
 
