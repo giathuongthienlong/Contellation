@@ -13,13 +13,6 @@ namespace Contellation.Genaral.Connect
             set { SetProperty(ref _StringConnect, value); }
         }
 
-        private In_QuerySQLServer? _Build = new QuerySQLServer();
-        public In_QuerySQLServer? Build
-        {
-            get { return _Build; }
-            set { SetProperty(ref _Build, value); }
-        }
-
         private In_SqlExecute? _SqlExecute = default(SqlExecute);
         public In_SqlExecute? SqlExecute
         {

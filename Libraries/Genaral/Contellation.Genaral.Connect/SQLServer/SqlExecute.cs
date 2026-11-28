@@ -60,7 +60,8 @@ namespace Contellation.Genaral.Connect.SQLServer
                 row = (T?)await cmd.ExecuteScalarAsync();
 
                 await con.CloseAsync();
-            };
+            }
+            ;
             return row;
         }
 

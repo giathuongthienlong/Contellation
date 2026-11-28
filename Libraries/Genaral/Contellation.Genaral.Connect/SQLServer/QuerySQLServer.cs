@@ -1,5 +1,4 @@
-﻿using Contellation.General.Interfaces.Server;
-using System.Reflection;
+﻿using System.Reflection;
 using System.Text;
 
 namespace Contellation.Genaral.Connect.SQLServer
@@ -359,7 +358,7 @@ namespace Contellation.Genaral.Connect.SQLServer
         /// <returns></returns>
         /// <exception cref="ArgumentException"></exception>
         public static string BuildExecute(
-            string _spName, 
+            string _spName,
             object? _parameters = null
             )
         {
@@ -400,7 +399,7 @@ namespace Contellation.Genaral.Connect.SQLServer
         // ==================== Helper ====================
 
         private static List<string> BuildWhereClauses<T>(
-            T whereEntity, 
+            T whereEntity,
             PropertyInfo[] properties
             )
         {
