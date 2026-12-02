@@ -12,9 +12,10 @@ namespace Contellation.Genaral.Connect.SQLServer
     /// <remarks>
     /// <para>- Chỉ property public có cả get và set mới được dùng.</para>
     /// <para>- Property có giá trị <c>null</c> hoặc chuỗi rỗng bị bỏ qua (không vào INSERT / UPDATE / WHERE). Muốn đặt cột về NULL khi UPDATE, dùng tham số <c>_nullColumns</c> của <c>BuildUpdate</c>.</para>
-    /// <para>- Property kiểu không nullable (<c>int</c>, <c>bool</c>, <c>DateTime</c>, ...) luôn có giá trị (0, false, 0001-01-01) nên luôn được đưa vào câu lệnh. Dùng kiểu nullable (<c>int?</c>, <c>DateTime?</c>) cho cột tùy chọn.</para>
+    /// <para>- Property kiểu không nullable khai báo trực tiếp trên <c>T</c> (<c>int</c>, <c>bool</c>, <c>DateTime</c>, ...) luôn có giá trị (0, false, 0001-01-01) nên luôn được đưa vào câu lệnh. Dùng kiểu nullable (<c>int?</c>, <c>DateTime?</c>, <c>bool?</c>) cho cột tùy chọn.</para>
+    /// <para>- Nếu <c>T</c> là interface, lấy cả property thừa kế từ interface cha (ví dụ <c>CreateTime</c>, <c>IsDelete</c> của <c>In_Base</c>). Property của chính <c>T</c> đứng trước nên khóa chính mặc định vẫn là property đầu tiên của <c>T</c>, không phải của interface cha.</para>
+    /// <para>- Property thừa kế từ interface cha mà đang mang giá trị mặc định của kiểu không nullable (<c>false</c>, <c>0</c>, <c>0001-01-01</c>, <c>Guid</c> rỗng, ...) được coi là chưa gán và bị bỏ qua trong INSERT / UPDATE / WHERE. Nhờ vậy <c>BuildSelect</c> với <c>In_ShipLine</c> không tự thêm <c>WHERE [IsDelete] = 0</c>. Muốn lọc hoặc gán đúng giá trị mặc định đó: dùng kiểu nullable, hoặc dùng lớp cụ thể (<c>En_ShipLine</c>) — với lớp, hành vi cũ không đổi.</para>
     /// <para>- Giá trị được ghép thẳng vào câu SQL (chuỗi được escape dấu <c>'</c>), không dùng tham số. Chỉ dùng với dữ liệu tin cậy.</para>
-    /// <para>- Nếu <c>T</c> là interface thì chỉ lấy property khai báo trực tiếp trong interface đó (không lấy property của interface cha).</para>
     /// </remarks>
     public static class QuerySQLServer
     {
@@ -86,7 +87,7 @@ namespace Contellation.Genaral.Connect.SQLServer
 
             if (_whereEntity != null)
             {
-                var whereClauses = BuildWhereClauses(_whereEntity, properties);
+                var whereClauses = BuildWhereClauses(_whereEntity, properties, typeof(T));
                 if (whereClauses.Count > 0)
                 {
                     sb.Append(" WHERE ");
@@ -151,7 +152,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             foreach (var prop in properties)
             {
                 var value = prop.GetValue(_entity);
-                if (IsNullOrEmpty(value)) continue;
+                if (!HasAssignedValue(value, prop, typeof(T))) continue;
 
                 columns.Add($"[{prop.Name}]");
                 values.Add(FormatValue(value));
@@ -220,7 +221,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             _tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            var targetColumns = properties.Where(p => !IsNullOrEmpty(p.GetValue(_entity)))
+            var targetColumns = properties.Where(p => HasAssignedValue(p.GetValue(_entity), p, typeof(T)))
                 .Select(p => $"[{p.Name}]").ToList();
 
             if (targetColumns.Count == 0)
@@ -252,7 +253,7 @@ namespace Contellation.Genaral.Connect.SQLServer
 
             if (_whereEntity != null)
             {
-                var whereClauses = BuildWhereClauses(_whereEntity, properties);
+                var whereClauses = BuildWhereClauses(_whereEntity, properties, typeof(T));
                 if (whereClauses.Count > 0)
                 {
                     sb.AppendLine();
@@ -319,7 +320,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             if (IsNullOrEmpty(pkValue))
                 throw new InvalidOperationException($"Giá trị khóa chính '{_primaryKey}' bị null hoặc rỗng.");
 
-            var setClauses = BuildSetClauses(_entity, properties, _nullColumns, pkProp.Name);
+            var setClauses = BuildSetClauses(_entity, properties, _nullColumns, pkProp.Name, typeof(T));
 
             if (setClauses.Count == 0)
                 throw new InvalidOperationException("Không có cột nào để update.");
@@ -378,12 +379,12 @@ namespace Contellation.Genaral.Connect.SQLServer
             _tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            var setClauses = BuildSetClauses(_entity, properties, _nullColumns, null);
+            var setClauses = BuildSetClauses(_entity, properties, _nullColumns, null, typeof(T));
 
             if (setClauses.Count == 0)
                 throw new InvalidOperationException("Không có cột nào để update.");
 
-            var whereClauses = BuildWhereClauses(_whereEntity, properties);
+            var whereClauses = BuildWhereClauses(_whereEntity, properties, typeof(T));
             if (whereClauses.Count == 0)
                 throw new InvalidOperationException("Không có điều kiện WHERE nào.");
 
@@ -488,7 +489,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             _tableName ??= GetTableName(typeof(T));
             var properties = GetWritableProperties(typeof(T));
 
-            var whereClauses = BuildWhereClauses(_whereEntity, properties);
+            var whereClauses = BuildWhereClauses(_whereEntity, properties, typeof(T));
             if (whereClauses.Count == 0)
                 throw new InvalidOperationException("Không có điều kiện WHERE nào (tránh xóa toàn bộ bảng).");
 
@@ -608,12 +609,14 @@ namespace Contellation.Genaral.Connect.SQLServer
         /// <param name="_properties"> Danh sách property của kiểu entity. </param>
         /// <param name="_nullColumns"> Tên các cột cần đặt NULL (có thể null). </param>
         /// <param name="_excludeColumn"> Cột bị loại khỏi SET (khóa chính), hoặc null nếu không loại cột nào. </param>
+        /// <param name="_declaredType"> Kiểu <c>T</c> lúc gọi (dùng để phân biệt property khai báo trên T với property thừa kế). </param>
         /// <returns> Danh sách mệnh đề SET theo đúng thứ tự property. </returns>
         private static List<string> BuildSetClauses(
             object _entity,
             PropertyInfo[] _properties,
             IEnumerable<string>? _nullColumns,
-            string? _excludeColumn
+            string? _excludeColumn,
+            Type _declaredType
             )
         {
             var nullSet = ResolveNullColumns(_properties, _nullColumns, _excludeColumn);
@@ -631,7 +634,7 @@ namespace Contellation.Genaral.Connect.SQLServer
                 }
 
                 var value = prop.GetValue(_entity);
-                if (IsNullOrEmpty(value)) continue;
+                if (!HasAssignedValue(value, prop, _declaredType)) continue;
 
                 setClauses.Add($"[{prop.Name}] = {FormatValue(value)}");
             }
@@ -690,10 +693,12 @@ namespace Contellation.Genaral.Connect.SQLServer
         /// </summary>
         /// <param name="_whereEntity"> Entity chứa điều kiện. </param>
         /// <param name="_properties"> Danh sách property của kiểu entity. </param>
+        /// <param name="_declaredType"> Kiểu <c>T</c> lúc gọi (dùng để phân biệt property khai báo trên T với property thừa kế). </param>
         /// <returns> Danh sách điều kiện (rỗng nếu entity không có property nào có giá trị). </returns>
         private static List<string> BuildWhereClauses(
             object _whereEntity,
-            PropertyInfo[] _properties
+            PropertyInfo[] _properties,
+            Type _declaredType
             )
         {
             var whereClauses = new List<string>();
@@ -701,7 +706,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             foreach (var prop in _properties)
             {
                 var value = prop.GetValue(_whereEntity);
-                if (IsNullOrEmpty(value)) continue;
+                if (!HasAssignedValue(value, prop, _declaredType)) continue;
 
                 whereClauses.Add($"[{prop.Name}] = {FormatValue(value)}");
             }
@@ -711,14 +716,104 @@ namespace Contellation.Genaral.Connect.SQLServer
 
         /// <summary>
         /// Lấy các property public có cả get và set (bỏ indexer) của một kiểu.
+        /// Nếu <paramref name="_type"/> là interface, lấy thêm property thừa kế từ các interface cha
+        /// (ví dụ <c>In_ShipLine</c> lấy cả <c>CreateTime</c>, <c>IsDelete</c> của <c>In_Base</c>).
+        /// Trùng tên thì giữ property của kiểu gần nhất; property khai báo trên chính <paramref name="_type"/> đứng trước
+        /// để khóa chính mặc định không bị đổi sang property của interface cha.
         /// </summary>
         /// <param name="_type"> Kiểu cần lấy property. </param>
         /// <returns> Mảng property dùng làm cột. </returns>
         private static PropertyInfo[] GetWritableProperties(Type _type)
         {
+            if (_type.IsInterface)
+                return GetInterfaceWritableProperties(_type);
+
             return _type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                       .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0)
+                       .Where(IsWritableProperty)
                        .ToArray();
+        }
+
+        /// <summary>
+        /// Kiểm tra property có phải public, đọc-ghi được và không phải indexer hay không.
+        /// </summary>
+        /// <param name="_prop"> Property cần kiểm tra. </param>
+        /// <returns> <c>true</c> nếu property được dùng làm cột. </returns>
+        private static bool IsWritableProperty(PropertyInfo _prop)
+        {
+            return _prop.CanRead && _prop.CanWrite && _prop.GetIndexParameters().Length == 0;
+        }
+
+        /// <summary>
+        /// Lấy property của một interface, gồm cả property thừa kế từ interface cha.
+        /// Property khai báo trực tiếp trên <paramref name="_type"/> được thêm trước, sau đó mới đến
+        /// các interface cha (sắp theo tên đầy đủ để thứ tự ổn định); trùng tên thì bỏ qua lần sau.
+        /// </summary>
+        /// <param name="_type"> Kiểu interface. </param>
+        /// <returns> Mảng property, property của chính <paramref name="_type"/> đứng đầu. </returns>
+        private static PropertyInfo[] GetInterfaceWritableProperties(Type _type)
+        {
+            var result = new List<PropertyInfo>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void AddFrom(Type t)
+            {
+                foreach (var prop in t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (!IsWritableProperty(prop)) continue;
+                    if (seen.Add(prop.Name))
+                        result.Add(prop);
+                }
+            }
+
+            AddFrom(_type);
+            foreach (var iface in _type.GetInterfaces().OrderBy(i => i.FullName, StringComparer.Ordinal))
+                AddFrom(iface);
+
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Quyết định một property có được đưa vào INSERT / UPDATE / WHERE hay không.
+        /// Bỏ qua <c>null</c>, <see cref="DBNull"/> và chuỗi rỗng.
+        /// Nếu <paramref name="_declaredType"/> là interface, property thừa kế từ interface cha mà đang mang
+        /// giá trị mặc định của kiểu không nullable (ví dụ <c>IsDelete = false</c>) cũng bị bỏ qua,
+        /// vì giá trị đó gần như luôn có dù người dùng không gán.
+        /// </summary>
+        /// <param name="_value"> Giá trị hiện tại của property. </param>
+        /// <param name="_prop"> Property đang xét. </param>
+        /// <param name="_declaredType"> Kiểu <c>T</c> lúc gọi, không phải kiểu runtime của object. </param>
+        /// <returns> <c>true</c> nếu giá trị được đưa vào câu lệnh; khi đó <paramref name="_value"/> không null. </returns>
+        private static bool HasAssignedValue([NotNullWhen(true)] object? _value, PropertyInfo _prop, Type _declaredType)
+        {
+            if (IsNullOrEmpty(_value)) return false;
+
+            // Chỉ áp dụng với interface: property của chính T vẫn theo quy tắc cũ (bool/int luôn được đưa vào).
+            if (_declaredType.IsInterface
+                && _prop.DeclaringType != null
+                && _prop.DeclaringType != _declaredType
+                && IsUnspecifiedValueTypeDefault(_value, _prop.PropertyType))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Kiểm tra giá trị có phải mặc định của kiểu giá trị không nullable hay không
+        /// (<c>false</c>, <c>0</c>, <c>DateTime.MinValue</c>, <c>Guid.Empty</c>, enum = 0, ...).
+        /// Kiểu nullable không áp dụng: <c>false</c> của <c>bool?</c> được coi là đã gán có chủ đích.
+        /// </summary>
+        /// <param name="_value"> Giá trị đã khác null. </param>
+        /// <param name="_propertyType"> Kiểu của property. </param>
+        /// <returns> <c>true</c> nếu đây là giá trị mặc định của kiểu không nullable. </returns>
+        private static bool IsUnspecifiedValueTypeDefault(object _value, Type _propertyType)
+        {
+            if (!_propertyType.IsValueType || Nullable.GetUnderlyingType(_propertyType) != null)
+                return false;
+
+            object? defaultValue = Activator.CreateInstance(_propertyType);
+            return Equals(_value, defaultValue);
         }
 
         /// <summary>

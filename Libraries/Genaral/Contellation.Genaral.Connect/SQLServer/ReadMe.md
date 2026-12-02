@@ -14,7 +14,8 @@ Interface `In_SqlExecute` nằm ở `Contellation.General.Interfaces/Server/In_S
 
 - Hỗ trợ Windows Authentication và SQL Server Authentication.
 - Tự sinh câu SQL từ entity: tên bảng lấy theo tên kiểu (tự bỏ tiền tố `In_` hoặc `En_`, ví dụ `En_DA` và `In_DA` đều thành bảng `DA`), tên cột lấy theo tên property. Tên bảng có schema (`dbo.DA`) được tự bọc thành `[dbo].[DA]`.
-- Chỉ những property có giá trị (khác `null` và khác chuỗi rỗng) mới được đưa vào câu lệnh.
+- Nếu `T` là interface, lấy cả property thừa kế từ interface cha (ví dụ `In_ShipLine` lấy `CreateTime`, `IsDelete` của `In_Base`).
+- Chỉ những property có giá trị (khác `null` và khác chuỗi rỗng) mới được đưa vào câu lệnh. Property thừa kế từ interface cha còn bỏ qua cả giá trị mặc định của kiểu không nullable (`false`, `0`, ...), xem mục dưới.
 - `BuildSelect` hỗ trợ `TOP`, chọn cột, `JOIN`, `ORDER BY` và phân trang `OFFSET ... FETCH`.
 - `BuildUpdate` và `BuildDelete` có hai kiểu: theo khóa chính hoặc theo điều kiện từ một entity khác (`BuildDelete` theo điều kiện là `BuildDeleteByCondition`).
 - `BuildUpdate` có thể đặt cột về `NULL` qua tham số `_nullColumns`.
@@ -132,6 +133,27 @@ QuerySQLServer.GetTableName(typeof(Tbl_DA), "Tbl_");       // "DA" (tự chọn 
 
 `SqlExecute.ExecBulkCopy` cũng dùng chính hàm này khi không truyền tên bảng đích, nên `ExecBulkCopy(list, null)` với `List<En_DA>` sẽ chèn vào bảng `DA`.
 
+#### Property thừa kế khi `T` là interface
+
+`In_ShipLine` kế thừa `In_Base` (`CreateTime`, `IsDelete`). Các hàm `Build*` lấy đủ các property này, nhưng không đưa `IsDelete = false` hay `CreateTime = null` vào câu lệnh nếu người dùng không gán:
+
+```csharp
+In_ShipLine filter = new En_ShipLine { ShipNo = "S1" };
+string sql = QuerySQLServer.BuildSelect(filter);
+// SELECT * FROM [ShipLine] WHERE [ShipNo] = N'S1'
+// không có [IsDelete] = 0, vì false là giá trị mặc định của property thừa kế
+
+filter.IsDelete = true;
+sql = QuerySQLServer.BuildSelect(filter);
+// SELECT * FROM [ShipLine] WHERE [ShipNo] = N'S1' AND [IsDelete] = 1
+
+string update = QuerySQLServer.BuildUpdate(filter, "ShipNo");
+// UPDATE [ShipLine] SET [IsDelete] = 1 WHERE [ShipNo] = N'S1'
+// khóa chính mặc định (nếu không truyền) cũng là ShipNo, không phải CreateTime
+```
+
+Muốn lọc các dòng `IsDelete = 0` khi dùng interface, hãy đổi `IsDelete` thành `bool?` trên `In_Base`, rồi gán `filter.IsDelete = false`. Hoặc gọi với lớp cụ thể: `QuerySQLServer.BuildSelect(new En_ShipLine { ShipNo = "S1", IsDelete = false })`.
+
 ### 3. Thực thi câu lệnh bằng `SqlExecute`
 
 ```csharp
@@ -222,7 +244,11 @@ Lưu ý khi thực thi:
 - Giá trị được ghép thẳng vào câu SQL (chỉ escape dấu `'` với chuỗi), không dùng tham số. Hãy chỉ dùng cho dữ liệu đáng tin cậy hoặc kiểm tra dữ liệu đầu vào trước khi đưa vào. Tên bảng, `_columns`, `_joins`, `_orderBy`, `_selectColumns`, `_outputClause` cũng được ghép vào nguyên văn.
 - Property kiểu không nullable (`int`, `bool`, `DateTime`, ...) luôn có giá trị (0, `false`, `0001-01-01`) nên luôn được đưa vào câu lệnh (cả WHERE lẫn UPDATE). Với cột tùy chọn hãy dùng kiểu nullable như `int?`, `DateTime?`.
 - Khóa chính mặc định (khi không truyền `_primaryKey` / `primaryKey`) là property đầu tiên của kiểu, phụ thuộc thứ tự reflection trả về. Nên luôn truyền tên khóa chính cho `BuildUpdate` và `BuildDelete`, nhất là với câu DELETE.
-- Nếu `T` là interface (ví dụ `In_ShipLine`), `QuerySQLServer` chỉ lấy các property khai báo trực tiếp trong interface đó, không lấy property của interface cha (ví dụ `CreateTime`, `IsDelete` của `In_Base`). Riêng khi đọc dữ liệu bằng `GetDataReader`, property được gán theo lớp cụ thể do `factory` tạo ra nên đủ cả property của lớp cha.
+- Nếu `T` là interface (ví dụ `In_ShipLine : In_Base`), `QuerySQLServer` lấy cả property thừa kế từ interface cha (`CreateTime`, `IsDelete`, ...). Property khai báo trên chính `T` đứng trước, nên khóa chính mặc định vẫn là property đầu tiên của `T` (ví dụ `ShipNo`), không phải của interface cha.
+- Với property thừa kế từ interface cha, giá trị mặc định của kiểu không nullable (`bool` = `false`, `int` = 0, `DateTime` = `0001-01-01`, `Guid` rỗng, enum = 0, ...) được coi là "chưa gán" và bị bỏ qua trong INSERT / UPDATE / WHERE. Nhờ vậy `BuildSelect` với biến kiểu `In_ShipLine` không tự thêm `WHERE [IsDelete] = 0`. Muốn lọc hoặc gán đúng giá trị mặc định đó, hãy dùng kiểu nullable (`bool? IsDelete`) — khi đó `null` = chưa gán, `false` = gán có chủ đích — hoặc dùng lớp cụ thể (`En_ShipLine`): với lớp, hành vi cũ không đổi, `bool IsDelete = false` vẫn được đưa vào câu lệnh.
+- Property khai báo trực tiếp trên interface `T` vẫn theo quy tắc chung: `bool` / `int` không nullable luôn được đưa vào (kể cả `false` / 0).
+- Điều quan trọng là kiểu `T` lúc gọi, không phải kiểu runtime của object: `BuildSelect(filter)` khi `filter` khai báo là `In_ShipLine` sẽ bỏ qua `IsDelete = false`, còn `BuildSelect(new En_ShipLine { ShipNo = "S1" })` thì `T` là lớp nên vẫn có `WHERE [IsDelete] = 0`.
+- Khi đọc dữ liệu bằng `GetDataReader`, property được gán theo lớp cụ thể do `factory` tạo ra nên đủ cả property của lớp cha.
 - `BuildInsertSelect`: `_selectColumns` được dùng nguyên văn (cho phép biểu thức như `GETDATE()`), số lượng phải bằng số cột đích; tự bọc `[ ]` nếu tên cột có khoảng trắng.
 - `BuildSelect`: mục trong `_columns` được tự bọc `[ ]` (mục là `*` hoặc bắt đầu bằng `[` được giữ nguyên, ví dụ `"[Status] AS S"`).
 - Cột kiểu `datetime` của SQL Server chỉ chính xác đến khoảng 3 mili giây; giá trị `DateTime.MinValue` nằm ngoài phạm vi của `datetime`.
