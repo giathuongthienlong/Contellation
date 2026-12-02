@@ -389,7 +389,7 @@ namespace Contellation.Genaral.Connect.SQLServer
             return whereClauses;
         }
 
-        public static string GetTableName(Type _type, string _name = "En_")
+        public static string GetTableName(Type _type, string _name = "In_")
         {
             var name = _type.Name;
             if (name.StartsWith($"{_name}", StringComparison.OrdinalIgnoreCase))

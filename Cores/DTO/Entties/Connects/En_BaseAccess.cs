@@ -1,0 +1,22 @@
+﻿using Contellation.General;
+using DTO.Interfaces.Connects;
+
+namespace DTO.Entties.Connects
+{
+    public abstract class En_BaseAccess : OnChanged, In_BaseAccess
+    {
+        private string _UserName = string.Empty;
+        public string UserName 
+        { 
+            get{ return _UserName; } 
+            set{ _UserName = value; OnPropertyChanged(nameof(UserName)); } 
+        }
+
+        private string _Password = string.Empty;
+        public string Password
+        {
+            get { return _Password; }
+            set { _Password = value; OnPropertyChanged(nameof(Password)); }
+        }
+    }
+}

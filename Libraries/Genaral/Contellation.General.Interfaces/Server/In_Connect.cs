@@ -15,17 +15,20 @@ namespace Contellation.General
         In_SqlExecute? SqlExecute { get; set; }
 
         /// <summary>
-        /// Builds a SQL Server connection string from the supplied connection values.
+        /// Tạo chỗi kết nối đến SQL Server dựa trên các thông tin kết nối được cung cấp.
         /// </summary>
         /// <param name="_stringConnect">
-        /// The values used to build the SQL Server connection string.
-        /// <para> [0] Type connect ([0] = 0 => Local || [0] = 1 => Addess Connect) </para>
-        /// <para> [1] Server name </para>
+        /// Truyền một mảng chuỗi chứa các thông tin kết nối bao gồm:
+        /// <para> [0] Loại kết nối: 
+        ///     <br/> [0] = 0 -> kết nối local không cần tên người dùng và mật khẩu.
+        ///     <br/> [0] = 1 -> kết nối remote cần tên người dùng và mật khẩu.
+        /// </para>
+        /// <para> [1] Tên máy chủ </para>
         /// <para> [2] Database name </para>
-        /// <para> [3] User name </para>
-        /// <para> [4] Password </para>
+        /// <para> [3] Cơ sở dữ liệu </para>
+        /// <para> [4] Tên người dùng và mật khẩu (nếu có) </para>
         /// </param>
-        /// <returns>The SQL Server connection string.</returns>
+        /// <returns>Chuỗi kết nối đến SQL Server</returns>
         string StringConnectSqlServer(string[] _stringConnect);
     }
 }

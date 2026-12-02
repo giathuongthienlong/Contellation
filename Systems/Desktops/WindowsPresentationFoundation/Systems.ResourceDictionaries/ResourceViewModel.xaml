@@ -2,6 +2,4 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ViewModel="clr-namespace:Systems.Interfaces">
 
-    <ViewModel:In_MainViewModel x:Key="MainVM" />
-
 </ResourceDictionary>

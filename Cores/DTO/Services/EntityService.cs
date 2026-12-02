@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using DTO.Entties.Connects;
+using DTO.Interfaces.Connects;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DTO.Services
 {
@@ -13,7 +15,7 @@ namespace DTO.Services
         /// <param name="services">The IServiceCollection to add services to.</param>
         public static void ConfigureServices(this IServiceCollection services)
         {
-            //services.AddSingleton<RepositoryAccess>();
+            services.AddSingleton<In_AccessConnect, En_AccessConnect>();
         }
     }
 }
