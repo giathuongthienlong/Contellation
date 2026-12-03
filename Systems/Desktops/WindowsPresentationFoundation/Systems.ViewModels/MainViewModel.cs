@@ -24,7 +24,7 @@ namespace Systems.ViewModels
             get => (int)GetValue(TypeGeneralProperty);
             set => SetValue(TypeGeneralProperty, value);
         }
-        public static readonly DependencyProperty TypeGeneralProperty = 
+        public static readonly DependencyProperty TypeGeneralProperty =
             DependencyProperty.Register(nameof(TypeGeneral), typeof(int),
                 typeof(MainViewModel), new PropertyMetadata(0));
 
@@ -38,7 +38,7 @@ namespace Systems.ViewModels
                 typeof(MainViewModel), new PropertyMetadata(default));
 
         public IRelayCommand SystemAutoCommand => (IRelayCommand)GetValue(SystemAutoCommandProperty);
-        public static readonly DependencyProperty SystemAutoCommandProperty = 
+        public static readonly DependencyProperty SystemAutoCommandProperty =
             DependencyProperty.Register(nameof(SystemAutoCommand), typeof(IRelayCommand),
            typeof(MainViewModel), new PropertyMetadata(null));
 
@@ -54,10 +54,11 @@ namespace Systems.ViewModels
         {
             SetCurrentValue(RepositoryWrapperProperty, _RepositoryWapper);
 
-            SetCurrentValue(LoginCommandProperty, new RelayCommand<string>(OnLogin));
-            SetCurrentValue(SystemAutoCommandProperty, new RelayCommand<string>(OnMenu_Click));
 
-            SetCurrentValue(CloseCmdProperty, new RelayCommand<object>(_ => CloseAction?.Invoke()));
+            //SetCurrentValue(LoginCommandProperty, new RelayCommand<string>(OnLogin));
+            //SetCurrentValue(SystemAutoCommandProperty, new RelayCommand<string>(OnMenu_Click));
+
+            //SetCurrentValue(CloseCmdProperty, new RelayCommand<object>(_ => CloseAction?.Invoke()));
         }
 
         protected async void OnMenu_Click(string? p = "")

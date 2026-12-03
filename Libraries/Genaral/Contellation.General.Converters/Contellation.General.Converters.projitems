@@ -9,6 +9,7 @@
     <Import_RootNamespace>Contellation.General.Converters</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ClassToArray.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TypeData.cs" />
   </ItemGroup>
 </Project>
