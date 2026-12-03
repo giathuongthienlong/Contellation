@@ -3,6 +3,7 @@ using Contellation.General.Interfaces.Https;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 namespace Contellation.Genaral.Connect.Https
@@ -35,6 +36,7 @@ namespace Contellation.Genaral.Connect.Https
     {
         private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan HandlerLifetime = TimeSpan.FromMinutes(2);
+        private static readonly HttpMethod QueryMethod = new("QUERY");
 
         /// <summary>
         /// Handler dùng chung cho các instance tự tạo client (không dùng trên trình duyệt).
@@ -136,9 +138,9 @@ namespace Contellation.Genaral.Connect.Https
         /// </summary>
         /// <typeparam name="TRequest"> Kiểu của body (chỉ dùng với POST / PUT / PATCH; GET / DELETE bỏ qua). </typeparam>
         /// <typeparam name="TResponse"> Kiểu JSON của phản hồi. </typeparam>
-        /// <param name="_method"> Phương thức HTTP. Chỉ hỗ trợ Get, Post, Put, Patch, Delete. </param>
+        /// <param name="_method"> Phương thức HTTP. Chỉ hỗ trợ Get, Post, Put, Patch, Delete, Query. </param>
         /// <param name="_url"> Đường dẫn tuyệt đối, hoặc tương đối khi đã đặt BaseAddress. </param>
-        /// <param name="_body"> Dữ liệu gửi đi (JSON). Bị bỏ qua với GET / DELETE. </param>
+        /// <param name="_body"> Dữ liệu gửi đi (JSON). Dùng với POST / PUT / PATCH / QUERY; bị bỏ qua với GET / DELETE. </param>
         /// <param name="_bearerToken"> Token gắn vào header <c>Authorization: Bearer ...</c> của request này. </param>
         /// <param name="_headers"> Header thêm cho request này (không ghi vào client dùng chung). </param>
         /// <param name="_cancellationToken"> Token để hủy yêu cầu. </param>
@@ -165,7 +167,7 @@ namespace Contellation.Genaral.Connect.Https
 
             using var request = new HttpRequestMessage(ToHttpMethod(_method), _url);
 
-            if (_method is E_Api.Post or E_Api.Put or E_Api.Patch)
+            if (_method is E_Api.Post or E_Api.Put or E_Api.Patch or E_Api.Query)
                 request.Content = JsonContent.Create(_body, options: _json);
 
             ApplyRequestHeaders(request, _bearerToken, _headers);
@@ -216,6 +218,81 @@ namespace Contellation.Genaral.Connect.Https
             IEnumerable<KeyValuePair<string, string>>? _headers = null,
             CancellationToken _cancellationToken = default)
             => SendAsync<TRequest, TResponse>(E_Api.Patch, _url, _body, _bearerToken, _headers, _cancellationToken);
+
+        /// <summary>
+        /// Gửi yêu cầu QUERY với body JSON và đọc kết quả thành <typeparamref name="TResponse"/>.
+        /// QUERY (draft IETF <c>The HTTP QUERY Method</c>) là phương thức an toàn, idempotent, có body — giống GET nhưng kèm nội dung truy vấn.
+        /// Máy chủ phải hỗ trợ QUERY. Một số proxy, CDN hoặc trình duyệt (CORS preflight trên Blazor WASM) có thể chặn phương thức này.
+        /// </summary>
+        /// <typeparam name="TRequest"> Kiểu của body (được gửi dạng JSON). </typeparam>
+        /// <typeparam name="TResponse"> Kiểu JSON của phản hồi. </typeparam>
+        /// <param name="_url"> Đường dẫn tuyệt đối, hoặc tương đối khi đã đặt BaseAddress. </param>
+        /// <param name="_body"> Nội dung truy vấn, được tuần tự hóa thành JSON. Có thể null. </param>
+        /// <param name="_bearerToken"> Token gắn vào header <c>Authorization: Bearer ...</c> của request này. </param>
+        /// <param name="_headers"> Header thêm cho request này. </param>
+        /// <param name="_cancellationToken"> Token để hủy yêu cầu. </param>
+        /// <returns> Đối tượng đã deserialize; <c>default</c> nếu phản hồi 204 hoặc không có body. </returns>
+        /// <exception cref="ArgumentException"> <paramref name="_url"/> trống. </exception>
+        /// <exception cref="HttpRequestException"> Máy chủ trả mã khác 2xx. </exception>
+        /// <exception cref="OperationCanceledException"> Yêu cầu bị hủy hoặc hết thời gian chờ. </exception>
+        /// <example>
+        /// <code>
+        /// var filter = new { Status = 1, Keyword = "DA" };
+        /// var result = await api.QueryAsync&lt;object, List&lt;En_DA&gt;&gt;("da/search", filter, _bearerToken: token);
+        /// </code>
+        /// </example>
+        public Task<TResponse?> QueryAsync<TRequest, TResponse>(
+            string _url,
+            TRequest? _body = default,
+            string? _bearerToken = null,
+            IEnumerable<KeyValuePair<string, string>>? _headers = null,
+            CancellationToken _cancellationToken = default)
+            => SendAsync<TRequest, TResponse>(E_Api.Query, _url, _body, _bearerToken, _headers, _cancellationToken);
+
+        /// <summary>
+        /// Gửi yêu cầu QUERY với body dạng chuỗi thô (ngôn ngữ truy vấn văn bản, ví dụ SQL/SPARQL) và đọc kết quả thành <typeparamref name="TResponse"/>.
+        /// QUERY (draft IETF) là phương thức an toàn, idempotent, có body. Máy chủ phải hỗ trợ QUERY; một số proxy, CDN hoặc trình duyệt (CORS preflight trên Blazor WASM) có thể chặn phương thức này.
+        /// </summary>
+        /// <typeparam name="TResponse"> Kiểu JSON của phản hồi. </typeparam>
+        /// <param name="_url"> Đường dẫn tuyệt đối, hoặc tương đối khi đã đặt BaseAddress. </param>
+        /// <param name="_body"> Nội dung truy vấn dạng chuỗi (không bọc JSON). Null được gửi như chuỗi rỗng. </param>
+        /// <param name="_contentType"> Kiểu nội dung, mặc định <c>text/plain; charset=utf-8</c>. Ví dụ <c>application/sparql-query</c>. </param>
+        /// <param name="_bearerToken"> Token gắn vào header <c>Authorization: Bearer ...</c> của request này. </param>
+        /// <param name="_headers"> Header thêm cho request này. </param>
+        /// <param name="_cancellationToken"> Token để hủy yêu cầu. </param>
+        /// <returns> Đối tượng đã deserialize; <c>default</c> nếu phản hồi 204 hoặc không có body. </returns>
+        /// <exception cref="ArgumentException"> <paramref name="_url"/> trống. </exception>
+        /// <exception cref="HttpRequestException"> Máy chủ trả mã khác 2xx. </exception>
+        /// <exception cref="OperationCanceledException"> Yêu cầu bị hủy hoặc hết thời gian chờ. </exception>
+        /// <example>
+        /// <code>
+        /// var result = await api.QueryAsync&lt;List&lt;En_DA&gt;&gt;(
+        ///     "da/search",
+        ///     "status = 1",
+        ///     _contentType: "text/plain; charset=utf-8");
+        /// </code>
+        /// </example>
+        public async Task<TResponse?> QueryAsync<TResponse>(
+            string _url,
+            string? _body,
+            string? _contentType = "text/plain; charset=utf-8",
+            string? _bearerToken = null,
+            IEnumerable<KeyValuePair<string, string>>? _headers = null,
+            CancellationToken _cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(_url))
+                throw new ArgumentException("Đường dẫn URL không được để trống.", nameof(_url));
+
+            using var request = new HttpRequestMessage(QueryMethod, _url)
+            {
+                Content = CreateRawContent(_body, _contentType)
+            };
+
+            ApplyRequestHeaders(request, _bearerToken, _headers);
+
+            using var response = await _client.SendAsync(request, _cancellationToken).ConfigureAwait(false);
+            return await ReadResponseAsync<TResponse>(response, _cancellationToken).ConfigureAwait(false);
+        }
 
         /// <summary>
         /// Đóng <see cref="HttpClient"/> nếu lớp này tự tạo nó. Client do <c>IHttpClientFactory</c> bơm vào thì không bị đóng.
@@ -294,7 +371,7 @@ namespace Contellation.Genaral.Connect.Https
         }
 
         /// <summary>
-        /// Đổi <see cref="E_Api"/> sang <see cref="HttpMethod"/>. Chỉ hỗ trợ Get, Post, Put, Patch, Delete.
+        /// Đổi <see cref="E_Api"/> sang <see cref="HttpMethod"/>. Chỉ hỗ trợ Get, Post, Put, Patch, Delete, Query.
         /// </summary>
         /// <param name="_method"> Giá trị enum. </param>
         /// <returns> Phương thức HTTP tương ứng. </returns>
@@ -308,11 +385,31 @@ namespace Contellation.Genaral.Connect.Https
                 E_Api.Put => HttpMethod.Put,
                 E_Api.Patch => HttpMethod.Patch,
                 E_Api.Delete => HttpMethod.Delete,
+                E_Api.Query => QueryMethod,
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(_method),
                     _method,
-                    $"Phương thức '{_method}' không được hỗ trợ. Chỉ dùng Get, Post, Put, Patch hoặc Delete.")
+                    $"Phương thức '{_method}' không được hỗ trợ. Chỉ dùng Get, Post, Put, Patch, Delete hoặc Query.")
             };
+        }
+
+        /// <summary>
+        /// Tạo body chuỗi thô với <paramref name="_contentType"/> (mặc định <c>text/plain</c>).
+        /// Phần <c>charset</c> trong content-type được tách ra; phần còn lại dùng làm media type.
+        /// </summary>
+        /// <param name="_body"> Nội dung chuỗi; null thành chuỗi rỗng. </param>
+        /// <param name="_contentType"> Kiểu nội dung, có thể kèm charset. </param>
+        /// <returns> <see cref="StringContent"/> sẵn sàng gắn vào request. </returns>
+        private static StringContent CreateRawContent(string? _body, string? _contentType)
+        {
+            var mediaType = string.IsNullOrWhiteSpace(_contentType) ? "text/plain" : _contentType.Trim();
+            var separator = mediaType.IndexOf(';');
+            if (separator >= 0)
+                mediaType = mediaType[..separator].Trim();
+            if (string.IsNullOrEmpty(mediaType))
+                mediaType = "text/plain";
+
+            return new StringContent(_body ?? string.Empty, Encoding.UTF8, mediaType);
         }
 
         /// <summary>
