@@ -45,25 +45,6 @@ namespace Contellation.General.Interfaces.Config
         string FileName { get; set; }
 
         /// <summary>
-        /// Lấy giá trị từ App.config theo khóa
-        /// </summary>
-        /// <param name="_key">Tên khóa</param>
-        /// <returns>Trả về giá trị hoặc trả về chuỗi rỗng</returns>
-        string GetConfig(
-            string _key
-            );
-
-        /// <summary>
-        /// Thiết lập giá trị trong App.config theo khóa
-        /// </summary>
-        /// <param name="_key">Tên khóa</param>
-        /// <param name="_value">Giá trị</param>
-        void SetConfig(
-            string _key, 
-            string _value
-            );
-
-        /// <summary>
         /// Lấy tất cả các Element theo tên
         /// </summary>
         /// <param name="_elementName"> Tên của Element </param>

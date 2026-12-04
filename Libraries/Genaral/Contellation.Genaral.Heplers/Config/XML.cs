@@ -1,43 +1,17 @@
 ﻿using Contellation.General.Interfaces.Config;
-using System.Configuration;
 using System.Reflection;
 using System.Xml.Linq;
 
-namespace Contellation.Genaral.Heplers.Config
+namespace Contellation.Genaral.Heplers
 {
     public class XML : In_XML
     {
-        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
-
-        public string GetConfig(string _key)
-        {
-            return ConfigurationManager.AppSettings[_key] ?? string.Empty;// trả về chuỗi rỗng nếu không tìm thấy
-        }
-
-        public void SetConfig(string _key, string _value)
-        {
-            //Nếu _key đã tồn tại thì cập nhật giá trị, nếu không thì thêm mới
-            if (config.AppSettings.Settings[_key] != null)
-            {
-                config.AppSettings.Settings[_key].Value = _value;
-            }
-            else
-            {
-                config.AppSettings.Settings.Add(_key, _value);
-            }
-
-            // Save the changes in App.config file - lưu các thay đổi vào file cấu hình
-            config.Save(ConfigurationSaveMode.Modified);
-
-            // Refresh the appSettings section to reflect the changes - làm mới phần appSettings để phản ánh các thay đổi
-            ConfigurationManager.RefreshSection("appSettings");
-        }
 
         #region Propety Config
 
         private string _NameFile = "properties.cfg";
-        public string NameFile 
-        { 
+        public string NameFile
+        {
             get { return _NameFile; }
             set { _NameFile = value; }
         }
@@ -122,7 +96,7 @@ namespace Contellation.Genaral.Heplers.Config
                    .FirstOrDefault(e => e.Attribute(_attributeName)?.Value == _attributeValue)!;
         }
 
-        public List<XElement> GetChildElements(string _parentName, string _parentAttrName, 
+        public List<XElement> GetChildElements(string _parentName, string _parentAttrName,
             string _parentAttrValue, string _childName)
         {
             var parent = GetElement(_parentName, _parentAttrName, _parentAttrValue);
@@ -251,7 +225,7 @@ namespace Contellation.Genaral.Heplers.Config
             return element == null ? null! : MapToObject<T>(element);
         }
 
-        public TInterface GetAs<TInterface, TConcrete>(string _elementName, 
+        public TInterface GetAs<TInterface, TConcrete>(string _elementName,
             string _keyAttrName, string _keyAttrValue) where TConcrete : class, TInterface, new()
         {
             _elementName ??= typeof(TConcrete).Name;

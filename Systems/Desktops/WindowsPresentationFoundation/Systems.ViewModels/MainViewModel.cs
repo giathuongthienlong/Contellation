@@ -2,6 +2,7 @@
 using Contellation.Custom.Controls.Windows.Dialogs;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;
+using Contellation.Genaral.QRCoder;
 using System.Windows;
 using Systems.Interfaces;
 using Systems.Windows;
@@ -53,7 +54,6 @@ namespace Systems.ViewModels
         public MainViewModel(In_Repository _RepositoryWapper)
         {
             SetCurrentValue(RepositoryWrapperProperty, _RepositoryWapper);
-
         }
 
         protected async void OnMenu_Click(string? p = "")
