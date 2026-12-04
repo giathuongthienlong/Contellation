@@ -33,4 +33,8 @@
 
   <Import Project="..\Contellation.Genaral.Structs\Contellation.Genaral.Structs.projitems" Label="Shared" />
 
+  <ItemGroup>
+    <None Include="ReadMe.md" />
+  </ItemGroup>
+
 </Project>
