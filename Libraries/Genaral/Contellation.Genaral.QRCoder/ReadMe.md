@@ -183,7 +183,6 @@ Tham số chung: `_pixelsPerModule` (mặc định 20), `_ecc`, `_darkColorHex`,
 
 - Lớp vẽ `Bitmap` của QRCoder (`QRCode`, `ArtQRCode`) và logo dạng `Bitmap` của SVG nằm sau `#if SYSTEM_DRAWING`. Project hiện **không** định nghĩa `SYSTEM_DRAWING`, nên các lớp đó không được biên dịch. Chúng phụ thuộc GDI+ và chỉ dành cho Windows. Đừng dùng chúng làm đường mặc định trên Linux / web.
 - `Base64QRCode` với `ImageType.Png` dùng `PngByteQRCode` (không GDI+). Kiểu ảnh khác ném `PlatformNotSupportedException` khi không bật `SYSTEM_DRAWING`.
-- Package `System.Drawing.Common` 6.0.0 vẫn được khai báo trong `Contellation.Genaral.csproj`. Assembly đã biên dịch chỉ tham chiếu `System.Drawing.Primitives` (kiểu `Color`, `Size`, ... dùng chung được). `QRCodeHelper` nhận màu bằng HEX nên không đưa `System.Drawing.Color` vào API mới.
-- `OoneTimePasswordAuthAlgorithm` là tên enum cũ (thừa chữ `o`) của QRCoder, đã đánh dấu `[Obsolete]` và trỏ sang `OneTimePasswordAuthAlgorithm`. Giữ lại để không phá API cũ.
+- `Contellation.Genaral.csproj` không tham chiếu `System.Drawing.Common`. Kiểu `Color`, `Size`, `ColorTranslator` của các renderer còn lại đến từ `System.Drawing.Primitives` (framework). `QRCodeHelper` nhận màu bằng HEX nên không đưa `System.Drawing.Color` vào API mới. Nếu muốn bật `#if SYSTEM_DRAWING` để biên dịch `QRCode` / `ArtQRCode` (Bitmap, chỉ Windows), phải thêm lại package `System.Drawing.Common` vào csproj và định nghĩa hằng `SYSTEM_DRAWING`.
 - Mỗi lần gọi `QRCodeHelper` tự giải phóng `QRCodeData` và renderer. Nơi gọi không cần `Dispose`.
 - `pixelsPerModule` nhỏ hơn 1 ném `ArgumentOutOfRangeException`. Màu HEX sai định dạng ném `ArgumentException`.

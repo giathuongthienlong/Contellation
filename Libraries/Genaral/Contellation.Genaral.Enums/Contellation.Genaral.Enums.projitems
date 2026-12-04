@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -30,7 +30,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\MMSEncoding.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OneTimePasswordAuthAlgorithm.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OneTimePasswordAuthType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OoneTimePasswordAuthAlgorithm.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\SMSEncoding.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\TypeOfRemittance.cs" />
   </ItemGroup>

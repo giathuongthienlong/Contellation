@@ -1,4 +1,4 @@
-﻿using Contellation.Genaral.Enums.QRCoder;
+using Contellation.Genaral.Enums.QRCoder;
 using Contellation.General.Extensions.QRCoder;
 using System.Text;
 
@@ -25,16 +25,6 @@ namespace Contellation.Genaral.QRCoder
         /// The hashing algorithm used for OTP (SHA1, SHA256, SHA512).
         /// </summary>
         public OneTimePasswordAuthAlgorithm AuthAlgorithm { get; set; } = OneTimePasswordAuthAlgorithm.SHA1;
-
-        /// <summary>
-        /// Obsolete. Use <see cref="AuthAlgorithm"/> instead.
-        /// </summary>
-        [Obsolete("This property is obsolete, use " + nameof(AuthAlgorithm) + " instead", false)]
-        public OoneTimePasswordAuthAlgorithm Algorithm
-        {
-            get { return (OoneTimePasswordAuthAlgorithm)Enum.Parse(typeof(OoneTimePasswordAuthAlgorithm), AuthAlgorithm.ToString()); }
-            set { AuthAlgorithm = (OneTimePasswordAuthAlgorithm)Enum.Parse(typeof(OneTimePasswordAuthAlgorithm), value.ToString()); }
-        }
 
         /// <summary>
         /// The issuer of the OTP (usually the service or company name).
