@@ -5,6 +5,9 @@
     <Project Path="Cores/DTO/DTO.csproj" />
   </Folder>
   <Folder Name="/Libraries/" />
+  <Folder Name="/Libraries/Core/">
+    <Project Path="Libraries/Core/Contellation.Custom.Core/Contellation.Custom.Core.csproj" />
+  </Folder>
   <Folder Name="/Libraries/Genaral/">
     <Project Path="Libraries/Genaral/Contellation.Genaral.Enums/Contellation.Genaral.Enums.shproj" Id="7cb79711-80f9-4b9a-ab27-fe9fab42a74c" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Heplers/Contellation.Genaral.Heplers.shproj" Id="7b6370f6-14c4-47c7-96d5-91d76558d7d5" />
@@ -17,6 +20,9 @@
     <Project Path="Libraries/Genaral/Contellation.General.Exceptions/Contellation.General.Exceptions.shproj" Id="a01ee467-3294-440c-bef8-7cfae3d0e65e" />
     <Project Path="Libraries/Genaral/Contellation.General.Extensions/Contellation.General.Extensions.shproj" Id="7b4897f5-c2fa-4bce-8a1a-f3d38afe2225" />
     <Project Path="Libraries/Genaral/Contellation.General.Interfaces/Contellation.General.Interfaces.shproj" Id="0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b" />
+  </Folder>
+  <Folder Name="/Libraries/MAUI/">
+    <Project Path="Libraries/MAUI/Contellation.Custom.Maui/Contellation.Custom.Maui.csproj" />
   </Folder>
   <Folder Name="/Libraries/WindowsPresentationFoundation/">
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Controls/Contellation.Custom.Controls.shproj" Id="06f558cb-246e-405c-9d96-92d9211c4a20" />
