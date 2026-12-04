@@ -1,6 +1,6 @@
 # SQLServer
 
-Thư mục này là phần kết nối SQL Server của `Contellation.Genaral.Connect`. Nó gồm ba phần chính:
+Thư mục này là phần kết nối SQL Server của `Contellation.Genaral.Servers`. Nó gồm ba phần chính:
 
 | Thành phần | File | Vai trò |
 |---|---|---|
@@ -196,7 +196,7 @@ Lưu ý khi thực thi:
 
 ## Danh sách hàm
 
-### `QuerySQLServer` (static, `using Contellation.Genaral.Connect.SQLServer;`)
+### `QuerySQLServer` (static, `using Contellation.Genaral.Servers;`)
 
 | Hàm | Tác dụng |
 |---|---|

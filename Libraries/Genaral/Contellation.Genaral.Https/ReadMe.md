@@ -1,18 +1,18 @@
 # Https
 
-Thư mục này là phần gọi HTTP của `Contellation.Genaral.Connect`. Nó dùng để gọi API của dự án và API bên ngoài, trên Windows (WinForms/WPF), web (ASP.NET, Blazor) và mobile (MAUI) — trừ hạn chế ở mục [Lưu ý](#lưu-ý) về Blazor WASM.
+Thư mục này là phần gọi HTTP của `Contellation.Genaral.Https`. Nó dùng để gọi API của dự án và API bên ngoài, trên Windows (WinForms/WPF), web (ASP.NET, Blazor) và mobile (MAUI) — trừ hạn chế ở mục [Lưu ý](#lưu-ý) về Blazor WASM.
 
 | Thành phần | File | Vai trò |
 |---|---|---|
-| Interface | `../../Contellation.General.Interfaces/Https/In_Http.cs` | `In_Http`: các hàm gọi API. Rê chuột vào hàm (qua kiểu interface) sẽ thấy mô tả và ví dụ tiếng Việt. |
-| Cài đặt | `Http.cs` | Lớp public `Http`, cài `In_Http` và `IDisposable`. Gửi JSON (hoặc chuỗi thô với QUERY) bằng `HttpClient`. |
+| Interface | `../../Contellation.General.Interfaces/Https/In_HttpConnect.cs` | `In_HttpConnect`: các hàm gọi API. Rê chuột vào hàm (qua kiểu interface) sẽ thấy mô tả và ví dụ tiếng Việt. |
+| Cài đặt | `HttpConnect.cs` | Lớp public `HttpConnect`, cài `In_HttpConnect` và `IDisposable`. Gửi JSON (hoặc chuỗi thô với QUERY) bằng `HttpClient`. |
 
 Enum phương thức nằm ở `Contellation.Genaral.Enums/Https/E_Api.cs`. Tham số công khai đều có tiền tố `_`; khi truyền theo tên phải viết đúng, ví dụ `_bearerToken:`, `_cancellationToken:`, `_timeout:`.
 
 ## Tính năng
 
 - Gọi GET, POST, PUT, PATCH, DELETE và QUERY (draft IETF, có body).
-- Tạo trực tiếp (`new Http(...)`) hoặc qua `IHttpClientFactory` (`AddHttpClient<In_Http, Http>`).
+- Tạo trực tiếp (`new HttpConnect(...)`) hoặc qua `IHttpClientFactory` (`AddHttpClient<In_HttpConnect, HttpConnect>`).
 - Token Bearer và header gắn vào từng request, không ghi `DefaultRequestHeaders` lúc gọi.
 - Mọi mã 2xx được coi là thành công; 204 hoặc body rỗng trả về `default`. Mã khác 2xx ném `HttpRequestException` (có `StatusCode` và nội dung phản hồi).
 - `CancellationToken` trên mọi hàm; thời gian chờ mặc định 30 giây khi tự tạo client.
@@ -21,52 +21,52 @@ Enum phương thức nằm ở `Contellation.Genaral.Enums/Https/E_Api.cs`. Tham
 
 ## Hướng dẫn sử dụng
 
-### 1. Tạo đối tượng `Http`
+### 1. Tạo đối tượng `HttpConnect`
 
 ```csharp
-using Contellation.Genaral.Connect.Https;
+using Contellation.Genaral.Https;
 using Contellation.General.Interfaces.Https;
 ```
 
 **WinForms / WPF / MAUI** — tự tạo client (handler dùng chung, thời gian chờ mặc định 30 giây). Constructor chuỗi tự thêm `/` ở cuối BaseAddress nếu thiếu. Dùng `using` để đóng client khi xong:
 
 ```csharp
-using var api = new Http("https://api.example.com/");
+using var api = new HttpConnect("https://api.example.com/");
 
 // Đặt timeout và tùy chọn JSON (cả ba tham số đều tùy chọn sau base address)
-using var api2 = new Http(
+using var api2 = new HttpConnect(
     "https://api.example.com/",
     _timeout: TimeSpan.FromSeconds(10),
     _jsonOptions: jsonOptions);
 
 // Hoặc truyền Uri
-using var api3 = new Http(new Uri("https://api.example.com/"));
+using var api3 = new HttpConnect(new Uri("https://api.example.com/"));
 ```
 
-**ASP.NET / Blazor (phía server)** — để `IHttpClientFactory` bơm `HttpClient`. Thời gian chờ và BaseAddress đặt lúc đăng ký; `Dispose` của `Http` sẽ không đóng client này:
+**ASP.NET / Blazor (phía server)** — để `IHttpClientFactory` bơm `HttpClient`. Thời gian chờ và BaseAddress đặt lúc đăng ký; `Dispose` của `HttpConnect` sẽ không đóng client này:
 
 ```csharp
-services.AddHttpClient<In_Http, Http>(c =>
+services.AddHttpClient<In_HttpConnect, HttpConnect>(c =>
 {
     c.BaseAddress = new Uri("https://api.example.com/");
     c.Timeout = TimeSpan.FromSeconds(30);
 });
 ```
 
-Sau đó tiêm `In_Http` vào nơi dùng. Không cần (và không nên) `Dispose` đối tượng do DI tạo ra.
+Sau đó tiêm `In_HttpConnect` vào nơi dùng. Không cần (và không nên) `Dispose` đối tượng do DI tạo ra.
 
-Cũng có thể tự bơm một `HttpClient` sẵn có (lớp `Http` không sở hữu client này, `Dispose` không đóng nó):
+Cũng có thể tự bơm một `HttpClient` sẵn có (lớp `HttpConnect` không sở hữu client này, `Dispose` không đóng nó):
 
 ```csharp
-var api = new Http(existingClient);
+var api = new HttpConnect(existingClient);
 // hoặc kèm JSON tùy chỉnh:
-var api2 = new Http(existingClient, jsonOptions);
+var api2 = new HttpConnect(existingClient, jsonOptions);
 ```
 
 ### 2. GET / POST / PUT / PATCH / DELETE
 
 ```csharp
-var db = api; // In_Http, ví dụ vừa tạo ở trên
+var db = api; // In_HttpConnect, ví dụ vừa tạo ở trên
 string token = "...";
 
 // GET
@@ -132,7 +132,7 @@ Hủy request bằng `CancellationToken`. Khi tự tạo client, thời gian ch�
 using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 En_DA? item = await api.GetAsync<En_DA>("da/1", _cancellationToken: cts.Token);
 
-using var shortTimeout = new Http("https://api.example.com/", _timeout: TimeSpan.FromSeconds(10));
+using var shortTimeout = new HttpConnect("https://api.example.com/", _timeout: TimeSpan.FromSeconds(10));
 ```
 
 Hết thời gian chờ hoặc bị hủy sẽ ném `OperationCanceledException` (hoặc lớp con `TaskCanceledException`).
@@ -170,13 +170,13 @@ var jsonOptions = new JsonSerializerOptions
     PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
     PropertyNameCaseInsensitive = true
 };
-using var api = new Http("https://api.example.com/", _jsonOptions: jsonOptions);
+using var api = new HttpConnect("https://api.example.com/", _jsonOptions: jsonOptions);
 ```
 
 URL tương đối được ghép với BaseAddress. Constructor chuỗi tự thêm `/` cuối, nên `"https://api.example.com"` + `"da/1"` thành `https://api.example.com/da/1`. URL tuyệt đối vẫn dùng được dù đã đặt BaseAddress:
 
 ```csharp
-using var api = new Http("https://api.example.com");
+using var api = new HttpConnect("https://api.example.com");
 En_DA? a = await api.GetAsync<En_DA>("da/1");
 En_DA? b = await api.GetAsync<En_DA>("https://other.example.com/da/1");
 ```
@@ -185,17 +185,17 @@ Nếu chưa đặt BaseAddress thì phải truyền URL tuyệt đối; URL tư�
 
 ## Danh sách hàm
 
-### Tạo `Http` (`using Contellation.Genaral.Connect.Https;`)
+### Tạo `HttpConnect` (`using Contellation.Genaral.Https;`)
 
 | Hàm | Tác dụng |
 |---|---|
-| `Http(_client)` | Dùng `HttpClient` có sẵn (factory / tự quản lý). `Dispose` không đóng client này. |
-| `Http(_client, _jsonOptions)` | Như trên, kèm tùy chọn JSON. |
-| `Http(_baseAddress = null, _timeout = null, _jsonOptions = null)` | Tự tạo client (`Uri`). Timeout mặc định 30 giây. `Dispose` đóng client này. |
-| `Http(_baseAddress, _timeout = null, _jsonOptions = null)` | Như trên, BaseAddress dạng chuỗi (tự thêm `/` cuối). |
+| `HttpConnect(_client)` | Dùng `HttpClient` có sẵn (factory / tự quản lý). `Dispose` không đóng client này. |
+| `HttpConnect(_client, _jsonOptions)` | Như trên, kèm tùy chọn JSON. |
+| `HttpConnect(_baseAddress = null, _timeout = null, _jsonOptions = null)` | Tự tạo client (`Uri`). Timeout mặc định 30 giây. `Dispose` đóng client này. |
+| `HttpConnect(_baseAddress, _timeout = null, _jsonOptions = null)` | Như trên, BaseAddress dạng chuỗi (tự thêm `/` cuối). |
 | `Dispose()` | Chỉ đóng `HttpClient` do lớp tự tạo. |
 
-### `In_Http` (lấy qua `new Http(...)` hoặc DI)
+### `In_HttpConnect` (lấy qua `new HttpConnect(...)` hoặc DI)
 
 | Hàm | Tác dụng |
 |---|---|
@@ -211,7 +211,7 @@ Nếu chưa đặt BaseAddress thì phải truyền URL tuyệt đối; URL tư�
 ## Lưu ý
 
 - Trên trình duyệt (`OperatingSystem.IsBrowser()`, ví dụ Blazor WASM) client tự tạo dùng `new HttpClient()`, không dùng `SocketsHttpHandler`. Các nền tảng khác dùng một handler dùng chung (`PooledConnectionLifetime` = 2 phút) để làm mới DNS; `Dispose` không đóng handler này.
-- `Http` đang nằm chung assembly `Contellation.Genaral` với `System.Data.SqlClient` (phần SQL Server). Blazor WASM không dùng được SqlClient, nên chưa dùng được lớp này trên WASM cho đến khi tách project HTTP ra riêng.
+- `HttpConnect` đang nằm chung assembly `Contellation.Genaral` với `System.Data.SqlClient` (phần SQL Server). Blazor WASM không dùng được SqlClient, nên chưa dùng được lớp này trên WASM cho đến khi tách project HTTP ra riêng.
 - `E_Api` vẫn còn `Head`, `Connect`, `Options`, `Trace`, `Query`. Chỉ Get, Post, Put, Patch, Delete và Query được gửi; giá trị còn lại ném `ArgumentOutOfRangeException`.
 - Đây là thay đổi phá tương thích so với bản cũ: `AsyncActionApi<T>` và `HttpClient Client { get; set; }` đã bỏ. Request/response không còn cùng một `T`. Lỗi HTTP ném exception thay vì trả `default`.
 - Giá trị được gửi dạng JSON (hoặc chuỗi thô với overload QUERY), không ghép vào URL. Hãy dùng HTTPS và không đưa mật khẩu vào mã nguồn hay repo công khai.

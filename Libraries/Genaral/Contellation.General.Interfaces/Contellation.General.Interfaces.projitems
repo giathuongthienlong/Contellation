@@ -10,7 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Config\In_XML.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Https\In_Http.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Https\In_HttpConnect.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_Connect.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlExecute.cs" />

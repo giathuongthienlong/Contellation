@@ -1,4 +1,4 @@
-﻿using Contellation.Genaral.Enums.Https;
+using Contellation.Genaral.Enums.Https;
 using Contellation.General.Interfaces.Https;
 using System.Net;
 using System.Net.Http.Headers;
@@ -9,7 +9,7 @@ using System.Text.Json;
 namespace Contellation.Genaral.Https
 {
     /// <summary>
-    /// Cài đặt <see cref="In_Http"/>: gửi yêu cầu HTTP (JSON) tới API của dự án hoặc API bên ngoài.
+    /// Cài đặt <see cref="In_HttpConnect"/>: gửi yêu cầu HTTP (JSON) tới API của dự án hoặc API bên ngoài.
     /// Dùng được trên Windows (WinForms/WPF), web (ASP.NET, Blazor) và mobile (MAUI).
     /// </summary>
     /// <remarks>
@@ -21,11 +21,11 @@ namespace Contellation.Genaral.Https
     /// <example>
     /// <code>
     /// // Dùng trực tiếp (WPF, WinForms, MAUI)
-    /// using var api = new Http("https://api.example.com/");
+    /// using var api = new HttpConnect("https://api.example.com/");
     /// En_DA? item = await api.GetAsync&lt;En_DA&gt;("da/1", _bearerToken: token);
     ///
     /// // ASP.NET / IHttpClientFactory
-    /// // services.AddHttpClient&lt;In_Http, Http&gt;(c =&gt;
+    /// // services.AddHttpClient&lt;In_HttpConnect, HttpConnect&gt;(c =&gt;
     /// // {
     /// //     c.BaseAddress = new Uri("https://api.example.com/");
     /// //     c.Timeout = TimeSpan.FromSeconds(30);
@@ -49,7 +49,7 @@ namespace Contellation.Genaral.Https
         private readonly JsonSerializerOptions _json;
 
         /// <summary>
-        /// Constructor cho <c>IHttpClientFactory</c> / typed client (<c>AddHttpClient&lt;In_Http, Http&gt;</c>).
+        /// Constructor cho <c>IHttpClientFactory</c> / typed client (<c>AddHttpClient&lt;In_HttpConnect, HttpConnect&gt;</c>).
         /// Lớp này không sở hữu <paramref name="_client"/> nên <see cref="Dispose"/> sẽ không đóng nó.
         /// Thời gian chờ và BaseAddress đặt lúc đăng ký factory.
         /// </summary>
@@ -57,7 +57,7 @@ namespace Contellation.Genaral.Https
         /// <exception cref="ArgumentNullException"> <paramref name="_client"/> là null. </exception>
         /// <example>
         /// <code>
-        /// services.AddHttpClient&lt;In_Http, Http&gt;(c =&gt;
+        /// services.AddHttpClient&lt;In_HttpConnect, HttpConnect&gt;(c =&gt;
         /// {
         ///     c.BaseAddress = new Uri("https://api.example.com/");
         ///     c.Timeout = TimeSpan.FromSeconds(30);
@@ -92,7 +92,7 @@ namespace Contellation.Genaral.Https
         /// <param name="_jsonOptions"> Tùy chọn JSON; null thì dùng camelCase, không phân biệt hoa thường. </param>
         /// <example>
         /// <code>
-        /// using var api = new Http(new Uri("https://api.example.com/"));
+        /// using var api = new HttpConnect(new Uri("https://api.example.com/"));
         /// var list = await api.GetAsync&lt;List&lt;En_DA&gt;&gt;("da");
         /// </code>
         /// </example>
@@ -111,7 +111,7 @@ namespace Contellation.Genaral.Https
         /// <exception cref="UriFormatException"> <paramref name="_baseAddress"/> không phải URI tuyệt đối hợp lệ. </exception>
         /// <example>
         /// <code>
-        /// using var api = new Http("https://api.example.com");
+        /// using var api = new HttpConnect("https://api.example.com");
         /// var item = await api.GetAsync&lt;En_DA&gt;("da/1");
         /// </code>
         /// </example>

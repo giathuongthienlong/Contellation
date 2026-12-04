@@ -1,4 +1,4 @@
-﻿using Contellation.Genaral.Enums.Https;
+using Contellation.Genaral.Enums.Https;
 
 namespace Contellation.General.Interfaces.Https
 {
@@ -9,12 +9,12 @@ namespace Contellation.General.Interfaces.Https
     /// <remarks>
     /// <para>- Token và header được gắn vào từng request, không ghi vào <c>DefaultRequestHeaders</c> lúc gọi.</para>
     /// <para>- Mọi mã 2xx được coi là thành công; 204 hoặc body rỗng trả về <c>default</c>. Mã khác 2xx ném <see cref="System.Net.Http.HttpRequestException"/> (có <c>StatusCode</c> và nội dung phản hồi).</para>
-    /// <para>- Lấy đối tượng qua constructor của lớp <c>Http</c>, hoặc đăng ký <c>AddHttpClient&lt;In_Http, Http&gt;</c> với <c>IHttpClientFactory</c>.</para>
+    /// <para>- Lấy đối tượng qua constructor của lớp <c>HttpConnect</c>, hoặc đăng ký <c>AddHttpClient&lt;In_HttpConnect, HttpConnect&gt;</c> với <c>IHttpClientFactory</c>.</para>
     /// <para>- QUERY (draft IETF: phương thức an toàn, idempotent, có body giống GET kèm nội dung) cần máy chủ hỗ trợ. Một số proxy, CDN hoặc trình duyệt (CORS preflight trên Blazor WASM) có thể chặn phương thức này.</para>
     /// </remarks>
     /// <example>
     /// <code>
-    /// In_Http api = new Http("https://api.example.com/");
+    /// In_HttpConnect api = new HttpConnect("https://api.example.com/");
     /// var item = await api.GetAsync&lt;En_DA&gt;("da/1", _bearerToken: token);
     /// await api.PostAsync&lt;En_DA, En_DA&gt;("da", entity, _bearerToken: token);
     /// </code>
