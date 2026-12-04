@@ -1,4 +1,4 @@
-﻿using System.Xml.Linq;
+using System.Xml.Linq;
 
 namespace Contellation.General.Interfaces.Config
 {
@@ -248,5 +248,74 @@ namespace Contellation.General.Interfaces.Config
             string _keyProperty = "Id", 
             string? _elementName = ""
         ) where T : class;
+
+        /* ======================[ CÀI ĐẶT DẠNG KHÓA / GIÁ TRỊ ]====================== */
+
+        /// <summary>
+        /// Đọc giá trị cài đặt theo khóa (<c>&lt;Setting Key="..." Value="..." /&gt;</c>).
+        /// File hoặc khóa chưa có thì trả về <c>null</c>.
+        /// </summary>
+        /// <param name="_key"> Khóa cài đặt. </param>
+        string? GetValue(string _key);
+
+        /// <summary>
+        /// Đọc giá trị cài đặt theo khóa. Không có thì trả về <paramref name="_defaultValue"/>.
+        /// </summary>
+        /// <param name="_key"> Khóa cài đặt. </param>
+        /// <param name="_defaultValue"> Giá trị mặc định. </param>
+        string GetValue(string _key, string _defaultValue);
+
+        /// <summary>
+        /// Thử đọc giá trị cài đặt theo khóa.
+        /// </summary>
+        /// <param name="_key"> Khóa cài đặt. </param>
+        /// <param name="_value"> Giá trị đọc được, hoặc <c>null</c> nếu không có. </param>
+        /// <returns> <c>true</c> nếu tìm thấy khóa. </returns>
+        bool TryGetValue(string _key, out string? _value);
+
+        /// <summary>
+        /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
+        /// Không có khóa hoặc không chuyển được thì trả về <c>default</c>.
+        /// </summary>
+        /// <typeparam name="T"> Kiểu đơn giản: số, bool, chuỗi, enum, Guid, DateTime, ... </typeparam>
+        /// <param name="_key"> Khóa cài đặt. </param>
+        T? GetValue<T>(string _key);
+
+        /// <summary>
+        /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
+        /// Không có khóa hoặc không chuyển được thì trả về <paramref name="_defaultValue"/>.
+        /// </summary>
+        T GetValue<T>(string _key, T _defaultValue);
+
+        /// <summary>
+        /// Thử đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
+        /// </summary>
+        /// <returns> <c>true</c> nếu có khóa và chuyển kiểu thành công. </returns>
+        bool TryGetValue<T>(string _key, out T? _value);
+
+        /// <summary>
+        /// Ghi giá trị cài đặt theo khóa. Khóa đã có thì cập nhật, chưa có thì thêm.
+        /// File chưa có thì được tạo. Giá trị được ghi ngay xuống đĩa.
+        /// </summary>
+        /// <param name="_key"> Khóa cài đặt. </param>
+        /// <param name="_value"> Giá trị. <c>null</c> được lưu thành chuỗi rỗng. </param>
+        void SetValue(string _key, string? _value);
+
+        /// <summary>
+        /// Ghi giá trị cài đặt theo khóa, chuyển <typeparamref name="T"/> sang chuỗi theo văn hóa bất biến.
+        /// </summary>
+        void SetValue<T>(string _key, T _value);
+
+        /// <summary>
+        /// Xóa cài đặt theo khóa.
+        /// </summary>
+        /// <returns> <c>true</c> nếu đã xóa. </returns>
+        bool DeleteValue(string _key);
+
+        /// <summary>
+        /// Kiểm tra file cấu hình có tồn tại và đọc được hay không.
+        /// Mỗi lần đọc đều lấy nội dung mới nhất trên đĩa; mỗi lần ghi đều lưu ngay.
+        /// </summary>
+        bool Reload();
     }
 }

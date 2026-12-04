@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Config\XML.cs" />
+    <None Include="$(MSBuildThisFileDirectory)Config\ReadMe.md" />
   </ItemGroup>
 </Project>
