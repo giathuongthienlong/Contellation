@@ -1,4 +1,5 @@
 ﻿using Contellation.General;
+using Contellation.General.Interfaces.Https;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Contellation.Genaral
@@ -15,6 +16,7 @@ namespace Contellation.Genaral
         public static void ConfigureServices(this IServiceCollection services)
         {
             services.AddSingleton<In_Connect, Connect.Connect>();
+            services.AddSingleton<In_Http, Connect.Https.Http>();
         }
     }
 }

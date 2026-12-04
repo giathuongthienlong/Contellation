@@ -54,7 +54,6 @@ namespace Systems.ViewModels
         {
             SetCurrentValue(RepositoryWrapperProperty, _RepositoryWapper);
 
-
             //SetCurrentValue(LoginCommandProperty, new RelayCommand<string>(OnLogin));
             //SetCurrentValue(SystemAutoCommandProperty, new RelayCommand<string>(OnMenu_Click));
 
