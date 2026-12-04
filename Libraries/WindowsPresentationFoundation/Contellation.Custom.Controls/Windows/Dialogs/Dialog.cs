@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Helpers;
+using Contellation.Custom.Helpers;
 using Contellation.Custom.Interactivities.Layouts;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,6 +11,14 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
     [TemplatePart(Name = BackElement, Type = typeof(Border))]
     public class Dialog : ContentControl
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="Dialog"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static Dialog()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Dialog), new FrameworkPropertyMetadata(typeof(Dialog)));
+        }
+
         private const string BackElement = "PART_BackElement";
 
         private string _token;

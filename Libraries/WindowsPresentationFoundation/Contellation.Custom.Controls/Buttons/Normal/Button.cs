@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums;
+using Contellation.Custom.Enums;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Interops;
@@ -15,6 +15,14 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class Button : System.Windows.Controls.Button
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="Button"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static Button()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Button), new FrameworkPropertyMetadata(typeof(Button)));
+        }
+
         #region Appearance & General Properties
 
         [Category(nameof(Appearance))]
