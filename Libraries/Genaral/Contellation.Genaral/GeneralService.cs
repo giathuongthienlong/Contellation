@@ -2,6 +2,8 @@
 using Contellation.Genaral.Servers;
 using Contellation.General;
 using Contellation.General.Interfaces.Https;
+using Contellation.General.Interfaces.QRCoder;
+using Contellation.Genaral.QRCoder;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Contellation.Genaral
@@ -19,6 +21,7 @@ namespace Contellation.Genaral
         {
             services.AddSingleton<In_Connect, Connect>();
             services.AddSingleton<In_HttpConnect, HttpConnect>();
+            services.AddSingleton<In_QRCode, QRCodeService>();
         }
     }
 }
