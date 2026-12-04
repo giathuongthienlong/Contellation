@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Genaral.Structs</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\AlignmentPattern.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\CodewordBlock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\ECCInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Point.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Polynom.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\PolynomItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Rectangle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\VersionInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\VersionInfoDetails.cs" />
+  </ItemGroup>
+</Project>

@@ -6,11 +6,15 @@
   </Folder>
   <Folder Name="/Libraries/" />
   <Folder Name="/Libraries/Genaral/">
-    <Project Path="Libraries/Genaral/Contellation.Genaral.Connect/Contellation.Genaral.Connect.shproj" Id="78b6337f-adbd-4407-bbc8-1d2e3e6a8585" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Enums/Contellation.Genaral.Enums.shproj" Id="7cb79711-80f9-4b9a-ab27-fe9fab42a74c" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Heplers/Contellation.Genaral.Heplers.shproj" Id="7b6370f6-14c4-47c7-96d5-91d76558d7d5" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Https/Contellation.Genaral.Https.shproj" Id="9295e28a-9721-4938-858a-bddb54fb5e03" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.QRCoder/Contellation.Genaral.QRCoder.shproj" Id="77e41263-2c4f-4b75-a45e-42288345237d" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Servers/Contellation.Genaral.Servers.shproj" Id="e7f2ad1c-be04-4dad-8c26-b4c04cc71342" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Structs/Contellation.Genaral.Structs.shproj" Id="d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8" />
     <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
     <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
+    <Project Path="Libraries/Genaral/Contellation.General.Exceptions/Contellation.General.Exceptions.shproj" Id="a01ee467-3294-440c-bef8-7cfae3d0e65e" />
     <Project Path="Libraries/Genaral/Contellation.General.Extensions/Contellation.General.Extensions.shproj" Id="7b4897f5-c2fa-4bce-8a1a-f3d38afe2225" />
     <Project Path="Libraries/Genaral/Contellation.General.Interfaces/Contellation.General.Interfaces.shproj" Id="0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b" />
   </Folder>
