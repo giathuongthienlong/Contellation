@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -9,6 +9,14 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementSecondList, Type = typeof(ListBox))]
     public class ListClock : ClockBase
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="ListClock"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static ListClock()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(ListClock), new FrameworkPropertyMetadata(typeof(ListClock)));
+        }
+
         private ListBox _hourList;
         private const string ElementHourList = "PART_HourList";
 

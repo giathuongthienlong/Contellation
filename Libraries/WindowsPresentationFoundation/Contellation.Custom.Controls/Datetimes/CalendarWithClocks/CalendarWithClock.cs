@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events;
+using Contellation.Custom.Events;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -11,6 +11,14 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementCalendarPresenter, Type = typeof(ContentPresenter))]
     public class CalendarWithClock : Control
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="CalendarWithClock"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static CalendarWithClock()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(CalendarWithClock), new FrameworkPropertyMetadata(typeof(CalendarWithClock)));
+        }
+
 
         private Button _buttonConfirm;
         private const string ElementButtonConfirm = "PART_ButtonConfirm";

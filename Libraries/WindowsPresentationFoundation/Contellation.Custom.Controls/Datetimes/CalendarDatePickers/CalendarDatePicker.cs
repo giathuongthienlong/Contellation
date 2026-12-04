@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Helpers;
+using Contellation.Custom.Helpers;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -17,6 +17,14 @@ namespace Contellation.Custom.Controls
     /// </example>
     public class CalendarDatePicker : Button
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="CalendarDatePicker"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static CalendarDatePicker()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(CalendarDatePicker), new FrameworkPropertyMetadata(typeof(CalendarDatePicker)));
+        }
+
         private Popup? _popup;
 
         /// <summary> Gets or sets a value indicating whether the calendar view of the <see cref="CalendarDatePicker"/> is currently shown. </summary>
@@ -44,7 +52,7 @@ namespace Contellation.Custom.Controls
             set { SetValue(DateProperty, value); }
         }
         public static readonly DependencyProperty DateProperty = DependencyProperty.Register(nameof(Date), typeof(DateTime?),
-            typeof(CalendarDatePicker), new PropertyMetadata(null));
+            typeof(CalendarDatePicker), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
         /// <summary> Gets or sets the day that is considered the beginning of the week. </summary>
         public DayOfWeek FirstDayOfWeek
@@ -71,6 +79,8 @@ namespace Contellation.Custom.Controls
             if (_popup is not null) { return; }
 
             var calendar = new System.Windows.Controls.Calendar();
+            // Calendar gốc không còn style ngầm định: gán style của thư viện một cách tường minh.
+            calendar.SetResourceReference(StyleProperty, "DefaultCalendarStyle");
             _ = calendar.SetBinding(System.Windows.Controls.Calendar.SelectedDateProperty,
                 new Binding(nameof(Date))
                 {
