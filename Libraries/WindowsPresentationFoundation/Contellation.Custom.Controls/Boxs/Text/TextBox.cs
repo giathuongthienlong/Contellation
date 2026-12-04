@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums;
+using Contellation.Custom.Enums;
 using Contellation.Custom.Extensions.Inputs;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -10,6 +10,14 @@ namespace Contellation.Custom.Controls
 {
     public class TextBox : System.Windows.Controls.TextBox
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="TextBox"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static TextBox()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(TextBox), new FrameworkPropertyMetadata(typeof(TextBox)));
+        }
+
         #region Dependency Properties
 
         /// <summary> 

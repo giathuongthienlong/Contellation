@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 
@@ -9,13 +9,22 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public partial class PasswordBox : TextBox
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="PasswordBox"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static PasswordBox()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(typeof(PasswordBox)));
+        }
+
         private readonly PasswordHelper _passwordHelper;
         private bool _isUpdating;
 
         #region Dependency Properties
         public static readonly DependencyProperty PasswordProperty =
             DependencyProperty.Register(nameof(Password), typeof(string),
-                typeof(PasswordBox), new PropertyMetadata(string.Empty, OnPasswordChanged));
+                typeof(PasswordBox), new FrameworkPropertyMetadata(string.Empty,
+                    FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnPasswordChanged));
 
         public static readonly DependencyProperty PasswordCharProperty =
             DependencyProperty.Register(nameof(PasswordChar), typeof(char),
