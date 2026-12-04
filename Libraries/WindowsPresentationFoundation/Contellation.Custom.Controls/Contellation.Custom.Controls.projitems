@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -13,12 +13,14 @@
     <None Include="$(MSBuildThisFileDirectory)Boxs\Text\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)Datetimes\DateTimePickers\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)ResponsiveGrids\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Buttons\Normal\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)TrayIcon\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Attachs\Element.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Borders\ClientArea.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxs\Number\NumberBox.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Number\ValidateNumberFormatter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxs\Password\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxs\Password\PasswordHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxs\Text\TextBox.cs" />
@@ -107,8 +109,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\BreakPoints.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\ResponsiveGrid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Test\Test.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Internal\InternalNotifyIconManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\NotifyIcon.cs" />
@@ -207,6 +209,18 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Scrolls\DefaultTextBoxScrollViewerStyle.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Generic.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.Light.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.Dark.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

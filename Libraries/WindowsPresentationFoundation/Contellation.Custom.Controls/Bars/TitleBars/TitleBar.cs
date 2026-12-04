@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums;
+using Contellation.Custom.Enums;
 using Contellation.Custom.Events;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;
@@ -17,28 +17,36 @@ using static Contellation.Custom.Interops.User32;
 
 namespace Contellation.Custom.Controls
 {
+    // Các phần template khớp với Bars/TitleBars/TitleBar.xaml. Mọi phần đều tuỳ chọn:
+    // template tuỳ biến thiếu phần nào thì chức năng tương ứng bị bỏ qua, không ném ngoại lệ.
+    // Nút Maximize tự đổi sang Restore bằng trigger (TypeAction), không có PART_RestoreButton riêng.
     [TemplatePart(Name = ElementMainGrid, Type = typeof(System.Windows.Controls.Grid))]
-    [TemplatePart(Name = ElementIcon, Type = typeof(System.Windows.Controls.Image))]
+    [TemplatePart(Name = ElementIcon, Type = typeof(System.Windows.Controls.ContentPresenter))]
     [TemplatePart(Name = ElementHelpButton, Type = typeof(Button))]
     [TemplatePart(Name = ElementMinimizeButton, Type = typeof(Button))]
     [TemplatePart(Name = ElementMaximizeButton, Type = typeof(Button))]
-    [TemplatePart(Name = ElementRestoreButton, Type = typeof(Button))]
     [TemplatePart(Name = ElementCloseButton, Type = typeof(Button))]
     public partial class TitleBar : System.Windows.Controls.Control
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="TitleBar"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static TitleBar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(TitleBar), new FrameworkPropertyMetadata(typeof(TitleBar)));
+        }
+
         private const string ElementIcon = "PART_Icon";
         private const string ElementMainGrid = "PART_MainGrid";
         private const string ElementHelpButton = "PART_HelpButton";
         private const string ElementMinimizeButton = "PART_MinimizeButton";
         private const string ElementMaximizeButton = "PART_MaximizeButton";
-        private const string ElementRestoreButton = "PART_RestoreButton";
         private const string ElementCloseButton = "PART_CloseButton";
 
         private static DpiScale? dpiScale;
 
-        private readonly Thickness _commonPadding;
-        private double _tempNonClientAreaHeight;
         private DependencyObject? _parentWindow;
+        private HwndSource? _hwndSource;
 
         public event EventHandler<HwndProcEventArgs>? WndProcInvoked;
 
@@ -350,7 +358,7 @@ namespace Contellation.Custom.Controls
         private System.Windows.Window _currentWindow = null!;
 
         /*private System.Windows.Controls.Grid _mainGrid = null!;*/
-        private System.Windows.Controls.ContentPresenter _icon = null!;
+        private System.Windows.Controls.ContentPresenter? _icon;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TitleBar"/> class and sets the default <see cref="FrameworkElement.Loaded"/> event.
@@ -392,8 +400,12 @@ namespace Contellation.Custom.Controls
         {
             if (DesignerHelper.IsInDesignMode) { return; }
 
-            _currentWindow =
-                System.Windows.Window.GetWindow(this) ?? throw new InvalidOperationException("Window is null");
+            System.Windows.Window? window = System.Windows.Window.GetWindow(this);
+            if (window is null) { return; }
+
+            // Gỡ đăng ký cũ trước (Loaded có thể chạy nhiều lần, ví dụ khi control được nạp lại).
+            DetachFromWindow();
+            _currentWindow = window;
 
             if (_currentWindow.WindowState == WindowState.Maximized)
             {
@@ -402,14 +414,44 @@ namespace Contellation.Custom.Controls
             }
 
             _currentWindow.StateChanged += OnParentWindowStateChanged;
-            _currentWindow.ContentRendered += OnWindowContentRendered;
 
+            IntPtr handle = new WindowInteropHelper(_currentWindow).Handle;
+            if (handle != IntPtr.Zero && _currentWindow.IsLoaded)
+            {
+                // Cửa sổ đã hiển thị (TitleBar được nạp lại): gắn hook ngay.
+                AttachHwndHook(handle);
+            }
+            else
+            {
+                // Lần đầu: chờ nội dung render xong để hỗ trợ SizeToContent.
+                _currentWindow.ContentRendered += OnWindowContentRendered;
+            }
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            Loaded -= OnLoaded;
-            Unloaded -= OnUnloaded;
+            // Không gỡ Loaded/Unloaded của chính control để lần nạp lại vẫn hoạt động;
+            // chỉ gỡ các handler gắn vào cửa sổ để tránh giữ tham chiếu (rò rỉ bộ nhớ).
+            DetachFromWindow();
+        }
+
+        private void DetachFromWindow()
+        {
+            if (_currentWindow is not null)
+            {
+                _currentWindow.StateChanged -= OnParentWindowStateChanged;
+                _currentWindow.ContentRendered -= OnWindowContentRendered;
+            }
+
+            _hwndSource?.RemoveHook(HwndSourceHook);
+            _hwndSource = null;
+        }
+
+        private void AttachHwndHook(IntPtr _handle)
+        {
+            _hwndSource?.RemoveHook(HwndSourceHook);
+            _hwndSource = HwndSource.FromHwnd(_handle);
+            _hwndSource?.AddHook(HwndSourceHook);
         }
 
         /// <summary>
@@ -427,20 +469,25 @@ namespace Contellation.Custom.Controls
                 _parentWindow = VisualTreeHelper.GetParent(_parentWindow);
             }
 
+            // OnApplyTemplate có thể chạy nhiều lần (đổi template/style): gỡ trước khi gắn lại.
+            MouseRightButtonUp -= TitleBar_MouseRightButtonUp;
             MouseRightButtonUp += TitleBar_MouseRightButtonUp;
 
-            /*_mainGrid = GetTemplateChild<System.Windows.Controls.Grid>(ElementMainGrid);*/
-            _icon = GetTemplateChild<System.Windows.Controls.ContentPresenter>(ElementIcon);
+            _icon = GetTemplatePart<System.Windows.Controls.ContentPresenter>(ElementIcon);
 
-            Button helpButton = GetTemplateChild<Button>(ElementHelpButton);
-            Button minimizeButton = GetTemplateChild<Button>(ElementMinimizeButton);
-            Button maximizeButton = GetTemplateChild<Button>(ElementMaximizeButton);
-            Button closeButton = GetTemplateChild<Button>(ElementCloseButton);
+            _buttons.Clear();
+            AddButtonPart(ElementMaximizeButton);
+            AddButtonPart(ElementMinimizeButton);
+            AddButtonPart(ElementCloseButton);
+            AddButtonPart(ElementHelpButton);
+        }
 
-            _buttons.Add(maximizeButton);
-            _buttons.Add(minimizeButton);
-            _buttons.Add(closeButton);
-            _buttons.Add(helpButton);
+        private void AddButtonPart(string _partName)
+        {
+            if (GetTemplatePart<Button>(_partName) is Button button)
+            {
+                _buttons.Add(button);
+            }
         }
 
 
@@ -539,9 +586,10 @@ namespace Contellation.Custom.Controls
             window.ContentRendered -= OnWindowContentRendered;
 
             IntPtr handle = new WindowInteropHelper(window).Handle;
-            HwndSource windowSource =
-                HwndSource.FromHwnd(handle) ?? throw new InvalidOperationException("Window source is null");
-            windowSource.AddHook(HwndSourceHook);
+            if (handle != IntPtr.Zero)
+            {
+                AttachHwndHook(handle);
+            }
         }
 
         private IntPtr HwndSourceHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -594,7 +642,7 @@ namespace Contellation.Custom.Controls
 
             switch (message)
             {
-                case User32.WM.NCHITTEST when CloseWindowByDoubleClickOnIcon && _icon.IsMouseOverElement(lParam):
+                case User32.WM.NCHITTEST when CloseWindowByDoubleClickOnIcon && _icon is not null && _icon.IsMouseOverElement(lParam):
                     // Ideally, clicking on the icon should open the system menu, but when the system menu is opened manually, double-clicking on the icon does not close the window
                     handled = true;
                     return (IntPtr)User32.WM_NCHITTEST.HTSYSMENU;
@@ -616,13 +664,12 @@ namespace Contellation.Custom.Controls
         {
             Point point = PointToScreen(e.GetPosition(this));
 
-            if (dpiScale is null)
-            {
-                throw new InvalidOperationException("dpiScale is not initialized.");
-            }
+            if (_parentWindow is not System.Windows.Window window) { return; }
+
+            dpiScale ??= VisualTreeHelper.GetDpi(this);
 
             SystemCommands.ShowSystemMenu(
-                _parentWindow as Window,
+                window,
                 new Point(point.X / dpiScale.Value.DpiScaleX, point.Y / dpiScale.Value.DpiScaleY)
             );
         }
@@ -652,16 +699,12 @@ namespace Contellation.Custom.Controls
 
             Marshal.StructureToPtr(mmi, lParam, true);
         }
-        private T GetTemplateChild<T>(string name) where T : DependencyObject
+        /// <summary>
+        /// Lấy phần template theo tên; trả về null nếu template không có phần đó hoặc sai kiểu.
+        /// </summary>
+        private T? GetTemplatePart<T>(string _name) where T : DependencyObject
         {
-            DependencyObject element = GetTemplateChild(name);
-
-            if (element is not T tElement)
-            {
-                throw new InvalidOperationException($"Template part '{name}' is not found or is not of type {typeof(T)}");
-            }
-
-            return tElement;
+            return GetTemplateChild(_name) as T;
         }
     }
 }
