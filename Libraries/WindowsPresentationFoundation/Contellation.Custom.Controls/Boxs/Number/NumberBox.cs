@@ -1,4 +1,5 @@
-﻿using Contellation.Custom.Controls.Boxs.Number;
+using Contellation.Custom.Controls.Boxs.Number;
+using Contellation.Custom.Core.Numbers;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Interfaces.Control.Number;
 using System.Globalization;
@@ -100,13 +101,16 @@ namespace Contellation.Custom.Controls
             typeof(NumberBox), new PropertyMetadata(null, OnNumberFormatterChanged));
 
 
-        public bool ClearButtonEnabled
+        /// <summary>
+        /// Hiện nút xoá. Che (new) thuộc tính cùng tên của TextBox để NumberBox có giá trị mặc định riêng.
+        /// </summary>
+        public new bool ClearButtonEnabled
         {
             get => (bool)GetValue(ClearButtonEnabledProperty);
             set => SetValue(ClearButtonEnabledProperty, value);
         }
 
-        public static readonly DependencyProperty ClearButtonEnabledProperty =
+        public static new readonly DependencyProperty ClearButtonEnabledProperty =
             DependencyProperty.Register(nameof(ClearButtonEnabled), typeof(bool), typeof(NumberBox),
                 new PropertyMetadata(true));
         #endregion
@@ -196,7 +200,7 @@ namespace Contellation.Custom.Controls
 
             if (double.TryParse(Text, NumberStyles.Any, CultureInfo.CurrentCulture, out double result))
             {
-                result = Math.Max(Minimum, Math.Min(Maximum, result));
+                result = NumberValueHelper.Clamp(result, Minimum, Maximum);
                 SetCurrentValue(ValueProperty, result);
             }
             else
@@ -219,8 +223,8 @@ namespace Contellation.Custom.Controls
             /// Before adjusting the value, validate the contents of the textbox so we don't override it.
             ValidateInput();
 
-            var newValue = Value ?? 0;
-            if (change is not null) { newValue += change ?? 0d; }
+            // Giới hạn Minimum/Maximum dùng chung với MAUI (Contellation.Custom.Core).
+            var newValue = NumberValueHelper.Step(Value, change ?? 0d, Minimum, Maximum);
 
             SetCurrentValue(ValueProperty, newValue);
             MoveCaretToTextEnd();

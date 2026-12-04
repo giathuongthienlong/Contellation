@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Windows;
+using Contellation.Custom.Controls.Windows;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.Custom.Interops.Unsafes;
@@ -12,6 +12,14 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class MessageBox : Window
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="MessageBox"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static MessageBox()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(MessageBox), new FrameworkPropertyMetadata(typeof(MessageBox)));
+        }
+
         /// <summary>
         /// Gets or sets a value indicating whether to show the <see cref="System.Windows.Window.Title"/> in <see cref="TitleBar"/>.
         /// </summary>

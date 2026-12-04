@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:converters="clr-namespace:Contellation.Custom.Converters.Controls"
@@ -8,6 +8,9 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
     </ResourceDictionary.MergedDictionaries>
     
+    <!--  Biểu tượng (Material Design Icons, Apache 2.0) cho các khoá trước đây chưa được định nghĩa  -->
+    <Geometry x:Key="Recycle">M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z</Geometry>
+
     <!--  INITIAL POPUP SIZE  -->
     <system:Double x:Key="PopupHeight">420</system:Double>
     <system:Double x:Key="PopupWidth">262</system:Double>
@@ -445,7 +448,7 @@
 
                         <!--  Col:0 SEARCH TEXTBOX  -->
 
-                        <TextBox x:Name="TextSource" Grid.Column="0" Panel.ZIndex="2" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Focusable="True"
+                        <TextBox x:Name="TextSource" Style="{DynamicResource DefaultTextBoxStyle}" Grid.Column="0" Panel.ZIndex="2" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" Focusable="True"
                                  Margin="{TemplateBinding Margin}" Padding="{TemplateBinding Padding}"
                                  FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" MaxLength="{TemplateBinding MaxLength}"
                                  HorizontalAlignment="{TemplateBinding HorizontalAlignment}" VerticalAlignment="{TemplateBinding VerticalAlignment}"
@@ -606,10 +609,9 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="SeparatorBrush" Value="{DynamicResource ControlFillColorDefault}" />
+        <Setter Property="SeparatorBrush" Value="{DynamicResource ControlFillColorDefaultBrush}" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
-        <Setter Property="Template" Value="{StaticResource DataGridHeaderTemplate}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGridColumnHeader}">
@@ -908,10 +910,10 @@
                                                  Columns="2" Margin="0,6,4,6" HorizontalAlignment="Right" Background="Transparent"
                                                  DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}}">
 
-                                        <Button Width="100" Margin="0" Cursor="Hand" TabIndex="3" HorizontalAlignment="Left"
+                                        <Button Style="{DynamicResource DefaultButtonStyle}" Width="100" Margin="0" Cursor="Hand" TabIndex="3" HorizontalAlignment="Left"
                                                 Command="{x:Static controls:DataGrid.ApplyFilter}" Content="{Binding Translate.Ok}"/>
 
-                                        <Button Width="100" Margin="6,0,0,0" Cursor="Hand" TabIndex="4" HorizontalAlignment="Right"
+                                        <Button Style="{DynamicResource DefaultButtonStyle}" Width="100" Margin="6,0,0,0" Cursor="Hand" TabIndex="4" HorizontalAlignment="Right"
                                                 Command="{x:Static controls:DataGrid.CancelFilter}" Content="{Binding Translate.Cancel}"/>
                                     </UniformGrid>
 
@@ -1087,7 +1089,7 @@
                                                Style="{DynamicResource {ComponentResourceKey ResourceId=DataGridSelectAllButtonStyle, TypeInTargetAssembly={x:Type DataGrid}}}"
                                                Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.All}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
 
-                                        <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Grid.Row="0" Grid.Column="1" 
+                                        <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Style="{StaticResource DefaultDataGridColumnHeadersPresenterStyle}" Grid.Row="0" Grid.Column="1" 
                                                                        Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Column}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
 
                                         <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" CanContentScroll="{TemplateBinding CanContentScroll}" />
@@ -1285,7 +1287,7 @@
                                             </Grid.RowDefinitions>
 
                                             <!--  REMOVE ALL FILTERS BUTTON  -->
-                                            <Button x:Name="ButtonRemoveAll" Grid.Row="0" Grid.Column="2" Background="Transparent" BorderBrush="Transparent"
+                                            <Button x:Name="ButtonRemoveAll" Style="{DynamicResource DefaultButtonStyle}" Grid.Row="0" Grid.Column="2" Background="Transparent" BorderBrush="Transparent"
                                                     BorderThickness="0" Cursor="Hand" ToolTipService.Placement="Left" ToolTipService.VerticalOffset="24"
                                                     Command="{x:Static controls:DataGrid.RemoveAllFilters}" ToolTip="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Translate.RemoveAll}">
                                                 <Button.Content>
@@ -1314,7 +1316,7 @@
                                                     Style="{DynamicResource {ComponentResourceKey ResourceId=DataGridSelectAllButtonStyle, TypeInTargetAssembly={x:Type DataGrid}}}"
                                                     Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.All}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
 
-                                            <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Grid.Row="0" Grid.Column="1"
+                                            <DataGridColumnHeadersPresenter x:Name="PART_ColumnHeadersPresenter" Style="{StaticResource DefaultDataGridColumnHeadersPresenterStyle}" Grid.Row="0" Grid.Column="1"
                                                                             Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Column}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}" />
 
                                             <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" CanContentScroll="{TemplateBinding CanContentScroll}" />
@@ -1398,8 +1400,8 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DefaultDataGridColumnHeadersPresenterStyle}" TargetType="{x:Type DataGridColumnHeadersPresenter}" />
-    <Style BasedOn="{StaticResource DefaultDataGridStyle}" TargetType="{x:Type DataGrid}" />
+    <!-- Không còn style ngầm định (implicit) cho DataGrid gốc của WPF: chỉ ui:* mới được tự áp style.
+         Muốn dùng giao diện này cho DataGrid gốc: Style="{StaticResource DefaultDataGridStyle}". -->
     <Style BasedOn="{StaticResource DefaultUiDataGridStyle}" TargetType="{x:Type controls:DataGrid}" />
 
 </ResourceDictionary>
