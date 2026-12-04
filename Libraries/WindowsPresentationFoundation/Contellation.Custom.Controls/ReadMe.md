@@ -15,11 +15,11 @@ Libraries/
 ├── WindowsPresentationFoundation/
 │   ├── Contellation.Custom/                 net6.0-windows, assembly "Contellation.Custom" (tham chiếu Core)
 │   └── Contellation.Custom.Controls/        shared project: control WPF + XAML (thư mục này)
-└── MAUI/Contellation.Custom.Maui/           net8.0-android/ios/maccatalyst(+windows khi build trên Windows), tham chiếu Core
+└── MAUI/Contellation.Custom.Maui/           net10.0-android(+windows khi build trên Windows, +ios/maccatalyst khi build trên macOS), tham chiếu Core
 ```
 
 - **Core** chứa phần dùng chung thật sự: enum, logic số của NumberBox, tên khoá và giá trị màu chủ đề.
-  - Chọn `netstandard2.0` vì WPF (`net6.0-windows`) và MAUI (`net8.0-*`) đều tham chiếu được, và không phát sinh cảnh báo "net6.0 hết hỗ trợ".
+  - Chọn `netstandard2.0` vì WPF (`net6.0-windows`) và MAUI (`net10.0-*`) đều tham chiếu được, và không phát sinh cảnh báo "net6.0 hết hỗ trợ".
 - **WPF** (`Contellation.Custom`) giữ nguyên tên kiểu và namespace cũ.
   - Các kiểu đã chuyển sang Core vẫn giữ namespace cũ, ví dụ `Contellation.Custom.Enums.Control.ControlAppearance` hay `Contellation.Custom.Controls.Boxs.Number.ValidateNumberFormatter`.
   - Assembly WPF có `TypeForwardedTo` (`Contellation.Custom/Properties/TypeForwards.cs`), nên code đang dùng biên dịch lại không cần sửa.
@@ -178,7 +178,7 @@ Các control dựng hoàn toàn từ control chuẩn của MAUI (Border, Entry, 
 
 "Khung đầu tiên" nghĩa là:
 
-- đã build được cho `net8.0-android` trên Linux;
+- đã build được cho `net10.0-android` trên Linux (SDK 10.0.404);
 - logic đã được kiểm tra bằng test tạm (net8.0);
 - **chưa chạy trên thiết bị hay giả lập**, và chưa build iOS/MacCatalyst/Windows.
 
@@ -269,3 +269,20 @@ Khoá cũ (WPF) vẫn giữ làm alias, có cùng giá trị và đổi theo ch�
 - Giảm cảnh báo nullable trong DataGrid và Dragablz.
 - MAUI: thêm control (DatePicker, DataGrid, ...); kiểu Compact cho nút spin; build iOS/MacCatalyst trên macOS và Windows target trên Windows.
 - Đưa phép tính breakpoint của `ResponsiveGrid` và logic lọc DataGrid sang Core nếu MAUI cần.
+
+## 7. Build solution trong Visual Studio (Windows)
+
+| Thành phần | Cần cài |
+|---|---|
+| WPF (`Contellation.Custom`, `Systems`, `Contellation`), Core | .NET SDK có hỗ trợ `net6.0` (SDK 8 hoặc 10 đều được). Trên Windows không cần `EnableWindowsTargeting`. |
+| MAUI (`Contellation.Custom.Maui`) | .NET SDK 10 + workload ".NET Multi-platform App UI development" + Android SDK API 36 |
+
+- **Máy không có workload MAUI:** mở `Contellation.WPF.slnf` ở thư mục gốc. Filter này là `Contellation.slnx` bỏ project MAUI.
+  - Cách khác: Build > Configuration Manager, bỏ chọn Build của `Contellation.Custom.Maui`.
+- **Lỗi build MAUI đã gặp và cách xử lý trong repo:**
+
+| Lỗi | Nguyên nhân | Xử lý |
+|---|---|---|
+| NETSDK1202 "workload net8.0-android ... out of support" | Project MAUI nhắm `net8.0-*`; .NET MAUI 8 đã hết hỗ trợ từ 05/2025 | Đổi sang `net10.0-*` |
+| NU1015 "Microsoft.Maui.Controls ... do not have a version specified" | `Version="$(MauiVersion)"`; `$(MauiVersion)` chỉ có khi workload MAUI được nạp | Thêm bản ghim dự phòng `10.0.110` |
+| "SupportedOSPlatformVersion 11.0 cannot be higher than TargetPlatformVersion 1.0" (ios, maccatalyst) | Project khai báo `net8.0-ios` / `net8.0-maccatalyst` trên Windows, nơi không có workload iOS | Chỉ thêm iOS/Mac Catalyst khi build trên macOS |

@@ -5,7 +5,7 @@ Tài liệu tổng (kiến trúc, cách merge, bảng khoá chủ đề) nằm �
 [`Libraries/WindowsPresentationFoundation/Contellation.Custom.Controls/ReadMe.md`](../../WindowsPresentationFoundation/Contellation.Custom.Controls/ReadMe.md).
 
 - **TFM:** `netstandard2.0`.
-  - WPF `net6.0-windows` và MAUI `net8.0-*` đều tham chiếu được.
+  - WPF `net6.0-windows` và MAUI `net10.0-*` đều tham chiếu được.
   - Không phát sinh cảnh báo net6.0 hết hỗ trợ, và có thể dùng lại ở dự án khác.
 - **Không** tham chiếu WPF, MAUI hay package ngoài.
 
