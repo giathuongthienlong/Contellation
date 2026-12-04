@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Inputs;
+using Contellation.Custom.Extensions.Inputs;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls.Primitives;
@@ -8,6 +8,14 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementTextBox, Type = typeof(DatePickerTextBox))]
     public class DatePicker : System.Windows.Controls.DatePicker
     {
+        /// <summary>
+        /// Dùng style mặc định của chính <see cref="DatePicker"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// </summary>
+        static DatePicker()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(DatePicker), new FrameworkPropertyMetadata(typeof(DatePicker)));
+        }
+
         private const string ElementTextBox = "PART_TextBox";
 
         private TextBox _textBox;

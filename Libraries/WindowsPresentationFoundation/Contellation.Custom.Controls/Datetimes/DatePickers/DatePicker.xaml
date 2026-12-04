@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
 
@@ -27,7 +27,6 @@
             </Setter.Value>
         </Setter>
     </Style>
-    <Style BasedOn="{StaticResource DefaultDatePickerTextBoxStyle}" TargetType="{x:Type DatePickerTextBox}" />
 
     <Style x:Key="DefaultDatePickerStyle" TargetType="{x:Type controls:DatePicker}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
@@ -68,7 +67,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Grid Grid.Column="0">
-                                        <DatePickerTextBox x:Name="PART_TextBox" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                        <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource DefaultDatePickerTextBoxStyle}" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                                            Padding="{TemplateBinding Padding}" ContextMenu="{TemplateBinding ContextMenu}"
                                                            Focusable="{TemplateBinding Focusable}" Foreground="{TemplateBinding Foreground}" />
                                     </Grid>

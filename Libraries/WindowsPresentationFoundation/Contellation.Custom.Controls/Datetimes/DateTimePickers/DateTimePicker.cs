@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events;
+using Contellation.Custom.Events;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -50,6 +50,8 @@ namespace Contellation.Custom.Controls
 
         static DateTimePicker()
         {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(DateTimePicker), new FrameworkPropertyMetadata(typeof(DateTimePicker)));
+
             KeyboardNavigation.TabNavigationProperty.OverrideMetadata(typeof(DateTimePicker),
                 new FrameworkPropertyMetadata(KeyboardNavigationMode.Once));
 
