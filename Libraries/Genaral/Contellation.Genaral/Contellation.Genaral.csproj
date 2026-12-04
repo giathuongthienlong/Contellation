@@ -4,6 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+	  <LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -20,8 +21,20 @@
 
   <Import Project="..\Contellation.Genaral.Heplers\Contellation.Genaral.Heplers.projitems" Label="Shared" />
 
-  <Import Project="..\Contellation.Genaral.Connect\Contellation.Genaral.Connect.projitems" Label="Shared" />
-
   <Import Project="..\Contellation.Genaral.Enums\Contellation.Genaral.Enums.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.QRCoder\Contellation.Genaral.QRCoder.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Https\Contellation.Genaral.Https.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.General.Exceptions\Contellation.General.Exceptions.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Servers\Contellation.Genaral.Servers.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Structs\Contellation.Genaral.Structs.projitems" Label="Shared" />
+
+  <ItemGroup>
+    <None Include="ReadMe.md" />
+  </ItemGroup>
 
 </Project>

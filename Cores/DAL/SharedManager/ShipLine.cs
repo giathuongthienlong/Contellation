@@ -1,4 +1,4 @@
-﻿using Contellation.Genaral.Connect.SQLServer;
+﻿using Contellation.Genaral.Servers;
 using Contellation.General;
 using DAL.Interfaces.SharedManager;
 using DTO.Entties.SharedManager;
@@ -10,9 +10,9 @@ namespace DAL.SharedManager
     {
         readonly In_Connect Service;
 
-        public ShipLine(In_Connect _Service) 
-        { 
-            Service = _Service; 
+        public ShipLine(In_Connect _Service)
+        {
+            Service = _Service;
         }
 
         public async Task<IList<In_ShipLine?>> Get(In_ShipLine value)
