@@ -22,41 +22,54 @@ Trên Blazor WebAssembly không có hệ thống file như máy tính. Lớp nà
 
 ### `new XML()` — đường dẫn mặc định
 
-Constructor không tham số gọi `InitializeDefaultPath()` và tính đường dẫn lúc đó:
+`FileName` và `PropertiesDirectory` được **tính khi đọc**, từ giá trị hiện tại của các thuộc tính (không phải chỉ lúc gọi constructor):
 
 ```text
 ApplicationData / ApplicationOwner / ApplicationName / ApplicationVersionName / NameFile
 ```
 
-`NameFile` mặc định là `properties.cfg`. `ApplicationOwner`, `ApplicationName` và `ApplicationVersionName` lúc gọi constructor vẫn là chuỗi rỗng. `Path.Combine` bỏ qua đoạn rỗng, nên file mặc định thực tế nằm **trực tiếp** trong thư mục ApplicationData:
+`NameFile` mặc định là `properties.cfg`. Các đoạn `ApplicationOwner`, `ApplicationName`, `ApplicationVersionName` **rỗng bị bỏ**, nên đường dẫn không chứa thư mục trống.
 
-| Hệ điều hành | `Environment.SpecialFolder.ApplicationData` | File mặc định |
+Constructor không tham số điền sẵn các thuộc tính đó từ **assembly khởi động** (`Assembly.GetEntryAssembly()`, không có thì assembly đang chạy), nếu thuộc tính còn rỗng:
+
+| Thuộc tính | Nguồn (theo thứ tự, bỏ giá trị rỗng) |
+|---|---|
+| `ApplicationOwner` | `AssemblyCompany`, nếu không có thì `AssemblyProduct` |
+| `ApplicationName` | `AssemblyProduct`, nếu không có thì tên assembly |
+| `ApplicationVersionName` | `AssemblyInformationalVersion` (bỏ phần sau dấu `+`), nếu không có thì `FileVersion`, rồi phiên bản assembly |
+| `ApplicationVersionNumber` | `FileVersion` của assembly (chỉ mang thông tin, không nằm trong đường dẫn) |
+
+Ví dụ: company `CongTy`, product `Contellation`, version `1.0.0` thì file mặc định là:
+
+| Hệ điều hành | Thư mục gốc (`ApplicationData`) | Ví dụ `FileName` |
 |---|---|---|
-| Windows | `%AppData%` (thường là `C:\Users\<tên>\AppData\Roaming`) | `%AppData%\properties.cfg` |
-| Linux | `~/.config` | `~/.config/properties.cfg` |
-| macOS | `~/Library/Application Support` | `~/Library/Application Support/properties.cfg` |
+| Windows | `%AppData%` (thường là `C:\Users\<tên>\AppData\Roaming`) | `%AppData%\CongTy\Contellation\1.0.0\properties.cfg` |
+| Linux | `~/.config` | `~/.config/CongTy/Contellation/1.0.0/properties.cfg` |
+| macOS | `~/Library/Application Support` | `~/Library/Application Support/CongTy/Contellation/1.0.0/properties.cfg` |
 
-Constructor cũng tạo thư mục `PropertiesDirectory` nếu chưa có, và gán `ApplicationVersionNumber` từ `FileVersion` của assembly đang chạy (thường là assembly `Contellation.Genaral`). Số phiên bản này **không** được đưa vào đường dẫn. Đường dẫn dùng `ApplicationVersionName`, và thuộc tính này vẫn rỗng trừ khi bạn gán sau.
+Nếu không đọc được company/product/version, các đoạn đó để trống và file nằm trực tiếp trong ApplicationData (`.../properties.cfg`) — giống vị trí cũ.
 
-**Gán `ApplicationOwner`, `ApplicationName`, `ApplicationVersionName` sau `new XML()` không đổi `FileName`.** Muốn file theo thư mục ứng dụng, hãy tự ghép đường dẫn rồi gán `FileName`, hoặc dùng constructor `XML(string)`:
+**Gán `ApplicationOwner`, `ApplicationName`, `ApplicationVersionName` hoặc `NameFile` sau `new XML()` sẽ đổi nơi đọc/ghi** (vì đường dẫn được tính lại). Gán tường minh `FileName` hoặc `PropertiesDirectory` thì giá trị đó được giữ; lúc ấy đổi Owner/Name/Version không còn đổi `FileName` (nếu đã gán `FileName`) hoặc thư mục (nếu đã gán `PropertiesDirectory`).
 
 ```csharp
 var config = new XML();
 config.ApplicationOwner = "CongTy";
 config.ApplicationName = "Contellation";
 config.ApplicationVersionName = "1.0";
-// FileName lúc này vẫn là file mặc định trong ApplicationData.
-
-config.PropertiesDirectory = Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-    config.ApplicationOwner,
-    config.ApplicationName,
-    config.ApplicationVersionName);
-config.FileName = Path.Combine(config.PropertiesDirectory, config.NameFile);
-Directory.CreateDirectory(config.PropertiesDirectory);
+// FileName lúc này là .../CongTy/Contellation/1.0/properties.cfg
 ```
 
-Đường dẫn thực tế luôn nằm ở `config.FileName`. Có thể gán lại `FileName` bất kỳ lúc nào; lần đọc/ghi sau dùng đường dẫn mới.
+Thư mục và file **chỉ được tạo khi có thao tác ghi**. Đường dẫn dự kiến luôn nằm ở `config.FileName`.
+
+#### Chuyển từ file cũ
+
+Trước đây, vì các đoạn tên còn rỗng lúc tạo đối tượng, file mặc định nằm trực tiếp trong ApplicationData (`%AppData%\properties.cfg`, `~/.config/properties.cfg`, ...).
+
+Hành vi chuyển tiếp:
+
+- Nếu file **mới** (theo Owner/Name/Version) đã có, đọc và ghi file đó.
+- Nếu file mới **chưa có** nhưng file **cũ** còn, lần đọc dùng file cũ. Lần ghi đầu tiên lưu toàn bộ nội dung (kèm thay đổi) sang đường dẫn mới. File cũ **không bị xóa**.
+- Constructor `XML(string)` và trường hợp đã gán tường minh `FileName` / `PropertiesDirectory` không dùng quy tắc này.
 
 ### `new XML(string _filePath)` — đường dẫn chỉ định
 
@@ -64,7 +77,7 @@ Directory.CreateDirectory(config.PropertiesDirectory);
 - Đường dẫn tuyệt đối: được chuẩn hóa bằng `Path.GetFullPath`.
 - Đường dẫn tương đối: tính từ thư mục chạy ứng dụng (`AppContext.BaseDirectory`), không phải thư mục làm việc hiện tại.
 - Constructor tạo thư mục chứa file nếu chưa có, nhưng **chưa tạo file**. File chỉ xuất hiện khi có thao tác ghi (`SetValue`, `AddElement`, `AddAs`, ...).
-- Constructor này vẫn điền `PropertiesDirectory` và `ApplicationVersionNumber` như `new XML()`, rồi **ghi đè** `FileName` bằng đường dẫn đã giải. Vì vậy `PropertiesDirectory` không nhất thiết trùng thư mục của `FileName`.
+- Constructor vẫn điền Owner / Name / Version từ assembly như `new XML()`, nhưng `FileName` là đường dẫn đã chỉ định và **không đổi** khi gán lại các thuộc tính đó. `PropertiesDirectory` vẫn là thư mục mặc định tính từ các thuộc tính (không nhất thiết trùng thư mục của `FileName`).
 
 ```csharp
 // Tương đối: <thư mục chạy ứng dụng>/config/app.xml
@@ -119,7 +132,7 @@ Hai kiểu trên có thể nằm chung một file. `GetValue` chỉ tìm `<Setti
 
 ## Đăng ký DI và tiêm `In_XML`
 
-`GeneralService.ConfigureServices` đăng ký singleton `In_XML` → `XML` bằng constructor không tham số (file mặc định trong ApplicationData):
+`GeneralService.ConfigureServices` đăng ký singleton `In_XML` → `XML` bằng constructor không tham số (file mặc định theo Owner / Name / Version trong ApplicationData):
 
 ```csharp
 using Contellation.Genaral;
@@ -132,7 +145,7 @@ services.ConfigureServices();
 using var provider = services.BuildServiceProvider();
 
 In_XML config = provider.GetRequiredService<In_XML>();
-// config.FileName là file mặc định, ví dụ ~/.config/properties.cfg trên Linux.
+// config.FileName là file mặc định, ví dụ ~/.config/<Owner>/<Name>/<Version>/properties.cfg
 ```
 
 Trong ứng dụng ASP.NET / WPF đã gọi `builder.Services.ConfigureServices()` hoặc tương đương:
@@ -161,7 +174,7 @@ Nếu cần file khác file mặc định, tạo `new XML("đường/dẫn.xml")
 public XML()
 ```
 
-Tạo đối tượng với file mặc định như mục [Vị trí file](#vị-trí-file). Tạo thư mục `PropertiesDirectory` nếu chưa có. Không tạo file cho đến khi có thao tác ghi.
+Tạo đối tượng với file mặc định như mục [Vị trí file](#vị-trí-file). Điền Owner / Name / Version từ assembly khởi động nếu có. Không tạo thư mục hay file cho đến khi có thao tác ghi.
 
 Không ném lỗi khi file chưa tồn tại.
 
@@ -190,18 +203,18 @@ Constructor chỉ có trên lớp `XML`, không có trên `In_XML`.
 
 ### Thuộc tính
 
-Tất cả đều là `string`, có `get` và `set`. Gán chúng **không** tự tính lại các thuộc tính còn lại, trừ khi bạn tự gán.
+Tất cả đều là `string`, có `get` và `set`. Với constructor mặc định, `PropertiesDirectory` và `FileName` được tính từ các thuộc tính đường dẫn hiện tại, trừ khi đã gán tường minh.
 
 | Thuộc tính | Mặc định sau `new XML()` | Ý nghĩa |
 |---|---|---|
-| `NameFile` | `"properties.cfg"` | Tên file dùng khi tính đường dẫn mặc định trong constructor. Gán sau không đổi `FileName`. |
+| `NameFile` | `"properties.cfg"` | Tên file trong đường dẫn mặc định. Gán sau sẽ đổi `FileName` (nếu chưa gán tường minh `FileName`). |
 | `RootName` | `"Configuration"` | Tên phần tử gốc khi tạo file mới. Khi đọc: tìm phần tử tên này, không có thì dùng gốc thực tế của file. |
-| `ApplicationName` | `""` | Đoạn tên ứng dụng trong đường dẫn mặc định (chỉ có hiệu lực nếu có trước lúc tính đường dẫn). |
-| `ApplicationOwner` | `""` | Đoạn chủ sở hữu trong đường dẫn mặc định. |
-| `ApplicationVersionName` | `""` | Đoạn phiên bản trong đường dẫn mặc định. |
-| `ApplicationVersionNumber` | `FileVersion` của assembly đang chạy, hoặc `""` nếu không đọc được | Chỉ mang thông tin, không tham gia đường dẫn. |
-| `PropertiesDirectory` | Thư mục ApplicationData (xem trên) | Thư mục mặc định được tính trong constructor. |
-| `FileName` | `PropertiesDirectory` + `NameFile` | Đường dẫn file đang dùng cho mọi lần đọc/ghi. Đây là thuộc tính quyết định. |
+| `ApplicationName` | Tên product/assembly nếu có, không thì `""` | Đoạn tên ứng dụng trong đường dẫn mặc định. Gán sau sẽ đổi đường dẫn mặc định. |
+| `ApplicationOwner` | Company hoặc product nếu có, không thì `""` | Đoạn chủ sở hữu trong đường dẫn mặc định. Gán sau sẽ đổi đường dẫn mặc định. |
+| `ApplicationVersionName` | InformationalVersion / FileVersion nếu có, không thì `""` | Đoạn phiên bản trong đường dẫn mặc định. Gán sau sẽ đổi đường dẫn mặc định. |
+| `ApplicationVersionNumber` | `FileVersion` nếu đọc được, không thì `""` | Chỉ mang thông tin, không tham gia đường dẫn. |
+| `PropertiesDirectory` | ApplicationData + Owner/Name/Version (bỏ đoạn rỗng) | Thư mục mặc định, tính khi đọc. Gán tường minh thì không còn tính từ Owner/Name/Version. |
+| `FileName` | `PropertiesDirectory` + `NameFile` | Đường dẫn file đang dùng. Gán tường minh (hoặc dùng `XML(string)`) thì không còn tính lại. |
 
 ```csharp
 var config = new XML("config/app.xml");
@@ -223,13 +236,13 @@ string? GetValue(string _key)
 |---|---|---|---|
 | `_key` | `string` | (bắt buộc) | Khóa cần đọc. |
 
-**Trả về:** giá trị thuộc tính `Value`, hoặc `null` nếu file chưa có, file rỗng, khóa rỗng, hoặc không tìm thấy khóa.
+**Trả về:** giá trị thuộc tính `Value`. File chưa có, file rỗng, khóa rỗng, hoặc không tìm thấy khóa thì trả về `null`. Khóa đã có nhưng `Value` rỗng thì trả về `""` (không phải `null`).
 
 Không ném lỗi khi thiếu file hay thiếu khóa. File XML hỏng ném `XmlException`.
 
 ```csharp
 var config = new XML("config/app.xml");
-string? theme = config.GetValue("Theme"); // null nếu chưa có
+string? theme = config.GetValue("Theme"); // null nếu chưa có; "" nếu Value rỗng
 ```
 
 #### `GetValue(string _key, string _defaultValue)`
@@ -241,14 +254,13 @@ string GetValue(string _key, string _defaultValue)
 | Tham số | Kiểu | Mặc định | Ý nghĩa |
 |---|---|---|---|
 | `_key` | `string` | (bắt buộc) | Khóa cần đọc. |
-| `_defaultValue` | `string` | (bắt buộc) | Giá trị dùng khi `GetValue(_key)` trả về `null`. |
+| `_defaultValue` | `string` | (bắt buộc) | Giá trị dùng khi khóa chưa có, hoặc `Value` rỗng / chỉ khoảng trắng. |
 
-**Trả về:** giá trị đọc được, hoặc `_defaultValue` khi khóa/file chưa có.
-
-Nếu khóa **đã có** nhưng `Value` là chuỗi rỗng, hàm trả về `""`, **không** thay bằng `_defaultValue`.
+**Trả về:** giá trị đọc được nếu không rỗng; nếu không có khóa hoặc `Value` rỗng / chỉ khoảng trắng thì trả về `_defaultValue`.
 
 ```csharp
 string theme = config.GetValue("Theme", "Light");
+// thiếu khóa, Value="" hoặc Value="   " đều cho "Light"
 ```
 
 #### `TryGetValue(string _key, out string? _value)`
@@ -260,14 +272,14 @@ bool TryGetValue(string _key, out string? _value)
 | Tham số | Kiểu | Mặc định | Ý nghĩa |
 |---|---|---|---|
 | `_key` | `string` | (bắt buộc) | Khóa cần đọc. |
-| `_value` | `out string?` | | Giá trị đọc được, hoặc `null` nếu không có khóa. |
+| `_value` | `out string?` | | Giá trị đọc được, hoặc `null` nếu không có khóa hoặc `Value` rỗng / chỉ khoảng trắng. |
 
-**Trả về:** `true` khi tìm thấy khóa (kể cả khi `Value` là chuỗi rỗng). `false` khi file hoặc khóa chưa có.
+**Trả về:** `true` chỉ khi tìm thấy khóa **và** `Value` không rỗng, không chỉ khoảng trắng. `false` khi file/khóa chưa có, hoặc `Value` rỗng / chỉ khoảng trắng (lúc ấy `_value` là `null`).
 
 ```csharp
 if (config.TryGetValue("Theme", out var theme))
 {
-    // theme có thể là "" nếu Value rỗng
+    // theme là giá trị không rỗng
 }
 ```
 
@@ -277,7 +289,7 @@ if (config.TryGetValue("Theme", out var theme))
 T? GetValue<T>(string _key)
 ```
 
-Đọc rồi chuyển sang kiểu `T`. Không có khóa hoặc không chuyển được thì trả về `default` (`0`, `false`, `null`, ...). Không ném lỗi vì sai định dạng.
+Đọc rồi chuyển sang kiểu `T`. Không có khóa, `Value` rỗng / chỉ khoảng trắng, hoặc không chuyển được thì trả về `default` (`0`, `false`, `null`, ...). Không ném lỗi vì sai định dạng.
 
 ```csharp
 int fontSize = config.GetValue<int>("FontSize"); // 0 nếu thiếu hoặc không phải số
@@ -289,7 +301,7 @@ int fontSize = config.GetValue<int>("FontSize"); // 0 nếu thiếu hoặc khôn
 T GetValue<T>(string _key, T _defaultValue)
 ```
 
-Như trên, nhưng trả về `_defaultValue` khi không có khóa, không chuyển được, hoặc giá trị sau khi chuyển là `null`.
+Như trên, nhưng trả về `_defaultValue` khi không có khóa, `Value` rỗng / chỉ khoảng trắng, không chuyển được, hoặc giá trị sau khi chuyển là `null`.
 
 ```csharp
 int fontSize = config.GetValue("FontSize", 12);
@@ -302,7 +314,7 @@ bool fullScreen = config.GetValue("IsFullScreen", false);
 bool TryGetValue<T>(string _key, out T? _value)
 ```
 
-**Trả về:** `true` chỉ khi có khóa **và** chuyển kiểu thành công. `_value` nhận giá trị đã chuyển.
+**Trả về:** `true` chỉ khi có khóa, `Value` không rỗng / không chỉ khoảng trắng, **và** chuyển kiểu thành công. `_value` nhận giá trị đã chuyển.
 
 ```csharp
 if (config.TryGetValue<int>("FontSize", out var size))
@@ -731,27 +743,54 @@ bool UpdateAs<T>(T _item, string _keyProperty = "Id", string? _elementName = "")
 | `_keyProperty` | `string` | `"Id"` | Tên thuộc tính dùng làm khóa (phải có trên lớp, và đã ghi thành attribute). |
 | `_elementName` | `string?` | `""` | Tên phần tử. Rỗng thì dùng tên lớp `T`. |
 
-Tìm phần tử ở gốc có attribute `_keyProperty` trùng giá trị, xóa phần tử cũ rồi thêm phần tử mới (thứ tự trong file có thể đổi). Chỉ ghi các thuộc tính khác `null` của `_item`.
+Tìm phần tử ở gốc có attribute `_keyProperty` trùng giá trị, rồi **gộp** vào phần tử đó (không xóa rồi tạo lại, nên dữ liệu lồng nhau được giữ).
+
+- Thuộc tính `null` (kiểu đơn, đối tượng con, hoặc danh sách): **giữ nguyên** XML hiện tại.
+- Thuộc tính khác `null`: ghi đè (attribute được thêm nếu chưa có; đối tượng con được gộp đệ quy, hoặc tạo mới nếu chưa có).
+- Danh sách rỗng: **xóa** phần tử danh sách tương ứng (cách xóa danh sách).
+- Chuỗi rỗng: ghi đè attribute thành rỗng (cách xóa giá trị đơn). Danh sách khác rỗng thì thay toàn bộ nội dung danh sách.
+
+Kiểu giá trị không nullable (`int`, `bool`, `DateTime`, ...) không thể là `null` nên **luôn bị ghi đè**, kể cả `0` hay `false`. Thuộc tính `string` gán mặc định `= ""` cũng luôn bị ghi đè thành rỗng. Muốn cập nhật một phần an toàn: dùng `string?`, `int?`, ... và để `null` các field không đổi; hoặc đọc object ra, sửa, rồi `UpdateAs`. Nếu dùng một lớp khác với lớp lúc thêm (ví dụ lớp chỉ có field nullable), hãy truyền `_elementName` đúng tên phần tử, vì tên mặc định là tên lớp được truyền vào `UpdateAs`.
 
 **Trả về:** `true` nếu đã cập nhật. `false` nếu không có thuộc tính khóa, giá trị khóa rỗng, file chưa có, hoặc không tìm thấy phần tử. Không tạo file khi chỉ cập nhật.
 
-**Lưu ý:** nếu `_item` chỉ gán một vài thuộc tính, các thuộc tính còn lại (kể cả đối tượng con) là `null` sẽ **mất** khỏi XML.
-
 ```csharp
-// Mất Home, Tags, Phones vì không gán lại
+// Chỉ đổi tên và tuổi; Home, Tags, Phones giữ nguyên
 bool ok = config.UpdateAs(new Contact { Id = "c1", Name = "An Nguyễn", Age = 31 });
 ```
 
-Kết quả:
+Kết quả (giả sử trước đó đã có Home, Tags, Phones):
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <Configuration>
-  <Contact Id="c1" Name="An Nguyễn" Age="31" />
+  <Contact Id="c1" Name="An Nguyễn" Age="31">
+    <Home City="Hà Nội" Street="Láng" />
+    <Tags>
+      <String>vip</String>
+      <String>hn</String>
+    </Tags>
+    <Phones>
+      <Phone Number="0901" />
+    </Phones>
+  </Contact>
 </Configuration>
 ```
 
-Muốn giữ dữ liệu lồng nhau, hãy đọc object ra, sửa, rồi `UpdateAs` toàn bộ object đã đọc.
+Xóa danh sách thẻ, giữ phần còn lại (các field khác phải là `null`, nên dùng `string?` / `int?`, hoặc đọc object rồi gán `Tags = new List<string>()`):
+
+```csharp
+// Contact dùng Name/Age/Tags kiểu nullable thì chỉ dòng này đủ
+config.UpdateAs(new Contact { Id = "c1", Tags = new List<string>() });
+
+// Hoặc đọc ra rồi sửa, phù hợp khi lớp có `string Name { get; set; } = ""` hoặc `int Age`
+var contact = config.GetAs<Contact>("", "Id", "c1");
+if (contact != null)
+{
+    contact.Tags = new List<string>();
+    config.UpdateAs(contact);
+}
+```
 
 #### `DeleteAs<T>(T _item, string _keyProperty = "Id", string? _elementName = "")`
 
@@ -900,7 +939,16 @@ ServerInfo? first = config.GetAs<ServerInfo>("", "Id", "s1");
 </Configuration>
 ```
 
-Sửa một máy chủ: đọc ra, đổi thuộc tính, rồi `UpdateAs` toàn bộ đối tượng vừa đọc để không mất dữ liệu.
+Sửa một máy chủ: nếu `Host` là `string?` và `Port` là `int?`, có thể chỉ gán field cần đổi.
+
+```csharp
+config.UpdateAs(new ServerInfo { Id = "s1", Port = 1434 });
+// Host vẫn là "localhost"
+```
+
+Nếu lớp dùng `string Host { get; set; } = ""` và `int Port`, hãy đọc object ra rồi sửa (nếu không, `Host` sẽ bị ghi thành rỗng và các số khác thành `0`).
+
+Hoặc đọc ra, sửa, rồi `UpdateAs` lại nếu muốn làm việc trên đối tượng đầy đủ:
 
 ```csharp
 var server = config.GetAs<ServerInfo>("", "Id", "s1");
@@ -913,13 +961,15 @@ if (server != null)
 
 ## Câu hỏi thường gặp
 
-**Vì sao chưa thấy file?** File chỉ được tạo khi có thao tác ghi. `GetValue` / `GetElements` / `Reload` trên file chưa có không tạo file. `Reload()` lúc đó trả về `false`.
+**Vì sao chưa thấy file?** File chỉ được tạo khi có thao tác ghi. `GetValue` / `GetElements` / `Reload` trên file chưa có không tạo file, trừ khi đang đọc file cũ trong bước chuyển tiếp (xem mục vị trí file). `Reload()` trả về `false` nếu cả file mới lẫn file cũ đều chưa có (hoặc rỗng).
 
-**Vì sao gán `ApplicationName` rồi vẫn ghi vào ApplicationData?** Constructor đã tính `FileName` trước khi bạn gán thuộc tính. Hãy gán `FileName` (và tạo thư mục) như mục vị trí file, hoặc dùng `new XML("đường/dẫn.xml")`.
+**Gán `ApplicationName` (hoặc Owner, Version) rồi file nằm ở đâu?** Với `new XML()`, `FileName` được tính lại ngay. Muốn khóa một đường dẫn cố định, gán `FileName` hoặc dùng `new XML("đường/dẫn.xml")`.
+
+**Cài đặt cũ trong `properties.cfg` ngay dưới ApplicationData có mất không?** Không. Nếu file mới chưa có, lần đọc dùng file cũ; lần ghi đầu tiên lưu sang thư mục Owner/Name/Version. File cũ được giữ lại.
 
 **`GetValue("theme")` không ra gì dù đã có `Theme`?** Khóa phân biệt hoa thường.
 
-**Khóa đã có `Value=""` mà vẫn không nhận giá trị mặc định?** `GetValue(key, default)` chỉ dùng mặc định khi khóa **không có** (`null`). Chuỗi rỗng là một giá trị hợp lệ.
+**Khóa có `Value=""` thì nhận gì?** `GetValue(key)` trả về `""`. `GetValue(key, default)` và `GetValue<T>(key, default)` trả về giá trị mặc định. `TryGetValue` trả về `false`, `_value` là `null`.
 
 **`SetValue` báo khóa không được rỗng?** Khóa null, `""` hoặc chỉ khoảng trắng bị từ chối. `DeleteValue` với khóa như vậy trả về `false`, không ném lỗi.
 
@@ -927,7 +977,7 @@ if (server != null)
 
 **`AddAs` không thêm bản ghi mới?** Nếu lớp có `Id` và `Id` đã tồn tại, hàm bỏ qua và viết ra `Console`. Dùng `UpdateAs` để sửa.
 
-**`UpdateAs` làm mất dữ liệu con?** Các thuộc tính `null` không được ghi. Hãy đọc object đầy đủ, sửa, rồi cập nhật lại.
+**Làm sao xóa một phần khi `UpdateAs`?** Gán chuỗi rỗng để xóa giá trị đơn. Gán danh sách rỗng để xóa danh sách. Thuộc tính `null` thì giữ nguyên dữ liệu cũ; không có cách riêng để xóa một đối tượng con chỉ bằng `null`. Kiểu `int` / `bool` không nullable và `string` mặc định `""` luôn bị ghi đè — muốn cập nhật một phần hãy dùng kiểu nullable hoặc đọc object ra rồi sửa.
 
 **`AddElement` không thêm gì?** Có thể không tìm thấy cha, hoặc bị trùng theo `_checkAttrName`. Xem cửa sổ Console.
 

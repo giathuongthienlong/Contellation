@@ -10,14 +10,19 @@ namespace Contellation.Genaral.Heplers
     public class XML : In_XML
     {
         private const string SettingElementName = "Setting";
+        private const string DefaultNameFile = "properties.cfg";
+
+        private bool _explicitFilePath;
+        private bool _fileNameOverridden;
+        private bool _propertiesDirectoryOverridden;
 
         #region Propety Config
 
-        private string _NameFile = "properties.cfg";
+        private string _NameFile = DefaultNameFile;
         public string NameFile
         {
             get { return _NameFile; }
-            set { _NameFile = value; }
+            set { _NameFile = value ?? string.Empty; }
         }
 
         private string _RootName = "Configuration";
@@ -31,52 +36,95 @@ namespace Contellation.Genaral.Heplers
         public string ApplicationName
         {
             get { return _ApplicationName; }
-            set { _ApplicationName = value; }
+            set { _ApplicationName = value ?? string.Empty; }
         }
 
         private string _ApplicationOwner = string.Empty;
         public string ApplicationOwner
         {
             get { return _ApplicationOwner; }
-            set { _ApplicationOwner = value; }
+            set { _ApplicationOwner = value ?? string.Empty; }
         }
 
         private string _ApplicationVersionName = string.Empty;
         public string ApplicationVersionName
         {
             get { return _ApplicationVersionName; }
-            set { _ApplicationVersionName = value; }
+            set { _ApplicationVersionName = value ?? string.Empty; }
         }
 
         private string _ApplicationVersionNumber = string.Empty;
         public string ApplicationVersionNumber
         {
             get { return _ApplicationVersionNumber; }
-            set { _ApplicationVersionNumber = value; }
+            set { _ApplicationVersionNumber = value ?? string.Empty; }
         }
 
         private string _PropertiesDirectory = string.Empty;
+        /// <summary>
+        /// Thư mục chứa file mặc định. Được tính từ ApplicationData và
+        /// <see cref="ApplicationOwner"/>, <see cref="ApplicationName"/>, <see cref="ApplicationVersionName"/>
+        /// (bỏ qua đoạn rỗng), trừ khi đã gán tường minh.
+        /// </summary>
         public string PropertiesDirectory
         {
-            get { return _PropertiesDirectory; }
-            set { _PropertiesDirectory = value; }
+            get
+            {
+                if (_propertiesDirectoryOverridden)
+                {
+                    return _PropertiesDirectory;
+                }
+
+                return ComputeDefaultDirectory();
+            }
+            set
+            {
+                _PropertiesDirectory = value ?? string.Empty;
+                _propertiesDirectoryOverridden = true;
+            }
         }
 
         private string _FileName = string.Empty;
+        /// <summary>
+        /// Đường dẫn file đang dùng. Với constructor mặc định, được tính từ
+        /// <see cref="PropertiesDirectory"/> và <see cref="NameFile"/>; đổi các thuộc tính đường dẫn
+        /// sẽ đổi nơi đọc/ghi. Với <see cref="XML(string)"/> hoặc khi đã gán tường minh, giá trị giữ nguyên.
+        /// </summary>
         public string FileName
         {
-            get { return _FileName; }
-            set { _FileName = value; }
+            get
+            {
+                if (_explicitFilePath || _fileNameOverridden)
+                {
+                    return _FileName;
+                }
+
+                var dir = PropertiesDirectory;
+                var name = string.IsNullOrWhiteSpace(NameFile) ? DefaultNameFile : NameFile;
+                return string.IsNullOrEmpty(dir) ? Path.GetFullPath(name) : Path.Combine(dir, name);
+            }
+            set
+            {
+                _FileName = value ?? string.Empty;
+                _fileNameOverridden = true;
+            }
         }
 
+        /// <summary>
+        /// Mở file cấu hình mặc định trong thư mục ApplicationData,
+        /// theo <see cref="ApplicationOwner"/> / <see cref="ApplicationName"/> / <see cref="ApplicationVersionName"/>.
+        /// Các thuộc tính này được điền từ assembly khởi động (company, product, version) nếu có.
+        /// Gán lại các thuộc tính đó sau khi tạo đối tượng sẽ đổi đường dẫn đọc/ghi.
+        /// </summary>
         public XML()
         {
-            InitializeDefaultPath();
+            ApplyAssemblyDefaults();
         }
 
         /// <summary>
         /// Mở file XML tại đường dẫn chỉ định.
         /// Đường dẫn tương đối được tính từ thư mục chạy ứng dụng (<see cref="AppContext.BaseDirectory"/>).
+        /// Đường dẫn này không đổi khi gán <see cref="ApplicationOwner"/>, <see cref="ApplicationName"/> hay <see cref="ApplicationVersionName"/>.
         /// </summary>
         /// <param name="_filePath"> Đường dẫn file cấu hình. </param>
         public XML(string _filePath)
@@ -85,11 +133,15 @@ namespace Contellation.Genaral.Heplers
             {
                 throw new ArgumentException("Đường dẫn file cấu hình không được rỗng.", nameof(_filePath));
             }
-            InitializeDefaultPath(createDirectory: false);
-            FileName = ResolvePath(_filePath);
-            var dir = Path.GetDirectoryName(FileName);
+
+            ApplyAssemblyDefaults();
+            _explicitFilePath = true;
+            _FileName = ResolvePath(_filePath);
+            var dir = Path.GetDirectoryName(_FileName);
             if (!string.IsNullOrEmpty(dir))
+            {
                 Directory.CreateDirectory(dir);
+            }
         }
 
         #endregion
@@ -282,6 +334,11 @@ namespace Contellation.Genaral.Heplers
             Save(root);
         }
 
+        /// <summary>
+        /// Cập nhật phần tử đã có. Thuộc tính <c>null</c> (kiểu đơn, đối tượng con hoặc danh sách) giữ nguyên XML hiện tại.
+        /// Chỉ các giá trị khác <c>null</c> được ghi đè. Danh sách rỗng xóa phần tử danh sách tương ứng.
+        /// Chuỗi rỗng ghi đè attribute thành rỗng (cách xóa giá trị đơn).
+        /// </summary>
         public bool UpdateAs<T>(T _item, string _keyProperty = "Id", string? _elementName = "") where T : class
         {
             using var _ = EnterFile();
@@ -296,8 +353,7 @@ namespace Contellation.Genaral.Heplers
                 .FirstOrDefault(e => e.Attribute(_keyProperty)?.Value == keyValue);
             if (oldElement == null) { return false; }
 
-            oldElement.Remove();
-            root.Add(CreateElementFromObject(_item, _elementName));
+            MergeObjectIntoElement(_item, oldElement);
             Save(root);
             return true;
         }
@@ -463,7 +519,7 @@ namespace Contellation.Genaral.Heplers
 
         /// <summary>
         /// Đọc giá trị cài đặt theo khóa (<c>&lt;Setting Key="..." Value="..." /&gt;</c>).
-        /// File, khóa chưa có thì trả về <c>null</c>.
+        /// File hoặc khóa chưa có thì trả về <c>null</c>. Khóa có <c>Value</c> rỗng thì trả về chuỗi rỗng.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
         public string? GetValue(string _key)
@@ -473,30 +529,39 @@ namespace Contellation.Genaral.Heplers
         }
 
         /// <summary>
-        /// Đọc giá trị cài đặt theo khóa. Không có thì trả về <paramref name="_defaultValue"/>.
+        /// Đọc giá trị cài đặt theo khóa.
+        /// Không có khóa, hoặc <c>Value</c> rỗng / chỉ khoảng trắng, thì trả về <paramref name="_defaultValue"/>.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
         /// <param name="_defaultValue"> Giá trị mặc định. </param>
         public string GetValue(string _key, string _defaultValue)
         {
-            return GetValue(_key) ?? _defaultValue;
+            var raw = GetValue(_key);
+            return string.IsNullOrWhiteSpace(raw) ? _defaultValue : raw;
         }
 
         /// <summary>
         /// Thử đọc giá trị cài đặt theo khóa.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
-        /// <param name="_value"> Giá trị đọc được, hoặc <c>null</c> nếu không có. </param>
-        /// <returns> <c>true</c> nếu tìm thấy khóa. </returns>
+        /// <param name="_value"> Giá trị đọc được, hoặc <c>null</c> nếu không có khóa hoặc <c>Value</c> rỗng / chỉ khoảng trắng. </param>
+        /// <returns> <c>true</c> nếu tìm thấy khóa và giá trị không rỗng. </returns>
         public bool TryGetValue(string _key, out string? _value)
         {
-            _value = GetValue(_key);
-            return _value != null;
+            var raw = GetValue(_key);
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                _value = null;
+                return false;
+            }
+
+            _value = raw;
+            return true;
         }
 
         /// <summary>
         /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
-        /// Không có khóa hoặc không chuyển được thì trả về <c>default</c>.
+        /// Không có khóa, <c>Value</c> rỗng / chỉ khoảng trắng, hoặc không chuyển được thì trả về <c>default</c>.
         /// </summary>
         /// <typeparam name="T"> Kiểu đơn giản: số, bool, chuỗi, enum, Guid, DateTime, ... </typeparam>
         /// <param name="_key"> Khóa cài đặt. </param>
@@ -512,7 +577,8 @@ namespace Contellation.Genaral.Heplers
 
         /// <summary>
         /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
-        /// Không có khóa hoặc không chuyển được thì trả về <paramref name="_defaultValue"/>.
+        /// Không có khóa, <c>Value</c> rỗng / chỉ khoảng trắng, không chuyển được, hoặc kết quả là <c>null</c>
+        /// thì trả về <paramref name="_defaultValue"/>.
         /// </summary>
         public T GetValue<T>(string _key, T _defaultValue)
         {
@@ -528,12 +594,12 @@ namespace Contellation.Genaral.Heplers
         /// Thử đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
         /// Dùng văn hóa bất biến (dấu chấm thập phân) để file đọc được trên mọi máy.
         /// </summary>
-        /// <returns> <c>true</c> nếu có khóa và chuyển kiểu thành công. </returns>
+        /// <returns> <c>true</c> nếu có khóa, giá trị không rỗng, và chuyển kiểu thành công. </returns>
         public bool TryGetValue<T>(string _key, out T? _value)
         {
             _value = default;
             var raw = GetValue(_key);
-            if (raw == null)
+            if (string.IsNullOrWhiteSpace(raw))
             {
                 return false;
             }
@@ -627,43 +693,164 @@ namespace Contellation.Genaral.Heplers
         }
 
         /// <summary>
-        /// Đường dẫn mặc định: %AppData%/&lt;ApplicationOwner&gt;/&lt;ApplicationName&gt;/&lt;ApplicationVersionName&gt;/properties.cfg.
-        /// Khi các thành phần tên còn rỗng, file nằm trực tiếp trong thư mục ApplicationData (giữ hành vi cũ).
+        /// Điền Owner / Name / Version từ assembly khởi động (hoặc assembly đang chạy) nếu thuộc tính còn rỗng.
         /// </summary>
-        private void InitializeDefaultPath(bool createDirectory = true)
+        private void ApplyAssemblyDefaults()
         {
-            var location = Assembly.GetExecutingAssembly().Location;
+            var asm = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
+            if (asm == null)
+            {
+                return;
+            }
+
+            var company = asm.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company;
+            var product = asm.GetCustomAttribute<AssemblyProductAttribute>()?.Product;
+            var fileVersion = ReadAssemblyFileVersion(asm);
+            var versionName = ReadAssemblyVersionName(asm, fileVersion);
+
+            if (string.IsNullOrWhiteSpace(ApplicationOwner))
+            {
+                ApplicationOwner = FirstNonEmpty(company, product);
+            }
+
+            if (string.IsNullOrWhiteSpace(ApplicationName))
+            {
+                ApplicationName = FirstNonEmpty(product, asm.GetName().Name);
+            }
+
+            if (string.IsNullOrWhiteSpace(ApplicationVersionName))
+            {
+                ApplicationVersionName = FirstNonEmpty(versionName, fileVersion);
+            }
+
+            if (string.IsNullOrWhiteSpace(ApplicationVersionNumber))
+            {
+                ApplicationVersionNumber = fileVersion;
+            }
+        }
+
+        private static string FirstNonEmpty(params string?[] _values)
+        {
+            foreach (var value in _values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value.Trim();
+                }
+            }
+
+            return string.Empty;
+        }
+
+        private static string ReadAssemblyFileVersion(Assembly _asm)
+        {
+            var location = _asm.Location;
             if (!string.IsNullOrEmpty(location))
             {
                 try
                 {
                     var fvi = System.Diagnostics.FileVersionInfo.GetVersionInfo(location);
-                    ApplicationVersionNumber = fvi.FileVersion ?? string.Empty;
+                    if (!string.IsNullOrWhiteSpace(fvi.FileVersion))
+                    {
+                        return fvi.FileVersion.Trim();
+                    }
                 }
                 catch (ArgumentException)
                 {
-                    ApplicationVersionNumber = string.Empty;
                 }
                 catch (FileNotFoundException)
                 {
-                    ApplicationVersionNumber = string.Empty;
                 }
             }
 
-            PropertiesDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                ApplicationOwner,
-                ApplicationName,
-                ApplicationVersionName);
+            var attr = _asm.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version;
+            return string.IsNullOrWhiteSpace(attr) ? string.Empty : attr.Trim();
+        }
 
-            FileName = Path.Combine(
-                string.IsNullOrEmpty(PropertiesDirectory) ? "." : PropertiesDirectory,
-                NameFile);
-
-            if (createDirectory && !string.IsNullOrWhiteSpace(PropertiesDirectory))
+        private static string ReadAssemblyVersionName(Assembly _asm, string _fileVersion)
+        {
+            var info = _asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (!string.IsNullOrWhiteSpace(info))
             {
-                Directory.CreateDirectory(PropertiesDirectory);
+                var plus = info.IndexOf('+');
+                var trimmed = plus >= 0 ? info.Substring(0, plus) : info;
+                if (!string.IsNullOrWhiteSpace(trimmed))
+                {
+                    return trimmed.Trim();
+                }
             }
+
+            if (!string.IsNullOrWhiteSpace(_fileVersion))
+            {
+                return _fileVersion;
+            }
+
+            var version = _asm.GetName().Version;
+            return version == null ? string.Empty : version.ToString();
+        }
+
+        /// <summary>
+        /// ApplicationData cộng Owner / Name / VersionName, bỏ qua đoạn rỗng.
+        /// </summary>
+        private string ComputeDefaultDirectory()
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var segments = new List<string>();
+            if (!string.IsNullOrEmpty(appData))
+            {
+                segments.Add(appData);
+            }
+
+            foreach (var part in new[] { ApplicationOwner, ApplicationName, ApplicationVersionName })
+            {
+                if (!string.IsNullOrWhiteSpace(part))
+                {
+                    segments.Add(part.Trim());
+                }
+            }
+
+            return segments.Count == 0 ? "." : Path.Combine(segments.ToArray());
+        }
+
+        private string GetLegacyDefaultFileName()
+        {
+            var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var name = string.IsNullOrWhiteSpace(NameFile) ? DefaultNameFile : NameFile;
+            return string.IsNullOrEmpty(appData) ? Path.GetFullPath(name) : Path.Combine(appData, name);
+        }
+
+        private static bool SamePath(string _left, string _right)
+        {
+            var comparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            return string.Equals(Path.GetFullPath(_left), Path.GetFullPath(_right), comparison);
+        }
+
+        /// <summary>
+        /// File mặc định mới chưa có nhưng file cũ (trực tiếp trong ApplicationData) còn thì đọc file cũ.
+        /// Lần ghi đầu tiên sẽ lưu sang đường dẫn mới; file cũ được giữ lại.
+        /// </summary>
+        private string GetReadPath()
+        {
+            var target = FileName;
+            if (string.IsNullOrWhiteSpace(target) || File.Exists(target))
+            {
+                return target;
+            }
+
+            if (_explicitFilePath || _fileNameOverridden || _propertiesDirectoryOverridden)
+            {
+                return target;
+            }
+
+            var legacy = GetLegacyDefaultFileName();
+            if (File.Exists(legacy) && !SamePath(legacy, target))
+            {
+                return legacy;
+            }
+
+            return target;
         }
 
         /// <summary>
@@ -703,18 +890,19 @@ namespace Contellation.Genaral.Heplers
         /// </summary>
         private XDocument? LoadDocument()
         {
-            if (string.IsNullOrWhiteSpace(FileName) || !File.Exists(FileName))
+            var path = GetReadPath();
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             {
                 return null;
             }
 
-            var info = new FileInfo(FileName);
+            var info = new FileInfo(path);
             if (info.Length == 0)
             {
                 return null;
             }
 
-            using var stream = new FileStream(FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             using var reader = XmlReader.Create(stream, CreateReaderSettings());
             return XDocument.Load(reader);
         }
@@ -857,6 +1045,120 @@ namespace Contellation.Genaral.Heplers
             else { convertedValue = Convert.ChangeType(_value, targetType); }
 
             _prop.SetValue(_obj, convertedValue);
+        }
+
+        /// <summary>
+        /// Gộp đối tượng vào phần tử đã có: bỏ qua thuộc tính <c>null</c>, ghi đè giá trị khác <c>null</c>,
+        /// danh sách rỗng thì xóa phần tử danh sách.
+        /// </summary>
+        private static void MergeObjectIntoElement(object _obj, XElement _element)
+        {
+            var props = _obj.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            foreach (var prop in props)
+            {
+                if (!prop.CanRead)
+                {
+                    continue;
+                }
+
+                var value = prop.GetValue(_obj);
+
+                if (IsSimpleType(prop.PropertyType))
+                {
+                    if (value == null)
+                    {
+                        continue;
+                    }
+
+                    _element.SetAttributeValue(prop.Name, value.ToString());
+                    continue;
+                }
+
+                if (IsListType(prop.PropertyType))
+                {
+                    if (value == null)
+                    {
+                        continue;
+                    }
+
+                    if (IsEmptyList(value))
+                    {
+                        _element.Element(prop.Name)?.Remove();
+                        continue;
+                    }
+
+                    var container = CreateListContainer(value, prop.Name, prop.PropertyType.GetGenericArguments()[0]);
+                    _element.Element(prop.Name)?.Remove();
+                    _element.Add(container);
+                    continue;
+                }
+
+                if (value == null)
+                {
+                    continue;
+                }
+
+                var child = _element.Element(prop.Name);
+                if (child == null)
+                {
+                    _element.Add(CreateElementFromObject(value, prop.Name));
+                }
+                else
+                {
+                    MergeObjectIntoElement(value, child);
+                }
+            }
+        }
+
+        private static bool IsEmptyList(object _value)
+        {
+            if (_value is System.Collections.ICollection collection)
+            {
+                return collection.Count == 0;
+            }
+
+            if (_value is System.Collections.IEnumerable enumerable)
+            {
+                var enumerator = enumerable.GetEnumerator();
+                try
+                {
+                    return !enumerator.MoveNext();
+                }
+                finally
+                {
+                    (enumerator as IDisposable)?.Dispose();
+                }
+            }
+
+            return false;
+        }
+
+        private static XElement CreateListContainer(object _value, string _containerName, Type _itemType)
+        {
+            var container = new XElement(_containerName);
+            if (_value is not System.Collections.IEnumerable enumerable)
+            {
+                return container;
+            }
+
+            foreach (var item in enumerable)
+            {
+                if (item == null)
+                {
+                    continue;
+                }
+
+                if (IsSimpleType(_itemType))
+                {
+                    container.Add(new XElement(_itemType.Name, item.ToString()));
+                }
+                else
+                {
+                    container.Add(CreateElementFromObject(item, item.GetType().Name));
+                }
+            }
+
+            return container;
         }
 
         private FileScope EnterFile()

@@ -222,7 +222,9 @@ namespace Contellation.General.Interfaces.Config
             ) where T : class;
 
         /// <summary>
-        /// Cập nhật theo Class cụ thể
+        /// Cập nhật theo Class cụ thể.
+        /// Thuộc tính <c>null</c> giữ nguyên XML hiện tại; chỉ giá trị khác <c>null</c> được ghi đè.
+        /// Danh sách rỗng xóa phần tử danh sách tương ứng. Chuỗi rỗng ghi đè attribute thành rỗng.
         /// </summary>
         /// <typeparam name="T"></typeparam>
         /// <param name="_item"></param>
@@ -253,13 +255,14 @@ namespace Contellation.General.Interfaces.Config
 
         /// <summary>
         /// Đọc giá trị cài đặt theo khóa (<c>&lt;Setting Key="..." Value="..." /&gt;</c>).
-        /// File hoặc khóa chưa có thì trả về <c>null</c>.
+        /// File hoặc khóa chưa có thì trả về <c>null</c>. Khóa có <c>Value</c> rỗng thì trả về chuỗi rỗng.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
         string? GetValue(string _key);
 
         /// <summary>
-        /// Đọc giá trị cài đặt theo khóa. Không có thì trả về <paramref name="_defaultValue"/>.
+        /// Đọc giá trị cài đặt theo khóa.
+        /// Không có khóa, hoặc <c>Value</c> rỗng / chỉ khoảng trắng, thì trả về <paramref name="_defaultValue"/>.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
         /// <param name="_defaultValue"> Giá trị mặc định. </param>
@@ -269,13 +272,13 @@ namespace Contellation.General.Interfaces.Config
         /// Thử đọc giá trị cài đặt theo khóa.
         /// </summary>
         /// <param name="_key"> Khóa cài đặt. </param>
-        /// <param name="_value"> Giá trị đọc được, hoặc <c>null</c> nếu không có. </param>
-        /// <returns> <c>true</c> nếu tìm thấy khóa. </returns>
+        /// <param name="_value"> Giá trị đọc được, hoặc <c>null</c> nếu không có khóa hoặc <c>Value</c> rỗng / chỉ khoảng trắng. </param>
+        /// <returns> <c>true</c> nếu tìm thấy khóa và giá trị không rỗng. </returns>
         bool TryGetValue(string _key, out string? _value);
 
         /// <summary>
         /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
-        /// Không có khóa hoặc không chuyển được thì trả về <c>default</c>.
+        /// Không có khóa, <c>Value</c> rỗng / chỉ khoảng trắng, hoặc không chuyển được thì trả về <c>default</c>.
         /// </summary>
         /// <typeparam name="T"> Kiểu đơn giản: số, bool, chuỗi, enum, Guid, DateTime, ... </typeparam>
         /// <param name="_key"> Khóa cài đặt. </param>
@@ -283,14 +286,15 @@ namespace Contellation.General.Interfaces.Config
 
         /// <summary>
         /// Đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
-        /// Không có khóa hoặc không chuyển được thì trả về <paramref name="_defaultValue"/>.
+        /// Không có khóa, <c>Value</c> rỗng / chỉ khoảng trắng, không chuyển được, hoặc kết quả là <c>null</c>
+        /// thì trả về <paramref name="_defaultValue"/>.
         /// </summary>
         T GetValue<T>(string _key, T _defaultValue);
 
         /// <summary>
         /// Thử đọc giá trị cài đặt và chuyển sang kiểu <typeparamref name="T"/>.
         /// </summary>
-        /// <returns> <c>true</c> nếu có khóa và chuyển kiểu thành công. </returns>
+        /// <returns> <c>true</c> nếu có khóa, giá trị không rỗng, và chuyển kiểu thành công. </returns>
         bool TryGetValue<T>(string _key, out T? _value);
 
         /// <summary>

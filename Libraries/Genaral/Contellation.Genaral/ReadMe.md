@@ -52,7 +52,7 @@ Hiện đăng ký singleton:
 | `In_Connect` | `Connect` |
 | `In_HttpConnect` | `HttpConnect` |
 | `In_QRCode` | `QRCodeService` |
-| `In_XML` | `XML` (file mặc định `properties.cfg` trong ApplicationData) |
+| `In_XML` | `XML` (file mặc định `properties.cfg` trong ApplicationData theo Owner/Name/Version; xem [Config](../Contellation.Genaral.Heplers/Config/ReadMe.md)) |
 
 ## Trạng thái
 
@@ -62,7 +62,7 @@ Hiện đăng ký singleton:
 - HTTP: `HttpConnect` với các phương thức GET, POST, PUT, PATCH, DELETE, QUERY.
 - SQL Server: chuỗi kết nối, thực thi lệnh, dựng câu SQL.
 - QR: `QRCodeHelper` tạo PNG, Base64, data URI, SVG không dùng GDI+.
-- Config XML: API element/đối tượng cũ, thêm đọc/ghi khóa-giá trị có kiểu (`GetValue`, `TryGetValue`, `SetValue`, `DeleteValue`), constructor nhận đường dẫn file, đọc XML cấm DTD, ghi qua file tạm.
+- Config XML: API element/đối tượng cũ, thêm đọc/ghi khóa-giá trị có kiểu (`GetValue`, `TryGetValue`, `SetValue`, `DeleteValue`), constructor nhận đường dẫn file, đường dẫn mặc định theo Owner/Name/Version (có chuyển tiếp từ file cũ), `UpdateAs` gộp và giữ dữ liệu lồng nhau, đọc XML cấm DTD, ghi qua file tạm.
 - DI qua `GeneralService` cho `In_Connect`, `In_HttpConnect`, `In_QRCode`, `In_XML`.
 - ReadMe riêng: [Https](../Contellation.Genaral.Https/ReadMe.md), [SQL Server](../Contellation.Genaral.Servers/SQLServer/ReadMe.md), [QRCoder](../Contellation.Genaral.QRCoder/ReadMe.md), [Config](../Contellation.Genaral.Heplers/Config/ReadMe.md).
 
