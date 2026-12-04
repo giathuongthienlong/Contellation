@@ -1,4 +1,6 @@
-﻿using Contellation.General;
+﻿using Contellation.Genaral.Https;
+using Contellation.Genaral.Servers;
+using Contellation.General;
 using Contellation.General.Interfaces.Https;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,8 +17,8 @@ namespace Contellation.Genaral
         /// <param name="services">The service collection to add services to.</param>
         public static void ConfigureServices(this IServiceCollection services)
         {
-            services.AddSingleton<In_Connect, Connect.Connect>();
-            services.AddSingleton<In_Http, Connect.Https.Http>();
+            services.AddSingleton<In_Connect, Connect>();
+            services.AddSingleton<In_HttpConnect, HttpConnect>();
         }
     }
 }

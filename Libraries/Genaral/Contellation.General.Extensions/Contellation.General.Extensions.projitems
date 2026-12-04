@@ -10,5 +10,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\OnChanged.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\BitArrayExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\CustomExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\StreamExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\StringExtensions.cs" />
   </ItemGroup>
 </Project>

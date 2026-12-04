@@ -1,15 +1,17 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+	  <LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.2" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
     <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
+    <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
   </ItemGroup>
 
   <Import Project="..\Contellation.General.Interfaces\Contellation.General.Interfaces.projitems" Label="Shared" />
@@ -20,8 +22,16 @@
 
   <Import Project="..\Contellation.Genaral.Heplers\Contellation.Genaral.Heplers.projitems" Label="Shared" />
 
-  <Import Project="..\Contellation.Genaral.Connect\Contellation.Genaral.Connect.projitems" Label="Shared" />
-
   <Import Project="..\Contellation.Genaral.Enums\Contellation.Genaral.Enums.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.QRCoder\Contellation.Genaral.QRCoder.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Https\Contellation.Genaral.Https.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.General.Exceptions\Contellation.General.Exceptions.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Servers\Contellation.Genaral.Servers.projitems" Label="Shared" />
+
+  <Import Project="..\Contellation.Genaral.Structs\Contellation.Genaral.Structs.projitems" Label="Shared" />
 
 </Project>

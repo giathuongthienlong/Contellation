@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>77e41263-2c4f-4b75-a45e-42288345237d</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Genaral.QRCoder</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AbstractQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ArtQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AsciiQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\NotNullWhenAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\StringValueAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Base64QRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BitmapByteQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\BezahlCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\BitcoinAddress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\BitcoinCashAddress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\BitcoinLikeCryptoCurrencyAddress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Bookmark.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\CalendarEvent.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\ContactData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Geolocation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Girocode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\LitecoinAddress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Mail.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\MMS.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\MoneroTransaction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\OneTimePassword.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Payload.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\PayloadGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\PhoneNumber.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\RussiaPaymentOrder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\ShadowSocksConfig.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\SkypeCall.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\SlovenianUpnQr.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\SMS.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\SwissQrCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\Url.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\WhatsAppMessage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayloadGenerators\WiFi.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PdfByteQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PngByteQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PostscriptQRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\AlignmentPatterns.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\AlphanumericDataSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\AlphanumericEncoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\ByteDataSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\CapacityTables.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\DataSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\GaloisField.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\ModulePlacer.BlockedModules.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\ModulePlacer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\ModulePlacer.MaskPattern.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\NumericDataSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\OptimizedLatin1DataSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCodeGenerators\QRCodeGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SvgQRCode.cs" />
+  </ItemGroup>
+</Project>

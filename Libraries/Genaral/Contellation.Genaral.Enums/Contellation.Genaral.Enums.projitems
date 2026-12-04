@@ -10,5 +10,28 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Https\E_Api.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\AddressOrder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\AddressType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Authentication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\AuthorityType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\BitcoinLikeCryptoCurrencyType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Compression.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\ContactOutputType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Currency.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\ECCLevel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\EciMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\EncodingMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\EventEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\GeolocationEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\GirocodeEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\GirocodeVersion.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\MailEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Method.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\MMSEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OneTimePasswordAuthAlgorithm.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OneTimePasswordAuthType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\OoneTimePasswordAuthAlgorithm.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\SMSEncoding.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRCoder\TypeOfRemittance.cs" />
   </ItemGroup>
 </Project>
