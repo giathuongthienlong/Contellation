@@ -1,6 +1,6 @@
 # Contellation
 
-Nền tảng dùng chung để xây dựng các hệ thống nghiệp vụ trên nhiều nền tảng: desktop (WPF), di động/đa nền tảng (.NET MAUI), web và API (ASP.NET Core Web API).
+Nền tảng dùng chung để xây dựng các hệ thống nghiệp vụ trên nhiều nền tảng: desktop (WPF), di động/đa nền tảng (.NET MAUI), web (Blazor) và API (ASP.NET Core Web API).
 
 Repo hiện đang tập trung vào **thư viện dùng chung** và một ứng dụng WPF khung. Các sản phẩm nghiệp vụ và một số nền tảng **chưa triển khai** — xem mục [Tầm nhìn](#tầm-nhìn-sản-phẩm-và-nền-tảng).
 
@@ -27,6 +27,7 @@ Repo sẽ xây dựng các hệ thống nghiệp vụ sau (tên viết tắt đ�
 | **WMS** | Warehouse Management System | Quản lý kho |
 | **TMS** | Transportation Management System | Quản lý vận tải |
 | **CMS** | Content Management System | Quản lý nội dung |
+| **Container Manager System** | Container Manager System | Ứng dụng web quản lý container (ví dụ theo dõi container, bãi và trạng thái). Không viết tắt thành CMS — tên đó đã dùng cho Content Management System. |
 
 Các nền tảng dự kiến:
 
@@ -34,20 +35,28 @@ Các nền tảng dự kiến:
 |---|---|---|
 | Desktop | WPF (Windows) | Có thư viện control và ứng dụng khung |
 | Mobile / đa nền tảng | .NET MAUI | Có thư viện control (khung đầu tiên), **chưa có ứng dụng** |
-| Web | (chưa chọn trong repo) | **Chưa có project** |
+| Web | Blazor | **Chưa có project** |
 | API | ASP.NET Core Web API | Có project mẫu, **chưa có nghiệp vụ** |
 
 Trạng thái từng sản phẩm × nền tảng — tất cả vẫn là kế hoạch:
 
-| Sản phẩm | Desktop (WPF) | Mobile (MAUI) | Web | API |
+| Sản phẩm | Desktop (WPF) | Mobile (MAUI) | Web (Blazor) | API |
 |---|---|---|---|---|
 | HRM | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | CRM | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | WMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | TMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | CMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
+| Container Manager System | — | — | chưa triển khai | chưa triển khai |
 
-Những gì **đã có** là lớp nền: thư viện Genaral (HTTP, SQL Server, QR, cấu hình XML), thư viện control WPF/MAUI, lớp Cores (DTO/DAL/BLL) còn ở dạng khung, ứng dụng WPF đăng nhập/cửa sổ chính, và một API mẫu WeatherForecast.
+**Container Manager System** được lên kế hoạch như ứng dụng **web Blazor** (desktop và mobile: không kế hoạch, cột "—"). API dùng chung vẫn có thể phục vụ ứng dụng này sau này, nên cột API để "chưa triển khai".
+
+Web trong repo dùng **Blazor**. Hai kiểu hosting khác nhau về cách dùng thư viện hiện có:
+
+- **Blazor Server** có thể tham chiếu trực tiếp các thư viện hiện tại (`Contellation.Genaral`, Cores, ...), vì mã chạy trên máy chủ.
+- **Blazor WebAssembly** chạy trong trình duyệt, không dùng được `System.Data.SqlClient`. `HttpConnect` hiện nằm chung assembly với SqlClient, nên WASM chưa dùng được phần HTTP cho đến khi tách [`Contellation.Genaral.Https`](Libraries/Genaral/Contellation.Genaral.Https/) ra project riêng — việc này đã ghi trong [ReadMe Genaral](Libraries/Genaral/Contellation.Genaral/ReadMe.md) (mục đang làm / còn hạn chế) và **chưa làm**.
+
+Những gì **đã có** là lớp nền: thư viện Genaral (HTTP, SQL Server, QR, cấu hình XML), thư viện control WPF/MAUI, lớp Cores (DTO/DAL/BLL) còn ở dạng khung, ứng dụng WPF đăng nhập/cửa sổ chính, và một API mẫu WeatherForecast. Chưa có project Blazor.
 
 ## Kiến trúc
 
@@ -59,7 +68,7 @@ flowchart TB
     AppWPF["Contellation<br/>ứng dụng WPF"]
     API["Contellation.API<br/>ASP.NET Core"]
     AppMAUI["Ứng dụng MAUI"]
-    AppWeb["Ứng dụng web"]
+    AppBlazor["Container Manager System<br/>Blazor (web)"]
   end
 
   subgraph wpf["Lớp hệ thống WPF"]
@@ -88,7 +97,9 @@ flowchart TB
   DTO --> Genaral
 
   AppMAUI -.-> MauiLib
-  AppWeb -.-> Genaral
+  AppBlazor -.->|"Blazor Server"| BLL
+  AppBlazor -.->|"Blazor Server"| Genaral
+  AppBlazor -.->|"Blazor WebAssembly<br/>(sau khi tách HTTP)"| API
   API -.-> BLL
   API -.-> Genaral
 ```
@@ -97,7 +108,7 @@ flowchart TB
 - `DTO` là project duy nhất trong Cores tham chiếu `Contellation.Genaral`.
 - `Contellation.Custom` (WPF) và `Contellation.Custom.Maui` cùng tham chiếu `Contellation.Custom.Core`.
 - `Contellation.API` hiện **không** tham chiếu Cores hay Genaral (vẫn là mẫu WeatherForecast + Swagger).
-- Ứng dụng MAUI và ứng dụng web **chưa có** trong repo.
+- Ứng dụng MAUI và ứng dụng web Blazor (Container Manager System) **chưa có** trong repo. Blazor Server có thể dùng thư viện hiện tại; Blazor WebAssembly cần tách `Contellation.Genaral.Https` khỏi assembly đang kéo `System.Data.SqlClient` (xem ghi chú ở mục tầm nhìn).
 
 ## Cấu trúc repo
 
@@ -185,7 +196,7 @@ Tài liệu: [`ReadMe.md`](Libraries/MAUI/Contellation.Custom.Maui/ReadMe.md). *
 
 ### Những gì không có trong repo
 
-- Không có project web.
+- Không có project web / Blazor (Container Manager System chưa triển khai).
 - Không có ứng dụng MAUI (chỉ có thư viện control).
 - Không còn UWP hay Xamarin.Forms (các mục này từng xuất hiện trong README cũ nhưng không có trong mã nguồn hiện tại).
 
@@ -233,7 +244,7 @@ Các mục dưới đây là hướng đi, **chưa làm** trừ khi đã ghi ở
 2. Thay mẫu `Contellation.API` bằng API nghiệp vụ, tham chiếu Cores/Genaral khi sẵn sàng.
 3. Phát triển ứng dụng desktop WPF từ khung hiện có cho từng sản phẩm (HRM, CRM, WMS, TMS, CMS).
 4. Thêm ứng dụng MAUI và kiểm tra trên thiết bị; bổ sung control còn thiếu.
-5. Thêm nền tảng web (chưa có project).
+5. Thêm ứng dụng web **Container Manager System** bằng Blazor (chưa có project). Blazor Server có thể bắt đầu với thư viện hiện tại; nếu dùng Blazor WebAssembly thì cần tách `Contellation.Genaral.Https` trước.
 6. Các việc kỹ thuật đã ghi trong ReadMe thư viện: sửa hạn chế đã biết của Genaral, đổi tên thư mục sai chính tả, hoàn thiện theme Dark cho một số control WPF, v.v.
 
 ## Giấy phép
