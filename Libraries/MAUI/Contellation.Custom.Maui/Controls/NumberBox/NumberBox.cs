@@ -59,6 +59,7 @@ namespace Contellation.Custom.Maui.Controls
 
         private readonly Microsoft.Maui.Controls.Button _decrementButton;
         private readonly Microsoft.Maui.Controls.Button _incrementButton;
+        private readonly VerticalStackLayout _compactSpin;
         private bool _updatingText;
 
         /// <summary>
@@ -75,6 +76,16 @@ namespace Contellation.Custom.Maui.Controls
             _incrementButton.Clicked += (_sender, _e) => Increment();
             TrailingButtons.Children.Add(_decrementButton);
             TrailingButtons.Children.Add(_incrementButton);
+
+            // Kiểu Compact: hai nút nhỏ ▲/▼ xếp dọc, chiếm ít chỗ hơn cặp −/+ nằm ngang.
+            Microsoft.Maui.Controls.Button up = CreateCompactSpinButton("▲", "Tăng");
+            up.Clicked += (_sender, _e) => Increment();
+            Microsoft.Maui.Controls.Button down = CreateCompactSpinButton("▼", "Giảm");
+            down.Clicked += (_sender, _e) => Decrement();
+            _compactSpin = new VerticalStackLayout { Spacing = 0, VerticalOptions = LayoutOptions.Center };
+            _compactSpin.Children.Add(up);
+            _compactSpin.Children.Add(down);
+            TrailingButtons.Children.Add(_compactSpin);
 
             UpdateButtons();
         }
@@ -126,8 +137,10 @@ namespace Contellation.Custom.Maui.Controls
         }
 
         /// <summary>
-        /// Cách hiện nút −/+: <see cref="NumberBoxSpinButtonPlacementMode.Hidden"/> ẩn; Compact và Inline đều hiện nút ngang
-        /// (MAUI chưa có kiểu thu gọn theo focus như WPF).
+        /// Cách hiện nút tăng/giảm: <see cref="NumberBoxSpinButtonPlacementMode.Hidden"/> ẩn;
+        /// <see cref="NumberBoxSpinButtonPlacementMode.Inline"/> (mặc định) hiện cặp −/+ nằm ngang;
+        /// <see cref="NumberBoxSpinButtonPlacementMode.Compact"/> hiện cặp ▲/▼ nhỏ xếp dọc
+        /// (MAUI chưa tự mở rộng theo focus như WPF).
         /// </summary>
         public NumberBoxSpinButtonPlacementMode SpinButtonPlacementMode
         {
@@ -214,11 +227,26 @@ namespace Contellation.Custom.Maui.Controls
         {
             base.UpdateButtons();
 
-            if (_incrementButton is null || _decrementButton is null) { return; }
+            if (_incrementButton is null || _decrementButton is null || _compactSpin is null) { return; }
 
-            bool showSpin = SpinButtonPlacementMode != NumberBoxSpinButtonPlacementMode.Hidden && IsEnabled && !IsReadOnly;
-            _incrementButton.IsVisible = showSpin;
-            _decrementButton.IsVisible = showSpin;
+            bool canSpin = IsEnabled && !IsReadOnly;
+            bool showInline = canSpin && SpinButtonPlacementMode == NumberBoxSpinButtonPlacementMode.Inline;
+            bool showCompact = canSpin && SpinButtonPlacementMode == NumberBoxSpinButtonPlacementMode.Compact;
+            _incrementButton.IsVisible = showInline;
+            _decrementButton.IsVisible = showInline;
+            _compactSpin.IsVisible = showCompact;
+        }
+
+        private static Microsoft.Maui.Controls.Button CreateCompactSpinButton(string _glyph, string _description)
+        {
+            Microsoft.Maui.Controls.Button button = CreateIconButton(_glyph, _description);
+            button.FontSize = 8;
+            button.Padding = new Thickness(0);
+            button.MinimumWidthRequest = 24;
+            button.MinimumHeightRequest = 16;
+            button.WidthRequest = 24;
+            button.HeightRequest = 16;
+            return button;
         }
 
         private void StepValue(double _change)
