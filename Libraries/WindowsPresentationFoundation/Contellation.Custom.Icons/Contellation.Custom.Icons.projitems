@@ -1,0 +1,45 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>7fdd52f2-afab-498c-ba35-1856b700f9a4</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Custom.Icons</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Folder Include="$(MSBuildThisFileDirectory)FontAwesome\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconElements\FontIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconElements\IconElement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconElements\IconSourceElement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconElements\ImageIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconElements\SymbolIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconSources\FontIconSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconSources\IconSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\IconSources\SymbolIconSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)BaseIcon\SymbolGlyph.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Awesome.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Blocks\IconBlock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Blocks\IconBlockBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Icons\Icon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Icons\IconBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Images\IconImage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Images\IconImageBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Sources\IconSource.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\Sources\IconSourceBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\ToGeometries\ToGeometry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\ToGeometries\ToGeometryBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\ToTexts\ToText.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\FoneBase\ToTexts\ToTextBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\MaterialDesignFont.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Materials\Icon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Materials\IconBlock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Materials\IconImage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Materials\ToGeometry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Materials\ToText.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)FontAwesome\Methods\NativeMethod.cs" />
+  </ItemGroup>
+</Project>

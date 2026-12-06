@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DialogExtension.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\IconExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\SymbolExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\IRelayCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\RelayCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UiElement.cs" />
