@@ -1,11 +1,11 @@
-﻿using Contellation.Custom.Interfaces.Control.Dragablz;
+using Contellation.Custom.Interfaces.Control.Dragablz;
 
 namespace Contellation.Custom.Controls.Dragablz.Referenceless
 {
     internal sealed class SerialDisposable : ICancelable, IDisposable
     {
         private readonly object _gate = new object();
-        private IDisposable _current;
+        private IDisposable _current = null!;
         private bool _disposed;
 
         /// <summary>
