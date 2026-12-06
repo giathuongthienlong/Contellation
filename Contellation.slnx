@@ -21,6 +21,11 @@
     <Project Path="Libraries/Genaral/Contellation.General.Extensions/Contellation.General.Extensions.shproj" Id="7b4897f5-c2fa-4bce-8a1a-f3d38afe2225" />
     <Project Path="Libraries/Genaral/Contellation.General.Interfaces/Contellation.General.Interfaces.shproj" Id="0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b" />
   </Folder>
+  <Folder Name="/Libraries/Icons/">
+    <Project Path="Libraries/Icons/Contellation.Icons.Core/Contellation.Icons.Core.csproj" />
+    <Project Path="Libraries/Icons/Contellation.Icons.Maui/Contellation.Icons.Maui.csproj" />
+    <Project Path="Libraries/Icons/Contellation.Icons.Wpf/Contellation.Icons.Wpf.csproj" />
+  </Folder>
   <Folder Name="/Libraries/MAUI/">
     <Project Path="Libraries/MAUI/Contellation.Custom.Maui/Contellation.Custom.Maui.csproj" />
   </Folder>
@@ -32,7 +37,6 @@
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Extensions/Contellation.Custom.Extensions.shproj" Id="8b21d221-e3d9-4338-840e-fc94524a77c1" />
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Handlers/Contellation.Custom.Handlers.shproj" Id="cb5eeca5-5c3b-4062-af05-8a3a25d76437" />
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Helpers/Contellation.Custom.Helpers.shproj" Id="c4c49311-613a-4941-8880-62e38d681e8c" />
-    <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Icons/Contellation.Custom.Icons.shproj" Id="7fdd52f2-afab-498c-ba35-1856b700f9a4" />
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interactivities/Contellation.Custom.Interactivities.shproj" Id="8d88b1bc-b41b-4e8d-b43c-ca6363ae1746" />
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interfaces/Contellation.Custom.Interfaces.shproj" Id="c82544c1-ccd7-4ec0-b303-78b2327d1f75" />
     <Project Path="Libraries/WindowsPresentationFoundation/Contellation.Custom.Interops/Contellation.Custom.Interops.shproj" Id="04cd4ed3-8a72-4831-8e59-b3714d47a42c" />

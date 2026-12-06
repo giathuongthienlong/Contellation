@@ -28,7 +28,7 @@
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <controls:Button x:Name="PART_Button" Focusable="False" Height="Auto" Width="Auto" CornerRadius="0"
                                          HorizontalAlignment="Right" VerticalAlignment="Stretch" FontSize="12" BorderThickness="0" Margin="1"
-                                         Content="&#xf783;" FontFamily="{StaticResource FontAwesome_Regular_Pro}" Foreground="{DynamicResource ControlForeground}" />
+                                         Content="&#xf073;" FontFamily="{StaticResource FontAwesome_Regular}" Foreground="{DynamicResource ControlForeground}" />
                         <Popup Grid.Column="0" x:Name="PART_Popup" PopupAnimation="{StaticResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=border}" StaysOpen="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
