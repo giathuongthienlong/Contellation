@@ -5,7 +5,7 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Color.xaml" />
         <!-- Bộ màu chủ đề mặc định (Light). ThemeManager.Apply(...) ghi đè ở cấp Application. -->
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Themes/Theme.Light.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Converts.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Converters.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Default.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/FontFamily.xaml" />
 
