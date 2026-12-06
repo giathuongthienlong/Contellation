@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lõi dùng chung của thư viện biểu tượng Contellation.Icons: enum biểu tượng, IconGlyph, danh mục tên.
+    Không phụ thuộc UI -> dùng chung cho WPF, MAUI, Blazor, API.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Contellation.Icons</RootNamespace>
+    <AssemblyName>Contellation.Icons.Core</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>
