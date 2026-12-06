@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Controls.Dragablz.Referenceless;
 using Contellation.Custom.Enums.Control.Dragablz;
 using Contellation.Custom.Handlers.Control.Dragablz;
@@ -18,10 +18,10 @@ namespace Contellation.Custom.Controls
         private readonly SerialDisposable _templateSubscriptions = new SerialDisposable();
         private readonly SerialDisposable _rightMouseUpCleanUpDisposable = new SerialDisposable();
 
-        private Thumb _customThumb;
-        private Thumb _thumb;
+        private Thumb _customThumb = null!;
+        private Thumb _thumb = null!;
         private bool _seizeDragWithTemplate;
-        private Action<DragablzItem> _dragSeizedContinuation;
+        private Action<DragablzItem> _dragSeizedContinuation = null!;
 
         static DragablzItem()
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -7,9 +7,9 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
     internal class LocationReportBuilder
     {
         private readonly TabablzControl _targetTabablzControl;
-        private Branch _branch;
+        private Branch _branch = null!;
         private bool _isSecondLeaf;
-        private Layout _layout;
+        private Layout _layout = null!;
 
         public LocationReportBuilder(TabablzControl targetTabablzControl)
         {
@@ -46,7 +46,7 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
             _isSecondLeaf = isSecondLeaf;
         }
 
-        public Layout CurrentLayout { get; set; }
+        public Layout CurrentLayout { get; set; } = null!;
 
         public LocationReport ToLocationReport()
         {
