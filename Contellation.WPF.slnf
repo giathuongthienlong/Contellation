@@ -17,6 +17,8 @@
       "Libraries\\Genaral\\Contellation.General.Exceptions\\Contellation.General.Exceptions.shproj",
       "Libraries\\Genaral\\Contellation.General.Extensions\\Contellation.General.Extensions.shproj",
       "Libraries\\Genaral\\Contellation.General.Interfaces\\Contellation.General.Interfaces.shproj",
+      "Libraries\\Icons\\Contellation.Icons.Core\\Contellation.Icons.Core.csproj",
+      "Libraries\\Icons\\Contellation.Icons.Wpf\\Contellation.Icons.Wpf.csproj",
       "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Controls\\Contellation.Custom.Controls.shproj",
       "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Converters\\Contellation.Custom.Converters.shproj",
       "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Enums\\Contellation.Custom.Enums.shproj",

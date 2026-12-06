@@ -128,6 +128,7 @@ Contellation/
 ├── Libraries/
 │   ├── Genaral/                   # thư viện dùng chung (HTTP, SQL, QR, Config, ...)
 │   ├── Core/                      # Contellation.Custom.Core (không phụ thuộc UI)
+│   ├── Icons/                     # Contellation.Icons (Core + WPF + MAUI): thư viện biểu tượng hợp nhất
 │   ├── WindowsPresentationFoundation/   # control WPF (Contellation.Custom)
 │   └── MAUI/                      # control MAUI (Contellation.Custom.Maui)
 └── Systems/
@@ -171,6 +172,12 @@ Tài liệu: [`ReadMe.md`](Libraries/Core/Contellation.Custom.Core/ReadMe.md).
 [`Libraries/WindowsPresentationFoundation/Contellation.Custom/`](Libraries/WindowsPresentationFoundation/Contellation.Custom/) — assembly control WPF, target `net6.0-windows`, tham chiếu Core. Mã control nằm trong các shared project (Controls, Converters, Enums, Events, Extensions, Handlers, Helpers, Interactivities, Interfaces, Interops, Structs).
 
 Tài liệu tổng (kiến trúc Core/WPF/MAUI, cách merge dictionary, bảng khoá chủ đề, danh sách control): [`Contellation.Custom.Controls/ReadMe.md`](Libraries/WindowsPresentationFoundation/Contellation.Custom.Controls/ReadMe.md).
+
+### Contellation.Icons — thư viện biểu tượng hợp nhất
+
+[`Libraries/Icons/`](Libraries/Icons/) — một thư viện biểu tượng cho WPF và MAUI: Font Awesome Free (Solid, Regular, Brands), Material Design Icons và Fluent System Icons, cùng cú pháp `Kind="fa:Star"` / `mdi:Account` / `fluent:Home24`. Gồm `Contellation.Icons.Core` (`netstandard2.0`, không phụ thuộc UI), `Contellation.Icons.Wpf` (control `Icon`, `{icons:Icon}`) và `Contellation.Icons.Maui` (`UseContellationIcons()`). `Contellation.Custom` (WPF) tham chiếu sẵn `Contellation.Icons.Wpf`.
+
+Tài liệu: [`ReadMe.md`](Libraries/Icons/ReadMe.md) · giấy phép font: [`ThirdPartyLicenses`](Libraries/Icons/ThirdPartyLicenses/ReadMe.md) (không có Font Awesome Pro).
 
 ### Systems và ứng dụng WPF Contellation — đang phát triển (khung)
 
