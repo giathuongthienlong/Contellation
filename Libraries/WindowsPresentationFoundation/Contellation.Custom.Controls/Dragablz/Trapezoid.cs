@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -6,7 +6,7 @@ namespace Contellation.Custom.Controls
 {
     public class Trapezoid : ContentControl
     {
-        private PathGeometry _pathGeometry;
+        private PathGeometry _pathGeometry = null!;
 
         static Trapezoid()
         {
