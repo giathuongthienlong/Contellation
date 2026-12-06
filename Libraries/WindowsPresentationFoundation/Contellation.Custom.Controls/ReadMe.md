@@ -290,7 +290,7 @@ bộ màu HighContrast, Mask/PasswordChar/Compact/CheckBox/ToggleSwitch/ComboBox
 - Cảnh báo nullable còn lại: khoảng 240 (chủ yếu CS8603/CS8625/CS8600/CS8601 trong `Datas/DataGrids`, `Dragablz`, `Helpers/Icon`). Đợt này đã xử lý các nhóm máy móc (trường/thuộc tính/sự kiện không khởi tạo, tham số `sender` của handler).
 - MAUI: thêm control (DatePicker, DataGrid, ...); Compact tự mở rộng khi focus; xử lý viền gốc của `ComboBox` trên Windows/iOS; build iOS/MacCatalyst trên macOS và Windows target trên Windows; thử trên thiết bị/giả lập.
 - Đưa phép tính breakpoint của `ResponsiveGrid` và logic lọc DataGrid sang Core nếu MAUI cần.
-- Hai thư viện Icon mới thêm vào nhánh (`Contellation.Custom.Icons`, `Helpers/Icon`, ...) đang được xem xét và gộp ở nhánh riêng `refactor/icons`; phần này chưa nằm trong tài liệu.
+- Hai thư viện Icon cũ (`Contellation.Custom.Icons`, `Helpers/Icon`, ...) đã được gộp thành `Contellation.Icons` (xem [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md)). Font Awesome Pro đã gỡ khỏi repo; các khoá `FontAwesome_*` trong `Generic/FontFamily.xaml` dùng font Free từ `Contellation.Icons.Wpf` (khoá `*_Pro` đã bỏ).
 
 ## 7. Build solution trong Visual Studio (Windows)
 
