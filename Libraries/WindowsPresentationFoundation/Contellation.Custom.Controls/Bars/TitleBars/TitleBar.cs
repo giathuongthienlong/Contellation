@@ -185,14 +185,14 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(true)
         );
 
-        public string? Icon
+        public object? Icon
         {
-            get => (string?)GetValue(IconProperty);
+            get => GetValue(IconProperty);
             set => SetValue(IconProperty, value);
         }
         public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
             nameof(Icon),
-            typeof(string),
+            typeof(object),
             typeof(TitleBar),
             new PropertyMetadata(null)
         );

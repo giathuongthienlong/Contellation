@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
-                    xmlns:enums="clr-namespace:Contellation.Custom.Enums">
+                    xmlns:enums="clr-namespace:Contellation.Custom.Enums"
+                    xmlns:icons="http://schemas.contellation.com/icons">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -232,11 +233,10 @@
                                     Biểu tượng và nội dung được đặt trong cùng một lưới để chúng có thể chia sẻ cùng trạng thái khi di chuột và khi nhấn, 
                                     đảm bảo rằng biểu tượng cũng thay đổi màu sắc khi nút được di chuột hoặc nhấn vào.
                                 -->
-                                <ContentPresenter x:Name="ControlIcon" Grid.Column="0"
-                                                  VerticalAlignment="Center" Focusable="False" Margin="{StaticResource ButtonIconMargin}"
-                                                  Content="{Binding Path=(controls:Element.Icon), RelativeSource={RelativeSource TemplatedParent}}"
-                                                  TextElement.FontFamily="{Binding Path=(controls:Element.FontFamilyIcon), RelativeSource={RelativeSource TemplatedParent}}"
-                                                  TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <icons:Icon x:Name="ControlIcon" Grid.Column="0"
+                                            VerticalAlignment="Center" Focusable="False" Margin="{StaticResource ButtonIconMargin}"
+                                            Kind="{Binding Path=(controls:Element.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+                                            FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" />
 
                                 <ContentPresenter x:Name="ContentPresenter" Grid.Column="1" 
                                                   VerticalAlignment="Center" RecognizesAccessKey="True" Content="{TemplateBinding Content}" 
@@ -402,8 +402,23 @@
                             <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
                         </Trigger>
 
+                        <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Help}">
+                            <Setter Property="controls:Element.Icon" Value="fa:CircleQuestion" />
+                            <Setter Property="Width" Value="44" />
+                            <Setter Property="Height" Value="30" />
+                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
+                            <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Help}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="CornerRadius" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="Width" Value="48" />
+                            <Setter Property="ToolTip" Value="Help" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
+                        </Trigger>
+
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Minimize}">
-                            <Setter Property="Content" Value="O" />
+                            <Setter Property="controls:Element.Icon" Value="fa:WindowMinimize" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
                             <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
@@ -414,11 +429,11 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Minimize" />
-                            <Setter Property="MouseOverButtonsForeground" Value="Gray" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Restore}">
-                            <Setter Property="Content" Value="O" />
+                            <Setter Property="controls:Element.Icon" Value="fa:WindowRestore" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
                             <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
@@ -429,11 +444,11 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Restore" />
-                            <Setter Property="MouseOverButtonsForeground" Value="Gray" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
                         </Trigger>
                         
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Maximize}">
-                            <Setter Property="Content" Value="O" />
+                            <Setter Property="controls:Element.Icon" Value="fa:WindowMaximize" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
                             <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
@@ -444,11 +459,11 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Maximize" />
-                            <Setter Property="MouseOverButtonsForeground" Value="Gray" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Close}">
-                            <Setter Property="Content" Value="X" />
+                            <Setter Property="controls:Element.Icon" Value="fa:Xmark" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
                             <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
@@ -459,7 +474,7 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Close" />
-                            <Setter Property="MouseOverButtonsForeground" Value="Gray" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
                             <Setter Property="MouseOverBackground" Value="{DynamicResource DangerBrush}" />
                         </Trigger>
 
@@ -484,8 +499,7 @@
                         </MultiTrigger>
 
                         <Trigger Property="Content" Value="{x:Null}">
-                            <Setter TargetName="ControlIcon" Property="Margin" Value="0" />
-                            <Setter TargetName="ControlIcon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ContentPresenter" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="Content" Value="">
                             <Setter TargetName="ControlIcon" Property="Margin" Value="0" />
@@ -515,6 +529,7 @@
         <Setter Property="Height" Value="20" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -522,13 +537,11 @@
                     <Border x:Name="border" 
                         Background="{TemplateBinding Background}"
                         CornerRadius="10">
-                        <TextBlock Text="&#x58;"
-                                   FontFamily="{StaticResource FontAwesome_Solid}"
-                               FontSize="14"
-                               FontWeight="Bold"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource ControlForegroundSecondary}" />
+                        <icons:Icon Kind="fa:Xmark"
+                                    FontSize="14"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Foreground="{TemplateBinding Foreground}" />
                     </Border>
 
                     <ControlTemplate.Triggers>
