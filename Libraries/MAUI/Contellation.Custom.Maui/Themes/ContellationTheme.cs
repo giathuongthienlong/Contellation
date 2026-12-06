@@ -16,12 +16,12 @@ namespace Contellation.Custom.Maui.Themes
     public class ContellationTheme : ResourceDictionary
     {
         /// <summary>
-        /// Tạo bộ tài nguyên cho chủ đề <paramref name="_theme"/> (Unknown → Light, HighContrast → Dark).
+        /// Tạo bộ tài nguyên cho chủ đề <paramref name="_theme"/> (Unknown → Light; Dark; HighContrast có bộ màu riêng).
         /// </summary>
         public ContellationTheme(ApplicationTheme _theme)
         {
             Theme = _theme == ApplicationTheme.Dark || _theme == ApplicationTheme.HighContrast
-                ? ApplicationTheme.Dark
+                ? _theme
                 : ApplicationTheme.Light;
 
             foreach (KeyValuePair<string, string> item in ThemePalette.Get(Theme))
@@ -38,7 +38,7 @@ namespace Contellation.Custom.Maui.Themes
         }
 
         /// <summary>
-        /// Chủ đề thực tế của bộ tài nguyên (chỉ <see cref="ApplicationTheme.Light"/> hoặc <see cref="ApplicationTheme.Dark"/>).
+        /// Chủ đề thực tế của bộ tài nguyên (<see cref="ApplicationTheme.Light"/>, <see cref="ApplicationTheme.Dark"/> hoặc <see cref="ApplicationTheme.HighContrast"/>).
         /// </summary>
         public ApplicationTheme Theme { get; }
 

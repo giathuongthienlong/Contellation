@@ -32,9 +32,12 @@ Tài liệu tổng ở
 
 ```
 Controls/Button/Button.cs            ui:Button   (Appearance, CornerRadius)
-Controls/TextBox/TextBox.cs          ui:TextBox  (Text, Placeholder, ClearButtonEnabled, IsReadOnly, MaxLength, Keyboard)
-Controls/PasswordBox/PasswordBox.cs  ui:PasswordBox (Password, IsPasswordRevealed, RevealButtonEnabled)
-Controls/NumberBox/NumberBox.cs      ui:NumberBox (Value, Minimum, Maximum, DecimalPlaces, SmallChange, LargeChange, ...)
+Controls/TextBox/TextBox.cs          ui:TextBox  (Text, Placeholder, ClearButtonEnabled, IsReadOnly, MaxLength, Keyboard, Mask, PromptChar)
+Controls/PasswordBox/PasswordBox.cs  ui:PasswordBox (Password, IsPasswordRevealed, RevealButtonEnabled, PasswordChar)
+Controls/NumberBox/NumberBox.cs      ui:NumberBox (Value, Minimum, Maximum, DecimalPlaces, SmallChange, LargeChange, SpinButtonPlacementMode Inline/Compact, ...)
+Controls/CheckBox/CheckBox.cs        ui:CheckBox (IsChecked, Text, Command)
+Controls/ToggleSwitch/ToggleSwitch.cs ui:ToggleSwitch (kế thừa Switch; màu theo chủ đề)
+Controls/ComboBox/ComboBox.cs        ui:ComboBox (ItemsSource, SelectedItem, SelectedIndex, DisplayMemberPath, Placeholder)
 Themes/ContellationTheme.cs          ContellationTheme / LightTheme / DarkTheme (ResourceDictionary)
 Themes/ThemeManager.cs               Apply / Toggle / CurrentTheme / ThemeChanged
 Hosting/AppHostBuilderExtensions.cs  builder.UseContellationControls(...)
@@ -52,7 +55,12 @@ builder.UseMauiApp<App>().UseContellationControls(ApplicationTheme.Light);
     <VerticalStackLayout Spacing="12" Padding="16">
         <ui:TextBox Placeholder="Nhập họ và tên..." Text="{Binding FullName}" />
         <ui:PasswordBox Password="{Binding Password}" />
-        <ui:NumberBox Value="{Binding Quantity}" Minimum="0" Maximum="100" DecimalPlaces="0" />
+        <ui:NumberBox Value="{Binding Quantity}" Minimum="0" Maximum="100" DecimalPlaces="0" SpinButtonPlacementMode="Compact" />
+        <ui:TextBox Placeholder="Số điện thoại" Mask="(000) 000-0000" PromptChar="_" Text="{Binding Phone}" />
+        <ui:PasswordBox Password="{Binding Pin}" PasswordChar="●" />
+        <ui:CheckBox Text="Ghi nhớ đăng nhập" IsChecked="{Binding RememberMe}" />
+        <ui:ToggleSwitch IsToggled="{Binding IsDark}" />
+        <ui:ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding Role}" DisplayMemberPath="Name" Placeholder="Chọn vai trò" />
         <ui:Button Text="Đăng Nhập" Appearance="Primary" Command="{Binding LoginCommand}" />
     </VerticalStackLayout>
 </ContentPage>
@@ -71,3 +79,23 @@ Contellation.Custom.Maui.Themes.ThemeManager.Toggle();   // Light <-> Dark
   - Chạy trên thiết bị hay giả lập.
   - Build iOS/MacCatalyst (cần macOS) và Windows (cần Windows).
   - Giao diện thực tế: biểu tượng ✕ 👁 − + là ký tự Unicode, hiển thị tuỳ font của nền tảng.
+
+## Mask, PasswordChar, NumberBox Compact (mới)
+
+- **`TextBox.Mask`** dùng `MaskedTextProvider` giống WPF (`"0"` = chữ số bắt buộc, `"9"` = chữ số tuỳ chọn, `"L"` = chữ cái, ...; xem tài liệu .NET).
+  - Mỗi lần `Text` đổi, chữ được lọc rồi định dạng lại; ký tự không hợp lệ bị bỏ qua. Ô trống giữ `Text` rỗng để còn thấy `Placeholder`.
+  - `UnmaskedText` trả phần người dùng nhập, không có ký tự cố định.
+  - Ký tự cố định ở **đầu** mặt nạ (ví dụ `"+84 "`) bỏ qua theo vị trí; ký tự cố định ở giữa/cuối bị bỏ qua nếu người dùng gõ trùng.
+  - Con trỏ được đặt lại theo số ký tự hợp lệ đứng trước con trỏ (tương đối, cần thử trên thiết bị).
+  - Đã kiểm tra thuật toán định dạng bằng chương trình console tạm; chưa chạy trên thiết bị.
+- **`PasswordBox.PasswordChar`**:
+  - `'\0'` (mặc định) dùng ký tự che của nền tảng (`Entry.IsPassword`).
+  - Đặt một ký tự thì control tự che; `Text` lúc đó là chuỗi đã che, còn `Password` luôn là mật khẩu thật.
+  - Phần chữ vừa sửa được suy ra từ vị trí con trỏ nên **cần thử trên thiết bị thật** (dán hoặc chọn cả đoạn rồi gõ đè).
+- **`NumberBox.SpinButtonPlacementMode`**: `Inline` = nút −/+ ngang, `Compact` = cặp ▲/▼ nhỏ xếp dọc, `Hidden` = ẩn.
+- **`ComboBox`** dựng trên `Picker`: `UseContellationControls()` đăng ký thêm một mapping handler để bỏ gạch chân gốc trên Android; Windows/iOS/Mac Catalyst chưa xử lý (chưa build được ở đây).
+
+## HighContrast
+
+`ApplicationTheme.HighContrast` có bộ màu riêng (`ThemePalette.HighContrast`; nền đen, chữ trắng, nhấn vàng).
+`ThemeManager.Apply(ApplicationTheme.HighContrast)` áp bộ này và đặt `UserAppTheme` = Dark; `Toggle()` chỉ đổi Light ↔ Dark (từ HighContrast về Light).
