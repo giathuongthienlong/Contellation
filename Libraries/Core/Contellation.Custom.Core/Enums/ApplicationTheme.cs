@@ -22,7 +22,7 @@ namespace Contellation.Custom.Enums.Control
         Light,
 
         /// <summary>
-        /// Chủ đề tương phản cao (chưa có bộ màu riêng; ThemeManager hiện coi như <see cref="Dark"/>).
+        /// Chủ đề tương phản cao (nền đen, chữ trắng, nhấn vàng; có bộ màu riêng trong ThemePalette.HighContrast và Theme.HighContrast.xaml).
         /// </summary>
         HighContrast
     }

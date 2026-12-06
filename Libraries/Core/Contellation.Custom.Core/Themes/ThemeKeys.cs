@@ -100,6 +100,42 @@ namespace Contellation.Custom.Core.Themes
         /// <summary>Màu nguy hiểm (ControlAppearance.Danger).</summary>
         public const string DangerBrush = "DangerBrush";
 
+        /// <summary>Lớp sáng/tối nhẹ phủ lên khi rê chuột (ngày trong lịch, gạch chân mặc định).</summary>
+        public const string ControlHighlightBackground = "ControlHighlightBackground";
+
+        /// <summary>Màu chọn / ngày hôm nay (vòng tròn trong lịch).</summary>
+        public const string ControlSelectionBrush = "ControlSelectionBrush";
+
+        /// <summary>Chữ trên nền màu chọn.</summary>
+        public const string ControlSelectionForeground = "ControlSelectionForeground";
+
+        /// <summary>Viền/đường kẻ đậm của ô nhập liệu.</summary>
+        public const string ControlBorderBrushStrong = "ControlBorderBrushStrong";
+
+        /// <summary>Gạch chân khi ô nhập liệu có focus.</summary>
+        public const string ControlFocusIndicatorBrush = "ControlFocusIndicatorBrush";
+
+        /// <summary>Nền nhẹ cho thanh phụ (chân hộp thoại).</summary>
+        public const string ControlSubtleBackground = "ControlSubtleBackground";
+
+        /// <summary>Viền và đường kẻ ô của DataGrid.</summary>
+        public const string DataGridBorderBrush = "DataGridBorderBrush";
+
+        /// <summary>Màu hàng DataGrid khi rê chuột / đang chọn (đầu gradient).</summary>
+        public const string DataGridRowAccent = "DataGridRowAccent";
+
+        /// <summary>Màu hàng DataGrid đang chỉnh sửa / chọn mất focus (cuối gradient).</summary>
+        public const string DataGridRowAccentDark = "DataGridRowAccentDark";
+
+        /// <summary>Màu hàng DataGrid đã chọn khi rê chuột.</summary>
+        public const string DataGridRowAccentHover = "DataGridRowAccentHover";
+
+        /// <summary>Đầu gradient hàng DataGrid được chọn (có focus).</summary>
+        public const string DataGridRowSelectedStart = "DataGridRowSelectedStart";
+
+        /// <summary>Cuối gradient hàng DataGrid được chọn (có focus).</summary>
+        public const string DataGridRowSelectedEnd = "DataGridRowSelectedEnd";
+
         /// <summary>Bo góc chuẩn của control (CornerRadius; MAUI: double).</summary>
         public const string ControlCornerRadius = "ControlCornerRadius";
 
@@ -204,6 +240,42 @@ namespace Contellation.Custom.Core.Themes
 
             /// <summary>Kiểu Color của <see cref="ThemeKeys.DangerBrush"/>.</summary>
             public const string DangerBrush = "DangerColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlHighlightBackground"/>.</summary>
+            public const string ControlHighlightBackground = "ControlHighlightBackgroundColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlSelectionBrush"/>.</summary>
+            public const string ControlSelectionBrush = "ControlSelectionColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlSelectionForeground"/>.</summary>
+            public const string ControlSelectionForeground = "ControlSelectionForegroundColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlBorderBrushStrong"/>.</summary>
+            public const string ControlBorderBrushStrong = "ControlBorderColorStrong";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlFocusIndicatorBrush"/>.</summary>
+            public const string ControlFocusIndicatorBrush = "ControlFocusIndicatorColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.ControlSubtleBackground"/>.</summary>
+            public const string ControlSubtleBackground = "ControlSubtleBackgroundColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridBorderBrush"/>.</summary>
+            public const string DataGridBorderBrush = "DataGridBorderColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridRowAccent"/>.</summary>
+            public const string DataGridRowAccent = "DataGridRowAccentColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridRowAccentDark"/>.</summary>
+            public const string DataGridRowAccentDark = "DataGridRowAccentDarkColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridRowAccentHover"/>.</summary>
+            public const string DataGridRowAccentHover = "DataGridRowAccentHoverColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridRowSelectedStart"/>.</summary>
+            public const string DataGridRowSelectedStart = "DataGridRowSelectedStartColor";
+
+            /// <summary>Kiểu Color của <see cref="ThemeKeys.DataGridRowSelectedEnd"/>.</summary>
+            public const string DataGridRowSelectedEnd = "DataGridRowSelectedEndColor";
         }
 
         /// <summary>
@@ -240,6 +312,18 @@ namespace Contellation.Custom.Core.Themes
             SuccessBrush,
             CautionBrush,
             DangerBrush,
+            ControlHighlightBackground,
+            ControlSelectionBrush,
+            ControlSelectionForeground,
+            ControlBorderBrushStrong,
+            ControlFocusIndicatorBrush,
+            ControlSubtleBackground,
+            DataGridBorderBrush,
+            DataGridRowAccent,
+            DataGridRowAccentDark,
+            DataGridRowAccentHover,
+            DataGridRowSelectedStart,
+            DataGridRowSelectedEnd,
         };
     }
 }

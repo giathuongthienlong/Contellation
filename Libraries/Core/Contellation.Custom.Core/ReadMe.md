@@ -39,9 +39,11 @@ Tài liệu tổng (kiến trúc, cách merge, bảng khoá chủ đề) nằm �
 ## ThemeKeys / ThemePalette
 
 - `ThemeKeys`: hằng số tên khoá chủ đề (`AccentBrush`, `ControlForeground`, ...). Có thêm `ThemeKeys.Colors` (tên khoá kiểu Color) và `AllColorKeys`.
-- `ThemePalette.Light`, `ThemePalette.Dark` và `ThemePalette.Get(ApplicationTheme)`: giá trị `#AARRGGBB`.
+- `ThemePalette.Light`, `ThemePalette.Dark`, `ThemePalette.HighContrast` và `ThemePalette.Get(ApplicationTheme)`: giá trị `#AARRGGBB`.
+  - HighContrast: nền đen, chữ trắng, nhấn vàng (`ApplicationTheme.HighContrast` không còn bị coi là Dark).
+  - Mỗi bộ có 41 khoá: 29 khoá gốc + 12 khoá bổ sung cho Calendar/DatePicker/MessageBox/DataGrid/ô nhập (`ControlHighlightBackground`, `ControlSelectionBrush`, `DataGridBorderBrush`, `DataGridRow*`, ...).
   - MAUI dựng ResourceDictionary trực tiếp từ đây.
-  - WPF có bản XAML tĩnh cùng giá trị. Khi đổi màu phải sửa cả `Themes/Theme.Light.xaml` và `Themes/Theme.Dark.xaml`.
+  - WPF có bản XAML tĩnh cùng giá trị. Khi đổi màu phải sửa cả `Themes/Theme.Light.xaml`, `Themes/Theme.Dark.xaml` và `Themes/Theme.HighContrast.xaml`.
 
 ## Build
 
