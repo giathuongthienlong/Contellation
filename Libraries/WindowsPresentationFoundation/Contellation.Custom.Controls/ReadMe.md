@@ -105,7 +105,7 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 - Chỉ những chỗ dùng `DynamicResource` với khoá ở mục 4 mới đổi màu.
 - Khoá palette cố định (`Col_xxxxxx`, `C_xxxxxx`) **không** đổi theo chủ đề.
   - DataGrid, Calendar, DatePicker, DateTimePicker, ListClock, CalendarWithClock, MessageBox, TextBox, NumberBox và nút theo `Appearance` (Info/Success/Caution/Danger) **đã chuyển sang khoá chủ đề** (mục 4), nên đổi màu theo Light/Dark/HighContrast.
-  - Còn dùng màu cố định: phần khung tab của Dragablz (`TabItem.*`, `Button.*` trong `Dragablz/TabablzControl.xaml`; chỉ nền popup/chữ đen–trắng đã theme hoá), nút tiêu đề `MouseOverButtonsForeground="Gray"`, và vài màu viền của `Button` theo `Appearance` (`Col_FFFFFF`...).
+  - Còn dùng màu cố định: phần khung tab của Dragablz (`TabItem.*`, `Button.*` trong `Dragablz/TabablzControl.xaml`; chỉ nền popup/chữ đen–trắng đã theme hoá), và vài màu viền của `Button` theo `Appearance` (`Col_FFFFFF`...). Nút tiêu đề khi rê chuột đã dùng `ControlForegroundSecondary`.
   - Giá trị màu "Light" của các control trên giữ như cũ, trừ: nền hover của ngày trong Calendar (trước là trắng 8% nên gần như vô hình, nay là đen 8%), và chữ/nút xoá của DatePicker (trước là trắng, nay theo `ControlForeground`).
 - Có `ThemeManager.Apply(ResourceDictionary, theme)` để áp cho riêng một cửa sổ. Ngoài ra có `CurrentTheme` và sự kiện `ThemeChanged`.
 
@@ -114,10 +114,10 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | Control | Lớp cha | Dictionary | Trạng thái |
 |---|---|---|---|
 | `Window` | `System.Windows.Window` | Windows/Normal/Window.xaml | Đang dùng trong app (MainWindow); màu theo chủ đề |
-| `TitleBar` | `Control` | Bars/TitleBars/TitleBar.xaml | Dùng trong template của `Window`; đã sửa OnApplyTemplate/hook |
+| `TitleBar` | `Control` | Bars/TitleBars/TitleBar.xaml | Dùng trong template của `Window`; [hướng dẫn](Bars/TitleBars/ReadMe.md) |
 | `ClientArea` | `Border` | (dùng trong template Window) | Có |
-| `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser) |
-| `TextBox` | `System.Windows.Controls.TextBox` | Boxes/Text/TextBox.xaml | Có (trong Main.xaml đang bị comment) |
+| `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser); [hướng dẫn](Buttons/Normal/ReadMe.md) |
+| `TextBox` | `System.Windows.Controls.TextBox` | Boxes/Text/TextBox.xaml | Có; [hướng dẫn](Boxes/Text/Readme.md) |
 | `PasswordBox` | `ui:TextBox` | Boxes/Password/PasswordBox.xaml | Có; `Password` đã mặc định hai chiều |
 | `NumberBox` | `ui:TextBox` | Boxes/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core |
 | `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; màu theo chủ đề (còn vài màu cố định trong gradient tiến trình) |
@@ -129,8 +129,26 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `MessageBox` | `ui:Window` | Windows/MessageBoxes/MessageBox.xaml | Có; nay đã được merge |
 | `NotifyIcon` | `FrameworkElement` | (không có XAML) | Có; gỡ khỏi khay khi Unloaded |
 | `ResponsiveGrid`, `SimplePanel`, `PassiveScrollViewer` | `Panel` / `ScrollViewer` | (không có XAML riêng) | Có |
-| `Element` (attached) | - | - | Placeholder, Icon, CornerRadius, ... |
+| `Element` (attached) | - | - | Placeholder, Icon (Kind), CornerRadius, ... — [hướng dẫn](Attachs/ReadMe.md) |
 | Dragablz (`TabablzControl`, `Layout`, ...) | - | Dragablz/*.xaml | Mã bên thứ ba được nhúng vào; giữ nguyên |
+
+### 2.7 Tài liệu từng control
+
+Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, chuyển từ glyph cũ):
+
+| Control / API | File |
+|---|---|
+| Thuộc tính gắn `Element` (Placeholder, Icon, ...) | [Attachs/ReadMe.md](Attachs/ReadMe.md) |
+| `Button` | [Buttons/Normal/ReadMe.md](Buttons/Normal/ReadMe.md) |
+| `TextBox` | [Boxes/Text/Readme.md](Boxes/Text/Readme.md) |
+| `TitleBar` | [Bars/TitleBars/ReadMe.md](Bars/TitleBars/ReadMe.md) |
+| `NumberBox` | [Boxes/Number/Readme.md](Boxes/Number/Readme.md) |
+| `DateTimePicker` | [DateTimes/DateTimePickers/Readme.md](DateTimes/DateTimePickers/Readme.md) |
+| `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
+| `NotifyIcon` | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
+| Thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
+
+Với TextBox và Button, gán biểu tượng bằng `ui:Element.Icon="fa:User"` (không cần `FontFamilyIcon`). TitleBar nhận Kind hoặc `Window.Icon` (ảnh).
 
 ## 3. MAUI
 
