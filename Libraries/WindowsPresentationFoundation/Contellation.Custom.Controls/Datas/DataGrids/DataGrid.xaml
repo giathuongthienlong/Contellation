@@ -1039,7 +1039,7 @@
     </Style>
 
     <!--  Style and template for the DataGrid.  -->
-    <Style x:Key="DefaultDataGridStyle" TargetType="{x:Type DataGrid}">
+    <Style x:Key="DefaultDataGridBaseStyle" TargetType="{x:Type DataGrid}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Background">
             <Setter.Value>
@@ -1063,7 +1063,6 @@
         <Setter Property="CellStyle" Value="{StaticResource DefaultDataGridCellStyle}" />
         <Setter Property="ColumnHeaderStyle" Value="{StaticResource DefaultDataGridColumnHeaderStyle}" />
         <Setter Property="DragIndicatorStyle" Value="{StaticResource DefaultDragIndicatorStyleStyle}" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DataGrid}">
@@ -1136,6 +1135,11 @@
                 <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
             </Trigger>
         </Style.Triggers>
+    </Style>
+
+    <!-- Dùng cho DataGrid gốc (có OverridesDefaultStyle). Phần thân ở DefaultDataGridBaseStyle không có OverridesDefaultStyle để ui:DataGrid kế thừa được. -->
+    <Style x:Key="DefaultDataGridStyle" BasedOn="{StaticResource DefaultDataGridBaseStyle}" TargetType="{x:Type DataGrid}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
     </Style>
 
     <Thickness x:Key="CheckBoxPadding">11,5,11,6</Thickness>
@@ -1257,7 +1261,7 @@
     </Style>
 
     <!--  DATAGRID STYLE  -->
-    <Style x:Key="DefaultUiDataGridStyle" BasedOn="{StaticResource DefaultDataGridStyle}" TargetType="{x:Type controls:DataGrid}">
+    <Style x:Key="DefaultUiDataGridStyle" BasedOn="{StaticResource DefaultDataGridBaseStyle}" TargetType="{x:Type controls:DataGrid}">
 
         <Setter Property="CheckBoxColumnEditingElementStyle" Value="{StaticResource DataGridCheckBoxEditingElementDefaultStyle}" />
         <Setter Property="CheckBoxColumnElementStyle" Value="{StaticResource DataGridCheckBoxElementDefaultStyle}" />

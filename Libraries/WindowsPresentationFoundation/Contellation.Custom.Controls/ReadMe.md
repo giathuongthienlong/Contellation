@@ -85,6 +85,12 @@ Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Di
 | `DataGrid` | `{StaticResource DefaultDataGridStyle}` |
 | `Calendar` | `{StaticResource DefaultCalendarStyle}` |
 
+**Quy tắc `OverridesDefaultStyle` (tránh lỗi khởi tạo control):**
+
+- Style mặc định (theme style) của control `ui:*` - tức style ngầm định theo `TargetType` và mọi style nằm trong chuỗi `BasedOn` của nó - **không được** có `<Setter Property="OverridesDefaultStyle" .../>`. Nếu có, WPF ném `InvalidOperationException: Cannot set OverridesDefaultStyle property in the default Style` và bọc thành `XamlParseException: Initialization of '...Button' threw an exception`.
+- Style có khoá và chỉ dùng qua `Style="{StaticResource ...}"` (ví dụ `ClearButtonStyle`, `RevealPasswordButtonStyle`, `DefaultTextBoxStyle`, `DefaultWindowStyle`, `DefaultDataGridStyle`) thì được đặt `OverridesDefaultStyle`. Nếu một style có khoá cho `ui:*` không đặt nó, WPF vẫn nạp thêm theme style của control đó.
+- Vì vậy phần thân dùng chung của `DefaultTextBoxStyle`, `DefaultWindowStyle`, `DefaultDataGridStyle` nằm ở `Default...BaseStyle` (không có `OverridesDefaultStyle`); `ui:PasswordBox`, `ui:Window`, `ui:DataGrid` kế thừa từ đó, còn style có khoá cho control gốc kế thừa `BaseStyle` và thêm `OverridesDefaultStyle`.
+
 **Lưu ý trùng tên:** `Button`, `TextBox`, `PasswordBox`, `Window`, `DataGrid`, `DatePicker`, `MessageBox` trùng tên kiểu của WPF.
 
 - Trong XAML luôn dùng tiền tố `ui:`.
