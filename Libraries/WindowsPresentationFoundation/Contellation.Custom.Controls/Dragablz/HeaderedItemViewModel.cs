@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace Contellation.Custom.Controls.Dragablz
@@ -9,8 +9,8 @@ namespace Contellation.Custom.Controls.Dragablz
     public class HeaderedItemViewModel : INotifyPropertyChanged
     {
         private bool _isSelected;
-        private object _header;
-        private object _content;
+        private object _header = null!;
+        private object _content = null!;
 
         public HeaderedItemViewModel()
         {
@@ -68,7 +68,7 @@ namespace Contellation.Custom.Controls.Dragablz
             }
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
 #if NET40
         protected virtual void OnPropertyChanged(string propertyName)

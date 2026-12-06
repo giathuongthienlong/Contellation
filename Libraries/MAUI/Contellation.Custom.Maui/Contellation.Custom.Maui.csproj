@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Lớp control MAUI của Contellation (cùng tên/thuộc tính với WPF khi hợp lý), tham chiếu lõi Contellation.Custom.Core.
+		Theo mẫu "dotnet new mauilib" của .NET 10.
+		- .NET MAUI 8 và 9 đã hết hỗ trợ (MAUI 9: 12/05/2026) nên SDK .NET 10 báo lỗi NETSDK1202 cho net8.0-*.
+		  .NET MAUI 10 được hỗ trợ đến 11/05/2027.
+		- iOS / Mac Catalyst chỉ thêm khi build trên macOS: trên Windows/Linux không có workload iOS nên
+		  TargetPlatformVersion = 1.0 và báo lỗi "SupportedOSPlatformVersion 11.0 cannot be higher than TargetPlatformVersion 1.0".
+		- Đích Windows chỉ thêm khi build trên Windows.
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<LangVersion>12.0</LangVersion>
+		<RootNamespace>Contellation.Custom.Maui</RootNamespace>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<!--
+		$(MauiVersion) do workload MAUI đặt. Nếu workload chưa được cài (hoặc SDK không nạp được) thì $(MauiVersion) rỗng
+		=> lỗi NU1015 "PackageReference ... do not have a version specified". Vì vậy dùng bản ghim dự phòng.
+	-->
+	<PropertyGroup>
+		<ContellationMauiControlsVersion>$(MauiVersion)</ContellationMauiControlsVersion>
+		<ContellationMauiControlsVersion Condition="'$(ContellationMauiControlsVersion)' == ''">10.0.110</ContellationMauiControlsVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(ContellationMauiControlsVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\Core\Contellation.Custom.Core\Contellation.Custom.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="ReadMe.md" />
+	</ItemGroup>
+
+</Project>

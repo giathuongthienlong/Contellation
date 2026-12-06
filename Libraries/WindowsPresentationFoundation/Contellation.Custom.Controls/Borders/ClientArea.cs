@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Helpers;
+using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
@@ -21,7 +21,6 @@ namespace Contellation.Custom.Controls
         private static Thickness? _paddedBorderThickness;
         private static Thickness? _resizeFrameBorderThickness;
         private static Thickness? _windowChromeNonClientFrameThickness;
-        private bool _borderBrushApplied = false;
         private System.Windows.Window? _oldWindow;
 
         //public ApplicationTheme ApplicationTheme { get; set; } = ApplicationTheme.Unknown;
@@ -153,8 +152,6 @@ namespace Contellation.Custom.Controls
             {
                 return;
             }
-
-            _borderBrushApplied = true;
 
             // SystemParameters.WindowGlassBrush
             //Color borderColor =

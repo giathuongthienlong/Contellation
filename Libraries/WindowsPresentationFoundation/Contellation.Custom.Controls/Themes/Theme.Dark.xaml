@@ -1,0 +1,125 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        Bộ màu chủ đề: Tối.
+        Tên khoá giống hệt Contellation.Custom.Core.Themes.ThemeKeys và bộ màu MAUI.
+        Mọi khoá ở đây là SolidColorBrush (kèm khoá kiểu Color: "...Brush..." đổi thành "...Color...", các khoá khác thêm hậu tố "Color").
+        ThemeManager.Apply(...) thay cả dictionary này nên template phải dùng DynamicResource.
+    -->
+
+    <!-- Màu nhấn (accent) -->
+    <Color x:Key="AccentColor">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FFFF6B6B" />
+    <Color x:Key="AccentColorLight">#FFFF8E8E</Color>
+    <SolidColorBrush x:Key="AccentBrushLight" Color="#FFFF8E8E" />
+    <Color x:Key="AccentColorDark">#FFE04A4A</Color>
+    <SolidColorBrush x:Key="AccentBrushDark" Color="#FFE04A4A" />
+    <Color x:Key="AccentForegroundColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="AccentForeground" Color="#FFFFFFFF" />
+
+    <!-- Chữ -->
+    <Color x:Key="ControlForegroundColor">#FFF3F3F3</Color>
+    <SolidColorBrush x:Key="ControlForeground" Color="#FFF3F3F3" />
+    <Color x:Key="ControlForegroundSecondaryColor">#FFB3B3B3</Color>
+    <SolidColorBrush x:Key="ControlForegroundSecondary" Color="#FFB3B3B3" />
+    <Color x:Key="ControlPlaceholderForegroundColor">#FF8A8A8A</Color>
+    <SolidColorBrush x:Key="ControlPlaceholderForeground" Color="#FF8A8A8A" />
+
+    <!-- Nền control -->
+    <Color x:Key="ControlBackgroundColor">#FF2B2B2B</Color>
+    <SolidColorBrush x:Key="ControlBackground" Color="#FF2B2B2B" />
+    <Color x:Key="ControlBackgroundPointerOverColor">#FF3A3A3A</Color>
+    <SolidColorBrush x:Key="ControlBackgroundPointerOver" Color="#FF3A3A3A" />
+    <Color x:Key="ControlBackgroundPressedColor">#FF454545</Color>
+    <SolidColorBrush x:Key="ControlBackgroundPressed" Color="#FF454545" />
+
+    <!-- Viền control -->
+    <Color x:Key="ControlBorderColor">#FF4A4A4A</Color>
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="#FF4A4A4A" />
+    <Color x:Key="ControlBorderColorPointerOver">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="ControlBorderBrushPointerOver" Color="#FFFF6B6B" />
+    <Color x:Key="ControlBorderColorFocused">#FFFF6B6B</Color>
+    <SolidColorBrush x:Key="ControlBorderBrushFocused" Color="#FFFF6B6B" />
+
+    <!-- Trạng thái vô hiệu (disabled) -->
+    <Color x:Key="ControlDisabledBackgroundColor">#FF262626</Color>
+    <SolidColorBrush x:Key="ControlDisabledBackground" Color="#FF262626" />
+    <Color x:Key="ControlDisabledForegroundColor">#FF6E6E6E</Color>
+    <SolidColorBrush x:Key="ControlDisabledForeground" Color="#FF6E6E6E" />
+    <Color x:Key="ControlDisabledBorderColor">#FF3A3A3A</Color>
+    <SolidColorBrush x:Key="ControlDisabledBorderBrush" Color="#FF3A3A3A" />
+
+    <!-- Cửa sổ và thanh tiêu đề -->
+    <Color x:Key="WindowBackgroundColor">#FF202020</Color>
+    <SolidColorBrush x:Key="WindowBackground" Color="#FF202020" />
+    <Color x:Key="WindowForegroundColor">#FFF3F3F3</Color>
+    <SolidColorBrush x:Key="WindowForeground" Color="#FFF3F3F3" />
+    <Color x:Key="WindowBorderColor">#FF3A3A3A</Color>
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#FF3A3A3A" />
+    <Color x:Key="TitleBarBackgroundColor">#FF2D3236</Color>
+    <SolidColorBrush x:Key="TitleBarBackground" Color="#FF2D3236" />
+    <Color x:Key="TitleBarAreaBackgroundColor">#FF212D3B</Color>
+    <SolidColorBrush x:Key="TitleBarAreaBackground" Color="#FF212D3B" />
+
+    <!-- Lớp phủ, popup, đường kẻ -->
+    <Color x:Key="OverlayColor">#99000000</Color>
+    <SolidColorBrush x:Key="OverlayBrush" Color="#99000000" />
+    <Color x:Key="PopupBackgroundColor">#FF2B2B2B</Color>
+    <SolidColorBrush x:Key="PopupBackground" Color="#FF2B2B2B" />
+    <Color x:Key="PopupBorderColor">#FF4A4A4A</Color>
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="#FF4A4A4A" />
+    <Color x:Key="SeparatorColor">#FF3A3A3A</Color>
+    <SolidColorBrush x:Key="SeparatorBrush" Color="#FF3A3A3A" />
+
+    <!-- Màu trạng thái (dùng cho ControlAppearance) -->
+    <Color x:Key="InfoColor">#FF03A9F4</Color>
+    <SolidColorBrush x:Key="InfoBrush" Color="#FF03A9F4" />
+    <Color x:Key="SuccessColor">#FF4CAF50</Color>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF4CAF50" />
+    <Color x:Key="CautionColor">#FFFF9800</Color>
+    <SolidColorBrush x:Key="CautionBrush" Color="#FFFF9800" />
+    <Color x:Key="DangerColor">#FFF44336</Color>
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFF44336" />
+
+    <!-- Khoá bổ sung cho Calendar, DatePicker, MessageBox, DataGrid, ô nhập liệu -->
+    <Color x:Key="ControlHighlightBackgroundColor">#15FFFFFF</Color>
+    <SolidColorBrush x:Key="ControlHighlightBackground" Color="#15FFFFFF" />
+    <Color x:Key="ControlSelectionColor">#FF559CE4</Color>
+    <SolidColorBrush x:Key="ControlSelectionBrush" Color="#FF559CE4" />
+    <Color x:Key="ControlSelectionForegroundColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="ControlSelectionForeground" Color="#FFFFFFFF" />
+    <Color x:Key="ControlBorderColorStrong">#FFB0B0B0</Color>
+    <SolidColorBrush x:Key="ControlBorderBrushStrong" Color="#FFB0B0B0" />
+    <Color x:Key="ControlFocusIndicatorColor">#FF6CB4F5</Color>
+    <SolidColorBrush x:Key="ControlFocusIndicatorBrush" Color="#FF6CB4F5" />
+    <Color x:Key="ControlSubtleBackgroundColor">#0DFFFFFF</Color>
+    <SolidColorBrush x:Key="ControlSubtleBackground" Color="#0DFFFFFF" />
+    <Color x:Key="DataGridBorderColor">#FF6E6E6E</Color>
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="#FF6E6E6E" />
+    <Color x:Key="DataGridRowAccentColor">#FF4A56C7</Color>
+    <SolidColorBrush x:Key="DataGridRowAccent" Color="#FF4A56C7" />
+    <Color x:Key="DataGridRowAccentDarkColor">#FF1B1680</Color>
+    <SolidColorBrush x:Key="DataGridRowAccentDark" Color="#FF1B1680" />
+    <Color x:Key="DataGridRowAccentHoverColor">#FF2E37A0</Color>
+    <SolidColorBrush x:Key="DataGridRowAccentHover" Color="#FF2E37A0" />
+    <Color x:Key="DataGridRowSelectedStartColor">#77FFFFFF</Color>
+    <SolidColorBrush x:Key="DataGridRowSelectedStart" Color="#77FFFFFF" />
+    <Color x:Key="DataGridRowSelectedEndColor">#FF5A5A5A</Color>
+    <SolidColorBrush x:Key="DataGridRowSelectedEnd" Color="#FF5A5A5A" />
+
+    <!-- Khoá cũ (alias) giữ lại để không phá vỡ template/ứng dụng đang dùng. Khoá mới: xem chú thích. -->
+    <SolidColorBrush x:Key="MouseOverBorderBrush" Color="#FFFF6B6B" /> <!-- = ControlBorderBrushPointerOver -->
+    <SolidColorBrush x:Key="MouseOverBackgroundBrush" Color="#FF3A3A3A" /> <!-- = ControlBackgroundPointerOver -->
+    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#FF262626" /> <!-- = ControlDisabledBackground -->
+    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#FF6E6E6E" /> <!-- = ControlDisabledForeground -->
+    <SolidColorBrush x:Key="DisabledBorderBrush" Color="#FF3A3A3A" /> <!-- = ControlDisabledBorderBrush -->
+    <SolidColorBrush x:Key="DefaultBorderBrush" Color="#FF4A4A4A" /> <!-- = ControlBorderBrush -->
+    <SolidColorBrush x:Key="BackgroundBrushShare" Color="#FF2B2B2B" /> <!-- = ControlBackground -->
+    <SolidColorBrush x:Key="MaskedPromptBrush" Color="#FF8A8A8A" /> <!-- = ControlPlaceholderForeground -->
+    <SolidColorBrush x:Key="DarkOpacityBrush" Color="#99000000" /> <!-- = OverlayBrush -->
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#FFFF6B6B" /> <!-- = AccentBrush -->
+    <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#FFFF6B6B" /> <!-- = ControlBorderBrushPointerOver -->
+    <SolidColorBrush x:Key="MessageBoxForeground" Color="#FFF3F3F3" /> <!-- = ControlForeground -->
+
+</ResourceDictionary>

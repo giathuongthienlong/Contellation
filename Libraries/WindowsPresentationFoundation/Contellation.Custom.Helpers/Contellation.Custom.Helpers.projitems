@@ -12,6 +12,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)DateTimeHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DesignerHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DpiHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\FormsIconHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\IconHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\ProFonts.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MathHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)VisualHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)WindowHelper.cs" />

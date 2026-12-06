@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control.Dragablz;
+using Contellation.Custom.Enums.Control.Dragablz;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,8 +11,8 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
     public class LayoutAccessor
     {
         private readonly Layout _layout;
-        private readonly BranchAccessor _branchAccessor;
-        private readonly TabablzControl _tabablzControl;
+        private readonly BranchAccessor _branchAccessor = null!;
+        private readonly TabablzControl _tabablzControl = null!;
 
         public LayoutAccessor(Layout layout)
         {

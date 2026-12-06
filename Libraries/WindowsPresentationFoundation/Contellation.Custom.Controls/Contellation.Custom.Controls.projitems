@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,19 +9,21 @@
     <Import_RootNamespace>Contellation.Custom.Controls</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(MSBuildThisFileDirectory)Boxs\Number\Readme.md" />
-    <None Include="$(MSBuildThisFileDirectory)Boxs\Text\Readme.md" />
-    <None Include="$(MSBuildThisFileDirectory)Datetimes\DateTimePickers\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\Number\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\Text\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)ResponsiveGrids\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Buttons\Normal\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)TrayIcon\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Attachs\Element.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Borders\ClientArea.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Number\NumberBox.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Number\ValidateNumberFormatter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Password\PasswordBox.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Password\PasswordHelper.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Boxs\Text\TextBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Number\NumberBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGrid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGridColumns\DataGridColumn.cs" />
@@ -39,13 +41,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\Generic\NotifyProperty.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\Generic\ScrollToTopBehavior.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\Generic\VisualTreeHelpers.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\CalendarDatePickers\CalendarDatePicker.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\CalendarWithClocks\CalendarWithClock.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\Clocks\ClockBase.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\Clocks\ListClock.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\DatePickers\DatePickers.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\DateTimePickers\DateTimePicker.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Datetimes\DateTimeRangeComparer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\CalendarDatePickers\CalendarDatePicker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\CalendarWithClocks\CalendarWithClock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Clocks\ClockBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Clocks\ListClock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DatePickers\DatePickers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\DateTimePicker.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimeRangeComparer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\CanvasOrganiser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\ContainerCustomisations.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\CollectionTeaser.cs" />
@@ -107,8 +109,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\BreakPoints.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\ResponsiveGrid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Test\Test.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Internal\InternalNotifyIconManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\NotifyIcon.cs" />
@@ -117,20 +119,20 @@
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Dialogs\Dialog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Dialogs\DialogContainer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Windows\MessageBoxs\MessageBoxs.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Windows\MessageBoxes\MessageBoxs.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Normal\Window.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\WindowBackdrop.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Page Include="$(MSBuildThisFileDirectory)Boxs\Number\NumberBox.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Number\NumberBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Boxs\Password\PasswordBox.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Boxs\Text\TextBox.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -142,27 +144,27 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\CalendarDatePickers\CalendarDatePicker.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\CalendarDatePickers\CalendarDatePicker.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\Calendars\Calendar.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\Calendars\Calendar.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\CalendarWithClocks\CalendarWithClock.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\CalendarWithClocks\CalendarWithClock.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\Clocks\ListClock.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\Clocks\ListClock.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\DatePickers\DatePicker.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\DatePickers\DatePicker.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Datetimes\DateTimePickers\DateTimePicker.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\DateTimePicker.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -186,7 +188,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Generic\Converts.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)Generic\Converters.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -210,11 +212,27 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Generic.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.Light.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.Dark.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.HighContrast.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Windows\Dialogs\Dialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Windows\MessageBoxs\MessageBox.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)Windows\MessageBoxes\MessageBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

@@ -1,8 +1,8 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class FilterItemDate : FilterBase
     {
-        public List<FilterItemDate> Children { get; set; }
+        public List<FilterItemDate> Children { get; set; } = null!;
 
         private bool? isChecked;
         /// <summary>
@@ -27,9 +27,9 @@
             }
         }
 
-        public FilterItem Item { get; set; }
-        public FilterItemDate Parent { get; set; }
-        public List<FilterItemDate> Tree { get; set; }
+        public FilterItem Item { get; set; } = null!;
+        public FilterItemDate Parent { get; set; } = null!;
+        public List<FilterItemDate> Tree { get; set; } = null!;
 
         private void SetIsChecked(bool? value, bool updateChildren, bool updateParent)
         {

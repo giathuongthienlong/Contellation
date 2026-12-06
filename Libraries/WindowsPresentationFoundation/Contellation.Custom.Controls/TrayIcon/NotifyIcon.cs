@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.TrayIcon.Internal;
+using Contellation.Custom.Controls.TrayIcon.Internal;
 using Contellation.Custom.Events;
 using System.Windows;
 using System.Windows.Controls;
@@ -246,7 +246,7 @@ namespace Contellation.Custom.Controls
             RegisterHandlers();
 
             Loaded += OnLoaded;
-
+            Unloaded += OnUnloaded;
         }
 
         /// <summary>
@@ -274,7 +274,20 @@ namespace Contellation.Custom.Controls
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             InitializeIcon();
-            Register();
+
+            if (!internalNotifyIconManager.IsRegistered)
+            {
+                Register();
+            }
+        }
+
+        /// <summary>
+        /// Gỡ biểu tượng khỏi khay hệ thống khi control rời cây hiển thị (ví dụ cửa sổ chứa nó bị đóng).
+        /// Nếu control được nạp lại, <see cref="OnLoaded"/> sẽ đăng ký lại.
+        /// </summary>
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            Unregister();
         }
 
         /// <inheritdoc />
@@ -365,6 +378,16 @@ namespace Contellation.Custom.Controls
             }
 
             System.Diagnostics.Debug.WriteLine($"INFO | {typeof(NotifyIcon)} disposed.", "Wpf.Ui.NotifyIcon");
+
+            Loaded -= OnLoaded;
+            Unloaded -= OnUnloaded;
+
+            internalNotifyIconManager.LeftClick -= OnLeftClick;
+            internalNotifyIconManager.LeftDoubleClick -= OnLeftDoubleClick;
+            internalNotifyIconManager.RightClick -= OnRightClick;
+            internalNotifyIconManager.RightDoubleClick -= OnRightDoubleClick;
+            internalNotifyIconManager.MiddleClick -= OnMiddleClick;
+            internalNotifyIconManager.MiddleDoubleClick -= OnMiddleDoubleClick;
 
             Unregister();
 

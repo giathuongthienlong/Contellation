@@ -1,0 +1,40 @@
+{
+  "solution": {
+    "path": "Contellation.slnx",
+    "projects": [
+      "Cores\\BLL\\BLL.csproj",
+      "Cores\\DAL\\DAL.csproj",
+      "Cores\\DTO\\DTO.csproj",
+      "Libraries\\Core\\Contellation.Custom.Core\\Contellation.Custom.Core.csproj",
+      "Libraries\\Genaral\\Contellation.Genaral.Enums\\Contellation.Genaral.Enums.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral.Heplers\\Contellation.Genaral.Heplers.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral.Https\\Contellation.Genaral.Https.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral.QRCoder\\Contellation.Genaral.QRCoder.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral.Servers\\Contellation.Genaral.Servers.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral.Structs\\Contellation.Genaral.Structs.shproj",
+      "Libraries\\Genaral\\Contellation.Genaral\\Contellation.Genaral.csproj",
+      "Libraries\\Genaral\\Contellation.General.Converters\\Contellation.General.Converters.shproj",
+      "Libraries\\Genaral\\Contellation.General.Exceptions\\Contellation.General.Exceptions.shproj",
+      "Libraries\\Genaral\\Contellation.General.Extensions\\Contellation.General.Extensions.shproj",
+      "Libraries\\Genaral\\Contellation.General.Interfaces\\Contellation.General.Interfaces.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Controls\\Contellation.Custom.Controls.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Converters\\Contellation.Custom.Converters.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Enums\\Contellation.Custom.Enums.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Events\\Contellation.Custom.Events.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Extensions\\Contellation.Custom.Extensions.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Handlers\\Contellation.Custom.Handlers.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Helpers\\Contellation.Custom.Helpers.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Interactivities\\Contellation.Custom.Interactivities.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Interfaces\\Contellation.Custom.Interfaces.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Interops\\Contellation.Custom.Interops.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom.Structs\\Contellation.Custom.Structs.shproj",
+      "Libraries\\WindowsPresentationFoundation\\Contellation.Custom\\Contellation.Custom.csproj",
+      "Systems\\APIs\\Contellation.API\\Contellation.API.csproj",
+      "Systems\\Desktops\\WindowsPresentationFoundation\\Contellation\\Contellation.csproj",
+      "Systems\\Desktops\\WindowsPresentationFoundation\\Systems.Interfaces\\Systems.Interfaces.shproj",
+      "Systems\\Desktops\\WindowsPresentationFoundation\\Systems.ResourceDictionaries\\Systems.ResourceDictionaries.shproj",
+      "Systems\\Desktops\\WindowsPresentationFoundation\\Systems.ViewModels\\Systems.ViewModels.shproj",
+      "Systems\\Desktops\\WindowsPresentationFoundation\\Systems\\Systems.csproj"
+    ]
+  }
+}

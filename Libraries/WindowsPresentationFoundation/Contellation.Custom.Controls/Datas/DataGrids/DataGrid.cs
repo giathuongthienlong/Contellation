@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Reflection;
 using System.Collections;
 using System.Diagnostics;
@@ -229,7 +229,7 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty FilterPopupBackgroundProperty = DependencyProperty.Register(nameof(FilterPopupBackground),
             typeof(Brush), typeof(DataGrid), new PropertyMetadata(null));
 
-        public Type CollectionType { get; private set; } //Make this public with a private setter so it can be accessed by classes that inherit from filter datagrid.
+        public Type CollectionType { get; private set; } = null!; //Make this public with a private setter so it can be accessed by classes that inherit from filter datagrid.
 
         /// <summary>
         /// The string begins with the specific character. Used in pop-up search box
@@ -263,7 +263,7 @@ namespace Contellation.Custom.Controls
         /// <summary>
         ///     Instance of Loc
         /// </summary>
-        public Loc Translate { get; set; }
+        public Loc Translate { get; set; } = null!;
 
         /// <summary>
         /// Tree View ItemsSource
@@ -295,9 +295,9 @@ namespace Contellation.Custom.Controls
 
         #region Public Event
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        public event EventHandler Sorted;
+        public event EventHandler? Sorted;
 
         #endregion Public Event
 
@@ -307,35 +307,35 @@ namespace Contellation.Custom.Controls
 
         private string fileName = "persistentFilter.json";
         private Stopwatch stopWatchFilter = new Stopwatch();
-        private DataGridColumnHeadersPresenter columnHeadersPresenter;
+        private DataGridColumnHeadersPresenter columnHeadersPresenter = null!;
         private bool currentlyFiltering;
         private bool search;
-        private Button button;
+        private Button button = null!;
 
-        private Cursor cursor;
+        private Cursor cursor = null!;
         private int searchLength;
         private double minHeight;
         private double minWidth;
         private double sizableContentHeight;
         private double sizableContentWidth;
-        private Grid sizableContentGrid;
+        private Grid sizableContentGrid = null!;
 
-        private List<string> excludedFields;
-        private List<string> excludedColumns;
-        private List<FilterItemDate> treeView;
-        private List<FilterItem> listBoxItems;
+        private List<string> excludedFields = null!;
+        private List<string> excludedColumns = null!;
+        private List<FilterItemDate> treeView = null!;
+        private List<FilterItem> listBoxItems = null!;
 
         private Point popUpSize;
-        private Popup popup;
+        private Popup popup = null!;
 
-        private string fieldName;
-        private string lastFilter;
-        private string searchText;
-        private TextBox searchTextBox;
-        private Thumb thumb;
+        private string fieldName = null!;
+        private string lastFilter = null!;
+        private string searchText = null!;
+        private TextBox searchTextBox = null!;
+        private Thumb thumb = null!;
 
         private TimeSpan elapsed;
-        private Type fieldType;
+        private Type fieldType = null!;
 
         private bool startsWith;
 
@@ -1212,7 +1212,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSorted(object sender, EventArgs e)
+        private void OnSorted(object? sender, EventArgs e)
         {
             ResetCursor();
         }
@@ -1404,7 +1404,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void PopupClosed(object sender, EventArgs e)
+        private void PopupClosed(object? sender, EventArgs e)
         {
             Debug.WriteLineIf(DebugMode, "PopupClosed");
 
@@ -2032,7 +2032,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void ItemSourceCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        private void ItemSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             Debug.WriteLineIf(DebugMode, "ItemSourceCollectionChanged");
 

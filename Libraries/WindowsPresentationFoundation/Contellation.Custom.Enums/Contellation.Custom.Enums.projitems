@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,11 +9,9 @@
     <Import_RootNamespace>Contellation.Custom.Enums</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)Control\ApplicationTheme.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Boxs\TextBoxMaskedFilterType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Button\ButtonAction.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\CacheSlot.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\ControlAppearance.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslatableElements.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslateLanguage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\AddLocationHint.cs" />
@@ -30,15 +28,19 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\WindowSizingMessage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxResult.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\NumberBoxSpinButtonPlacementMode.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\NumberBoxValidationMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Placements\HorizontalPlacement.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TaskBarProgressState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowBackdropType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowCornerPreference.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\BaseIcon\SymbolFilled.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\BaseIcon\SymbolRegular.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\FontAwesome\IconFont.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\FontAwesome\IconType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\FontAwesome\MaterialIcons.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\FontAwesome\OrientationPlacement.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Control\Button\" />
-    <Folder Include="$(MSBuildThisFileDirectory)Control\Number\" />
+    <Folder Include="$(MSBuildThisFileDirectory)Icon\FontAwesome\" />
   </ItemGroup>
 </Project>

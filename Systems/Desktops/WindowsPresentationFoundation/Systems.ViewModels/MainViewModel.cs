@@ -1,7 +1,9 @@
 ﻿using BLL.Interfaces;
 using Contellation.Custom.Controls.Windows.Dialogs;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;
+using Contellation.Custom.Themes;
 using Contellation.Genaral.QRCoder;
 using System.Windows;
 using Systems.Interfaces;

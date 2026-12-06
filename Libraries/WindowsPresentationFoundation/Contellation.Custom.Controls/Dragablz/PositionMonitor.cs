@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Control.Dragablz;
+using Contellation.Custom.Events.Control.Dragablz;
 
 namespace Contellation.Custom.Controls
 {
@@ -14,7 +14,7 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Raised when the X,Y coordinate of a <see cref="DragablzItem"/> changes.
         /// </summary>
-        public event EventHandler<LocationChangedEventArgs> LocationChanged;
+        public event EventHandler<LocationChangedEventArgs>? LocationChanged;
 
         internal virtual void OnLocationChanged(LocationChangedEventArgs e)
         {

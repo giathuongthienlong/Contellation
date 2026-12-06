@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -16,11 +16,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IManualInterTabClient.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\INewTabHost.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\IInterTabClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\INumberFormatter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Number\INumberParser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIcon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Window\IDialogResultable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Icon\In_IconFont.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)IValueRange.cs" />
   </ItemGroup>
   <ItemGroup>

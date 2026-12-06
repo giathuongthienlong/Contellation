@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Datas.DataGrids;
+using Contellation.Custom.Controls.Datas.DataGrids;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -30,7 +30,7 @@ namespace Contellation.Custom.Controls
             typeof(bool), typeof(DataGridBoundColumn), new PropertyMetadata(false));
 
         // ReSharper disable once UnusedAutoPropertyAccessor.Global
-        public string TemplateName { get; set; }
+        public string TemplateName { get; set; } = null!;
 
         protected override FrameworkElement GenerateEditingElement(DataGridCell cell, object dataItem) => GenerateElement(cell, dataItem);
 
@@ -84,8 +84,8 @@ namespace Contellation.Custom.Controls
     {
         public class ItemsSourceMembers
         {
-            public string DisplayMember { get; set; }
-            public string SelectedValue { get; set; }
+            public string DisplayMember { get; set; } = null!;
+            public string SelectedValue { get; set; } = null!;
         }
 
         public string FieldName
@@ -106,7 +106,7 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty IsColumnFilteredProperty = DependencyProperty.Register(nameof(IsColumnFiltered),
             typeof(bool), typeof(DataGridComboBoxColumn), new PropertyMetadata(false));
 
-        public List<ItemsSourceMembers> ComboBoxItemsSource { get; set; }
+        public List<ItemsSourceMembers> ComboBoxItemsSource { get; set; } = null!;
 
         public bool IsSingle { get; set; }
 
@@ -142,11 +142,11 @@ namespace Contellation.Custom.Controls
     public class DataGridNumericColumn : DataGridTextColumn
     {
         private const bool DebugMode = false;
-        private CultureInfo culture;
-        private Type fieldType;
-        private string originalValue;
-        private Regex regex;
-        private string stringFormat;
+        private CultureInfo culture = null!;
+        private Type fieldType = null!;
+        private string originalValue = null!;
+        private Regex regex = null!;
+        private string stringFormat = null!;
 
         /// <summary>
         /// Determines if the field type is numeric and sets the appropriate regex pattern.
