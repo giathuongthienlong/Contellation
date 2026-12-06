@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -11,7 +11,7 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
     {
         private readonly TabablzControl _tabablzControl;
         private readonly Layout _rootLayout;
-        private readonly Branch _parentBranch;
+        private readonly Branch _parentBranch = null!;
         private readonly bool _isLeaf;
         private readonly bool _isSecondLeaf;
 

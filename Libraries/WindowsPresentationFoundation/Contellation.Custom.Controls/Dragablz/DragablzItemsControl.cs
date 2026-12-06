@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Enums.Control.Dragablz;
 using Contellation.Custom.Events.Control.Dragablz;
 using Contellation.Custom.Handlers.Control.Dragablz;
@@ -15,7 +15,7 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class DragablzItemsControl : ItemsControl
     {
-        private object[] _previousSortQueryResult;
+        private object[] _previousSortQueryResult = null!;
 
         static DragablzItemsControl()
         {
@@ -142,7 +142,7 @@ namespace Contellation.Custom.Controls
 
         internal ContainerCustomisations ContainerCustomisations { get; set; }
 
-        private void ItemContainerGeneratorOnStatusChanged(object sender, EventArgs eventArgs)
+        private void ItemContainerGeneratorOnStatusChanged(object? sender, EventArgs eventArgs)
         {
             if (ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated) return;
 
