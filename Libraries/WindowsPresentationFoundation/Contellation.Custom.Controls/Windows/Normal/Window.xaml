@@ -74,7 +74,8 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <ui:TitleBar BorderThickness="0" BorderBrush="Transparent" 
-                                 Background="{DynamicResource TitleBarBackground}" Margin="5 0 0 0" Grid.Column="0" Title="{TemplateBinding Title}"/>
+                                 Background="{DynamicResource TitleBarBackground}" Margin="5 0 0 0" Grid.Column="0"
+                                 Title="{TemplateBinding Title}" Icon="{TemplateBinding Icon}"/>
                 </Grid>
                 <AdornerDecorator Grid.Row="1">
                     <ContentPresenter ClipToBounds="True"/>

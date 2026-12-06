@@ -9,7 +9,7 @@
 - Hỗ trợ nhiều **Appearance** (Primary, Secondary, Danger, Success, Info, Caution, Dark, Light, Transparent)
 - Hỗ trợ **TitleBar Button** (Close, Minimize, Maximize, Restore)
 - CornerRadius linh hoạt
-- Hỗ trợ Icon (FontFamilyIcon hoặc ContentPresenter)
+- Hỗ trợ Icon qua `ui:Element.Icon` (chuỗi Kind của Contellation.Icons, ví dụ `fa:FloppyDisk`)
 - Trạng thái hover & pressed mượt mà
 - Dễ sử dụng với MVVM
 
@@ -20,5 +20,13 @@
 ### Khai báo namespace
 
 ```xml
-xmlns:ui="clr-namespace:Contellation.Custom.Controls.Buttons;assembly=Contellation.Custom.Controls"
+xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
+
+### Ví dụ
+
+```xml
+<ui:Button Content="Lưu" ui:Element.Icon="fa:FloppyDisk" Appearance="Primary" />
+```
+
+Nút trên thanh tiêu đề (`TypeAction` = Minimize / Maximize / Restore / Close / Help) tự dùng biểu tượng Kind tương ứng; không cần gán chữ "O"/"X" thủ công.

@@ -50,8 +50,8 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 ```xml
 <ui:TextBox 
     Width="320" Height="42"
-    ui:Element.PlaceholderText="Nhập họ và tên..."
-    ui:Element.Icon="&#xE8BD;" 
+    ui:Element.Placeholder="Nhập họ và tên..."
+    ui:Element.Icon="fa:User" 
     ui:Element.IconPlacement="Left"
     ClearButtonEnabled="True" />
 ```
@@ -73,7 +73,7 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 ```
 
 ### Best Practices
-1. Nên dùng Attached Property el:Element.PlaceholderText và el:Element.Icon để đồng bộ giao diện.
+1. Nên dùng thuộc tính gắn `ui:Element.Placeholder` và `ui:Element.Icon` (chuỗi Kind, ví dụ `fa:User`, `mdi:Account`) để đồng bộ giao diện. Xem `Libraries/Icons/ReadMe.md`.
 2. Khi dùng Masked Input nên test kỹ chức năng xóa, paste, backspace.
 3. Kết hợp với ResponsiveGrid để tạo form responsive đẹp.
 4. Có thể tùy chỉnh MaskedPromptBrush để thay đổi màu prompt char.
