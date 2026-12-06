@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Interfaces.Control.Dragablz;
 using System.Windows;
 using System.Windows.Controls;
@@ -136,7 +136,7 @@ namespace Contellation.Custom.Controls
 
         }
 
-        private IDictionary<DragablzItem, LocationInfo> _siblingItemLocationOnDragStart;
+        private IDictionary<DragablzItem, LocationInfo> _siblingItemLocationOnDragStart = null!;
 
         public virtual void OrganiseOnDragStarted(DragablzItemsControl requestor, Size measureBounds,
             IEnumerable<DragablzItem> siblingItems, DragablzItem dragItem)

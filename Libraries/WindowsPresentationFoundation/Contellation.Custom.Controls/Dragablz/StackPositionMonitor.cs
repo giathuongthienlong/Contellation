@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Control.Dragablz;
+using Contellation.Custom.Events.Control.Dragablz;
 using System.Windows.Controls;
 
 namespace Contellation.Custom.Controls
@@ -26,7 +26,7 @@ namespace Contellation.Custom.Controls
             }
         }
 
-        public event EventHandler<OrderChangedEventArgs> OrderChanged;
+        public event EventHandler<OrderChangedEventArgs>? OrderChanged;
 
         internal virtual void OnOrderChanged(OrderChangedEventArgs e)
         {
