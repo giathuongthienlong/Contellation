@@ -3,7 +3,7 @@ using Contellation.Custom.Enums.Control;
 namespace Contellation.Custom.Maui.Themes
 {
     /// <summary>
-    /// Đổi chủ đề Light/Dark lúc chạy cho ứng dụng MAUI dùng Contellation.Custom.Maui.
+    /// Đổi chủ đề Light/Dark/HighContrast lúc chạy cho ứng dụng MAUI dùng Contellation.Custom.Maui.
     /// </summary>
     /// <remarks>
     /// Thay <see cref="ContellationTheme"/> trong <see cref="ResourceDictionary.MergedDictionaries"/> của
@@ -44,7 +44,7 @@ namespace Contellation.Custom.Maui.Themes
             }
 
             Apply(application.Resources, _theme);
-            application.UserAppTheme = CurrentTheme == ApplicationTheme.Dark ? AppTheme.Dark : AppTheme.Light;
+            application.UserAppTheme = CurrentTheme == ApplicationTheme.Light ? AppTheme.Light : AppTheme.Dark;
             return true;
         }
 
@@ -68,11 +68,11 @@ namespace Contellation.Custom.Maui.Themes
         }
 
         /// <summary>
-        /// Đổi qua lại giữa Light và Dark.
+        /// Đổi qua lại giữa Light và Dark (đang ở HighContrast thì chuyển về Light).
         /// </summary>
         public static bool Toggle()
         {
-            return Apply(CurrentTheme == ApplicationTheme.Dark ? ApplicationTheme.Light : ApplicationTheme.Dark);
+            return Apply(CurrentTheme == ApplicationTheme.Light ? ApplicationTheme.Dark : ApplicationTheme.Light);
         }
 
         /// <summary>
