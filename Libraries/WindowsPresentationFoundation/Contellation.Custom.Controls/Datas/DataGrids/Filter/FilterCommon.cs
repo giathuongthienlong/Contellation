@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.Serialization;
 using Contellation.Custom.Controls.Datas.DataGrids;
 using Contellation.Custom.Controls.Datas.DataGrids.Generic;
@@ -24,10 +24,10 @@ namespace Contellation.Custom.Controls
         }
 
         [DataMember(Name = nameof(FieldName))]
-        public string FieldName { get; set; }
+        public string FieldName { get; set; } = null!;
 
-        public Button FilterButton { get; set; }
-        public Loc Translate { get; set; }
+        public Button FilterButton { get; set; } = null!;
+        public Loc Translate { get; set; } = null!;
 
         // Use a string to store the type name for serialization
         [DataMember(Name = nameof(FieldType))]
