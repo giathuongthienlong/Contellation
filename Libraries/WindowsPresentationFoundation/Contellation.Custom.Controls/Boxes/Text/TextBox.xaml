@@ -9,7 +9,7 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
     </ResourceDictionary.MergedDictionaries>
     
-    <Style x:Key="DefaultTextBoxStyle" TargetType="{x:Type TextBox}">
+    <Style x:Key="DefaultTextBoxBaseStyle" TargetType="{x:Type TextBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
@@ -31,7 +31,6 @@
         <Setter Property="Padding" Value="10 8 10 7" />
         <Setter Property="Border.CornerRadius" Value="4" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
@@ -82,6 +81,11 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Dùng cho TextBox gốc (có OverridesDefaultStyle). Phần thân ở DefaultTextBoxBaseStyle không có OverridesDefaultStyle để ui:PasswordBox kế thừa được. -->
+    <Style x:Key="DefaultTextBoxStyle" BasedOn="{StaticResource DefaultTextBoxBaseStyle}" TargetType="{x:Type TextBox}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
     </Style>
 
     <!-- Không còn style ngầm định (implicit) cho TextBox gốc của WPF: chỉ ui:* mới được tự áp style.
@@ -250,7 +254,6 @@
         <Setter Property="ClearButtonEnabled" Value="True" />
         <Setter Property="controls:Element.IconPlacement" Value="Left" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
 
         <Setter Property="controls:Element.IconPlacement" Value="Left" />
         <Setter Property="ClearButtonEnabled" Value="True" />

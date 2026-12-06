@@ -205,7 +205,6 @@
         <Setter Property="CornerRadius" Value="{DynamicResource DefaultCornerRadius}" />
         <Setter Property="Appearance" Value="Secondary" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:Button}">
@@ -525,6 +524,8 @@
     <Style BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="{x:Type controls:Button}" />
 
     <Style x:Key="ClearButtonStyle" TargetType="{x:Type controls:Button}">
+        <!-- Style tường minh (không phải theme style) nên được phép đặt OverridesDefaultStyle: tách nút khỏi style mặc định của ui:Button. -->
+        <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Width" Value="20" />
         <Setter Property="Height" Value="20" />
         <Setter Property="Background" Value="Transparent" />

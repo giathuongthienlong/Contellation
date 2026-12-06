@@ -275,12 +275,22 @@ namespace Contellation.Custom.Controls
             _isClickedDown = false;
         }
 
-        /// <summary>Phát sự kiện <c>Click</c> (dùng khi hook HWND của thanh tiêu đề nhận nhả chuột).</summary>
+        /// <summary>
+        /// Nhấn nút từ mã (dùng khi hook HWND của thanh tiêu đề nhận nhả chuột): phát <c>Click</c> VÀ thực thi
+        /// <see cref="System.Windows.Controls.Primitives.ButtonBase.Command"/>.
+        /// </summary>
+        /// <remarks>
+        /// Chỉ <c>RaiseEvent(ClickEvent)</c> thì Command không chạy (Command được thực thi trong <c>OnClick</c>),
+        /// nên các nút Thu nhỏ / Phóng to / Trợ giúp (hit-test HTMINBUTTON / HTMAXBUTTON / HTHELP, chuột đi qua WM_NCLBUTTON*)
+        /// sẽ không làm gì cả. Gọi <c>OnClick()</c> để chạy đúng như một cú nhấp chuột thường.
+        /// </remarks>
         public void InvokeClick()
         {
-            RaiseEvent(new RoutedEventArgs(ClickEvent));
-            //if (new ButtonAutomationPeer(this).GetPattern(PatternInterface.Invoke) is IInvokeProvider invokeProvider) { invokeProvider.Invoke(); }
             _isClickedDown = false;
+
+            if (!IsEnabled) { return; }
+
+            OnClick();
         }
 
         /// <summary>Xử lý thông điệp HWND cho nút trên thanh tiêu đề (hit-test, rê chuột, nhấn).</summary>
