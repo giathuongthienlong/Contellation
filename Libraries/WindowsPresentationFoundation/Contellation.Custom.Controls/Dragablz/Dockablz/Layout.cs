@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Enums;
 using Contellation.Custom.Enums.Control.Dragablz;
 using Contellation.Custom.Events.Control.Dragablz;
@@ -34,7 +34,7 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
         private const string FloatingContentPresenterPartName = "PART_FloatContentPresenter";
 
         private readonly IDictionary<DropZoneLocation, DropZone> _dropZones = new Dictionary<DropZoneLocation, DropZone>();
-        private static Tuple<Layout, DropZone> _currentlyOfferedDropZone;
+        private static Tuple<Layout, DropZone> _currentlyOfferedDropZone = null!;
 
         public static RoutedCommand UnfloatItemCommand = new RoutedCommand();
         public static RoutedCommand MaximiseFloatingItem = new RoutedCommand();
@@ -46,7 +46,7 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
 
         private readonly DragablzItemsControl _floatingItems;
         private static bool _isDragOpWireUpPending;
-        private FloatTransfer _floatTransfer;
+        private FloatTransfer _floatTransfer = null!;
 
         static Layout()
         {
@@ -198,7 +198,7 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
         /// Use in conjuction with the <see cref="InterTabController.Partition"/> on a <see cref="TabablzControl"/>
         /// to isolate drag and drop spaces/control instances.
         /// </summary>
-        public string Partition { get; set; }
+        public string Partition { get; set; } = null!;
 
         public static readonly DependencyProperty InterLayoutClientProperty = DependencyProperty.Register(
             "InterLayoutClient", typeof(IInterLayoutClient), typeof(Layout), new PropertyMetadata(new DefaultInterLayoutClient()));
