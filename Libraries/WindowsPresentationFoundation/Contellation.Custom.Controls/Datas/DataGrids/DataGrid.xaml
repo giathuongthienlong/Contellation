@@ -20,6 +20,7 @@
     <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     <system:Double x:Key="DefaultDataGridFontSize">14</system:Double>
 
+    <!-- Các khoá màu cố định bên dưới chỉ còn dùng cho MenuPopupBrush; màu hàng/ô của DataGrid nay lấy từ khoá chủ đề DataGridRow*, DataGridBorderBrush (Theme.*.xaml). -->
     <Color x:Key="ControlLightColor">white</Color>
     <Color x:Key="ControlMediumColor">#FF7381F9</Color>
     <Color x:Key="ControlDarkColor">#FF211AA9</Color>
@@ -77,7 +78,7 @@
                                     <!--
                                <Storyboard>
                                    <ColorAnimationUsingKeyFrames Storyboard.TargetName="Border" Storyboard.TargetProperty="(Shape.Fill).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                       <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlPressedColor}" />
+                                       <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                    </ColorAnimationUsingKeyFrames>
                                </Storyboard>
                                -->
@@ -148,7 +149,7 @@
         <Setter Property="ValidationErrorTemplate">
             <Setter.Value>
                 <ControlTemplate>
-                    <TextBlock Text="!" Margin="2 0 0 0" VerticalAlignment="Center" Foreground="Black"/>
+                    <TextBlock Text="!" Margin="2 0 0 0" VerticalAlignment="Center" Foreground="{DynamicResource DangerBrush}" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -214,10 +215,10 @@
 
                                     <Storyboard>
                                         <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                            <EasingColorKeyFrame KeyTime="0" Value="{StaticResource C_77000000}" />
+                                            <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowSelectedStartColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                            <EasingColorKeyFrame KeyTime="0" Value="{StaticResource C_808080}" />
+                                            <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowSelectedEndColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -227,10 +228,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlDarkColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -240,10 +241,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlDarkColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -253,10 +254,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlDarkColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -266,10 +267,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlDarkColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -279,10 +280,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlDarkColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentDarkColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -292,10 +293,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMediumColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -311,10 +312,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -324,10 +325,10 @@
                                     
                                    <Storyboard>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[0].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                        <ColorAnimationUsingKeyFrames Storyboard.TargetName="DGR_Border" Storyboard.TargetProperty="(Panel.Background).(GradientBrush.GradientStops)[1].(GradientStop.Color)">
-                                           <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                           <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                        </ColorAnimationUsingKeyFrames>
                                    </Storyboard>
                                    
@@ -359,7 +360,7 @@
     <!--  Style and template for the DataGridRowHeader.  -->
     <Style x:Key="DefaultDataGridRowHeaderStyle" TargetType="{x:Type DataGridRowHeader}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="#FF444444" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
@@ -391,7 +392,7 @@
                                     <!--
                                        <Storyboard>
                                            <ColorAnimationUsingKeyFrames Storyboard.TargetName="rowHeaderBorder" Storyboard.TargetProperty="(Panel.Background).(SolidColorBrush.Color)">
-                                               <EasingColorKeyFrame KeyTime="0" Value="{StaticResource ControlMouseOverColor}" />
+                                               <EasingColorKeyFrame KeyTime="0" Value="{DynamicResource DataGridRowAccentHoverColor}" />
                                            </ColorAnimationUsingKeyFrames>
                                        </Storyboard>
                                     -->
@@ -603,7 +604,7 @@
     <!--  Style and template for the DataGridColumnHeader.  -->
     <Style x:Key="DefaultDataGridColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="#FF444444" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}" />
         <Setter Property="Padding" Value="12,0,0,0" />
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -997,7 +998,7 @@
     </Style>
 
     <Style x:Key="DefaultDragIndicatorStyleStyle" TargetType="{x:Type Control}">
-        <Setter Property="Foreground" Value="Black" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="Background" Value="#66757575" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
@@ -1046,10 +1047,10 @@
             </Setter.Value>
         </Setter>
         <Setter Property="RowBackground" Value="Transparent" />
-        <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="BorderBrush" Value="#FF444444" />
-        <Setter Property="HorizontalGridLinesBrush" Value="#FF444444" />
-        <Setter Property="VerticalGridLinesBrush" Value="#FF444444" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}" />
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource DataGridBorderBrush}" />
+        <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource DataGridBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="RowDetailsVisibilityMode" Value="VisibleWhenSelected" />
@@ -1149,8 +1150,8 @@
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <!--  Universal WPF UI focus  -->
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="Black"/>
-        <Setter Property="BorderBrush" Value="#FF444444" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource DataGridBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="11 5 11 6" />
         <Setter Property="Border.CornerRadius" Value="4" />
@@ -1197,24 +1198,26 @@
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Visible" />
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="1.0" Color="#FF444444" />
+                                    <SolidColorBrush Opacity="1.0" Color="{DynamicResource DataGridBorderColor}" />
                                 </Setter.Value>
                             </Setter>
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlBackground}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Visible" />
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="1.0" Color="#FF444444" />
+                                    <SolidColorBrush Opacity="1.0" Color="{DynamicResource DataGridBorderColor}" />
                                 </Setter.Value>
                             </Setter>
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlBackground}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsChecked" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="#FF444444" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource DataGridBorderBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -1223,7 +1226,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.8" Color="Black" />
+                                    <SolidColorBrush Opacity="0.8" Color="{DynamicResource ControlForegroundColor}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -1234,15 +1237,15 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.8" Color="Black" />
+                                    <SolidColorBrush Opacity="0.8" Color="{DynamicResource ControlForegroundColor}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="Black" />
-                            <Setter TargetName="ControlBorderIconPresenter" Property="BorderBrush" Value="Black" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="Black" />
-                            <Setter Property="Foreground" Value="Black" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1345,7 +1348,7 @@
                             </ScrollViewer>
 
                             <!--  STATUS BAR & RESULT FILTER  -->
-                            <Border x:Name="BorderStatusBar" Grid.Row="1" Padding="4,2" Background="Transparent" BorderBrush="LightGray" BorderThickness="0,1">
+                            <Border x:Name="BorderStatusBar" Grid.Row="1" Padding="4,2" Background="Transparent" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Visibility" Value="Collapsed" />
