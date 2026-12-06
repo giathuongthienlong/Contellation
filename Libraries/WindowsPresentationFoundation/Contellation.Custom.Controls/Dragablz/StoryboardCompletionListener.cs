@@ -1,4 +1,4 @@
-﻿using System.Windows.Media.Animation;
+using System.Windows.Media.Animation;
 
 namespace Contellation.Custom.Controls
 {
@@ -18,7 +18,7 @@ namespace Contellation.Custom.Controls
             _storyboard.Completed += StoryboardOnCompleted;
         }
 
-        private void StoryboardOnCompleted(object sender, EventArgs eventArgs)
+        private void StoryboardOnCompleted(object? sender, EventArgs eventArgs)
         {
             _storyboard.Completed -= StoryboardOnCompleted;
             _continuation(_storyboard);

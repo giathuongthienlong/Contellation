@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Controls.Dragablz.Dockablz;
 using Contellation.Custom.Controls.Dragablz.Referenceless;
 using Contellation.Custom.Enums.Control.Dragablz;
@@ -50,14 +50,14 @@ namespace Contellation.Custom.Controls
         private static readonly HashSet<TabablzControl> LoadedInstances = new HashSet<TabablzControl>();
         private static readonly HashSet<TabablzControl> VisibleInstances = new HashSet<TabablzControl>();
 
-        private Panel _itemsHolder;
-        private TabHeaderDragStartInformation _tabHeaderDragStartInformation;
-        private WeakReference _previousSelection;
-        private DragablzItemsControl _dragablzItemsControl;
-        private IDisposable _templateSubscription;
+        private Panel _itemsHolder = null!;
+        private TabHeaderDragStartInformation _tabHeaderDragStartInformation = null!;
+        private WeakReference _previousSelection = null!;
+        private DragablzItemsControl _dragablzItemsControl = null!;
+        private IDisposable _templateSubscription = null!;
         private readonly SerialDisposable _windowSubscription = new SerialDisposable();
 
-        private InterTabTransfer _interTabTransfer;
+        private InterTabTransfer _interTabTransfer = null!;
 
         static TabablzControl()
         {
@@ -881,7 +881,7 @@ namespace Contellation.Custom.Controls
             _windowSubscription.Disposable = Disposable.Create(() => window.Closing -= WindowOnClosing);
         }
 
-        private void WindowOnClosing(object sender, CancelEventArgs cancelEventArgs)
+        private void WindowOnClosing(object? sender, CancelEventArgs cancelEventArgs)
         {
             _windowSubscription.Disposable = Disposable.Empty;
             if (!ConsolidateOrphanedItems || InterTabController == null) return;
@@ -1443,7 +1443,7 @@ namespace Contellation.Custom.Controls
                 : _itemsHolder?.Children.Cast<ContentPresenter>().FirstOrDefault(cp => cp.Content == data);
         }
 
-        private void ItemContainerGeneratorOnStatusChanged(object sender, EventArgs eventArgs)
+        private void ItemContainerGeneratorOnStatusChanged(object? sender, EventArgs eventArgs)
         {
             MarkWrappedTabItems();
             MarkInitialSelection();
