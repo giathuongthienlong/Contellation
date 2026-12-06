@@ -11,7 +11,7 @@ Libraries/
 │   ├── Enums/        ApplicationTheme, ControlAppearance, NumberBoxSpinButtonPlacementMode, NumberBoxValidationMode
 │   ├── Interfaces/   INumberFormatter, INumberParser
 │   ├── Numbers/      NumberValueHelper (giới hạn, làm tròn, bước, định dạng), ValidateNumberFormatter
-│   └── Themes/       ThemeKeys (tên khoá chủ đề), ThemePalette (giá trị màu Light/Dark)
+│   └── Themes/       ThemeKeys (tên khoá chủ đề), ThemePalette (giá trị màu Light/Dark/HighContrast)
 ├── WindowsPresentationFoundation/
 │   ├── Contellation.Custom/                 net6.0-windows, assembly "Contellation.Custom" (tham chiếu Core)
 │   └── Contellation.Custom.Controls/        shared project: control WPF + XAML (thư mục này)
@@ -22,6 +22,7 @@ Libraries/
   - Chọn `netstandard2.0` vì WPF (`net6.0-windows`) và MAUI (`net10.0-*`) đều tham chiếu được, và không phát sinh cảnh báo "net6.0 hết hỗ trợ".
 - **WPF** (`Contellation.Custom`) giữ nguyên tên kiểu và namespace cũ.
   - Các kiểu đã chuyển sang Core vẫn giữ namespace cũ, ví dụ `Contellation.Custom.Enums.Control.ControlAppearance` hay `Contellation.Custom.Controls.Boxs.Number.ValidateNumberFormatter`.
+  - **Namespace giữ nguyên dù thư mục đã đổi tên** (`Boxs` → `Boxes`, `Datetimes` → `DateTimes`, `MessageBoxs` → `MessageBoxes`): chỉ đường dẫn file/pack URI đổi, namespace C# và `xmlns` trong ứng dụng vẫn như cũ.
   - Assembly WPF có `TypeForwardedTo` (`Contellation.Custom/Properties/TypeForwards.cs`), nên code đang dùng biên dịch lại không cần sửa.
 - **MAUI** dùng cùng tên control và tên thuộc tính với WPF khi hợp lý. Namespace riêng: `Contellation.Custom.Maui.Controls`.
 
@@ -51,7 +52,7 @@ Chỉ cần **một** dòng, một trong hai cách sau là đủ:
 ```
 
 - `Generic/Contellation.xaml` là danh sách duy nhất các dictionary của thư viện:
-  - Style.xaml gồm Color, Theme.Light, Converts, Default và FontFamily.
+  - Style.xaml gồm Color, Theme.Light, Converters, Default và FontFamily.
   - Style của từng control: TitleBar, các Box, Button, DataGrid, Calendar/Date/Time, Dragablz, ScrollViewer, Window, **Dialog**, **MessageBox**.
 - `Themes/Generic.xaml` là theme mặc định của assembly. `AssemblyInfo.cs` khai báo `ThemeInfo(..., SourceAssembly)`, nên WPF tự tìm file này.
   - File chỉ merge lại `Generic/Contellation.xaml`.
@@ -90,19 +91,22 @@ Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Di
 - Trong C#, khi cùng lúc `using System.Windows.Controls;` và `using Contellation.Custom.Controls;`, hãy viết tên đầy đủ hoặc dùng alias (`using UiButton = Contellation.Custom.Controls.Button;`).
 - Đợt này chưa đổi tên để không phá XAML của ứng dụng (xem mục 6).
 
-### 2.5 Đổi chủ đề Light/Dark
+### 2.5 Đổi chủ đề Light/Dark/HighContrast
 
 ```csharp
 using Contellation.Custom.Themes;
 using Contellation.Custom.Enums.Control;
 
-ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ThemeManager.Toggle();
+ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighContrast, hoặc ThemeManager.Toggle() (Light ↔ Dark)
 ```
 
-- `ThemeManager` thêm `Themes/Theme.Dark.xaml` (hoặc `Theme.Light.xaml`) vào **cuối** `Application.Resources.MergedDictionaries`. Nếu đã có dictionary chủ đề thì nó được thay thế.
+- `ThemeManager` thêm `Themes/Theme.Dark.xaml` (hoặc `Theme.Light.xaml`, `Theme.HighContrast.xaml`) vào **cuối** `Application.Resources.MergedDictionaries`. Nếu đã có dictionary chủ đề thì nó được thay thế.
 - Bộ Light mặc định đã có sẵn trong `Generic/Style.xaml`.
 - Chỉ những chỗ dùng `DynamicResource` với khoá ở mục 4 mới đổi màu.
-- Khoá palette cố định (`Col_xxxxxx`, `C_xxxxxx`) **không** đổi theo chủ đề. DataGrid, Calendar/DatePicker và Dragablz vẫn dùng chủ yếu palette.
+- Khoá palette cố định (`Col_xxxxxx`, `C_xxxxxx`) **không** đổi theo chủ đề.
+  - DataGrid, Calendar, DatePicker, DateTimePicker, ListClock, CalendarWithClock, MessageBox, TextBox, NumberBox và nút theo `Appearance` (Info/Success/Caution/Danger) **đã chuyển sang khoá chủ đề** (mục 4), nên đổi màu theo Light/Dark/HighContrast.
+  - Còn dùng màu cố định: phần khung tab của Dragablz (`TabItem.*`, `Button.*` trong `Dragablz/TabablzControl.xaml`; chỉ nền popup/chữ đen–trắng đã theme hoá), nút tiêu đề `MouseOverButtonsForeground="Gray"`, và vài màu viền của `Button` theo `Appearance` (`Col_FFFFFF`...).
+  - Giá trị màu "Light" của các control trên giữ như cũ, trừ: nền hover của ngày trong Calendar (trước là trắng 8% nên gần như vô hình, nay là đen 8%), và chữ/nút xoá của DatePicker (trước là trắng, nay theo `ControlForeground`).
 - Có `ThemeManager.Apply(ResourceDictionary, theme)` để áp cho riêng một cửa sổ. Ngoài ra có `CurrentTheme` và sự kiện `ThemeChanged`.
 
 ### 2.6 Danh sách control WPF
@@ -113,16 +117,16 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ThemeManager.Toggle();
 | `TitleBar` | `Control` | Bars/TitleBars/TitleBar.xaml | Dùng trong template của `Window`; đã sửa OnApplyTemplate/hook |
 | `ClientArea` | `Border` | (dùng trong template Window) | Có |
 | `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser) |
-| `TextBox` | `System.Windows.Controls.TextBox` | Boxs/Text/TextBox.xaml | Có (trong Main.xaml đang bị comment) |
-| `PasswordBox` | `ui:TextBox` | Boxs/Password/PasswordBox.xaml | Có; `Password` đã mặc định hai chiều |
-| `NumberBox` | `ui:TextBox` | Boxs/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core |
-| `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; còn nhiều màu hex |
-| `CalendarDatePicker` | `ui:Button` | Datetimes/CalendarDatePickers | Có; `Date` đã mặc định hai chiều |
-| `CalendarWithClock`, `ListClock` | `Control` / `ClockBase` | Datetimes/... | Có |
-| `DatePicker` | `System.Windows.Controls.DatePicker` | Datetimes/DatePickers | Có |
-| `DateTimePicker` | `Control` | Datetimes/DateTimePickers | Có (`SelectedDateTime` hai chiều) |
+| `TextBox` | `System.Windows.Controls.TextBox` | Boxes/Text/TextBox.xaml | Có (trong Main.xaml đang bị comment) |
+| `PasswordBox` | `ui:TextBox` | Boxes/Password/PasswordBox.xaml | Có; `Password` đã mặc định hai chiều |
+| `NumberBox` | `ui:TextBox` | Boxes/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core |
+| `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; màu theo chủ đề (còn vài màu cố định trong gradient tiến trình) |
+| `CalendarDatePicker` | `ui:Button` | DateTimes/CalendarDatePickers | Có; `Date` đã mặc định hai chiều |
+| `CalendarWithClock`, `ListClock` | `Control` / `ClockBase` | DateTimes/... | Có |
+| `DatePicker` | `System.Windows.Controls.DatePicker` | DateTimes/DatePickers | Có |
+| `DateTimePicker` | `Control` | DateTimes/DateTimePickers | Có (`SelectedDateTime` hai chiều) |
 | `Dialog`, `DialogContainer` | `ContentControl` / `AdornerDecorator` | Windows/Dialogs/Dialog.xaml | Có; nay đã được merge |
-| `MessageBox` | `ui:Window` | Windows/MessageBoxs/MessageBox.xaml | Có; nay đã được merge |
+| `MessageBox` | `ui:Window` | Windows/MessageBoxes/MessageBox.xaml | Có; nay đã được merge |
 | `NotifyIcon` | `FrameworkElement` | (không có XAML) | Có; gỡ khỏi khay khi Unloaded |
 | `ResponsiveGrid`, `SimplePanel`, `PassiveScrollViewer` | `Panel` / `ScrollViewer` | (không có XAML riêng) | Có |
 | `Element` (attached) | - | - | Placeholder, Icon, CornerRadius, ... |
@@ -172,9 +176,12 @@ Các control dựng hoàn toàn từ control chuẩn của MAUI (Border, Entry, 
 | Control | Thuộc tính chính (giống WPF) | Khác WPF | Trạng thái |
 |---|---|---|---|
 | `Button` | `Appearance` (ControlAppearance), `CornerRadius` (int của MAUI, mặc định 4) | Không có MouseOver*/Pressed* brush | Khung đầu tiên |
-| `TextBox` | `Text` (hai chiều), `Placeholder`, `ClearButtonEnabled`, `IsReadOnly`, `MaxLength`, `Keyboard`; sự kiện `TextChanged`, `Completed` | Placeholder là thuộc tính thường (WPF dùng `ui:Element.Placeholder`); chưa có Mask/Filter | Khung đầu tiên |
-| `PasswordBox` | `Password` (hai chiều), `IsPasswordRevealed`, `RevealButtonEnabled` | Không đổi được `PasswordChar` | Khung đầu tiên |
-| `NumberBox` | `Value` (double?, hai chiều), `Minimum`, `Maximum`, `DecimalPlaces`, `SmallChange`, `LargeChange`, `SpinButtonPlacementMode`, `ValidationMode`, `NumberFormatter`; sự kiện `ValueChanged` | Compact và Inline đều hiện nút −/+ ngang; chưa có AcceptsExpression | Khung đầu tiên |
+| `TextBox` | `Text` (hai chiều), `Placeholder`, `ClearButtonEnabled`, `IsReadOnly`, `MaxLength`, `Keyboard`, **`Mask`, `PromptChar`**, `UnmaskedText`; sự kiện `TextChanged`, `Completed` | Placeholder là thuộc tính thường (WPF dùng `ui:Element.Placeholder`); `Filter` của WPF chưa có (WPF cũng chưa dùng) | Khung đầu tiên |
+| `PasswordBox` | `Password` (hai chiều), `IsPasswordRevealed`, `RevealButtonEnabled`, **`PasswordChar`** | `PasswordChar` mặc định `'\0'` = ký tự che của nền tảng; đặt ký tự (ví dụ `'●'`) thì control tự che, suy ra phần sửa từ vị trí con trỏ (cần thử trên thiết bị) | Khung đầu tiên |
+| `NumberBox` | `Value` (double?, hai chiều), `Minimum`, `Maximum`, `DecimalPlaces`, `SmallChange`, `LargeChange`, `SpinButtonPlacementMode`, `ValidationMode`, `NumberFormatter`; sự kiện `ValueChanged` | `Inline` = nút −/+ ngang, **`Compact` = cặp ▲/▼ nhỏ xếp dọc** (chưa tự mở rộng khi focus); chưa có AcceptsExpression | Khung đầu tiên |
+| **`CheckBox`** | `IsChecked` (hai chiều), `Text`, `Command`; sự kiện `CheckedChanged`; hàm `Toggle()` | Chưa có trạng thái không xác định (ba trạng thái) | Mới, khung đầu tiên |
+| **`ToggleSwitch`** | Kế thừa `Switch`: `IsToggled` (hai chiều), `Toggled` | Màu nền khi tắt do nền tảng quyết định | Mới, khung đầu tiên |
+| **`ComboBox`** | `ItemsSource`, `SelectedItem`, `SelectedIndex` (hai chiều), `Placeholder`, `DisplayMemberPath`; sự kiện `SelectionChanged`; hàm `Open()` | Dựng trên `Picker` nên danh sách mở theo kiểu nền tảng; không gõ chữ được. `UseContellationControls()` bỏ gạch chân gốc trên Android; Windows/iOS chưa xử lý viền gốc | Mới, khung đầu tiên |
 
 "Khung đầu tiên" nghĩa là:
 
@@ -184,7 +191,7 @@ Các control dựng hoàn toàn từ control chuẩn của MAUI (Border, Entry, 
 
 ## 4. Khoá chủ đề chuẩn hoá
 
-Tên khoá có trong `Contellation.Custom.Core.Themes.ThemeKeys`. Giá trị màu nằm ở `ThemePalette` (Core) và `Themes/Theme.Light.xaml`, `Themes/Theme.Dark.xaml` (WPF). Khi đổi màu phải sửa **cả hai nơi**.
+Tên khoá có trong `Contellation.Custom.Core.Themes.ThemeKeys`. Giá trị màu nằm ở `ThemePalette` (Core) và `Themes/Theme.Light.xaml`, `Themes/Theme.Dark.xaml`, `Themes/Theme.HighContrast.xaml` (WPF). Khi đổi màu phải sửa **cả hai nơi**.
 
 - **WPF:** khoá chính là `SolidColorBrush`. Khoá kiểu `Color` tương ứng có trong `ThemeKeys.Colors`:
   - `...Brush...` đổi thành `...Color...`, ví dụ `ControlBorderBrush` → `ControlBorderColor`;
@@ -192,37 +199,49 @@ Tên khoá có trong `Contellation.Custom.Core.Themes.ThemeKeys`. Giá trị mà
 - **MAUI:** khoá chính và khoá `ThemeKeys.Colors` đều là `Color`.
 - Luôn dùng `DynamicResource` (WPF) hoặc `SetDynamicResource` / `{DynamicResource}` (MAUI).
 
-| Khoá | Ý nghĩa | Light | Dark |
-|---|---|---|---|
-| `AccentBrush` | Màu nhấn chính (accent). | `#FFFF6B6B` | `#FFFF6B6B` |
-| `AccentBrushLight` | Màu nhấn sáng hơn (hover). | `#FFFF8E8E` | `#FFFF8E8E` |
-| `AccentBrushDark` | Màu nhấn đậm hơn (pressed). | `#FFE04A4A` | `#FFE04A4A` |
-| `AccentForeground` | Màu chữ trên nền màu nhấn. | `#FFFFFFFF` | `#FFFFFFFF` |
-| `ControlForeground` | Màu chữ mặc định của control. | `#FF2B2B2B` | `#FFF3F3F3` |
-| `ControlForegroundSecondary` | Màu chữ phụ (mô tả, biểu tượng mờ). | `#FFA6A6A6` | `#FFB3B3B3` |
-| `ControlPlaceholderForeground` | Màu chữ gợi ý (placeholder). | `#FFAAAAAA` | `#FF8A8A8A` |
-| `ControlBackground` | Nền control. | `#FFFFFFFF` | `#FF2B2B2B` |
-| `ControlBackgroundPointerOver` | Nền control khi rê chuột. | `#FFF0F0F0` | `#FF3A3A3A` |
-| `ControlBackgroundPressed` | Nền control khi nhấn. | `#FFE0E0E0` | `#FF454545` |
-| `ControlBorderBrush` | Viền control. | `#FFCCCCCC` | `#FF4A4A4A` |
-| `ControlBorderBrushPointerOver` | Viền control khi rê chuột. | `#FFFF6B6B` | `#FFFF6B6B` |
-| `ControlBorderBrushFocused` | Viền control khi có focus. | `#FFFF6B6B` | `#FFFF6B6B` |
-| `ControlDisabledBackground` | Nền control khi bị vô hiệu. | `#FFF5F5F5` | `#FF262626` |
-| `ControlDisabledForeground` | Chữ control khi bị vô hiệu. | `#FFAAAAAA` | `#FF6E6E6E` |
-| `ControlDisabledBorderBrush` | Viền control khi bị vô hiệu. | `#FFD0D0D0` | `#FF3A3A3A` |
-| `WindowBackground` | Nền cửa sổ / trang. | `#FFFFFFFF` | `#FF202020` |
-| `WindowForeground` | Chữ mặc định của cửa sổ / trang. | `#FF2B2B2B` | `#FFF3F3F3` |
-| `WindowBorderBrush` | Viền cửa sổ. | `#FF262E2F` | `#FF3A3A3A` |
-| `TitleBarBackground` | Nền thanh tiêu đề. | `#FFA4DFE9` | `#FF2D3236` |
-| `TitleBarAreaBackground` | Nền vùng chứa thanh tiêu đề. | `#FFD3E3FD` | `#FF212D3B` |
-| `OverlayBrush` | Lớp phủ mờ phía sau hộp thoại. | `#80000000` | `#99000000` |
-| `PopupBackground` | Nền popup / menu. | `#FFFFFFFF` | `#FF2B2B2B` |
-| `PopupBorderBrush` | Viền popup / menu. | `#33000000` | `#FF4A4A4A` |
-| `SeparatorBrush` | Đường kẻ phân cách. | `#FFE0E0E0` | `#FF3A3A3A` |
-| `InfoBrush` | Màu thông tin (ControlAppearance.Info). | `#FF03A9F4` | `#FF03A9F4` |
-| `SuccessBrush` | Màu thành công (ControlAppearance.Success). | `#FF4CAF50` | `#FF4CAF50` |
-| `CautionBrush` | Màu cảnh báo (ControlAppearance.Caution). | `#FFFF9800` | `#FFFF9800` |
-| `DangerBrush` | Màu nguy hiểm (ControlAppearance.Danger). | `#FFF44336` | `#FFF44336` |
+| Khoá | Ý nghĩa | Light | Dark | HighContrast |
+|---|---|---|---|---|
+| `AccentBrush` | Màu nhấn chính (accent). | `#FFFF6B6B` | `#FFFF6B6B` | `#FFFFFF00` |
+| `AccentBrushLight` | Màu nhấn sáng hơn (hover). | `#FFFF8E8E` | `#FFFF8E8E` | `#FFFFFF66` |
+| `AccentBrushDark` | Màu nhấn đậm hơn (pressed). | `#FFE04A4A` | `#FFE04A4A` | `#FFCCCC00` |
+| `AccentForeground` | Màu chữ trên nền màu nhấn. | `#FFFFFFFF` | `#FFFFFFFF` | `#FF000000` |
+| `ControlForeground` | Màu chữ mặc định của control. | `#FF2B2B2B` | `#FFF3F3F3` | `#FFFFFFFF` |
+| `ControlForegroundSecondary` | Màu chữ phụ (mô tả, biểu tượng mờ). | `#FFA6A6A6` | `#FFB3B3B3` | `#FFE0E0E0` |
+| `ControlPlaceholderForeground` | Màu chữ gợi ý (placeholder). | `#FFAAAAAA` | `#FF8A8A8A` | `#FFBFBFBF` |
+| `ControlBackground` | Nền control. | `#FFFFFFFF` | `#FF2B2B2B` | `#FF000000` |
+| `ControlBackgroundPointerOver` | Nền control khi rê chuột. | `#FFF0F0F0` | `#FF3A3A3A` | `#FF1A1A1A` |
+| `ControlBackgroundPressed` | Nền control khi nhấn. | `#FFE0E0E0` | `#FF454545` | `#FF333333` |
+| `ControlBorderBrush` | Viền control. | `#FFCCCCCC` | `#FF4A4A4A` | `#FFFFFFFF` |
+| `ControlBorderBrushPointerOver` | Viền control khi rê chuột. | `#FFFF6B6B` | `#FFFF6B6B` | `#FFFFFF00` |
+| `ControlBorderBrushFocused` | Viền control khi có focus. | `#FFFF6B6B` | `#FFFF6B6B` | `#FF00FFFF` |
+| `ControlDisabledBackground` | Nền control khi bị vô hiệu. | `#FFF5F5F5` | `#FF262626` | `#FF000000` |
+| `ControlDisabledForeground` | Chữ control khi bị vô hiệu. | `#FFAAAAAA` | `#FF6E6E6E` | `#FF3FF23F` |
+| `ControlDisabledBorderBrush` | Viền control khi bị vô hiệu. | `#FFD0D0D0` | `#FF3A3A3A` | `#FF3FF23F` |
+| `WindowBackground` | Nền cửa sổ / trang. | `#FFFFFFFF` | `#FF202020` | `#FF000000` |
+| `WindowForeground` | Chữ mặc định của cửa sổ / trang. | `#FF2B2B2B` | `#FFF3F3F3` | `#FFFFFFFF` |
+| `WindowBorderBrush` | Viền cửa sổ. | `#FF262E2F` | `#FF3A3A3A` | `#FFFFFFFF` |
+| `TitleBarBackground` | Nền thanh tiêu đề. | `#FFA4DFE9` | `#FF2D3236` | `#FF000000` |
+| `TitleBarAreaBackground` | Nền vùng chứa thanh tiêu đề. | `#FFD3E3FD` | `#FF212D3B` | `#FF000000` |
+| `OverlayBrush` | Lớp phủ mờ phía sau hộp thoại. | `#80000000` | `#99000000` | `#CC000000` |
+| `PopupBackground` | Nền popup / menu. | `#FFFFFFFF` | `#FF2B2B2B` | `#FF000000` |
+| `PopupBorderBrush` | Viền popup / menu. | `#33000000` | `#FF4A4A4A` | `#FFFFFFFF` |
+| `SeparatorBrush` | Đường kẻ phân cách. | `#FFE0E0E0` | `#FF3A3A3A` | `#FFFFFFFF` |
+| `InfoBrush` | Màu thông tin (ControlAppearance.Info). | `#FF03A9F4` | `#FF03A9F4` | `#FF1AEBFF` |
+| `SuccessBrush` | Màu thành công (ControlAppearance.Success). | `#FF4CAF50` | `#FF4CAF50` | `#FF3FF23F` |
+| `CautionBrush` | Màu cảnh báo (ControlAppearance.Caution). | `#FFFF9800` | `#FFFF9800` | `#FFFFFF00` |
+| `DangerBrush` | Màu nguy hiểm (ControlAppearance.Danger). | `#FFF44336` | `#FFF44336` | `#FFFF4D4D` |
+| `ControlHighlightBackground` | Lớp sáng/tối nhẹ phủ lên khi rê chuột (ngày trong lịch, gạch chân mặc định). | `#14000000` | `#15FFFFFF` | `#33FFFFFF` |
+| `ControlSelectionBrush` | Màu chọn / ngày hôm nay (vòng tròn trong lịch). | `#FF559CE4` | `#FF559CE4` | `#FF1AEBFF` |
+| `ControlSelectionForeground` | Chữ trên nền màu chọn. | `#FFFFFFFF` | `#FFFFFFFF` | `#FF000000` |
+| `ControlBorderBrushStrong` | Viền/đường kẻ đậm của ô nhập liệu. | `#FF2D3236` | `#FFB0B0B0` | `#FFFFFFFF` |
+| `ControlFocusIndicatorBrush` | Gạch chân khi ô nhập liệu có focus. | `#FFABCFF2` | `#FF6CB4F5` | `#FFFFFF00` |
+| `ControlSubtleBackground` | Nền nhẹ cho thanh phụ (chân hộp thoại). | `#0A000000` | `#0DFFFFFF` | `#1AFFFFFF` |
+| `DataGridBorderBrush` | Viền và đường kẻ ô của DataGrid. | `#FF444444` | `#FF6E6E6E` | `#FFFFFFFF` |
+| `DataGridRowAccent` | Màu hàng DataGrid khi rê chuột / đang chọn (đầu gradient). | `#FF7381F9` | `#FF4A56C7` | `#FF004C99` |
+| `DataGridRowAccentDark` | Màu hàng DataGrid đang chỉnh sửa / chọn mất focus (cuối gradient). | `#FF211AA9` | `#FF1B1680` | `#FF003366` |
+| `DataGridRowAccentHover` | Màu hàng DataGrid đã chọn khi rê chuột. | `#FF3843C4` | `#FF2E37A0` | `#FF0066CC` |
+| `DataGridRowSelectedStart` | Đầu gradient hàng DataGrid được chọn (có focus). | `#77000000` | `#77FFFFFF` | `#66FFFFFF` |
+| `DataGridRowSelectedEnd` | Cuối gradient hàng DataGrid được chọn (có focus). | `#FF808080` | `#FF5A5A5A` | `#FF404040` |
 
 Kích thước (không đổi theo chủ đề; WPF ở `Generic/Default.xaml`):
 
@@ -262,13 +281,16 @@ Khoá cũ (WPF) vẫn giữ làm alias, có cùng giá trị và đổi theo ch�
 
 ## 6. Việc còn lại (đề xuất, chưa làm)
 
-- Đổi tên thư mục sai chính tả: `Boxs` → `Boxes`, `MessageBoxs` → `MessageBoxes`, `Datetimes` → `DateTimes`, `Generic/Converts.xaml` → `Converters.xaml`. Việc này phải sửa mọi pack URI cùng lúc.
+Đã làm xong ở đợt này (xem lịch sử nhánh): đổi tên thư mục/tệp sai chính tả (namespace giữ nguyên), chuyển DataGrid/Calendar/DatePicker/MessageBox và các ô nhập sang khoá chủ đề,
+bộ màu HighContrast, Mask/PasswordChar/Compact/CheckBox/ToggleSwitch/ComboBox cho MAUI, giảm cảnh báo nullable (còn lại ở dưới).
+
 - Cân nhắc đổi tên các control trùng tên WPF (ví dụ `UiButton`) hoặc thêm `XmlnsDefinition`.
-- Chuyển DataGrid, Calendar/DatePicker và MessageBox sang khoá chủ đề (hiện còn mã hex và palette `Col_*`).
-- Bộ màu HighContrast riêng (hiện coi như Dark).
-- Giảm cảnh báo nullable trong DataGrid và Dragablz.
-- MAUI: thêm control (DatePicker, DataGrid, ...); kiểu Compact cho nút spin; build iOS/MacCatalyst trên macOS và Windows target trên Windows.
+- Cân nhắc đổi namespace cho khớp tên thư mục mới (`...Controls.Boxs.*` → `...Controls.Boxes.*`): cần `[Obsolete]`/`TypeForwardedTo` và sửa `xmlns` ở ứng dụng, nên chưa làm.
+- Theme hoá nốt khung tab Dragablz (`TabItem.*`, `Button.*`) và màu viền của `Button` theo `Appearance`.
+- Cảnh báo nullable còn lại: khoảng 240 (chủ yếu CS8603/CS8625/CS8600/CS8601 trong `Datas/DataGrids`, `Dragablz`, `Helpers/Icon`). Đợt này đã xử lý các nhóm máy móc (trường/thuộc tính/sự kiện không khởi tạo, tham số `sender` của handler).
+- MAUI: thêm control (DatePicker, DataGrid, ...); Compact tự mở rộng khi focus; xử lý viền gốc của `ComboBox` trên Windows/iOS; build iOS/MacCatalyst trên macOS và Windows target trên Windows; thử trên thiết bị/giả lập.
 - Đưa phép tính breakpoint của `ResponsiveGrid` và logic lọc DataGrid sang Core nếu MAUI cần.
+- Hai thư viện Icon mới thêm vào nhánh (`Contellation.Custom.Icons`, `Helpers/Icon`, ...) đang được xem xét và gộp ở nhánh riêng `refactor/icons`; phần này chưa nằm trong tài liệu.
 
 ## 7. Build solution trong Visual Studio (Windows)
 
