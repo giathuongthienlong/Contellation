@@ -4,7 +4,7 @@ using System.Windows;
 namespace Contellation.Custom.Themes
 {
     /// <summary>
-    /// Đổi chủ đề Light/Dark lúc chạy cho ứng dụng WPF dùng Contellation.Custom.
+    /// Đổi chủ đề Light/Dark/HighContrast lúc chạy cho ứng dụng WPF dùng Contellation.Custom.
     /// </summary>
     /// <remarks>
     /// Cách hoạt động: thay (hoặc thêm) dictionary <c>Themes/Theme.Light.xaml</c> / <c>Themes/Theme.Dark.xaml</c>
@@ -19,6 +19,7 @@ namespace Contellation.Custom.Themes
         private const string ThemeFolder = "/Themes/";
         private const string LightFileName = "Theme.Light.xaml";
         private const string DarkFileName = "Theme.Dark.xaml";
+        private const string HighContrastFileName = "Theme.HighContrast.xaml";
 
         /// <summary>
         /// Chủ đề đang áp dụng (mặc định <see cref="ApplicationTheme.Light"/> - bộ màu có sẵn trong Generic/Style.xaml).
@@ -32,11 +33,14 @@ namespace Contellation.Custom.Themes
 
         /// <summary>
         /// Đường dẫn pack của dictionary màu ứng với <paramref name="_theme"/>.
-        /// <see cref="ApplicationTheme.Unknown"/> → Light; <see cref="ApplicationTheme.HighContrast"/> → Dark (chưa có bộ riêng).
+        /// <see cref="ApplicationTheme.Unknown"/> → Light; <see cref="ApplicationTheme.HighContrast"/> → Theme.HighContrast.xaml.
         /// </summary>
         public static Uri GetThemeUri(ApplicationTheme _theme)
         {
-            string file = Normalize(_theme) == ApplicationTheme.Dark ? DarkFileName : LightFileName;
+            ApplicationTheme theme = Normalize(_theme);
+            string file = theme == ApplicationTheme.Dark ? DarkFileName
+                        : theme == ApplicationTheme.HighContrast ? HighContrastFileName
+                        : LightFileName;
             return new Uri($"pack://application:,,,/Contellation.Custom;component/Themes/{file}", UriKind.Absolute);
         }
 
@@ -82,17 +86,17 @@ namespace Contellation.Custom.Themes
         }
 
         /// <summary>
-        /// Đổi qua lại giữa Light và Dark.
+        /// Đổi qua lại giữa Light và Dark (đang ở HighContrast thì chuyển về Light).
         /// </summary>
         public static void Toggle()
         {
-            Apply(CurrentTheme == ApplicationTheme.Dark ? ApplicationTheme.Light : ApplicationTheme.Dark);
+            Apply(CurrentTheme == ApplicationTheme.Light ? ApplicationTheme.Dark : ApplicationTheme.Light);
         }
 
         private static ApplicationTheme Normalize(ApplicationTheme _theme)
         {
             return _theme is ApplicationTheme.Dark or ApplicationTheme.HighContrast
-                ? ApplicationTheme.Dark
+                ? _theme
                 : ApplicationTheme.Light;
         }
 
@@ -102,7 +106,8 @@ namespace Contellation.Custom.Themes
             if (string.IsNullOrEmpty(source)) { return false; }
 
             return source.EndsWith(ThemeFolder + LightFileName, StringComparison.OrdinalIgnoreCase)
-                || source.EndsWith(ThemeFolder + DarkFileName, StringComparison.OrdinalIgnoreCase);
+                || source.EndsWith(ThemeFolder + DarkFileName, StringComparison.OrdinalIgnoreCase)
+                || source.EndsWith(ThemeFolder + HighContrastFileName, StringComparison.OrdinalIgnoreCase);
         }
     }
 }
