@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control.Placements;
+using Contellation.Custom.Enums.Control.Placements;
 using System.Collections;
 using System.Windows;
 using System.Windows.Controls;
@@ -14,40 +14,58 @@ namespace Contellation.Custom.Controls
             get => (string?)GetValue(PlaceholderProperty);
             set => SetValue(PlaceholderProperty, value);
         }
-        public static readonly DependencyProperty PlaceholderProperty = 
+        public static readonly DependencyProperty PlaceholderProperty =
             DependencyProperty.RegisterAttached(nameof(Placeholder),
-            typeof(string), typeof(Element), 
+            typeof(string), typeof(Element),
             new FrameworkPropertyMetadata(default(string), FrameworkPropertyMetadataOptions.Inherits));
+
+        public static void SetPlaceholder(DependencyObject element, string? value) => element.SetValue(PlaceholderProperty, value);
+        public static string? GetPlaceholder(DependencyObject element) => (string?)element.GetValue(PlaceholderProperty);
 
         /// <summary>
         /// Placeholder Enabled
         /// </summary>
-        public string? PlaceholderEnabled
+        public bool PlaceholderEnabled
         {
-            get => (string?)GetValue(PlaceholderEnabledProperty);
+            get => (bool)GetValue(PlaceholderEnabledProperty);
             set => SetValue(PlaceholderEnabledProperty, value);
         }
         public static readonly DependencyProperty PlaceholderEnabledProperty = DependencyProperty.RegisterAttached(nameof(PlaceholderEnabled),
             typeof(bool), typeof(Element), new PropertyMetadata(false));
 
+        public static void SetPlaceholderEnabled(DependencyObject element, bool value) => element.SetValue(PlaceholderEnabledProperty, value);
+        public static bool GetPlaceholderEnabled(DependencyObject element) => (bool)element.GetValue(PlaceholderEnabledProperty);
+
         #endregion
 
-        /// <summary> Icon Placement </summary>
-        public string? IconPlacement
+        /// <summary>Icon Placement</summary>
+        public HorizontalPlacement IconPlacement
         {
-            get => (string?)GetValue(IconPlacementProperty);
+            get => (HorizontalPlacement)GetValue(IconPlacementProperty);
             set => SetValue(IconPlacementProperty, value);
         }
-        public static readonly DependencyProperty IconPlacementProperty = DependencyProperty.RegisterAttached("IconPlacement",
+        public static readonly DependencyProperty IconPlacementProperty = DependencyProperty.RegisterAttached(nameof(IconPlacement),
             typeof(HorizontalPlacement), typeof(Element), new FrameworkPropertyMetadata(HorizontalPlacement.Left));
 
-        /// <summary> Icon </summary>
-        public static readonly DependencyProperty IconProperty = DependencyProperty.RegisterAttached("Icon",
-            typeof(string), typeof(Element), new PropertyMetadata(null));
-        public static void SetIcon(DependencyObject element, string value) => element.SetValue(IconProperty, value);
-        public static string GetIcon(DependencyObject element) => (string)element.GetValue(IconProperty);
+        public static void SetIconPlacement(DependencyObject element, HorizontalPlacement value) => element.SetValue(IconPlacementProperty, value);
+        public static HorizontalPlacement GetIconPlacement(DependencyObject element) => (HorizontalPlacement)element.GetValue(IconPlacementProperty);
 
-        /// <summary> FontFamily FontAwesomes for Icon <see cref="FontFamily"/>. </summary>
+        /// <summary>
+        /// Biểu tượng gắn lên control. Nên dùng chuỗi Kind của Contellation.Icons
+        /// (ví dụ <c>fa:Star</c>, <c>mdi:Account</c>), enum biểu tượng hoặc <c>IconGlyph</c>.
+        /// Cách cũ (ký tự glyph + <see cref="FontFamilyIconProperty"/>) vẫn dùng được với các template còn ContentPresenter.
+        /// </summary>
+        public object? Icon
+        {
+            get => GetValue(IconProperty);
+            set => SetValue(IconProperty, value);
+        }
+        public static readonly DependencyProperty IconProperty = DependencyProperty.RegisterAttached(nameof(Icon),
+            typeof(object), typeof(Element), new PropertyMetadata(null));
+        public static void SetIcon(DependencyObject element, object? value) => element.SetValue(IconProperty, value);
+        public static object? GetIcon(DependencyObject element) => element.GetValue(IconProperty);
+
+                /// <summary>FontFamily đi kèm khi <see cref="IconProperty"/> vẫn là ký tự glyph (tương thích ngược). Với Kind mới thì không cần.</summary>
         public static readonly DependencyProperty FontFamilyIconProperty = DependencyProperty.RegisterAttached("FontFamilyIcon",
             typeof(FontFamily), typeof(Element), new PropertyMetadata(null));
         public static void SetFontFamilyIcon(DependencyObject element, FontFamily value) => element.SetValue(FontFamilyIconProperty, value);
