@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interfaces.Control;
+using Contellation.Custom.Interfaces.Control;
 using System.Windows;
 
 namespace Contellation.Custom.Controls
@@ -68,6 +68,6 @@ namespace Contellation.Custom.Controls
         /// The partition allows on or more tab environments in a single application.  Only tabs which have a tab controller
         /// with a common partition will be allowed to have tabs dragged between them.  <c>null</c> is a valid partition (i.e global).
         /// </summary>
-        public string Partition { get; set; }
+        public string Partition { get; set; } = null!;
     }
 }
