@@ -3,30 +3,28 @@
   <!--
     Dùng chung cho Contellation.Icons.Wpf và Contellation.Icons.Maui: gom file font biểu tượng.
 
-    - 4 font tự do (Font Awesome Free Solid/Regular/Brands, Material Design Icons) là file .ttf đã có trong repo.
-      Ưu tiên Libraries/Icons/Fonts/<tên>.ttf, nếu chưa có thì dùng bản cũ ở
-      Libraries/WindowsPresentationFoundation/Contellation.Custom/Fonts/.
-    - 2 font Fluent System Icons (MIT) lưu dạng nén gzip + base64 (*.ttf.gz.b64) vì cổng đẩy code không đẩy được file nhị phân.
-      Khi build sẽ tự giải nén vào thư mục obj. Nếu bạn chép sẵn FluentSystemIcons-*.ttf vào Libraries/Icons/Fonts/ thì dùng luôn file đó.
+    Cả 6 font (Font Awesome Free Solid/Regular/Brands, Material Design Icons, Fluent Regular/Filled) lưu trong Libraries/Icons/Fonts/
+    dạng nén gzip + base64 (<tên>.ttf.gz.b64) vì cổng đẩy code của agent không đẩy được file nhị phân.
+    Khi build, target ContellationUnpackIconFonts tự giải nén vào thư mục obj/contellation-icon-fonts/.
+    Nếu bạn chép sẵn file <tên>.ttf vào Libraries/Icons/Fonts/ thì dùng luôn file đó (ưu tiên hơn .b64) và có thể xoá .b64 tương ứng.
 
     Kết quả: item ContellationIconFontFile (đường dẫn file .ttf) để project nhúng vào Resource (WPF) hoặc EmbeddedResource (MAUI).
   -->
 
   <PropertyGroup>
     <_IconsFontsDir>$(MSBuildThisFileDirectory)Fonts\</_IconsFontsDir>
-    <_IconsLegacyFontsDir>$(MSBuildThisFileDirectory)..\WindowsPresentationFoundation\Contellation.Custom\Fonts\</_IconsLegacyFontsDir>
     <_IconsGenDir>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)contellation-icon-fonts\</_IconsGenDir>
   </PropertyGroup>
 
   <PropertyGroup>
     <_IconFontFaSolid Condition="Exists('$(_IconsFontsDir)fa-solid-900.ttf')">$(_IconsFontsDir)fa-solid-900.ttf</_IconFontFaSolid>
-    <_IconFontFaSolid Condition="'$(_IconFontFaSolid)' == ''">$(_IconsLegacyFontsDir)fa-solid-900.ttf</_IconFontFaSolid>
+    <_IconFontFaSolid Condition="'$(_IconFontFaSolid)' == ''">$(_IconsGenDir)fa-solid-900.ttf</_IconFontFaSolid>
     <_IconFontFaRegular Condition="Exists('$(_IconsFontsDir)fa-regular-400.ttf')">$(_IconsFontsDir)fa-regular-400.ttf</_IconFontFaRegular>
-    <_IconFontFaRegular Condition="'$(_IconFontFaRegular)' == ''">$(_IconsLegacyFontsDir)fa-regular-400.ttf</_IconFontFaRegular>
+    <_IconFontFaRegular Condition="'$(_IconFontFaRegular)' == ''">$(_IconsGenDir)fa-regular-400.ttf</_IconFontFaRegular>
     <_IconFontFaBrands Condition="Exists('$(_IconsFontsDir)fa-brands-400.ttf')">$(_IconsFontsDir)fa-brands-400.ttf</_IconFontFaBrands>
-    <_IconFontFaBrands Condition="'$(_IconFontFaBrands)' == ''">$(_IconsLegacyFontsDir)fa-brands-400.ttf</_IconFontFaBrands>
+    <_IconFontFaBrands Condition="'$(_IconFontFaBrands)' == ''">$(_IconsGenDir)fa-brands-400.ttf</_IconFontFaBrands>
     <_IconFontMdi Condition="Exists('$(_IconsFontsDir)materialdesignicons-webfont.ttf')">$(_IconsFontsDir)materialdesignicons-webfont.ttf</_IconFontMdi>
-    <_IconFontMdi Condition="'$(_IconFontMdi)' == ''">$(_IconsLegacyFontsDir)materialdesignicons-webfont.ttf</_IconFontMdi>
+    <_IconFontMdi Condition="'$(_IconFontMdi)' == ''">$(_IconsGenDir)materialdesignicons-webfont.ttf</_IconFontMdi>
     <_IconFontFluentRegular Condition="Exists('$(_IconsFontsDir)FluentSystemIcons-Regular.ttf')">$(_IconsFontsDir)FluentSystemIcons-Regular.ttf</_IconFontFluentRegular>
     <_IconFontFluentRegular Condition="'$(_IconFontFluentRegular)' == ''">$(_IconsGenDir)FluentSystemIcons-Regular.ttf</_IconFontFluentRegular>
     <_IconFontFluentFilled Condition="Exists('$(_IconsFontsDir)FluentSystemIcons-Filled.ttf')">$(_IconsFontsDir)FluentSystemIcons-Filled.ttf</_IconFontFluentFilled>
@@ -68,8 +66,20 @@
 
   <Target Name="ContellationUnpackIconFonts"
           BeforeTargets="PrepareForBuild;AssignTargetPaths"
-          Inputs="$(_IconsFontsDir)FluentSystemIcons-Regular.ttf.gz.b64;$(_IconsFontsDir)FluentSystemIcons-Filled.ttf.gz.b64"
-          Outputs="$(_IconsGenDir)FluentSystemIcons-Regular.ttf;$(_IconsGenDir)FluentSystemIcons-Filled.ttf">
+          Inputs="$(_IconsFontsDir)fa-solid-900.ttf.gz.b64;$(_IconsFontsDir)fa-regular-400.ttf.gz.b64;$(_IconsFontsDir)fa-brands-400.ttf.gz.b64;$(_IconsFontsDir)materialdesignicons-webfont.ttf.gz.b64;$(_IconsFontsDir)FluentSystemIcons-Regular.ttf.gz.b64;$(_IconsFontsDir)FluentSystemIcons-Filled.ttf.gz.b64"
+          Outputs="$(_IconsGenDir)fa-solid-900.ttf;$(_IconsGenDir)fa-regular-400.ttf;$(_IconsGenDir)fa-brands-400.ttf;$(_IconsGenDir)materialdesignicons-webfont.ttf;$(_IconsGenDir)FluentSystemIcons-Regular.ttf;$(_IconsGenDir)FluentSystemIcons-Filled.ttf">
+    <ContellationUnpackFont Condition="!Exists('$(_IconsFontsDir)fa-solid-900.ttf')"
+                            Source="$(_IconsFontsDir)fa-solid-900.ttf.gz.b64"
+                            Destination="$(_IconsGenDir)fa-solid-900.ttf" />
+    <ContellationUnpackFont Condition="!Exists('$(_IconsFontsDir)fa-regular-400.ttf')"
+                            Source="$(_IconsFontsDir)fa-regular-400.ttf.gz.b64"
+                            Destination="$(_IconsGenDir)fa-regular-400.ttf" />
+    <ContellationUnpackFont Condition="!Exists('$(_IconsFontsDir)fa-brands-400.ttf')"
+                            Source="$(_IconsFontsDir)fa-brands-400.ttf.gz.b64"
+                            Destination="$(_IconsGenDir)fa-brands-400.ttf" />
+    <ContellationUnpackFont Condition="!Exists('$(_IconsFontsDir)materialdesignicons-webfont.ttf')"
+                            Source="$(_IconsFontsDir)materialdesignicons-webfont.ttf.gz.b64"
+                            Destination="$(_IconsGenDir)materialdesignicons-webfont.ttf" />
     <ContellationUnpackFont Condition="!Exists('$(_IconsFontsDir)FluentSystemIcons-Regular.ttf')"
                             Source="$(_IconsFontsDir)FluentSystemIcons-Regular.ttf.gz.b64"
                             Destination="$(_IconsGenDir)FluentSystemIcons-Regular.ttf" />
