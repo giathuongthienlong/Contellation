@@ -50,16 +50,11 @@ namespace Contellation.Custom.Controls
 
         public event EventHandler<HwndProcEventArgs>? WndProcInvoked;
 
-
-        /// <summary>
-        /// Gets or sets title displayed on the left.
-        /// </summary>
         public string? Title
         {
             get => (string?)GetValue(TitleProperty);
             set => SetValue(TitleProperty, value);
         }
-        /// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
         public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
             nameof(Title),
             typeof(string),
@@ -67,15 +62,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-        /// <summary>
-        /// Gets or sets the content displayed in the <see cref="TitleBar"/>.
-        /// </summary>
         public object? Header
         {
             get => GetValue(HeaderProperty);
             set => SetValue(HeaderProperty, value);
         }
-        /// <summary>Identifies the <see cref="Header"/> dependency property.</summary>
         public static readonly DependencyProperty HeaderProperty = DependencyProperty.Register(
             nameof(Header),
             typeof(object),
@@ -83,17 +74,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-        /// <summary>
-        /// Gets or sets the content displayed in the center of the <see cref="TitleBar"/>.
-        /// </summary>
         public object? CenterContent
         {
             get => GetValue(CenterContentProperty);
             set => SetValue(CenterContentProperty, value);
         }
-        /// <summary>
-        /// Property for <see cref="CenterContent"/>.
-        /// </summary>
         public static readonly DependencyProperty CenterContentProperty = DependencyProperty.Register(
             nameof(CenterContent),
             typeof(object),
@@ -101,17 +86,12 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-        /// <summary>
-        /// Gets or sets the content displayed in right side of the <see cref="TitleBar"/>.
-        /// </summary>
         public object? TrailingContent
         {
             get => GetValue(TrailingContentProperty);
             set => SetValue(TrailingContentProperty, value);
         }
-        /// <summary>
-        /// Property for <see cref="TrailingContent"/>.
-        /// </summary>
+
         public static readonly DependencyProperty TrailingContentProperty = DependencyProperty.Register(
             nameof(TrailingContent),
             typeof(object),
@@ -119,16 +99,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-
-        /// <summary>
-        /// Gets a value indicating whether the current window is maximized.
-        /// </summary>
         public bool IsMaximized
         {
             get => (bool)GetValue(IsMaximizedProperty);
             internal set => SetValue(IsMaximizedProperty, value);
         }
-        /// <summary>Identifies the <see cref="IsMaximized"/> dependency property.</summary>
         public static readonly DependencyProperty IsMaximizedProperty = DependencyProperty.Register(
             nameof(IsMaximized),
             typeof(bool),
@@ -136,15 +111,12 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(false)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the controls affect main application window.
-        /// </summary>
         public bool ForceShutdown
         {
             get => (bool)GetValue(ForceShutdownProperty);
             set => SetValue(ForceShutdownProperty, value);
         }
-        /// <summary>Identifies the <see cref="ForceShutdown"/> dependency property.</summary>
+
         public static readonly DependencyProperty ForceShutdownProperty = DependencyProperty.Register(
             nameof(ForceShutdown),
             typeof(bool),
@@ -152,15 +124,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(false)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to show the maximize button.
-        /// </summary>
         public bool ShowMaximize
         {
             get => (bool)GetValue(ShowMaximizeProperty);
             set => SetValue(ShowMaximizeProperty, value);
         }
-        /// <summary>Identifies the <see cref="ShowMaximize"/> dependency property.</summary>
         public static readonly DependencyProperty ShowMaximizeProperty = DependencyProperty.Register(
             nameof(ShowMaximize),
             typeof(bool),
@@ -168,15 +136,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(true)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to show the minimize button.
-        /// </summary>
         public bool ShowMinimize
         {
             get => (bool)GetValue(ShowMinimizeProperty);
             set => SetValue(ShowMinimizeProperty, value);
         }
-        /// <summary>Identifies the <see cref="ShowMinimize"/> dependency property.</summary>
         public static readonly DependencyProperty ShowMinimizeProperty = DependencyProperty.Register(
             nameof(ShowMinimize),
             typeof(bool),
@@ -184,9 +148,6 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(true)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to show the help button
-        /// </summary>
         public bool ShowHelp
         {
             get => (bool)GetValue(ShowHelpProperty);
@@ -200,15 +161,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(false)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether to show the close button.
-        /// </summary>
         public bool ShowClose
         {
             get => (bool)GetValue(ShowCloseProperty);
             set => SetValue(ShowCloseProperty, value);
         }
-        /// <summary>Identifies the <see cref="ShowClose"/> dependency property.</summary>
         public static readonly DependencyProperty ShowCloseProperty = DependencyProperty.Register(
             nameof(ShowClose),
             typeof(bool),
@@ -216,15 +173,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(true)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the maximize functionality is enabled. If disabled the MaximizeActionOverride action won't be called
-        /// </summary>
         public bool CanMaximize
         {
             get => (bool)GetValue(CanMaximizeProperty);
             set => SetValue(CanMaximizeProperty, value);
         }
-        /// <summary>Identifies the <see cref="CanMaximize"/> dependency property.</summary>
         public static readonly DependencyProperty CanMaximizeProperty = DependencyProperty.Register(
             nameof(CanMaximize),
             typeof(bool),
@@ -232,15 +185,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(true)
         );
 
-        /// <summary>
-        /// Gets or sets the titlebar icon.
-        /// </summary>
         public string? Icon
         {
             get => (string?)GetValue(IconProperty);
             set => SetValue(IconProperty, value);
         }
-        /// <summary>Identifies the <see cref="Icon"/> dependency property.</summary>
         public static readonly DependencyProperty IconProperty = DependencyProperty.Register(
             nameof(Icon),
             typeof(string),
@@ -248,15 +197,11 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-        /// <summary>
-        /// Gets or sets a value indicating whether the window can be closed by double clicking on the icon
-        /// </summary>
         public bool CloseWindowByDoubleClickOnIcon
         {
             get => (bool)GetValue(CloseWindowByDoubleClickOnIconProperty);
             set => SetValue(CloseWindowByDoubleClickOnIconProperty, value);
         }
-        /// <summary>Identifies the <see cref="CloseWindowByDoubleClickOnIcon"/> dependency property.</summary>
         public static readonly DependencyProperty CloseWindowByDoubleClickOnIconProperty =
             DependencyProperty.Register(
                 nameof(CloseWindowByDoubleClickOnIcon),
@@ -265,15 +210,11 @@ namespace Contellation.Custom.Controls
                 new PropertyMetadata(false)
             );
 
-        /// <summary>
-        /// Event triggered after clicking close button.
-        /// </summary>
         public event TypedEventHandler<TitleBar, RoutedEventArgs> CloseClicked
         {
             add => AddHandler(CloseClickedEvent, value);
             remove => RemoveHandler(CloseClickedEvent, value);
         }
-        /// <summary>Identifies the <see cref="CloseClicked"/> routed event.</summary>
         public static readonly RoutedEvent CloseClickedEvent = EventManager.RegisterRoutedEvent(
             nameof(CloseClicked),
             RoutingStrategy.Bubble,
@@ -281,15 +222,11 @@ namespace Contellation.Custom.Controls
             typeof(TitleBar)
         );
 
-        /// <summary>
-        /// Event triggered after clicking maximize or restore button.
-        /// </summary>
         public event TypedEventHandler<TitleBar, RoutedEventArgs> MaximizeClicked
         {
             add => AddHandler(MaximizeClickedEvent, value);
             remove => RemoveHandler(MaximizeClickedEvent, value);
         }
-        /// <summary>Identifies the <see cref="MaximizeClicked"/> routed event.</summary>
         public static readonly RoutedEvent MaximizeClickedEvent = EventManager.RegisterRoutedEvent(
             nameof(MaximizeClicked),
             RoutingStrategy.Bubble,
@@ -297,15 +234,11 @@ namespace Contellation.Custom.Controls
             typeof(TitleBar)
         );
 
-        /// <summary>
-        /// Event triggered after clicking minimize button.
-        /// </summary>
         public event TypedEventHandler<TitleBar, RoutedEventArgs> MinimizeClicked
         {
             add => AddHandler(MinimizeClickedEvent, value);
             remove => RemoveHandler(MinimizeClickedEvent, value);
         }
-        /// <summary>Identifies the <see cref="MinimizeClicked"/> routed event.</summary>
         public static readonly RoutedEvent MinimizeClickedEvent = EventManager.RegisterRoutedEvent(
             nameof(MinimizeClicked),
             RoutingStrategy.Bubble,
@@ -313,9 +246,6 @@ namespace Contellation.Custom.Controls
             typeof(TitleBar)
         );
 
-        /// <summary>
-        /// Event triggered after clicking help button
-        /// </summary>
         public event TypedEventHandler<TitleBar, RoutedEventArgs> HelpClicked
         {
             add => AddHandler(HelpClickedEvent, value);
@@ -337,19 +267,10 @@ namespace Contellation.Custom.Controls
             new PropertyMetadata(null)
         );
 
-        /// <summary>
-        /// Gets the command triggered when clicking the titlebar button.
-        /// </summary>
         public IRelayCommand TemplateButtonCommand => (IRelayCommand)GetValue(TemplateButtonCommandProperty);
 
-        /// <summary>
-        /// Gets or sets the <see cref="Action"/> that should be executed when the Maximize button is clicked."/>
-        /// </summary>
         public Action<TitleBar, System.Windows.Window>? MaximizeActionOverride { get; set; }
 
-        /// <summary>
-        /// Gets or sets what <see cref="Action"/> should be executed when the Minimize button is clicked.
-        /// </summary>
         public Action<TitleBar, System.Windows.Window>? MinimizeActionOverride { get; set; }
 
         //private readonly Button[] _buttons = new Button[4];
@@ -360,9 +281,6 @@ namespace Contellation.Custom.Controls
         /*private System.Windows.Controls.Grid _mainGrid = null!;*/
         private System.Windows.Controls.ContentPresenter? _icon;
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TitleBar"/> class and sets the default <see cref="FrameworkElement.Loaded"/> event.
-        /// </summary>
         public TitleBar()
         {
             SetValue(TemplateButtonCommandProperty, new RelayCommand<ButtonAction>(OnTemplateButtonClick));
@@ -454,10 +372,6 @@ namespace Contellation.Custom.Controls
             _hwndSource?.AddHook(HwndSourceHook);
         }
 
-        /// <summary>
-        /// Invoked whenever application code or an internal process,
-        /// such as a rebuilding layout pass, calls the ApplyTemplate method.
-        /// </summary>
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();
@@ -576,9 +490,6 @@ namespace Contellation.Custom.Controls
             }
         }
 
-        /// <summary>
-        ///     Listening window hooks after rendering window content to SizeToContent support
-        /// </summary>
         private void OnWindowContentRendered(object? sender, EventArgs e)
         {
             if (sender is not Window window) { return; }
@@ -657,9 +568,6 @@ namespace Contellation.Custom.Controls
             }
         }
 
-        /// <summary>
-        /// Show 'SystemMenu' on mouse right button up.
-        /// </summary>
         private void TitleBar_MouseRightButtonUp(object sender, MouseButtonEventArgs e)
         {
             Point point = PointToScreen(e.GetPosition(this));
@@ -699,6 +607,7 @@ namespace Contellation.Custom.Controls
 
             Marshal.StructureToPtr(mmi, lParam, true);
         }
+
         /// <summary>
         /// Lấy phần template theo tên; trả về null nếu template không có phần đó hoặc sai kiểu.
         /// </summary>

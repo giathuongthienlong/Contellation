@@ -13,10 +13,9 @@
                     <MenuItem Header="_EDI" Command="{Binding Path=SystemAutoCommand}" CommandParameter="AutoEDI"/>
                 </MenuItem>
             </Menu>
-            <!--<Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                --><!--<TextBlock Text="{Binding Path=Header}"/>--><!--
-                <ui:TextBox Width="320" Height="42" ui:Element.Placeholder="Nhập họ và tên..." />
-            </Grid>-->
+            <Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <ui:Button Content="Main"/>
+            </Grid>
         </DockPanel>
     </DataTemplate>
 

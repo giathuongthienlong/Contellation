@@ -6,30 +6,40 @@ using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {
-    public class Element //: DependencyObject
+    public class Element : DependencyObject
     {
         #region
-        /// <summary> Placeholder </summary>
-        public static readonly DependencyProperty PlaceholderProperty = DependencyProperty.RegisterAttached("Placeholder",
-            typeof(string), typeof(Element), new FrameworkPropertyMetadata(default(string), FrameworkPropertyMetadataOptions.Inherits));
-        public static void SetPlaceholder(DependencyObject element, string value) => element.SetValue(PlaceholderProperty, value);
-        public static string GetPlaceholder(DependencyObject element) => (string)element.GetValue(PlaceholderProperty);
+        public string? Placeholder
+        {
+            get => (string?)GetValue(PlaceholderProperty);
+            set => SetValue(PlaceholderProperty, value);
+        }
+        public static readonly DependencyProperty PlaceholderProperty = 
+            DependencyProperty.RegisterAttached(nameof(Placeholder),
+            typeof(string), typeof(Element), 
+            new FrameworkPropertyMetadata(default(string), FrameworkPropertyMetadataOptions.Inherits));
 
         /// <summary>
         /// Placeholder Enabled
         /// </summary>
-        public static readonly DependencyProperty PlaceholderEnabledProperty = DependencyProperty.RegisterAttached("PlaceholderEnabled",
+        public string? PlaceholderEnabled
+        {
+            get => (string?)GetValue(PlaceholderEnabledProperty);
+            set => SetValue(PlaceholderEnabledProperty, value);
+        }
+        public static readonly DependencyProperty PlaceholderEnabledProperty = DependencyProperty.RegisterAttached(nameof(PlaceholderEnabled),
             typeof(bool), typeof(Element), new PropertyMetadata(false));
-        public static void SetPlaceholderEnabled(DependencyObject element, bool value) => element.SetValue(PlaceholderEnabledProperty, value);
-        public static bool GetPlaceholderEnabled(DependencyObject element) => (bool)element.GetValue(PlaceholderEnabledProperty);
 
         #endregion
 
         /// <summary> Icon Placement </summary>
+        public string? IconPlacement
+        {
+            get => (string?)GetValue(IconPlacementProperty);
+            set => SetValue(IconPlacementProperty, value);
+        }
         public static readonly DependencyProperty IconPlacementProperty = DependencyProperty.RegisterAttached("IconPlacement",
             typeof(HorizontalPlacement), typeof(Element), new FrameworkPropertyMetadata(HorizontalPlacement.Left));
-        public static void SetIconPlacement(DependencyObject element, string value) => element.SetValue(IconPlacementProperty, value);
-        public static string GetIconPlacement(DependencyObject element) => (string)element.GetValue(IconPlacementProperty);
 
         /// <summary> Icon </summary>
         public static readonly DependencyProperty IconProperty = DependencyProperty.RegisterAttached("Icon",

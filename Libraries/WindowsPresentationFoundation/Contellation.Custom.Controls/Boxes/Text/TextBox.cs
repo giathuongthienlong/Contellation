@@ -55,9 +55,6 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty IsTextSelectionEnabledProperty = DependencyProperty.Register(nameof(IsTextSelectionEnabled), typeof(bool),
             typeof(TextBox), new PropertyMetadata(false));
 
-        /// <summary> 
-        /// Gets the command triggered when clicking the button. 
-        /// </summary>
         public IRelayCommand TemplateButtonCommand => (IRelayCommand)GetValue(TemplateButtonCommandProperty);
         public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(nameof(TemplateButtonCommand), typeof(IRelayCommand),
             typeof(TextBox), new PropertyMetadata(null));
@@ -95,9 +92,6 @@ namespace Contellation.Custom.Controls
 
         #endregion
 
-        /// <summary> 
-        /// Initializes a new instance of the <see cref="TextBox"/> class. 
-        /// </summary>
         public TextBox()
         {
             SetValue(TemplateButtonCommandProperty, new RelayCommand<string>(OnTemplateButtonClick));
@@ -121,7 +115,6 @@ namespace Contellation.Custom.Controls
             UpdateStates();
         }
 
-        /// <inheritdoc />
         protected override void OnGotFocus(RoutedEventArgs e)
         {
             base.OnGotFocus(e);
@@ -129,7 +122,6 @@ namespace Contellation.Custom.Controls
             UpdateStates();
         }
 
-        /// <inheritdoc />
         protected override void OnLostFocus(RoutedEventArgs e)
         {
             base.OnLostFocus(e);
@@ -143,18 +135,12 @@ namespace Contellation.Custom.Controls
         }
 
 
-        /// <summary> 
-        /// Triggered when the user clicks the clear text button. 
-        /// </summary>
         protected virtual void OnClearButtonClick()
         {
             SetCurrentValue(TextProperty, string.Empty);
             Focus();
         }
 
-        /// <summary> 
-        /// Triggered by clicking a button in the control template. 
-        /// </summary>
         protected virtual void OnTemplateButtonClick(string? parameter)
         {
             Debug.WriteLine($"INFO: {typeof(TextBox)} button clicked", "Contellation.Custom.Controls.TextBox");

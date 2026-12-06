@@ -25,20 +25,14 @@ namespace Contellation.Custom.Controls
 
         #region Appearance & General Properties
 
-        [Category(nameof(Appearance))]
         public ControlAppearance Appearance
         {
             get { return (ControlAppearance)GetValue(AppearanceProperty); }
             set { SetValue(AppearanceProperty, value); }
         }
-        /// <summary>Identifies the <see cref="Appearance"/> dependency property.</summary>
         public static readonly DependencyProperty AppearanceProperty = DependencyProperty.Register(nameof(Appearance),
             typeof(ControlAppearance), typeof(Button), new PropertyMetadata(ControlAppearance.Primary));
 
-        /// <summary>
-        /// Gets or sets background <see cref="Brush"/>.
-        /// </summary>
-        [Category(nameof(Appearance))]
         public Brush? MouseOverBackground
         {
             get { return (Brush?)GetValue(MouseOverBackgroundProperty); }
@@ -47,30 +41,19 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty MouseOverBackgroundProperty = DependencyProperty.Register(nameof(MouseOverBackground), typeof(Brush),
             typeof(Button), new PropertyMetadata(Border.BackgroundProperty.DefaultMetadata.DefaultValue));
 
-        /// <summary>
-        /// Gets or sets border <see cref="Brush"/> when the user mouses over the button.
-        /// </summary>
-        [Category(nameof(Appearance))]
         public Brush? MouseOverBorderBrush
         {
             get { return (Brush?)GetValue(MouseOverBorderBrushProperty); }
             set { SetValue(MouseOverBorderBrushProperty, value); }
         }
-        /// <summary>Identifies the <see cref="MouseOverBorderBrush"/> dependency property.</summary>
         public static readonly DependencyProperty MouseOverBorderBrushProperty = DependencyProperty.Register(nameof(MouseOverBorderBrush), typeof(Brush),
             typeof(Button), new PropertyMetadata(Border.BorderBrushProperty.DefaultMetadata.DefaultValue));
 
-        /// <summary>
-        /// Gets or sets the background of the navigation buttons when hovered.
-        /// </summary>
-        [Bindable(true)]
-        [Category(nameof(Appearance))]
         public Brush ButtonsBackground
         {
             get => (Brush)GetValue(ButtonsBackgroundProperty);
             set => SetValue(ButtonsBackgroundProperty, value);
         }
-        /// <summary>Identifies the <see cref="ButtonsBackground"/> dependency property.</summary>
         public static readonly DependencyProperty ButtonsBackgroundProperty = DependencyProperty.Register(
             nameof(ButtonsBackground),
             typeof(Brush),
@@ -78,69 +61,46 @@ namespace Contellation.Custom.Controls
             new FrameworkPropertyMetadata(SystemColors.ControlBrush, FrameworkPropertyMetadataOptions.Inherits)
         );
 
-        /// <summary>
-        /// Gets or sets the foreground <see cref="Brush"/> when the user clicks the button.
-        /// </summary>
-        [Category(nameof(Appearance))]
         public Brush? PressedForeground
         {
             get { return (Brush?)GetValue(PressedForegroundProperty); }
             set { SetValue(PressedForegroundProperty, value); }
         }
-        /// <summary>Identifies the <see cref="PressedForeground"/> dependency property.</summary>
         public static readonly DependencyProperty PressedForegroundProperty = DependencyProperty.Register(nameof(PressedForeground), typeof(Brush),
             typeof(Button), new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.Inherits));
 
-        /// <summary>
-        /// Gets or sets background <see cref="Brush"/> when the user clicks the button.
-        /// </summary>
-        [Category(nameof(Appearance))]
         public Brush? PressedBackground
         {
             get { return (Brush?)GetValue(PressedBackgroundProperty); }
             set { SetValue(PressedBackgroundProperty, value); }
         }
-        /// <summary>Identifies the <see cref="PressedBackground"/> dependency property.</summary>
         public static readonly DependencyProperty PressedBackgroundProperty = DependencyProperty.Register(nameof(PressedBackground), typeof(Brush),
             typeof(Button), new PropertyMetadata(Border.BackgroundProperty.DefaultMetadata.DefaultValue));
 
-        /// <summary>
-        /// Gets or sets border <see cref="Brush"/> when the user clicks the button.
-        /// </summary>
-        [Category(nameof(Appearance))]
         public Brush? PressedBorderBrush
         {
             get { return (Brush?)GetValue(PressedBorderBrushProperty); }
             set { SetValue(PressedBorderBrushProperty, value); }
         }
-        /// <summary>Identifies the <see cref="PressedBorderBrush"/> dependency property.</summary>
         public static readonly DependencyProperty PressedBorderBrushProperty = DependencyProperty.Register(nameof(PressedBorderBrush), typeof(Brush),
             typeof(Button), new PropertyMetadata(Border.BorderBrushProperty.DefaultMetadata.DefaultValue));
 
-        /// <summary>
-        /// Gets or sets a value that represents the degree to which the corners of a <see cref="T:System.Windows.Controls.Border" /> are rounded.
-        /// </summary>
         public CornerRadius CornerRadius
         {
             get { return (CornerRadius)GetValue(CornerRadiusProperty); }
             set { SetValue(CornerRadiusProperty, value); }
         }
-        /// <summary>Identifies the <see cref="CornerRadius"/> dependency property.</summary>
         public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius),
             typeof(Button), new FrameworkPropertyMetadata(default(CornerRadius), FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender));
 
         #endregion
 
         #region TitleBar Support Properties
-        /// <summary>
-        /// Gets or sets the Type of the button.
-        /// </summary>
         public ButtonAction TypeAction
         {
             get { return (ButtonAction)GetValue(ActionButtonProperty); }
             set { SetValue(ActionButtonProperty, value); }
         }
-        /// <summary>Identifies the <see cref="ActionButton"/> dependency property.</summary>
         public static readonly DependencyProperty ActionButtonProperty = DependencyProperty.Register(nameof(TypeAction), typeof(ButtonAction),
             typeof(Button), new PropertyMetadata(ButtonAction.Unknown, OnButtonTypeChanged));
 
@@ -170,9 +130,6 @@ namespace Contellation.Custom.Controls
 
         }
 
-        /// <summary>
-        /// Gets or sets the foreground of the navigation buttons.
-        /// </summary>
         public Brush? ButtonsForeground
         {
             get { return (Brush?)GetValue(ButtonsForegroundProperty); }
@@ -181,9 +138,6 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty ButtonsForegroundProperty = DependencyProperty.Register(nameof(ButtonsForeground), typeof(Brush),
             typeof(Button), new FrameworkPropertyMetadata(SystemColors.ControlTextBrush, FrameworkPropertyMetadataOptions.Inherits));
 
-        /// <summary>
-        /// Gets or sets the foreground of the navigation buttons when moused over.
-        /// </summary>
         public Brush? MouseOverButtonsForeground
         {
             get { return (Brush?)GetValue(MouseOverButtonsForegroundProperty); }
@@ -232,7 +186,6 @@ namespace Contellation.Custom.Controls
             SetCurrentValue(RenderButtonsForegroundProperty, IsHovered ? MouseOverButtonsForeground : ButtonsForeground);
         }
 
-        /// <summary> Forces button background to change. </summary>
         public void Hover()
         {
             if (IsHovered) { return; }
@@ -243,7 +196,6 @@ namespace Contellation.Custom.Controls
 
         }
 
-        /// <summary> Forces button background to change. </summary>
         public void RemoveHover()
         {
             if (!IsHovered) { return; }
@@ -255,7 +207,6 @@ namespace Contellation.Custom.Controls
             _isClickedDown = false;
         }
 
-        /// <summary> Invokes click on the button. </summary>
         public void InvokeClick()
         {
             RaiseEvent(new RoutedEventArgs(ClickEvent));
@@ -263,9 +214,6 @@ namespace Contellation.Custom.Controls
             _isClickedDown = false;
         }
 
-        /// <summary>
-        /// Dùng cho TitleBar Hook
-        /// </summary>
         internal bool ReactToHwndHook(User32.WM msg, IntPtr lParam, out IntPtr returnIntPtr)
         {
             returnIntPtr = IntPtr.Zero;
