@@ -21,9 +21,9 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
 
         private const string BackElement = "PART_BackElement";
 
-        private string _token;
-        private Border _backElement;
-        private AdornerContainer _container;
+        private string _token = null!;
+        private Border _backElement = null!;
+        private AdornerContainer _container = null!;
 
         private static readonly Dictionary<string, FrameworkElement> ContainerDict = new();
         private static readonly Dictionary<string, Dialog> DialogDict = new();

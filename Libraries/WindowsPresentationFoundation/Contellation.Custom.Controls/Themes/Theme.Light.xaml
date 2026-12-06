@@ -82,6 +82,32 @@
     <Color x:Key="DangerColor">#FFF44336</Color>
     <SolidColorBrush x:Key="DangerBrush" Color="#FFF44336" />
 
+    <!-- Khoá bổ sung cho Calendar, DatePicker, MessageBox, DataGrid, ô nhập liệu -->
+    <Color x:Key="ControlHighlightBackgroundColor">#14000000</Color>
+    <SolidColorBrush x:Key="ControlHighlightBackground" Color="#14000000" />
+    <Color x:Key="ControlSelectionColor">#FF559CE4</Color>
+    <SolidColorBrush x:Key="ControlSelectionBrush" Color="#FF559CE4" />
+    <Color x:Key="ControlSelectionForegroundColor">#FFFFFFFF</Color>
+    <SolidColorBrush x:Key="ControlSelectionForeground" Color="#FFFFFFFF" />
+    <Color x:Key="ControlBorderColorStrong">#FF2D3236</Color>
+    <SolidColorBrush x:Key="ControlBorderBrushStrong" Color="#FF2D3236" />
+    <Color x:Key="ControlFocusIndicatorColor">#FFABCFF2</Color>
+    <SolidColorBrush x:Key="ControlFocusIndicatorBrush" Color="#FFABCFF2" />
+    <Color x:Key="ControlSubtleBackgroundColor">#0A000000</Color>
+    <SolidColorBrush x:Key="ControlSubtleBackground" Color="#0A000000" />
+    <Color x:Key="DataGridBorderColor">#FF444444</Color>
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="#FF444444" />
+    <Color x:Key="DataGridRowAccentColor">#FF7381F9</Color>
+    <SolidColorBrush x:Key="DataGridRowAccent" Color="#FF7381F9" />
+    <Color x:Key="DataGridRowAccentDarkColor">#FF211AA9</Color>
+    <SolidColorBrush x:Key="DataGridRowAccentDark" Color="#FF211AA9" />
+    <Color x:Key="DataGridRowAccentHoverColor">#FF3843C4</Color>
+    <SolidColorBrush x:Key="DataGridRowAccentHover" Color="#FF3843C4" />
+    <Color x:Key="DataGridRowSelectedStartColor">#77000000</Color>
+    <SolidColorBrush x:Key="DataGridRowSelectedStart" Color="#77000000" />
+    <Color x:Key="DataGridRowSelectedEndColor">#FF808080</Color>
+    <SolidColorBrush x:Key="DataGridRowSelectedEnd" Color="#FF808080" />
+
     <!-- Khoá cũ (alias) giữ lại để không phá vỡ template/ứng dụng đang dùng. Khoá mới: xem chú thích. -->
     <SolidColorBrush x:Key="MouseOverBorderBrush" Color="#FFFF6B6B" /> <!-- = ControlBorderBrushPointerOver -->
     <SolidColorBrush x:Key="MouseOverBackgroundBrush" Color="#FFF0F0F0" /> <!-- = ControlBackgroundPointerOver -->
