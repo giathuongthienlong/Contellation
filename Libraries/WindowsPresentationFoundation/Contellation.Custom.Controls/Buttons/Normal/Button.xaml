@@ -317,17 +317,17 @@
                         <Trigger Property="Appearance" Value="Info">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_03A9F4}" />
+                                    <SolidColorBrush Color="{DynamicResource InfoColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_03A9F4}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource InfoColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_03A9F4}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource InfoColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
@@ -340,17 +340,17 @@
                         <Trigger Property="Appearance" Value="Danger">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_F44336}" />
+                                    <SolidColorBrush Color="{DynamicResource DangerColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_F44336}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource DangerColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_F44336}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource DangerColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
@@ -362,17 +362,17 @@
                         <Trigger Property="Appearance" Value="Success">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_4CAF50}" />
+                                    <SolidColorBrush Color="{DynamicResource SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_4CAF50}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_4CAF50}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
@@ -384,17 +384,17 @@
                         <Trigger Property="Appearance" Value="Caution">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_FF9800}" />
+                                    <SolidColorBrush Color="{DynamicResource CautionColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_FF9800}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource CautionColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_FF9800}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource CautionColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
