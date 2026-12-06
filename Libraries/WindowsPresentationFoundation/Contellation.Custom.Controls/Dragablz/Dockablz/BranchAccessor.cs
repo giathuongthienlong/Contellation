@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Dragablz.Core;
+using Contellation.Custom.Controls.Dragablz.Core;
 using Contellation.Custom.Enums.Control.Dragablz;
 using System.Windows;
 
@@ -7,10 +7,10 @@ namespace Contellation.Custom.Controls.Dragablz.Dockablz
     public class BranchAccessor
     {
         private readonly Branch _branch;
-        private readonly BranchAccessor _firstItemBranchAccessor;
-        private readonly BranchAccessor _secondItemBranchAccessor;
-        private readonly TabablzControl _firstItemTabablzControl;
-        private readonly TabablzControl _secondItemTabablzControl;
+        private readonly BranchAccessor _firstItemBranchAccessor = null!;
+        private readonly BranchAccessor _secondItemBranchAccessor = null!;
+        private readonly TabablzControl _firstItemTabablzControl = null!;
+        private readonly TabablzControl _secondItemTabablzControl = null!;
 
         public BranchAccessor(Branch branch)
         {
