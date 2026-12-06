@@ -13,7 +13,7 @@ Một thư viện biểu tượng dùng chung cho **WPF**, **MAUI** (và Blazor/
 | [`Contellation.Icons.Core`](Contellation.Icons.Core/) | `netstandard2.0` | Không phụ thuộc UI: enum biểu tượng, `IconGlyph`, `IconSet`, `IconCatalog` (tra tên), `IconFontInfo` |
 | [`Contellation.Icons.Wpf`](Contellation.Icons.Wpf/) | `net6.0-windows` | `Icon` (control), `{icons:Icon}`, `IconText`, `IconRenderer`, `IconFonts`; nhúng font vào assembly |
 | [`Contellation.Icons.Maui`](Contellation.Icons.Maui/) | `net10.0-android` (+ Windows trên Windows, + iOS/Mac Catalyst trên macOS) | `UseContellationIcons()`, `{icons:Icon}` trả về `ImageSource` |
-| [`Fonts/`](Fonts/) | — | Font dạng nén cho Fluent + hướng dẫn |
+| [`Fonts/`](Fonts/) | — | Cả 6 font dạng nén `.ttf.gz.b64` + hướng dẫn |
 | [`ThirdPartyLicenses/`](ThirdPartyLicenses/) | — | Giấy phép và ghi nhận nguồn |
 
 `Contellation.Custom` (control WPF) đã tham chiếu `Contellation.Icons.Wpf`, nên ứng dụng tham chiếu `Contellation.Custom` dùng được biểu tượng ngay. Có thể tham chiếu riêng `Contellation.Icons.Wpf` / `Contellation.Icons.Maui` mà không cần cả thư viện control.
@@ -190,12 +190,12 @@ Chi tiết, điều kiện ghi nhận nguồn và liên kết: [`ThirdPartyLicen
 ## 8. Font và build
 
 - Font được nhúng vào assembly (WPF: `Resource`; MAUI: `EmbeddedResource`) — không cần cài font vào máy. Assembly WPF/MAUI khoảng 7 MB vì chứa cả 6 font (Fluent chiếm ~5 MB).
-- Fluent lưu trong repo dạng nén `*.ttf.gz.b64` và **tự giải nén khi build** (cần MSBuild của .NET SDK / Visual Studio, đã có sẵn). Chi tiết trong [`Fonts/ReadMe.md`](Fonts/ReadMe.md).
+- Cả 6 font (FA Free ×3, MDI, Fluent ×2) lưu trong repo dạng nén `*.ttf.gz.b64` ở `Libraries/Icons/Fonts/` và **tự giải nén khi build** (cần MSBuild của .NET SDK / Visual Studio, đã có sẵn). Chi tiết trong [`Fonts/ReadMe.md`](Fonts/ReadMe.md).
 - Danh sách font và đường dẫn được gom ở [`Contellation.Icons.Fonts.targets`](Contellation.Icons.Fonts.targets), dùng chung cho WPF và MAUI.
 
 ## 9. Chuyển từ hai thư viện cũ
 
-Hai thư viện cũ (shared project `Contellation.Custom.Icons` cùng các thư mục `Icon/` trong Enums/Helpers/Extensions/Converters/Interfaces/Structs) mới được thêm vào nhánh `refactor/customControls` và chưa có mã nào dùng, nên đã **thay hẳn** bằng thư viện này (không để lại bản trùng).
+Hai thư viện cũ (shared project `Contellation.Custom.Icons` cùng các thư mục `Icon/` trong Enums/Helpers/Extensions/Converters/Interfaces/Structs) chưa có mã nào dùng (trừ vài chỗ gõ thẳng FontFamily Font Awesome trong XAML, xem bên dưới), nên đã **thay hẳn** bằng thư viện này (không để lại bản trùng).
 
 | Cũ | Mới |
 |---|---|
@@ -217,4 +217,4 @@ Hai thư viện cũ (shared project `Contellation.Custom.Icons` cùng các thư 
 
 - Mới build được trên Linux (không có WPF runtime), **chưa chạy thử giao diện trên Windows**; MAUI chỉ mới build Android, chưa chạy trên thiết bị. Danh sách kiểm thử ở cuối báo cáo của nhánh.
 - Một biểu tượng = một màu (font đơn sắc); chưa có Duotone (là bản Pro).
-- Chưa có bản `.ttf` thật cho Fluent trong repo (dạng `.b64`, xem mục 8).
+- Chưa có bản `.ttf` thật trong repo, font đều ở dạng `.b64` (xem mục 8). Thư mục `Contellation.Custom/Fonts/` cũ đã xoá; các `FontFamily` Font Awesome/MDI khai báo sẵn trong `Contellation.Custom.Controls/Generic/FontFamily.xaml` nay trỏ tới `Contellation.Icons.Wpf` (khoá `*_Pro` đã bỏ; icon lịch của DatePicker/DateTimePicker/CalendarDatePicker đổi từ glyph Pro `f783` sang `calendar-days` `f073` của bản Free).
