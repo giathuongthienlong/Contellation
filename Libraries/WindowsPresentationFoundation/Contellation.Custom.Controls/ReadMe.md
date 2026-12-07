@@ -124,8 +124,8 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `ClientArea` | `Border` | (dùng trong template Window) | Có |
 | `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser); [hướng dẫn](Buttons/Normal/ReadMe.md) |
 | `TextBox` | `System.Windows.Controls.TextBox` | Boxes/Text/TextBox.xaml | Có; [hướng dẫn](Boxes/Text/Readme.md) |
-| `PasswordBox` | `ui:TextBox` | Boxes/Password/PasswordBox.xaml | Có; `Password` đã mặc định hai chiều |
-| `NumberBox` | `ui:TextBox` | Boxes/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core |
+| `PasswordBox` | `ui:TextBox` | Boxes/Password/PasswordBox.xaml | Có; `Password` hai chiều; [hướng dẫn](Boxes/Password/Readme.md) |
+| `NumberBox` | `ui:TextBox` | Boxes/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core; [hướng dẫn](Boxes/Number/Readme.md) |
 | `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; màu theo chủ đề (còn vài màu cố định trong gradient tiến trình) |
 | `CalendarDatePicker` | `ui:Button` | DateTimes/CalendarDatePickers | Có; `Date` đã mặc định hai chiều |
 | `CalendarWithClock`, `ListClock` | `Control` / `ClockBase` | DateTimes/... | Có |
@@ -149,6 +149,7 @@ Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, c
 | `TextBox` | [Boxes/Text/Readme.md](Boxes/Text/Readme.md) |
 | `TitleBar` | [Bars/TitleBars/ReadMe.md](Bars/TitleBars/ReadMe.md) |
 | `NumberBox` | [Boxes/Number/Readme.md](Boxes/Number/Readme.md) |
+| `PasswordBox` | [Boxes/Password/Readme.md](Boxes/Password/Readme.md) |
 | `DateTimePicker` | [DateTimes/DateTimePickers/Readme.md](DateTimes/DateTimePickers/Readme.md) |
 | `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
 | `NotifyIcon` | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
