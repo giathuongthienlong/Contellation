@@ -5,67 +5,89 @@ using System.Windows.Input;
 namespace Contellation.Custom.Controls
 {
     /// <summary>
-    /// PasswordBox tùy chỉnh của Contellation, hỗ trợ Reveal Password, Placeholder, Icon, Clear Button.
+    /// Ô nhập mật khẩu của Contellation: che ký tự, nút hiện/ẩn mật khẩu, nút xóa, chữ gợi ý và biểu tượng
+    /// (dùng chung <c>ui:Element.Icon</c>, <c>IconPlacement</c>, <c>Placeholder</c>, <c>PlaceholderEnabled</c> với <see cref="TextBox"/>).
     /// </summary>
+    /// <remarks>
+    /// Kế thừa <see cref="TextBox"/>: <c>Text</c> chứa chuỗi ký tự che (<see cref="PasswordChar"/>), còn mật khẩu thật nằm ở
+    /// <see cref="Password"/>. <b>Lưu ý bảo mật:</b> <see cref="Password"/> là <see cref="string"/> thường (khác
+    /// <see cref="System.Windows.Controls.PasswordBox"/> gốc dùng SecureString), nên mật khẩu tồn tại trong bộ nhớ và có thể bị
+    /// binding/ViewModel giữ lại. Đổi lấy việc binding hai chiều dễ dùng; hãy xoá <see cref="Password"/> ngay khi xác thực xong.
+    /// Hướng dẫn dùng: <c>Boxes/Password/Readme.md</c>.
+    /// </remarks>
     public partial class PasswordBox : TextBox
     {
         /// <summary>
         /// Dùng style mặc định của chính <see cref="PasswordBox"/> (Themes/Generic.xaml) thay vì style của lớp cha.
+        /// Tắt hoàn tác (Ctrl+Z) vì <c>Text</c> chỉ là chuỗi che, hoàn tác sẽ làm lệch mật khẩu thật.
         /// </summary>
         static PasswordBox()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(typeof(PasswordBox)));
+            IsUndoEnabledProperty.OverrideMetadata(typeof(PasswordBox), new FrameworkPropertyMetadata(false));
         }
 
         private readonly PasswordHelper _passwordHelper;
         private bool _isUpdating;
 
         #region Dependency Properties
+
+        /// <summary>Định danh thuộc tính phụ thuộc <see cref="Password"/>.</summary>
         public static readonly DependencyProperty PasswordProperty =
             DependencyProperty.Register(nameof(Password), typeof(string),
                 typeof(PasswordBox), new FrameworkPropertyMetadata(string.Empty,
                     FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnPasswordChanged));
 
+        /// <summary>Định danh thuộc tính phụ thuộc <see cref="PasswordChar"/>.</summary>
         public static readonly DependencyProperty PasswordCharProperty =
             DependencyProperty.Register(nameof(PasswordChar), typeof(char),
                 typeof(PasswordBox), new PropertyMetadata('●', OnPasswordCharChanged));
 
+        /// <summary>Định danh thuộc tính phụ thuộc <see cref="IsPasswordRevealed"/>.</summary>
         public static readonly DependencyProperty IsPasswordRevealedProperty =
             DependencyProperty.Register(nameof(IsPasswordRevealed), typeof(bool),
                 typeof(PasswordBox), new PropertyMetadata(false, OnIsPasswordRevealedChanged));
 
+        /// <summary>Định danh thuộc tính phụ thuộc <see cref="RevealButtonEnabled"/>.</summary>
         public static readonly DependencyProperty RevealButtonEnabledProperty =
             DependencyProperty.Register(nameof(RevealButtonEnabled), typeof(bool),
                 typeof(PasswordBox), new PropertyMetadata(true));
 
+        /// <summary>Định danh sự kiện định tuyến <see cref="PasswordChanged"/>.</summary>
         public static readonly RoutedEvent PasswordChangedEvent =
             EventManager.RegisterRoutedEvent(nameof(PasswordChanged), RoutingStrategy.Bubble,
                 typeof(RoutedEventHandler), typeof(PasswordBox));
 
+        /// <summary>Mật khẩu thật (chuỗi thường). Binding hai chiều; <c>Text</c> chỉ chứa chuỗi ký tự che.</summary>
+        /// <remarks>Xem lưu ý bảo mật ở phần mô tả lớp.</remarks>
         public string Password
         {
             get => (string)GetValue(PasswordProperty);
             set => SetValue(PasswordProperty, value);
         }
 
+        /// <summary>Ký tự dùng để che mật khẩu. Mặc định <c>●</c>.</summary>
         public char PasswordChar
         {
             get => (char)GetValue(PasswordCharProperty);
             set => SetValue(PasswordCharProperty, value);
         }
 
+        /// <summary>Đang hiện mật khẩu thật (<see langword="true"/>) hay che bằng <see cref="PasswordChar"/>. Có thể đặt/bind trực tiếp.</summary>
         public bool IsPasswordRevealed
         {
             get => (bool)GetValue(IsPasswordRevealedProperty);
-            private set => SetValue(IsPasswordRevealedProperty, value);
+            set => SetValue(IsPasswordRevealedProperty, value);
         }
 
+        /// <summary>Hiện nút con mắt để hiện/ẩn mật khẩu. Mặc định <see langword="true"/>.</summary>
         public bool RevealButtonEnabled
         {
             get => (bool)GetValue(RevealButtonEnabledProperty);
             set => SetValue(RevealButtonEnabledProperty, value);
         }
 
+        /// <summary>Phát mỗi khi <see cref="Password"/> thay đổi do người dùng gõ, dán hoặc xóa.</summary>
         public event RoutedEventHandler PasswordChanged
         {
             add => AddHandler(PasswordChangedEvent, value);
@@ -73,8 +95,10 @@ namespace Contellation.Custom.Controls
         }
         #endregion
 
+        /// <summary>Lệnh đổi trạng thái hiện/ẩn mật khẩu (gắn với nút con mắt trong template).</summary>
         public static readonly RoutedCommand ToggleRevealCommand = new RoutedCommand("ToggleReveal", typeof(PasswordBox));
 
+        /// <summary>Khởi tạo ô mật khẩu và đăng ký lệnh <see cref="ToggleRevealCommand"/>.</summary>
         public PasswordBox()
         {
             _passwordHelper = new PasswordHelper(this);
@@ -99,6 +123,12 @@ namespace Contellation.Custom.Controls
         }
         #endregion
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Chữ hiện có được đối chiếu với <see cref="Password"/>: khi đang che thì cập nhật <see cref="Password"/> theo thay đổi
+        /// rồi vẽ lại chuỗi che; vị trí con trỏ được giữ nguyên để gõ tiếp không bị nhảy về đầu.
+        /// Chữ gợi ý và nút xóa dựa vào <c>Text</c> (rỗng khi chưa có mật khẩu) nên không cần xử lý riêng ở đây.
+        /// </remarks>
         protected override void OnTextChanged(TextChangedEventArgs e)
         {
             if (_isUpdating)
@@ -115,6 +145,8 @@ namespace Contellation.Custom.Controls
             }
             else
             {
+                int caret = CaretIndex;
+
                 _isUpdating = true;
                 string newPassword = _passwordHelper.GetNewPassword(e.Changes);
                 SetCurrentValue(PasswordProperty, newPassword);
@@ -122,16 +154,20 @@ namespace Contellation.Custom.Controls
                 string masked = new string(PasswordChar, newPassword?.Length ?? 0);
                 SetCurrentValue(TextProperty, masked);
                 _isUpdating = false;
+
+                // Đặt Text làm con trỏ về đầu: trả về vị trí người dùng đang gõ.
+                CaretIndex = Math.Min(caret, Text.Length);
             }
 
             RaiseEvent(new RoutedEventArgs(PasswordChangedEvent));
-            SetPlaceholderTextVisibility();
-            RevealClearButton();
 
             base.OnTextChanged(e);
         }
+
         private void SyncTextWithPassword()
         {
+            int caret = CaretIndex;
+
             _isUpdating = true;
             try
             {
@@ -148,16 +184,19 @@ namespace Contellation.Custom.Controls
             {
                 _isUpdating = false;
             }
+
+            CaretIndex = Math.Min(caret, Text.Length);
         }
+
         private void UpdateMaskedText()
         {
+            int caret = CaretIndex;
+
             _isUpdating = true;
             SetCurrentValue(TextProperty, new string(PasswordChar, Password?.Length ?? 0));
             _isUpdating = false;
-            //UpdateWithLock(() =>
-            //{
-            //    SetCurrentValue(TextProperty, new string(PasswordChar, Password?.Length ?? 0));
-            //});
+
+            CaretIndex = Math.Min(caret, Text.Length);
         }
 
         private void UpdateWithLock(Action action)
@@ -173,6 +212,8 @@ namespace Contellation.Custom.Controls
             }
         }
 
+        /// <inheritdoc />
+        /// <remarks>Hỗ trợ tham số <c>"reveal"</c> để đổi hiện/ẩn mật khẩu; tham số khác (ví dụ <c>"clear"</c>) xử lý ở lớp cha.</remarks>
         protected override void OnTemplateButtonClick(string? parameter)
         {
             if (parameter == "reveal")
@@ -187,6 +228,7 @@ namespace Contellation.Custom.Controls
             }
         }
 
+        /// <summary>Đổi hiện/ẩn mật khẩu, đưa focus về ô và đặt con trỏ ở cuối.</summary>
         public void ToggleReveal()
         {
             SetCurrentValue(IsPasswordRevealedProperty, !IsPasswordRevealed);
@@ -198,16 +240,6 @@ namespace Contellation.Custom.Controls
                 Focus();
                 CaretIndex = Text.Length;
             }));
-            //SetCurrentValue(IsPasswordRevealedProperty, !IsPasswordRevealed);
-            //// Reset caret position
-            //Dispatcher.BeginInvoke(new Action(() =>
-            //{
-            //    Focus();
-            //    CaretIndex = Text.Length;
-            //}));
         }
-
-        private void SetPlaceholderTextVisibility() { /* Implement nếu cần */ }
-        private void RevealClearButton() { /* Implement nếu cần */ }
     }
 }
