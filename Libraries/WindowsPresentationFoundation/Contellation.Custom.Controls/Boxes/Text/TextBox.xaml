@@ -118,8 +118,9 @@
                                                       HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
                                                       VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}" />
 
-                        <!-- PlaceholderTextBox -->
-                        <TextBlock x:Name="PlaceholderTextBox" Margin="0" Padding="1,0" VerticalAlignment="Center" Foreground="{DynamicResource ControlForegroundSecondary}" 
+                        <!-- Chữ gợi ý: mặc định ẩn; chỉ hiện khi PlaceholderEnabled và ô còn trống. -->
+                        <TextBlock x:Name="PlaceholderTextBox" Margin="0" Padding="1,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                   Foreground="{DynamicResource ControlForegroundSecondary}"
                                    FontSize="{TemplateBinding FontSize}" Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
 
                     </Grid>
@@ -142,9 +143,14 @@
                     BorderBrush="{DynamicResource ControlBorderBrushStrong}" BorderThickness="0 0 0 1" CornerRadius="4" />
         </Grid>
         <ControlTemplate.Triggers>
-            <Trigger Property="controls:Element.PlaceholderEnabled" Value="False">
-                <Setter TargetName="PlaceholderTextBox" Property="Visibility" Value="Collapsed" />
-            </Trigger>
+            <!-- Hiện chữ gợi ý chỉ khi đã bật và Text còn rỗng; có chữ thì ẩn để không đè lên giá trị. -->
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="controls:Element.PlaceholderEnabled" Value="True" />
+                    <Condition Property="Text" Value="" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="PlaceholderTextBox" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
             <Trigger Property="ShowClearButton" Value="False">
                 <Setter TargetName="ClearButton" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="ClearButton" Property="Margin" Value="0" />
