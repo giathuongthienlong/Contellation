@@ -12,6 +12,7 @@
     <None Include="$(MSBuildThisFileDirectory)Attachs\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Bars\TitleBars\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Boxes\Number\Readme.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\Password\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)Boxes\Text\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)ResponsiveGrids\Readme.md" />
