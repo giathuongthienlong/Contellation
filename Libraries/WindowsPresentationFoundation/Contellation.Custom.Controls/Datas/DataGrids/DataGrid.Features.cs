@@ -220,7 +220,7 @@ namespace Contellation.Custom.Controls
 
         /// <summary>Định danh thuộc tính phụ thuộc <see cref="HasMoreItems"/>.</summary>
         public static readonly DependencyProperty HasMoreItemsProperty = DependencyProperty.Register(nameof(HasMoreItems),
-            typeof(bool), typeof(DataGrid), new PropertyMetadata(true));
+            typeof(bool), typeof(DataGrid), new PropertyMetadata(true, (d, e) => { if (e.NewValue is true) { ((DataGrid)d).ScheduleLoadMoreCheck(); } }));
 
         /// <summary>
         /// Đang tải thêm (hiện dòng "Đang tải..." và chặn gọi lặp). Binding hai chiều: DataGrid đặt <see langword="true"/>,

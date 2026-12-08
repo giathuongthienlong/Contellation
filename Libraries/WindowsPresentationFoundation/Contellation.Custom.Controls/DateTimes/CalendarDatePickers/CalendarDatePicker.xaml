@@ -10,8 +10,8 @@
     <Style x:Key="DefaultUiCalendarDatePickerStyle" 
            BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="{x:Type controls:CalendarDatePicker}">
         <Setter Property="Content" Value=""/>
-        <Setter Property="controls:Element.Icon" Value="&#xf073;"/>
-        <Setter Property="controls:Element.FontFamilyIcon" Value="{StaticResource FontAwesome_Regular}"/>
+        <!--  Sửa: template của ui:Button hiển thị Element.Icon bằng icons:Icon (Kind), ký tự glyph cũ "&#xf073;" không hiện được  -->
+        <Setter Property="controls:Element.Icon" Value="far:CalendarDays"/>
     </Style>
 
     <Style BasedOn="{StaticResource DefaultUiCalendarDatePickerStyle}" TargetType="{x:Type controls:CalendarDatePicker}" />

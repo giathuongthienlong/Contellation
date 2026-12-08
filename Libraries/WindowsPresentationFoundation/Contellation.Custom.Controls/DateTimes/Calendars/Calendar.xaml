@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
 
     <ResourceDictionary.MergedDictionaries>
@@ -234,14 +235,16 @@
                                                  Width="26" Height="26" Margin="0,0,8,0" Padding="0"
                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
                                                  Background="Transparent" BorderBrush="Transparent"
-                                                 Focusable="False" Content="&#xf0d8;" Foreground="{DynamicResource ControlForeground}"
-                                                 FontFamily="{StaticResource FontAwesome_Solid}"/>
+                                                 Focusable="False" Foreground="{DynamicResource ControlForeground}">
+                                    <icons:Icon Kind="fa:CaretUp" />
+                                </controls:Button>
 
                                 <controls:Button x:Name="PART_NextButton" Grid.Column="2" Width="26" Height="26" Margin="0" Padding="0"
                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
                                                  Background="Transparent" BorderBrush="Transparent"
-                                                 Focusable="False" Content="&#xf0d7;" Foreground="{DynamicResource ControlForeground}"
-                                                 FontFamily="{StaticResource FontAwesome_Solid}"/>
+                                                 Focusable="False" Foreground="{DynamicResource ControlForeground}">
+                                    <icons:Icon Kind="fa:CaretDown" />
+                                </controls:Button>
 
                             </Grid>
 
