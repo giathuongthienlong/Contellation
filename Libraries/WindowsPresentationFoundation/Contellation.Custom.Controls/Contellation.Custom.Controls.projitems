@@ -38,6 +38,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Radio\ClockRadioButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGrid.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGrid.Features.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGridColumns\DataGridColumn.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGridColumns\IDataGridColumn.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\Generic\Extensions.cs" />

@@ -2,10 +2,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:converters="clr-namespace:Contellation.Custom.Converters.Controls"
-                    xmlns:system="clr-namespace:System;assembly=System.Runtime">
+                    xmlns:system="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:icons="http://schemas.contellation.com/icons">
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
     </ResourceDictionary.MergedDictionaries>
     
     <!--  Biểu tượng (Material Design Icons, Apache 2.0) cho các khoá trước đây chưa được định nghĩa  -->
@@ -497,15 +499,14 @@
                                                             StrokeThickness="1"
                                                             Stroke="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}" />-->
 
-                                                        <TextBlock x:Name="PathButton" Height="18" Margin="0" Text="&#xf00d;" 
-                                                                   FontFamily="{StaticResource FontAwesome_Solid}" 
+                                                        <icons:Icon x:Name="PathButton" Height="18" Margin="0" Kind="fa:Xmark" 
                                                                    Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}" />
                                                     </Viewbox>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <DataTrigger Binding="{Binding ElementName=TextSource, Path=Text}" Value="">
                                                         <Setter Property="IsEnabled" Value="False" />
-                                                        <Setter TargetName="PathButton" Property="Text" Value="&#xf002;" />
+                                                        <Setter TargetName="PathButton" Property="Kind" Value="fa:MagnifyingGlass" />
                                                         <!--<Setter TargetName="PathButton" Property="StrokeThickness" Value="0" />-->
                                                     </DataTrigger>
                                                     <Trigger Property="IsMouseOver" Value="True">
@@ -539,13 +540,13 @@
                                             <ControlTemplate TargetType="ToggleButton">
                                                 <Grid Background="Transparent" SnapsToDevicePixels="False" UseLayoutRounding="True">
                                                     <Viewbox>
-                                                        <TextBlock x:Name="PathToggle"  Text="&#xf035;" VerticalAlignment="Center" 
+                                                        <icons:Icon x:Name="PathToggle" Kind="fa:TextWidth" VerticalAlignment="Center" 
                                                                    Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}"/>
                                                     </Viewbox>
                                                 </Grid>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsChecked" Value="True">
-                                                        <Setter TargetName="PathToggle" Property="Text" Value="&#xf035;" />
+                                                        <Setter TargetName="PathToggle" Property="Kind" Value="fa:TextWidth" />
                                                     </Trigger>
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="PathToggle" Property="Opacity" Value="0.6" />
@@ -583,16 +584,16 @@
                 Background="Transparent" BorderThickness="0"
                 SnapsToDevicePixels="False" UseLayoutRounding="True">
 
-            <TextBlock x:Name="PathFilterIcon" HorizontalAlignment="Center" VerticalAlignment="Center" 
-                       Text="&#xf0b0;" FontFamily="{StaticResource FontAwesome_Solid}" Foreground="{TemplateBinding Foreground}" />
+            <icons:Icon x:Name="PathFilterIcon" HorizontalAlignment="Center" VerticalAlignment="Center" 
+                       Kind="fa:Filter" Foreground="{TemplateBinding Foreground}" />
         </Border>
         <ControlTemplate.Triggers>
             <Trigger Property="controls:FilterState.IsFiltered" Value="True">
-                <Setter TargetName="PathFilterIcon" Property="Text" Value="&#xf0b0;" />
+                <Setter TargetName="PathFilterIcon" Property="Kind" Value="fa:Filter" />
                 <Setter Property="Opacity" Value="0.8" />
             </Trigger>
             <Trigger Property="controls:FilterState.IsFiltered" Value="False">
-                <Setter TargetName="PathFilterIcon" Property="Text" Value="&#xf0b0;" />
+                <Setter TargetName="PathFilterIcon" Property="Kind" Value="fa:Filter" />
                 <Setter Property="Opacity" Value="0.5" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
@@ -626,7 +627,12 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
+
+                                <!--  BIỂU TƯỢNG SẮP XẾP (hiện khi cột đang được sắp xếp)  -->
+                                <icons:Icon x:Name="SortIcon" Grid.Column="1" Kind="fa:ArrowUpShortWide" FontSize="11" Margin="4,0,2,0" Opacity="0.7"
+                                            VerticalAlignment="Center" Visibility="Collapsed" Foreground="{TemplateBinding Foreground}" />
 
                                 <!--  RENDER THE HEADER CONTENT -->
                                 <!--<ContentPresenter Grid.Column="0" Content="{TemplateBinding Content}"/>-->
@@ -637,7 +643,7 @@
                                     FILTER BUTTON
                                     FilterState.IsFiltered => Attached Property : see FilterHelpers.cs
                                 -->
-                                <controls:Button x:Name="FilterButton" Grid.Column="1" Width="19" Height="19" Cursor="Hand" controls:FilterState.IsFiltered="False"
+                                <controls:Button x:Name="FilterButton" Grid.Column="2" Width="19" Height="19" Cursor="Hand" controls:FilterState.IsFiltered="False"
                                     Command="{x:Static controls:DataGrid.ShowFilter}">
                                     <controls:Button.Style>
                                         <Style TargetType="{x:Type Button}">
@@ -705,8 +711,8 @@
                                                                         <ColumnDefinition Width="Auto" />
                                                                         <ColumnDefinition Width="*" />
                                                                     </Grid.ColumnDefinitions>
-                                                                    <TextBlock Grid.Column="0" Width="16" Margin="0,0,10,0" HorizontalAlignment="Center" 
-                                                                               Text="" FontFamily="{StaticResource FontAwesome_Solid}" Foreground="{TemplateBinding Foreground}" />
+                                                                    <icons:Icon Grid.Column="0" Width="16" Margin="0,0,10,0" HorizontalAlignment="Center" 
+                                                                               Kind="fa:FilterCircleXmark" Foreground="{TemplateBinding Foreground}" />
                                                                     <TextBlock x:Name="ContentPresenter" Grid.Column="1" HorizontalAlignment="Stretch"
                                                                                DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}}">
                                                                         <TextBlock.Text>
@@ -784,11 +790,11 @@
 
                                     <!--  Row 2, Col 0 : ICON (filter is active)  -->
 
-                                    <TextBlock x:Name="PathIsFiltered" Grid.Row="2" Grid.Column="0" 
-                                          Width="19" Height="20" Margin="0,5,0,0" VerticalAlignment="Top" Panel.ZIndex="0" Text="&#xf00c;" FontFamily="{StaticResource FontAwesome_Solid}"
+                                    <icons:Icon x:Name="PathIsFiltered" Grid.Row="2" Grid.Column="0" 
+                                          Width="19" Height="20" Margin="0,5,0,0" VerticalAlignment="Top" Panel.ZIndex="0" Kind="fa:Check"
                                                Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
+                                        <icons:Icon.Style>
+                                            <Style TargetType="{x:Type icons:Icon}">
                                                 <Setter Property="Visibility" Value="Hidden" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding ElementName=ClearFilterBnt, Path=IsEnabled}" Value="True">
@@ -796,8 +802,8 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
+                                        </icons:Icon.Style>
+                                    </icons:Icon>
                                     <!--<Path x:Name="PathIsFiltered" Grid.Row="2" Grid.Column="0" 
                                           Width="19" Height="20" Margin="0,5,0,0" VerticalAlignment="Top" Panel.ZIndex="0" Stretch="Fill" StrokeThickness="0.2"
                             Data="{DynamicResource FilterChecked}"
@@ -938,8 +944,8 @@
                                                             StrokeThickness="1"
                                                             Data="{DynamicResource GripSizeIcon}"
                                                             Stroke="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}" />-->
-                                                                    <TextBlock Width="12" Height="12" Margin="0" Opacity="0.5" 
-                                                                               Text="&#xf58d;" FontFamily="{StaticResource FontAwesome_Solid}" Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}"/>
+                                                                    <icons:Icon Width="12" Height="12" Margin="0" Opacity="0.5" 
+                                                                               Kind="fa:Grip" Foreground="{Binding RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Path=Foreground}"/>
                                                                     <Grid.Style>
                                                                         <Style TargetType="{x:Type Grid}">
                                                                             <Style.Triggers>
@@ -963,6 +969,15 @@
                         <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource ColumnHeaderGripperStyle}" />
                         <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource ColumnHeaderGripperStyle}" />
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="SortDirection" Value="Ascending">
+                            <Setter TargetName="SortIcon" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="SortDirection" Value="Descending">
+                            <Setter TargetName="SortIcon" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SortIcon" Property="Kind" Value="fa:ArrowDownWideShort" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -983,15 +998,13 @@
         </Setter>
     </Style>
 
+    <!--  Sửa: template trước đây khai báo nhầm TargetType DataGridColumnHeadersPresenter (lỗi khi áp dụng)  -->
     <Style x:Key="DefaultDataGridCellsPresenterStyle" TargetType="{x:Type DataGridCellsPresenter}">
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="{x:Type DataGridColumnHeadersPresenter}">
-                    <Grid>
-                        <DataGridColumnHeader x:Name="PART_FillerColumnHeader" IsHitTestVisible="False" SeparatorVisibility="Collapsed" />
-                        <ItemsPresenter />
-                    </Grid>
+                <ControlTemplate TargetType="{x:Type DataGridCellsPresenter}">
+                    <ItemsPresenter />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -1014,8 +1027,8 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- <ContentPresenter Content="{TemplateBinding Content}" /> -->
-                            <TextBlock x:Name="SortIcon" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Opacity="0"
-                                      Text="&#xf15d;" Foreground="{TemplateBinding Foreground}" FontFamily="{StaticResource FontAwesome_Solid}" />
+                            <icons:Icon x:Name="SortIcon" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" Opacity="0"
+                                      Kind="fa:ArrowDownAZ" Foreground="{TemplateBinding Foreground}" />
                         </Grid>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="SortStates">
@@ -1182,8 +1195,8 @@
                                    Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding Border.CornerRadius}"
                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                                 <Grid>
-                                    <TextBlock x:Name="ControlIcon" Text="&#xf00c;" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" Visibility="Collapsed"
-                                              FontSize="{StaticResource CheckBoxIconSize}" Foreground="{TemplateBinding Foreground}" FontFamily="{StaticResource FontAwesome_Solid}" />
+                                    <icons:Icon x:Name="ControlIcon" Kind="fa:Check" Margin="0" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"
+                                              FontSize="{StaticResource CheckBoxIconSize}" Foreground="{TemplateBinding Foreground}" />
                                 </Grid>
                             </Border>
                         </BulletDecorator.Bullet>
@@ -1198,7 +1211,7 @@
                             <Setter TargetName="ContentPresenter" Property="Margin" Value="0" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="{x:Null}">
-                            <Setter TargetName="ControlIcon" Property="Text" Value="&#xf068;" />
+                            <Setter TargetName="ControlIcon" Property="Kind" Value="fa:Minus" />
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Visible" />
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background">
                                 <Setter.Value>
@@ -1260,6 +1273,93 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
     </Style>
 
+    <!--  NHÓM DÒNG (GroupBy): tiêu đề có nút mở/thu, tên nhóm (hoặc GroupHeaderTemplate) và số dòng  -->
+    <Style x:Key="DataGridGroupToggleStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Background" Value="{DynamicResource ControlSubtleBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="6,5" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource ControlBorderBrush}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <icons:Icon x:Name="Chevron" Grid.Column="0" Kind="fa:ChevronRight" Size="11" Margin="2,0,8,0" VerticalAlignment="Center" />
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chevron" Property="Rotation" Value="90" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DefaultDataGridGroupItemStyle" TargetType="{x:Type GroupItem}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type GroupItem}">
+                    <StackPanel>
+                        <ToggleButton x:Name="PART_GroupToggle" Style="{StaticResource DataGridGroupToggleStyle}"
+                                      IsChecked="{Binding IsGroupExpanded, RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <ContentPresenter TextElement.FontWeight="SemiBold"
+                                                  ContentTemplate="{Binding GroupHeaderTemplate, RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}}">
+                                    <ContentPresenter.Style>
+                                        <Style TargetType="{x:Type ContentPresenter}">
+                                            <Setter Property="Content" Value="{Binding}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding GroupHeaderTemplate, RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}}" Value="{x:Null}">
+                                                    <Setter Property="Content" Value="{Binding Name}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ContentPresenter.Style>
+                                </ContentPresenter>
+                                <Border x:Name="CountBadge" Margin="8,0,0,0" Padding="7,0" CornerRadius="8" VerticalAlignment="Center"
+                                        Background="{DynamicResource ControlHighlightBackground}">
+                                    <TextBlock Text="{Binding ItemCount}" FontSize="11" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                                </Border>
+                            </StackPanel>
+                        </ToggleButton>
+                        <ItemsPresenter x:Name="GroupItems" Margin="12,0,0,0" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="PART_GroupToggle" Property="IsChecked" Value="False">
+                            <Setter TargetName="GroupItems" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <DataTrigger Binding="{Binding ShowGroupCount, RelativeSource={RelativeSource AncestorType={x:Type controls:DataGrid}}}" Value="False">
+                            <Setter TargetName="CountBadge" Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding IsBottomLevel}" Value="True">
+                            <Setter TargetName="GroupItems" Property="Margin" Value="0" />
+                        </DataTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  NÚT THANH PHÂN TRANG  -->
+    <Style x:Key="DataGridPagerButtonStyle" TargetType="{x:Type controls:Button}" BasedOn="{StaticResource DefaultUiButtonStyle}">
+        <Setter Property="Appearance" Value="Transparent" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
     <!--  DATAGRID STYLE  -->
     <Style x:Key="DefaultUiDataGridStyle" BasedOn="{StaticResource DefaultDataGridBaseStyle}" TargetType="{x:Type controls:DataGrid}">
 
@@ -1274,6 +1374,8 @@
                         <Grid SnapsToDevicePixels="False" UseLayoutRounding="True">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
@@ -1351,8 +1453,39 @@
                                 <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                             </ScrollViewer>
 
+                            <!--  LOADMORE: DÒNG ĐANG TẢI  -->
+                            <StackPanel x:Name="LoadingMorePanel" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6" Visibility="Collapsed"
+                                        TextElement.Foreground="{DynamicResource ControlForegroundSecondary}">
+                                <icons:Icon Kind="fa:Spinner" Spin="True" Size="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <ContentPresenter Content="{TemplateBinding LoadingContent}" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <!--  THANH PHÂN TRANG  -->
+                            <Border x:Name="PagerBar" Grid.Row="2" Padding="6,4" Visibility="Collapsed" BorderThickness="0,1,0,0"
+                                    BorderBrush="{DynamicResource ControlBorderBrush}">
+                                <DockPanel LastChildFill="False">
+                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{TemplateBinding PageSizeLabel}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <controls:ComboBox MinWidth="72" Padding="8,4,4,4" VerticalAlignment="Center"
+                                                           ItemsSource="{TemplateBinding PageSizes}"
+                                                           SelectedItem="{Binding PageSize, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <controls:Button Style="{StaticResource DataGridPagerButtonStyle}" controls:Element.Icon="fa:AnglesLeft" ToolTip="Trang đầu"
+                                                         Command="{x:Static controls:DataGrid.FirstPageCommand}" />
+                                        <controls:Button Style="{StaticResource DataGridPagerButtonStyle}" controls:Element.Icon="fa:AngleLeft" ToolTip="Trang trước"
+                                                         Command="{x:Static controls:DataGrid.PreviousPageCommand}" />
+                                        <TextBlock Text="{TemplateBinding PageInfoText}" VerticalAlignment="Center" Margin="8,0" />
+                                        <controls:Button Style="{StaticResource DataGridPagerButtonStyle}" controls:Element.Icon="fa:AngleRight" ToolTip="Trang sau"
+                                                         Command="{x:Static controls:DataGrid.NextPageCommand}" />
+                                        <controls:Button Style="{StaticResource DataGridPagerButtonStyle}" controls:Element.Icon="fa:AnglesRight" ToolTip="Trang cuối"
+                                                         Command="{x:Static controls:DataGrid.LastPageCommand}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+
                             <!--  STATUS BAR & RESULT FILTER  -->
-                            <Border x:Name="BorderStatusBar" Grid.Row="1" Padding="4,2" Background="Transparent" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1">
+                            <Border x:Name="BorderStatusBar" Grid.Row="3" Padding="4,2" Background="Transparent" BorderBrush="{DynamicResource ControlBorderBrush}" BorderThickness="0,1">
                                 <Border.Style>
                                     <Style TargetType="Border">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -1402,6 +1535,17 @@
                             </Border>
                         </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsLoadingMore" Value="True">
+                            <Setter TargetName="LoadingMorePanel" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="PagingMode" Value="Client">
+                            <Setter TargetName="PagerBar" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="PagingMode" Value="Server">
+                            <Setter TargetName="PagerBar" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
