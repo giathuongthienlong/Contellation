@@ -27,6 +27,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Check\CheckBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\CheckComboBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\ComboBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\GridComboBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\ItemTextConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\Radio\RadioButton.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scrolls\LoadMoreHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\DropDown\DropDownButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Radio\ClockRadioButton.cs" />
