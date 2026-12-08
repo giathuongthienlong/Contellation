@@ -1,10 +1,10 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:icons="http://schemas.contellation.com/icons">
 
     <ResourceDictionary.MergedDictionaries>
-        <!--<ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generics/FontFamilies.xaml"/>-->
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generics/Styles.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="UiScrollBarLineButton" TargetType="{x:Type RepeatButton}">
@@ -21,9 +21,8 @@
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
                     <Border x:Name="Border" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" 
                             Margin="{TemplateBinding Margin}" Background="{DynamicResource Col_00FFFFFF}" CornerRadius="6">
-                        <TextBlock Margin="0,0,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" 
-                                   Text="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"/>
+                        <icons:Icon HorizontalAlignment="Center" VerticalAlignment="Center" Size="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                    Kind="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -90,7 +89,7 @@
             </Grid.RowDefinitions>
             <Border x:Name="PART_Border" Grid.RowSpan="3" Width="12" HorizontalAlignment="Center" CornerRadius="6" Opacity="0" Background="{DynamicResource Col_F9F9F9}" />
             <RepeatButton x:Name="PART_ButtonScrollUp" Grid.Row="0" HorizontalContentAlignment="Left" Command="{x:Static ScrollBar.LineUpCommand}" Opacity="0"
-                          Content="&#xf0d8;" FontFamily="{StaticResource FontAwesome_Solid}" Style="{StaticResource UiScrollBarLineButton}" />
+                          Content="fa:CaretUp" Style="{StaticResource UiScrollBarLineButton}" />
             <Track x:Name="PART_Track" Grid.Row="1" Width="6" IsDirectionReversed="True">
                 <Track.DecreaseRepeatButton>
                     <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource UiScrollBarPageButton}" />
@@ -106,7 +105,7 @@
                 </Track.IncreaseRepeatButton>
             </Track>
             <RepeatButton x:Name="PART_ButtonScrollDown" Grid.Row="2" HorizontalContentAlignment="Left" Command="{x:Static ScrollBar.LineDownCommand}" Opacity="0"
-                          Content="&#xf0d8;" FontFamily="{StaticResource FontAwesome_Solid}" Style="{StaticResource UiScrollBarLineButton}" />
+                          Content="fa:CaretDown" Style="{StaticResource UiScrollBarLineButton}" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -153,7 +152,7 @@
                     Background="{DynamicResource Col_00FFFFFF}"/>
 
             <RepeatButton x:Name="PART_ButtonScrollLeft" Grid.Column="0" VerticalAlignment="Center" Opacity="0" Command="ScrollBar.LineLeftCommand"
-                          Content="&#xf0d9;" FontFamily="{StaticResource FontAwesome_Solid}" Style="{StaticResource UiScrollBarLineButton}" />
+                          Content="fa:CaretLeft" Style="{StaticResource UiScrollBarLineButton}" />
             <Track x:Name="PART_Track" Grid.Column="1" Height="6" VerticalAlignment="Center" IsDirectionReversed="False">
                 <Track.DecreaseRepeatButton>
                     <RepeatButton Command="ScrollBar.PageLeftCommand" Style="{StaticResource UiScrollBarPageButton}" />
@@ -166,7 +165,7 @@
                 </Track.IncreaseRepeatButton>
             </Track>
             <RepeatButton x:Name="PART_ButtonScrollRight" Grid.Column="2" VerticalAlignment="Center" Command="ScrollBar.LineRightCommand" Opacity="0"
-                          Content="&#xf0da;" FontFamily="{StaticResource FontAwesome_Solid}" Style="{StaticResource UiScrollBarLineButton}" />
+                          Content="fa:CaretRight" Style="{StaticResource UiScrollBarLineButton}" />
         </Grid>
         <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
@@ -222,6 +221,7 @@
         </Style.Triggers>
     </Style>
 
-    <Style BasedOn="{StaticResource UiScrollBar}" TargetType="{x:Type ScrollBar}" />
+    <!-- Không còn style ngầm định cho ScrollBar gốc (chỉ ui:* mới tự áp style).
+         ScrollBar gốc muốn dùng: Style="{StaticResource UiScrollBar}". -->
 
 </ResourceDictionary>

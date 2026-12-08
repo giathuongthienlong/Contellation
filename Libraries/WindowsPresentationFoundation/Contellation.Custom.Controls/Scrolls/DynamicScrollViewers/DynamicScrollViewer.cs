@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Control;
+using Contellation.Custom.Events.Control;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +8,12 @@ namespace Contellation.Custom.Controls
     [DefaultEvent("ScrollChangedEvent")]
     public class DynamicScrollViewer : PassiveScrollViewer
     {
+        /// <summary>Dùng style mặc định riêng của <see cref="DynamicScrollViewer"/> (Themes/Generic.xaml).</summary>
+        static DynamicScrollViewer()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(DynamicScrollViewer), new FrameworkPropertyMetadata(typeof(DynamicScrollViewer)));
+        }
+
         private readonly EventIdentifier _verticalIdentifier = new EventIdentifier();
 
         private readonly EventIdentifier _horizontalIdentifier = new EventIdentifier();
