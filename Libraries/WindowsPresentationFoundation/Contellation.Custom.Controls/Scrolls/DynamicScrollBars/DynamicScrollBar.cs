@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Control;
+using Contellation.Custom.Events.Control;
 using System.Windows;
 using System.Windows.Input;
 
@@ -6,6 +6,12 @@ namespace Contellation.Custom.Controls
 {
     public class DynamicScrollBar : System.Windows.Controls.Primitives.ScrollBar
     {
+        /// <summary>Dùng style mặc định riêng của <see cref="DynamicScrollBar"/> (Themes/Generic.xaml).</summary>
+        static DynamicScrollBar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(DynamicScrollBar), new FrameworkPropertyMetadata(typeof(DynamicScrollBar)));
+        }
+
         private readonly EventIdentifier _interactiveIdentifier = new EventIdentifier();
 
         private bool _isScrolling = false;

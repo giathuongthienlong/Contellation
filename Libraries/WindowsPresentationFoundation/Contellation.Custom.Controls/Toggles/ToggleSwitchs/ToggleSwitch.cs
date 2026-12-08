@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control.Placements;
+using Contellation.Custom.Enums.Control.Placements;
 using System.ComponentModel;
 using System.Windows;
 
@@ -7,6 +7,12 @@ namespace Contellation.Custom.Controls
 
     public class ToggleSwitch : System.Windows.Controls.Primitives.ToggleButton
     {
+        /// <summary>Dùng style mặc định riêng của <see cref="ToggleSwitch"/> (Themes/Generic.xaml).</summary>
+        static ToggleSwitch()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(ToggleSwitch), new FrameworkPropertyMetadata(typeof(ToggleSwitch)));
+        }
+
         /// <summary>Identifies the <see cref="OffContent"/> dependency property.</summary>
         public static readonly DependencyProperty OffContentProperty = DependencyProperty.Register(
             nameof(OffContent),
