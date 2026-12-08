@@ -19,6 +19,14 @@
     <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Buttons\Normal\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)TrayIcon\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\Combo\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\Check\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Datas\DataGrids\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Buttons\DropDown\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Buttons\Radio\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Flyouts\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Scrolls\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Attachs\Element.cs" />

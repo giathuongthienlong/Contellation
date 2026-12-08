@@ -70,7 +70,7 @@ Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Di
 
 ### 2.4 Style ngầm định (implicit) - đã thay đổi
 
-- Thư viện **không còn** tự đổi giao diện control gốc của WPF: `Button`, `RepeatButton`, `TextBox`, `Window`, `DataGrid`, `DataGridColumnHeadersPresenter`, `Calendar`, `DatePickerTextBox`.
+- Thư viện **không còn** tự đổi giao diện control gốc của WPF: `Button`, `RepeatButton`, `TextBox`, `Window`, `DataGrid`, `DataGridColumnHeadersPresenter`, `Calendar`, `DatePickerTextBox`, và (từ đợt `refactor/controls`) `ComboBox`, `ComboBoxItem`, `CheckBox`, `RadioButton`, `ScrollBar`, `ScrollViewer`.
 - Chỉ các kiểu `ui:*` được tự áp style:
   - mỗi control `ui:*` có `DefaultStyleKeyProperty.OverrideMetadata` trong static constructor;
   - style của nó có `TargetType` là kiểu `ui:*`.
@@ -84,6 +84,11 @@ Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Di
 | `Window` | `{StaticResource DefaultWindowStyle}` |
 | `DataGrid` | `{StaticResource DefaultDataGridStyle}` |
 | `Calendar` | `{StaticResource DefaultCalendarStyle}` |
+| `ComboBox` / `ComboBoxItem` | `{StaticResource DefaultComboBoxStyle}` / `DefaultComboBoxItemStyle` (hoặc dùng `ui:ComboBox`) |
+| `CheckBox` | `{StaticResource DefaultCheckBoxStyle}` (hoặc `ui:CheckBox`) |
+| `RadioButton` | `{StaticResource DefaultRadioButtonStyle}` (hoặc `ui:RadioButton`) |
+| `ScrollBar` | `{StaticResource UiScrollBar}` |
+| `ScrollViewer` | `{StaticResource UiScrollViewer}` (hoặc `ui:PassiveScrollViewer`) |
 
 **Quy tắc `OverridesDefaultStyle` (tránh lỗi khởi tạo control):**
 
@@ -126,7 +131,14 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `TextBox` | `System.Windows.Controls.TextBox` | Boxes/Text/TextBox.xaml | Có; [hướng dẫn](Boxes/Text/Readme.md) |
 | `PasswordBox` | `ui:TextBox` | Boxes/Password/PasswordBox.xaml | Có; `Password` hai chiều; [hướng dẫn](Boxes/Password/Readme.md) |
 | `NumberBox` | `ui:TextBox` | Boxes/Number/NumberBox.xaml | Có; giới hạn Min/Max qua Core; [hướng dẫn](Boxes/Number/Readme.md) |
-| `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; màu theo chủ đề (còn vài màu cố định trong gradient tiến trình) |
+| `DataGrid` | `System.Windows.Controls.DataGrid` | Datas/DataGrids/DataGrid.xaml | Có, chưa dùng trong app; lọc cột, **phân trang, LoadMore, nhóm**; [hướng dẫn](Datas/DataGrids/ReadMe.md) |
+| `ComboBox`, `CheckComboBox`, `GridComboBox` | `ComboBox` / `ui:ComboBox` | Boxes/Combo/ComboBox.xaml | Mới: tìm kiếm, LoadMore, chọn nhiều, dạng bảng; [hướng dẫn](Boxes/Combo/ReadMe.md) |
+| `CheckBox` | `System.Windows.Controls.CheckBox` | Boxes/Check/CheckBox.xaml | Biểu tượng tuỳ chỉnh theo trạng thái; [hướng dẫn](Boxes/Check/ReadMe.md) |
+| `RadioButton`, `ClockRadioButton` | `RadioButton` / `ui:RadioButton` | Buttons/Radio/RadioButton.xaml | [hướng dẫn](Buttons/Radio/ReadMe.md) |
+| `DropDownButton` | `ui:Button` | Buttons/DropDown/DropDownButton.xaml | Nút có menu; [hướng dẫn](Buttons/DropDown/ReadMe.md) |
+| `Flyout` | `ContentControl` | Flyouts/Flyout.xaml | [hướng dẫn](Flyouts/ReadMe.md) |
+| `ToggleSwitch` | `ToggleButton` | Toggles/ToggleSwitchs/ToggleSwitch.xaml | [hướng dẫn](Toggles/ToggleSwitchs/ReadMe.md) |
+| `DynamicScrollViewer`, `DynamicScrollBar` | `PassiveScrollViewer` / `ScrollBar` | Scrolls/... | [hướng dẫn](Scrolls/ReadMe.md) |
 | `CalendarDatePicker` | `ui:Button` | DateTimes/CalendarDatePickers | Có; `Date` đã mặc định hai chiều |
 | `CalendarWithClock`, `ListClock` | `Control` / `ClockBase` | DateTimes/... | Có |
 | `DatePicker` | `System.Windows.Controls.DatePicker` | DateTimes/DatePickers | Có |
@@ -153,6 +165,14 @@ Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, c
 | `DateTimePicker` | [DateTimes/DateTimePickers/Readme.md](DateTimes/DateTimePickers/Readme.md) |
 | `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
 | `NotifyIcon` | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
+| `ComboBox`, `CheckComboBox`, `GridComboBox` | [Boxes/Combo/ReadMe.md](Boxes/Combo/ReadMe.md) |
+| `CheckBox` | [Boxes/Check/ReadMe.md](Boxes/Check/ReadMe.md) |
+| `DataGrid` (phân trang, LoadMore, nhóm, lọc) | [Datas/DataGrids/ReadMe.md](Datas/DataGrids/ReadMe.md) |
+| `DropDownButton` | [Buttons/DropDown/ReadMe.md](Buttons/DropDown/ReadMe.md) |
+| `RadioButton` | [Buttons/Radio/ReadMe.md](Buttons/Radio/ReadMe.md) |
+| `Flyout` | [Flyouts/ReadMe.md](Flyouts/ReadMe.md) |
+| `ToggleSwitch` | [Toggles/ToggleSwitchs/ReadMe.md](Toggles/ToggleSwitchs/ReadMe.md) |
+| Thanh cuộn | [Scrolls/ReadMe.md](Scrolls/ReadMe.md) |
 | Thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
 
 Với TextBox và Button, gán biểu tượng bằng `ui:Element.Icon="fa:User"` (không cần `FontFamilyIcon`). TitleBar nhận Kind hoặc `Window.Icon` (ảnh).
