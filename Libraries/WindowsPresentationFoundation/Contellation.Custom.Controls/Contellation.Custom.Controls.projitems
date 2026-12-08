@@ -27,7 +27,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\DropDown\DropDownButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\Radio\ClockRadioButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGrid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGridColumns\DataGridColumn.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGridColumns\IDataGridColumn.cs" />
@@ -108,12 +110,16 @@
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Trapezoid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\VerticalOrganiser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Dragablz\VerticalPositionMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Panels\SimplePanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\BreakPoints.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\ResponsiveGrid.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollBars\DynamicScrollBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Internal\InternalNotifyIconManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\NotifyIcon.cs" />
@@ -127,6 +133,14 @@
     <Compile Include="$(MSBuildThisFileDirectory)Windows\WindowBackdrop.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Check\CheckBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Combo\ComboBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Boxes\Number\NumberBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -139,7 +153,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\DropDown\DropDownButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\Radio\RadioButton.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -183,6 +205,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Generic\Color.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -215,6 +241,22 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollBars\DynamicScrollBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Scrolls\ScrollBars\ScrollBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Scrolls\ScrollViewers\ScrollViewer.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Themes\Generic.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -228,6 +270,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Themes\Theme.HighContrast.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -246,6 +292,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Bars\" />
+    <Folder Include="$(MSBuildThisFileDirectory)Scrolls\ScrollBars\" />
     <Folder Include="$(MSBuildThisFileDirectory)Windows\Normal\" />
   </ItemGroup>
 </Project>

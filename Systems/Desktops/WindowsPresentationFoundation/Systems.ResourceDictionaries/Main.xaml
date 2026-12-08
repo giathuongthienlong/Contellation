@@ -14,7 +14,6 @@
                 </MenuItem>
             </Menu>
             <Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <ui:Button Content="Main" ui:Element.Icon="fa:House"/>
             </Grid>
         </DockPanel>
     </DataTemplate>

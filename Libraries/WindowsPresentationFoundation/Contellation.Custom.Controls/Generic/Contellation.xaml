@@ -26,6 +26,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Clocks/ListClock.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DateTimePickers/DateTimePicker.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DynamicScrollViewers/DynamicScrollViewer.xaml" />
         
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/TabablzControl.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/MahApps.xaml" />
