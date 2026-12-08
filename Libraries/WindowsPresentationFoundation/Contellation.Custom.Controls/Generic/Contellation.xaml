@@ -12,11 +12,15 @@
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/TitleBars/TitleBar.xaml" />
 
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Check/CheckBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Combo/ComboBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Number/NumberBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Password/PasswordBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Text/TextBox.xaml" />
         
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/DropDown/DropDownButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Radio/RadioButton.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/DataGrids/DataGrid.xaml" />
 
@@ -27,7 +31,14 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DateTimePickers/DateTimePicker.xaml" />
 
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Flyouts/Flyout.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/ScrollBars/ScrollBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/ScrollViewers/ScrollViewer.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DynamicScrollBars/DynamicScrollBar.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DynamicScrollViewers/DynamicScrollViewer.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Toggles/ToggleSwitchs/ToggleSwitch.xaml" />
         
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/TabablzControl.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/MahApps.xaml" />
