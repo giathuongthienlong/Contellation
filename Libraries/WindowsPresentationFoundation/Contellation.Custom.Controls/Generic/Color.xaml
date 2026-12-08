@@ -187,6 +187,20 @@
     <SolidColorBrush x:Key="AccentButtonForeground" Color="{StaticResource SystemColorHighlightTextColor}" />
     <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="{StaticResource SystemColorWindowTextColor}" />
 
-
+    <!-- Bổ sung khoá màu mà các control mới (ComboBox, RadioButton, ScrollBar, ToggleSwitch, Flyout...) dùng nhưng chưa định nghĩa -->
+    <SolidColorBrush x:Key="Col_06000000" Color="#06000000" />
+    <SolidColorBrush x:Key="Col_09000000" Color="#09000000" />
+    <SolidColorBrush x:Key="Col_18000000" Color="#18000000" />
+    <SolidColorBrush x:Key="Col_212D3B" Color="#FF212D3B" />
+    <SolidColorBrush x:Key="Col_28FFFFFF" Color="#28FFFFFF" />
+    <SolidColorBrush x:Key="Col_2C2C2C" Color="#FF2C2C2C" />
+    <SolidColorBrush x:Key="Col_37000000" Color="#37000000" />
+    <SolidColorBrush x:Key="Col_66757575" Color="#66757575" />
+    <SolidColorBrush x:Key="Col_77000000" Color="#77000000" />
+    <SolidColorBrush x:Key="Col_80000000" Color="#80000000" />
+    <SolidColorBrush x:Key="Col_8BFFFFFF" Color="#8BFFFFFF" />
+    <SolidColorBrush x:Key="Col_F9F9F9" Color="#FFF9F9F9" />
+    <SolidColorBrush x:Key="CircleElevationBorderBrush" Color="#29000000" />
+    <SolidColorBrush x:Key="ScrollBarThumbFill" Color="#72000000" />
 
 </ResourceDictionary>

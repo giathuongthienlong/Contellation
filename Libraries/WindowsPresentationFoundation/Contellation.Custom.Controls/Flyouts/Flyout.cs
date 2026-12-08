@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events;
+using Contellation.Custom.Events;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 
@@ -10,6 +10,12 @@ namespace Contellation.Custom.Controls
         private const string ElementPopup = "PART_Popup";
 
         private System.Windows.Controls.Primitives.Popup? _popup = default;
+
+        /// <summary>Dùng style mặc định riêng của <see cref="Flyout"/> (Themes/Generic.xaml).</summary>
+        static Flyout()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Flyout), new FrameworkPropertyMetadata(typeof(Flyout)));
+        }
 
         /// <summary>
         /// Gets or sets a value indicating whether a <see cref="Flyout" /> is visible.
