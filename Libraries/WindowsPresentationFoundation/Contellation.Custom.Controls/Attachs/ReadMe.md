@@ -88,6 +88,6 @@ Nay (TextBox, Button):
 <ui:TextBox ui:Element.Icon="fa:User" />
 ```
 
-Không cần `FontFamilyIcon`. NumberBox, PasswordBox và CalendarDatePicker vẫn còn template `ContentPresenter` + `FontFamilyIcon`; cách cũ vẫn chạy ở các control đó, và có thể đổi sang Kind khi template được cập nhật.
+Không cần `FontFamilyIcon`. NumberBox và PasswordBox vẫn còn template `ContentPresenter` + `FontFamilyIcon`; cách cũ vẫn chạy ở các control đó, và có thể đổi sang Kind khi template được cập nhật. `CalendarDatePicker` dùng template của `ui:Button` nên **phải** dùng Kind (mặc định `far:CalendarDays`; ký tự glyph cũ không hiện).
 
 Xem thêm: [TextBox](../Boxes/Text/Readme.md), [Button](../Buttons/Normal/ReadMe.md), [TitleBar](../Bars/TitleBars/ReadMe.md).

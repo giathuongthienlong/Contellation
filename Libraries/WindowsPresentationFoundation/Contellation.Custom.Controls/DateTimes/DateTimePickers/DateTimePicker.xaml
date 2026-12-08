@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
 
     <ResourceDictionary.MergedDictionaries>
@@ -28,7 +29,9 @@
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <controls:Button x:Name="PART_Button" Focusable="False" Height="Auto" Width="Auto" CornerRadius="0"
                                          HorizontalAlignment="Right" VerticalAlignment="Stretch" FontSize="12" BorderThickness="0" Margin="1"
-                                         Content="&#xf073;" FontFamily="{StaticResource FontAwesome_Regular}" Foreground="{DynamicResource ControlForeground}" />
+                                         Foreground="{DynamicResource ControlForeground}">
+                            <icons:Icon Kind="far:CalendarDays" />
+                        </controls:Button>
                         <Popup Grid.Column="0" x:Name="PART_Popup" PopupAnimation="{StaticResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}" AllowsTransparency="True" Placement="Bottom" PlacementTarget="{Binding ElementName=border}" StaysOpen="False" />
                     </Grid>
                     <ControlTemplate.Triggers>
