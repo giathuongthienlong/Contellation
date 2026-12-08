@@ -1,7 +1,19 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Text/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Check/CheckBox.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- ============================================================================================
+         Style có khóa cho ComboBox GỐC của WPF (giữ nguyên giao diện của bạn). Muốn dùng cho ComboBox gốc:
+         Style="{StaticResource DefaultComboBoxStyle}" và ItemContainerStyle="{StaticResource DefaultComboBoxItemStyle}".
+         Thư viện không tự áp style ngầm định cho control gốc; dùng ui:ComboBox để có style mặc định.
+         ============================================================================================ -->
 
     <Style x:Key="DefaultComboBoxTextBoxStyle" TargetType="{x:Type TextBox}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -141,12 +153,12 @@
                                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" TextElement.Foreground="{TemplateBinding Foreground}" />
                                     </Grid>
                                     <Grid Grid.Column="1" Margin="8,0,10,0">
-                                        <TextBlock x:Name="ChevronIcon" RenderTransformOrigin="0.5, 0.5" Margin="0" FontSize="11.0" VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                   Text="&#xf078;" FontFamily="{DynamicResource FontAwesome_Solid}" Foreground="{DynamicResource Col_9E000000}">
-                                            <TextBlock.RenderTransform>
+                                        <Border x:Name="ChevronIcon" RenderTransformOrigin="0.5, 0.5" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                            <Border.RenderTransform>
                                                 <RotateTransform Angle="0"/>
-                                            </TextBlock.RenderTransform>
-                                        </TextBlock>
+                                            </Border.RenderTransform>
+                                            <icons:Icon Kind="fa:ChevronDown" Size="11" Foreground="{DynamicResource Col_9E000000}" />
+                                        </Border>
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.ColumnSpan="2" Margin="0">
                                         <ToggleButton Name="ToggleButton" ClickMode="Press" Focusable="False"
@@ -160,7 +172,7 @@
                                                  IsReadOnly="{TemplateBinding IsReadOnly}" Style="{StaticResource DefaultComboBoxTextBoxStyle}" />
                                     </Grid>
                                 </Grid>
-                                <Popup x:Name="Popup" Focusable="False" VerticalAlignment="Center" AllowsTransparency="True" VerticalOffset="1"
+                                <Popup x:Name="PART_Popup" Focusable="False" VerticalAlignment="Center" AllowsTransparency="True" VerticalOffset="1"
                                        MinWidth="{TemplateBinding ActualWidth}" IsOpen="{TemplateBinding IsDropDownOpen}" 
                                        Placement="{TemplateBinding Popup.Placement}" PopupAnimation="{TemplateBinding Popup.PopupAnimation}" >
                                     <Border x:Name="DropDownBorder" Margin="0" Padding="0,4,0,6" SnapsToDevicePixels="True" 
@@ -197,7 +209,7 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ChevronIcon" Storyboard.TargetProperty="(icons:IconBlock.RenderTransform).(RotateTransform.Angle)"
+                                        <DoubleAnimation Storyboard.TargetName="ChevronIcon" Storyboard.TargetProperty="(Border.RenderTransform).(RotateTransform.Angle)"
                                                          From="0.0" To="180.0" Duration="00:00:00.167" />
                                         <DoubleAnimation Storyboard.TargetName="DropDownBorder" Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
                                                          From="-90" To="0" Duration="00:00:00.167" >
@@ -211,7 +223,7 @@
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ChevronIcon" Storyboard.TargetProperty="(icons:IconBlock.RenderTransform).(RotateTransform.Angle)" 
+                                        <DoubleAnimation Storyboard.TargetName="ChevronIcon" Storyboard.TargetProperty="(Border.RenderTransform).(RotateTransform.Angle)" 
                                                          From="180.0" To="0.0" Duration="00:00:00.167" />
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -220,7 +232,7 @@
                         <Trigger Property="HasItems" Value="False">
                             <Setter TargetName="DropDownBorder" Property="MinHeight" Value="32.0" />
                         </Trigger>
-                        <Trigger SourceName="Popup" Property="Popup.AllowsTransparency" Value="False">
+                        <Trigger SourceName="PART_Popup" Property="Popup.AllowsTransparency" Value="False">
                             <Setter TargetName="DropDownBorder" Property="CornerRadius" Value="0" />
                         </Trigger>
                         <Trigger Property="IsGrouping" Value="True">
@@ -259,7 +271,698 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DefaultComboBoxItemStyle}" TargetType="{x:Type ComboBoxItem}" />
-    <Style BasedOn="{StaticResource DefaultComboBoxStyle}" TargetType="{x:Type ComboBox}" />
+
+    <!-- ============================================================================================
+         ui:ComboBox / ui:CheckComboBox / ui:GridComboBox
+         Style ngầm định (implicit) cho các lớp ui:* — KHÔNG đặt OverridesDefaultStyle ở đây.
+         ============================================================================================ -->
+
+    <!-- Nút (x) xóa lựa chọn / nút trên chip -->
+    <Style x:Key="UiComboBoxClearButtonStyle" TargetType="{x:Type ButtonBase}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Mục của ui:ComboBox (giữ dáng của DefaultComboBoxItemStyle, màu theo chủ đề) -->
+    <Style x:Key="DefaultUiComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="10,8,8,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+                    <Grid Background="Transparent">
+                        <Border x:Name="ContentBorder" Margin="6,2,6,0" CornerRadius="4" Background="{TemplateBinding Background}">
+                            <Grid>
+                                <ContentPresenter x:Name="PART_ContentPresenter" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"
+                                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                <Rectangle x:Name="ActiveRectangle" Width="3" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                           RadiusX="2" RadiusY="2" Visibility="Collapsed" Fill="{DynamicResource ControlSelectionBrush}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ActiveRectangle" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlSubtleBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Mục của ui:CheckComboBox: ô đánh dấu + nội dung -->
+    <Style x:Key="DefaultCheckComboBoxItemStyle" TargetType="{x:Type controls:CheckComboBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="8,6,8,6" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:CheckComboBoxItem}">
+                    <Border x:Name="ContentBorder" Margin="6,2,6,0" CornerRadius="4" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:CheckBox x:Name="PART_CheckBox" Grid.Column="0" IsHitTestVisible="False" Focusable="False" MinWidth="0"
+                                               IsChecked="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
+                            <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultCheckComboBoxItemStyle}" TargetType="{x:Type controls:CheckComboBoxItem}" />
+
+    <!-- Ô tìm kiếm ở đầu danh sách xổ xuống -->
+    <Style x:Key="UiComboBoxSearchTextBoxStyle" TargetType="{x:Type controls:TextBox}" BasedOn="{StaticResource DefaultUiTextBoxStyle}">
+        <Setter Property="Margin" Value="6,2,6,6" />
+        <Setter Property="Padding" Value="8,6,8,6" />
+        <Setter Property="ClearButtonEnabled" Value="True" />
+        <Setter Property="controls:Element.Icon" Value="fa:MagnifyingGlass" />
+        <Setter Property="controls:Element.PlaceholderEnabled" Value="True" />
+    </Style>
+
+    <!-- Dòng "Đang tải..." ở cuối danh sách -->
+    <Style x:Key="UiComboBoxLoadingFooterStyle" TargetType="{x:Type StackPanel}">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="8,6,8,2" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+    </Style>
+
+    <Style x:Key="DefaultUiComboBoxStyle" TargetType="{x:Type controls:ComboBox}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MaxDropDownHeight" Value="360" />
+        <Setter Property="Padding" Value="10,8,10,8" />
+        <Setter Property="controls:Element.CornerRadius" Value="4" />
+        <Setter Property="controls:Element.IconPlacement" Value="Left" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource DefaultUiComboBoxItemStyle}" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ComboBox}">
+                    <Grid>
+                        <Border x:Name="ContentBorder" MinHeight="{TemplateBinding MinHeight}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <icons:Icon x:Name="ControlIcon" Grid.Column="0" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="{Binding Path=(controls:Element.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+                                            Foreground="{TemplateBinding Foreground}" />
+
+                                <!-- Bấm vào bất kỳ đâu trên ô để mở danh sách -->
+                                <ToggleButton x:Name="ToggleButton" Grid.Column="0" Grid.ColumnSpan="4" ClickMode="Press" Focusable="False"
+                                              IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Style="{StaticResource DefaultComboBoxToggleButtonStyle}" />
+
+                                <Grid Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                    <ContentPresenter x:Name="PART_ContentPresenter" IsHitTestVisible="False" VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                             FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                             IsReadOnly="{TemplateBinding IsReadOnly}" Style="{StaticResource DefaultComboBoxTextBoxStyle}" />
+                                </Grid>
+
+                                <Button x:Name="PART_ClearButton" Grid.Column="2" Margin="0,0,2,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                        Style="{StaticResource UiComboBoxClearButtonStyle}" ToolTip="Xóa">
+                                    <icons:Icon Kind="fa:Xmark" Size="12" />
+                                </Button>
+
+                                <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+
+                        <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
+                            <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
+                                <Border.RenderTransform>
+                                    <TranslateTransform />
+                                </Border.RenderTransform>
+                                <DockPanel MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <controls:TextBox x:Name="PART_SearchTextBox" DockPanel.Dock="Top" Visibility="Collapsed"
+                                                      Style="{StaticResource UiComboBoxSearchTextBoxStyle}"
+                                                      controls:Element.Placeholder="{TemplateBinding SearchPlaceholder}"
+                                                      Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <StackPanel x:Name="LoadingFooter" DockPanel.Dock="Bottom" Visibility="Collapsed" Style="{StaticResource UiComboBoxLoadingFooterStyle}">
+                                        <icons:Icon Kind="fa:Spinner" Spin="True" Size="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <ContentPresenter Content="{TemplateBinding LoadingContent}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Grid>
+                                        <controls:DynamicScrollViewer x:Name="PART_DropDownScrollViewer" SnapsToDevicePixels="True"
+                                                                      CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                                      HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                                      VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                        </controls:DynamicScrollViewer>
+                                        <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
+                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="ChevronIcon" Property="Rotation" Value="180" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_DropDownBorder" Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                         From="-24" To="0" Duration="00:00:00.167">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CircleEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                        </Trigger>
+                        <Trigger Property="controls:Element.Icon" Value="{x:Null}">
+                            <Setter TargetName="ControlIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:Element.PlaceholderEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ClearButtonEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsSearchEnabled" Value="True">
+                            <Setter TargetName="PART_SearchTextBox" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsLoadingMore" Value="True">
+                            <Setter TargetName="LoadingFooter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasItems" Value="False" />
+                                <Condition Property="IsLoadingMore" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="EmptyPresenter" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="ToggleButton" Property="Grid.Column" Value="3" />
+                            <Setter TargetName="ToggleButton" Property="Grid.ColumnSpan" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="AccentBorder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultUiComboBoxStyle}" TargetType="{x:Type controls:ComboBox}" />
+
+    <Style x:Key="UiComboBoxRowButtonStyle" TargetType="{x:Type ButtonBase}">
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Margin" Value="6,0,6,0" />
+        <Setter Property="Padding" Value="8,6,8,6" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ButtonBase}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DefaultCheckComboBoxStyle" BasedOn="{StaticResource DefaultUiComboBoxStyle}" TargetType="{x:Type controls:CheckComboBox}">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource DefaultCheckComboBoxItemStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:CheckComboBox}">
+                    <Grid>
+                        <Border x:Name="ContentBorder" MinHeight="{TemplateBinding MinHeight}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <icons:Icon x:Name="ControlIcon" Grid.Column="0" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="{Binding Path=(controls:Element.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+                                            Foreground="{TemplateBinding Foreground}" />
+
+                                <!-- Bấm vào bất kỳ đâu trên ô để mở danh sách -->
+                                <ToggleButton x:Name="ToggleButton" Grid.Column="0" Grid.ColumnSpan="4" ClickMode="Press" Focusable="False"
+                                              IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Style="{StaticResource DefaultComboBoxToggleButtonStyle}" />
+
+                                <Grid Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                    <TextBlock x:Name="SelectionTextBlock" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Text="{TemplateBinding SelectionText}" Foreground="{TemplateBinding Foreground}" />
+                                    <ItemsControl x:Name="ChipsPresenter" Visibility="Collapsed" Focusable="False" VerticalAlignment="Center"
+                                                  ItemsSource="{TemplateBinding SelectedItems}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,1,4,1" Padding="8,1,2,1" CornerRadius="10" Background="{DynamicResource ControlHighlightBackground}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock VerticalAlignment="Center" FontSize="12">
+                                                            <TextBlock.Text>
+                                                                <MultiBinding Converter="{x:Static controls:ItemTextConverter.Instance}">
+                                                                    <Binding />
+                                                                    <Binding Path="DisplayMemberPath" RelativeSource="{RelativeSource AncestorType={x:Type controls:CheckComboBox}}" />
+                                                                </MultiBinding>
+                                                            </TextBlock.Text>
+                                                        </TextBlock>
+                                                        <Button Margin="2,0,0,0" Padding="3" Style="{StaticResource UiComboBoxClearButtonStyle}"
+                                                                Command="{x:Static controls:CheckComboBox.UncheckItemCommand}" CommandParameter="{Binding}">
+                                                            <icons:Icon Kind="fa:Xmark" Size="9" />
+                                                        </Button>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
+                                </Grid>
+
+                                <Button x:Name="PART_ClearButton" Grid.Column="2" Margin="0,0,2,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                        Style="{StaticResource UiComboBoxClearButtonStyle}" ToolTip="Xóa">
+                                    <icons:Icon Kind="fa:Xmark" Size="12" />
+                                </Button>
+
+                                <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+
+                        <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
+                            <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
+                                <Border.RenderTransform>
+                                    <TranslateTransform />
+                                </Border.RenderTransform>
+                                <DockPanel MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <controls:TextBox x:Name="PART_SearchTextBox" DockPanel.Dock="Top" Visibility="Collapsed"
+                                                      Style="{StaticResource UiComboBoxSearchTextBoxStyle}"
+                                                      controls:Element.Placeholder="{TemplateBinding SearchPlaceholder}"
+                                                      Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button x:Name="SelectAllRow" DockPanel.Dock="Top" Visibility="Collapsed" Style="{StaticResource UiComboBoxRowButtonStyle}"
+                                            Command="{x:Static controls:CheckComboBox.ToggleSelectAllCommand}">
+                                        <controls:CheckBox IsHitTestVisible="False" Focusable="False" IsThreeState="True" MinWidth="0"
+                                                           IsChecked="{Binding IsAllSelected, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                                           Content="{Binding SelectAllContent, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </Button>
+                                    <Separator x:Name="SelectAllSeparator" DockPanel.Dock="Top" Visibility="Collapsed" Margin="6,2" Background="{DynamicResource SeparatorBrush}" />
+                                    <StackPanel x:Name="LoadingFooter" DockPanel.Dock="Bottom" Visibility="Collapsed" Style="{StaticResource UiComboBoxLoadingFooterStyle}">
+                                        <icons:Icon Kind="fa:Spinner" Spin="True" Size="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <ContentPresenter Content="{TemplateBinding LoadingContent}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Grid>
+                                        <controls:DynamicScrollViewer x:Name="PART_DropDownScrollViewer" SnapsToDevicePixels="True"
+                                                                      CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
+                                                                      HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                                                                      VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+                                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                        </controls:DynamicScrollViewer>
+                                        <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
+                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="ChevronIcon" Property="Rotation" Value="180" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_DropDownBorder" Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                         From="-24" To="0" Duration="00:00:00.167">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CircleEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                        </Trigger>
+                        <Trigger Property="controls:Element.Icon" Value="{x:Null}">
+                            <Setter TargetName="ControlIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:Element.PlaceholderEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ClearButtonEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsSearchEnabled" Value="True">
+                            <Setter TargetName="PART_SearchTextBox" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsLoadingMore" Value="True">
+                            <Setter TargetName="LoadingFooter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasItems" Value="False" />
+                                <Condition Property="IsLoadingMore" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="EmptyPresenter" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="DisplayMode" Value="Chips">
+                            <Setter TargetName="SelectionTextBlock" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="ChipsPresenter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsSelectAllEnabled" Value="True" />
+                                <Condition Property="HasItems" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="SelectAllRow" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="SelectAllSeparator" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="AccentBorder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultCheckComboBoxStyle}" TargetType="{x:Type controls:CheckComboBox}" />
+
+    <Style x:Key="DefaultGridComboBoxStyle" BasedOn="{StaticResource DefaultUiComboBoxStyle}" TargetType="{x:Type controls:GridComboBox}">
+        <Setter Property="MaxDropDownHeight" Value="400" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:GridComboBox}">
+                    <Grid>
+                        <Border x:Name="ContentBorder" MinHeight="{TemplateBinding MinHeight}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <icons:Icon x:Name="ControlIcon" Grid.Column="0" Margin="10,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="{Binding Path=(controls:Element.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+                                            Foreground="{TemplateBinding Foreground}" />
+
+                                <!-- Bấm vào bất kỳ đâu trên ô để mở danh sách -->
+                                <ToggleButton x:Name="ToggleButton" Grid.Column="0" Grid.ColumnSpan="4" ClickMode="Press" Focusable="False"
+                                              IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Style="{StaticResource DefaultComboBoxToggleButtonStyle}" />
+
+                                <Grid Grid.Column="1" Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                                    <ContentPresenter x:Name="PART_ContentPresenter" IsHitTestVisible="False" VerticalAlignment="Center"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                      ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
+                                    <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                             FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
+                                             IsReadOnly="{TemplateBinding IsReadOnly}" Style="{StaticResource DefaultComboBoxTextBoxStyle}" />
+                                </Grid>
+
+                                <Button x:Name="PART_ClearButton" Grid.Column="2" Margin="0,0,2,0" VerticalAlignment="Center" Visibility="Collapsed"
+                                        Style="{StaticResource UiComboBoxClearButtonStyle}" ToolTip="Xóa">
+                                    <icons:Icon Kind="fa:Xmark" Size="12" />
+                                </Button>
+
+                                <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                            </Grid>
+                        </Border>
+                        <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
+                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+
+                        <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
+                               IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
+                            <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
+                                    MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Width="{TemplateBinding DropDownWidth}"
+                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
+                                <Border.RenderTransform>
+                                    <TranslateTransform />
+                                </Border.RenderTransform>
+                                <DockPanel MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                    <controls:TextBox x:Name="PART_SearchTextBox" DockPanel.Dock="Top" Visibility="Collapsed"
+                                                      Style="{StaticResource UiComboBoxSearchTextBoxStyle}"
+                                                      controls:Element.Placeholder="{TemplateBinding SearchPlaceholder}"
+                                                      Text="{Binding SearchText, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <StackPanel x:Name="LoadingFooter" DockPanel.Dock="Bottom" Visibility="Collapsed" Style="{StaticResource UiComboBoxLoadingFooterStyle}">
+                                        <icons:Icon Kind="fa:Spinner" Spin="True" Size="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <ContentPresenter Content="{TemplateBinding LoadingContent}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Grid>
+                                        <DataGrid x:Name="PART_DataGrid" Margin="4,0" BorderThickness="0" Background="Transparent"
+                                                  Style="{DynamicResource DefaultDataGridStyle}"
+                                                  ItemsSource="{TemplateBinding ItemsSource}"
+                                                  SelectedItem="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                                  IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                                                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
+                                                  HeadersVisibility="Column" GridLinesVisibility="None"
+                                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" />
+                                        <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
+                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="ChevronIcon" Property="Rotation" Value="180" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="PART_DropDownBorder" Storyboard.TargetProperty="(Border.RenderTransform).(TranslateTransform.Y)"
+                                                         From="-24" To="0" Duration="00:00:00.167">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CircleEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                        </Trigger>
+                        <Trigger Property="controls:Element.Icon" Value="{x:Null}">
+                            <Setter TargetName="ControlIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="controls:Element.PlaceholderEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PlaceholderText" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ClearButtonEnabled" Value="True" />
+                                <Condition Property="HasSelection" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="PART_ClearButton" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="ShowColumnHeaders" Value="False">
+                            <Setter TargetName="PART_DataGrid" Property="HeadersVisibility" Value="None" />
+                        </Trigger>
+                        <Trigger Property="IsSearchEnabled" Value="True">
+                            <Setter TargetName="PART_SearchTextBox" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsLoadingMore" Value="True">
+                            <Setter TargetName="LoadingFooter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasItems" Value="False" />
+                                <Condition Property="IsLoadingMore" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="EmptyPresenter" Property="Visibility" Value="Visible" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter Property="IsTabStop" Value="False" />
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                            <Setter TargetName="ToggleButton" Property="Grid.Column" Value="3" />
+                            <Setter TargetName="ToggleButton" Property="Grid.ColumnSpan" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="AccentBorder" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                        </MultiTrigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultGridComboBoxStyle}" TargetType="{x:Type controls:GridComboBox}" />
 
 </ResourceDictionary>
