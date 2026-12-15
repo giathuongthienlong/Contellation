@@ -18,6 +18,48 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 - Sự kiện `CloseClicked`, `MaximizeClicked`, `MinimizeClicked`, `HelpClicked`
 - Template mặc định của `ui:Window` chuyển `Window.Title` và `Window.Icon` xuống TitleBar
 
+## Dùng trong `ui:Window` (mới)
+
+`ui:Window` có ba thuộc tính cho thanh tiêu đề:
+
+| Thuộc tính | Kiểu | Mặc định | Mô tả |
+|---|---|---|---|
+| `TitleBar` | `object?` | `null` | TitleBar do người dùng cung cấp (thường là `ui:TitleBar`, nhưng có thể là bất kỳ phần tử nào). `null` → dùng TitleBar mặc định của thư viện. |
+| `ShowTitleBar` | `bool` | `true` | `False` để ẩn hẳn vùng tiêu đề. |
+| `ActualTitleBar` | `object?` (chỉ đọc) | - | Thanh đang hiển thị = `TitleBar ?? DefaultTitleBar`. Template dùng thuộc tính này. |
+| `DefaultTitleBar` | `ui:TitleBar` (chỉ đọc, CLR) | tạo khi cần | TitleBar mặc định; có thể chỉnh từ code (`ShowHelp`, sự kiện...). |
+
+- `Title` và `Icon` của cửa sổ được gắn xuống TitleBar mặc định; với `ui:TitleBar` tự đặt, chúng cũng được gắn **nếu** bạn chưa gán `Title`/`Icon` cho nó.
+- Template `ui:Window` trình bày thanh qua `PART_TitleBarHost` (ContentPresenter) trong `PART_TitleBarArea`.
+
+```xml
+<!-- Mặc định: không khai báo gì, thư viện tự tạo TitleBar -->
+<ui:Window Title="Contellation" Icon="pack://application:,,,/Assets/app.png">
+    ...
+</ui:Window>
+
+<!-- Tự cung cấp TitleBar -->
+<ui:Window Title="Contellation">
+    <ui:Window.TitleBar>
+        <ui:TitleBar Icon="fa:House" ShowHelp="True" HelpClicked="TitleBar_HelpClicked">
+            <ui:TitleBar.Header>
+                <TextBox Width="220" ui:Element.Placeholder="Tìm kiếm..." />
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
+    </ui:Window.TitleBar>
+    ...
+</ui:Window>
+
+<!-- Ẩn thanh tiêu đề -->
+<ui:Window ShowTitleBar="False" />
+```
+
+```csharp
+// Chỉnh TitleBar mặc định từ code
+myWindow.DefaultTitleBar.ShowHelp = true;
+myWindow.DefaultTitleBar.HelpClicked += (s, e) => ShowHelp();
+```
+
 ## Bảng thuộc tính
 
 | Thuộc tính | Kiểu | Mặc định | Mô tả |

@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Events;
 using Contellation.Custom.Events.Control;
 using Contellation.Custom.Extensions.Inputs;
@@ -17,6 +17,12 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementSuggestionsList, Type = typeof(ListView))]
     public class AutoSuggestBox : System.Windows.Controls.ItemsControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static AutoSuggestBox()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(AutoSuggestBox), new FrameworkPropertyMetadata(typeof(AutoSuggestBox)));
+        }
+
         protected const string ElementTextBox = "PART_TextBox";
         protected const string ElementSuggestionsPopup = "PART_SuggestionsPopup";
         protected const string ElementSuggestionsList = "PART_SuggestionsList";
