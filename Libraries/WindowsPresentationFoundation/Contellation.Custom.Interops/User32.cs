@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Properties;
+using Contellation.Custom.Properties;
 using Contellation.Custom.Structs.Points;
 using Contellation.Custom.Structs.Rects;
 using System.ComponentModel;
@@ -1513,6 +1513,14 @@ namespace Contellation.Custom.Interops
         [DllImport(LibrariesDLL.User32, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool GetCursorPos([Out] out POINT lpPoint);
+
+        /// <summary>
+        /// Thêm (TrayIcon): tạo HICON từ dữ liệu ảnh trong bộ nhớ (hỗ trợ PNG từ Vista).
+        /// ui:TrayIcon dùng hàm này để đổi ImageSource → HICON mà không cần System.Drawing/WinForms.
+        /// </summary>
+        [DllImport(LibrariesDLL.User32, SetLastError = true)]
+        public static extern IntPtr CreateIconFromResourceEx(byte[] presbits, uint dwResSize, [MarshalAs(UnmanagedType.Bool)] bool fIcon,
+            uint dwVer, int cxDesired, int cyDesired, uint flags);
         [DllImport(LibrariesDLL.User32)]
         public static extern bool UnionRect(out RECT rcDst, ref RECT rc1, ref RECT rc2);
 
