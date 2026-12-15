@@ -1,9 +1,10 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: C_CC119EDA→AccentBrush  -->
 
     <Style x:Key="LoadingWaveKey" TargetType="{x:Type controls:Loading}">
-        <Setter Property="Foreground" Value="{DynamicResource C_CC119EDA}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="Height" Value="25"/>
