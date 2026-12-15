@@ -53,7 +53,7 @@ Chỉ cần **một** dòng, một trong hai cách sau là đủ:
 
 - `Generic/Contellation.xaml` là danh sách duy nhất các dictionary của thư viện:
   - Style.xaml gồm Color, Theme.Light, Converters, Default và FontFamily.
-  - Style của từng control: TitleBar, các Box, Button, DataGrid, Calendar/Date/Time, Dragablz, ScrollViewer, Window, **Dialog**, **MessageBox**.
+  - Style của từng control: TitleBar, các Box, Button, DataGrid, Calendar/Date/Time, TabControl, Loading, ScrollViewer, Window, **Dialog**, **MessageBox**.
 - `Themes/Generic.xaml` là theme mặc định của assembly. `AssemblyInfo.cs` khai báo `ThemeInfo(..., SourceAssembly)`, nên WPF tự tìm file này.
   - File chỉ merge lại `Generic/Contellation.xaml`.
   - Nhờ đó control `ui:*` (đã có `DefaultStyleKey` riêng) vẫn có style kể cả khi ứng dụng không merge gì.
@@ -125,7 +125,7 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 - Chỉ những chỗ dùng `DynamicResource` với khoá ở mục 4 mới đổi màu.
 - Khoá palette cố định (`Col_xxxxxx`, `C_xxxxxx`) **không** đổi theo chủ đề.
   - DataGrid, Calendar, DatePicker, DateTimePicker, ListClock, CalendarWithClock, MessageBox, TextBox, NumberBox và nút theo `Appearance` (Info/Success/Caution/Danger) **đã chuyển sang khoá chủ đề** (mục 4), nên đổi màu theo Light/Dark/HighContrast.
-  - Còn dùng màu cố định: phần khung tab của Dragablz (`TabItem.*`, `Button.*` trong `Dragablz/TabablzControl.xaml`; chỉ nền popup/chữ đen–trắng đã theme hoá), và vài màu viền của `Button` theo `Appearance` (`Col_FFFFFF`...). Nút tiêu đề khi rê chuột đã dùng `ControlForegroundSecondary`.
+  - Còn dùng màu cố định: vài màu viền của `Button` theo `Appearance` (`Col_FFFFFF`...). Nút tiêu đề khi rê chuột đã dùng `ControlForegroundSecondary`.
   - Giá trị màu "Light" của các control trên giữ như cũ, trừ: nền hover của ngày trong Calendar (trước là trắng 8% nên gần như vô hình, nay là đen 8%), và chữ/nút xoá của DatePicker (trước là trắng, nay theo `ControlForeground`).
 - Có `ThemeManager.Apply(ResourceDictionary, theme)` để áp cho riêng một cửa sổ. Ngoài ra có `CurrentTheme` và sự kiện `ThemeChanged`.
 
@@ -133,7 +133,7 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 
 | Control | Lớp cha | Dictionary | Trạng thái |
 |---|---|---|---|
-| `Window` | `System.Windows.Window` | Windows/Normal/Window.xaml | Đang dùng trong app (MainWindow); màu theo chủ đề; `TitleBar` tuỳ chỉnh / `ShowTitleBar` ([hướng dẫn](Bars/TitleBars/ReadMe.md)) |
+| `Window` | `System.Windows.Window` | Windows/Normal/Window.xaml | Đang dùng trong app (MainWindow); màu theo chủ đề; `TitleBar` tuỳ chỉnh / `ShowTitleBar`; **đóng hẳn / ẩn xuống khay** (`CloseBehavior`, `TrayIcon`) ([hướng dẫn](Bars/TitleBars/ReadMe.md)) |
 | `TitleBar` | `Control` | Bars/TitleBars/TitleBar.xaml | Dùng trong template của `Window`; [hướng dẫn](Bars/TitleBars/ReadMe.md) |
 | `ClientArea` | `Border` | (dùng trong template Window) | Có |
 | `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser); [hướng dẫn](Buttons/Normal/ReadMe.md) |
@@ -154,12 +154,13 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `DateTimePicker` | `Control` | DateTimes/DateTimePickers | Có (`SelectedDateTime` hai chiều) |
 | `Dialog`, `DialogContainer` | `ContentControl` / `AdornerDecorator` | Windows/Dialogs/Dialog.xaml | Có; nay đã được merge |
 | `MessageBox` | `ui:Window` | Windows/MessageBoxes/MessageBox.xaml | Có; nay đã được merge |
-| `NotifyIcon` | `FrameworkElement` | (không có XAML) | Có; gỡ khỏi khay khi Unloaded |
+| `TrayIcon` | `FrameworkElement` | (không có XAML) | Mới: icon khay hệ thống tự viết (Shell_NotifyIconW), menu Mở/Thoát mặc định, balloon; gắn với `ui:Window` ([hướng dẫn](TrayIcon/ReadMe.md)) |
+| `NotifyIcon` | `FrameworkElement` | (không có XAML) | Cũ, giữ để tương thích; nên dùng `TrayIcon` |
+| `Loading`, `LoadingScreen` | `Control` / `ContentControl` | Loadings/Normal/Loading.xaml, Loadings/Screen/LoadingScreen.xaml | 9 kiểu chỉ báo, `Size`, style mặc định có khoá + style riêng; lớp phủ chờ tải ([hướng dẫn](Loadings/ReadMe.md)) |
 | `ResponsiveGrid`, `SimplePanel`, `PassiveScrollViewer` | `Panel` / `ScrollViewer` | (không có XAML riêng) | Có |
 | `Element` (attached) | - | - | Placeholder, Icon (Kind), CornerRadius, ... — [hướng dẫn](Attachs/ReadMe.md) |
 | `TabControl`, `TabItem` (+ `TabView`, `TabViewItem`) | `TabControl` / `TabItem` | Tabs/TabControls/TabControl.xaml | Mới: kéo-thả đổi thứ tự, chuyển giữa control, tách cửa sổ; [hướng dẫn](Tabs/ReadMe.md) |
 | `Scheduletimeline`, `TimeBar` | `Control` | DateTimes/Scheduletimelines, DateTimes/TimeBars | TimeBar ghép vào Scheduletimeline; [hướng dẫn](DateTimes/Scheduletimelines/ReadMe.md) |
-| Dragablz (`TabablzControl`, `Layout`, ...) | - | Tabs/Dragablz/*.xaml | Mã bên thứ ba nhúng vào, giữ để tương thích; MahApps/MaterialDesign.xaml không merge mặc định |
 
 ### 2.7 Tài liệu từng control
 
@@ -175,7 +176,8 @@ Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, c
 | `PasswordBox` | [Boxes/Password/Readme.md](Boxes/Password/Readme.md) |
 | `DateTimePicker` | [DateTimes/DateTimePickers/Readme.md](DateTimes/DateTimePickers/Readme.md) |
 | `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
-| `NotifyIcon` | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
+| `TrayIcon`, `NotifyIcon` (cũ) | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
+| `Loading`, `LoadingScreen` | [Loadings/ReadMe.md](Loadings/ReadMe.md) |
 | `ComboBox`, `CheckComboBox`, `GridComboBox` | [Boxes/Combo/ReadMe.md](Boxes/Combo/ReadMe.md) |
 | `CheckBox` | [Boxes/Check/ReadMe.md](Boxes/Check/ReadMe.md) |
 | `DataGrid` (phân trang, LoadMore, nhóm, lọc) | [Datas/DataGrids/ReadMe.md](Datas/DataGrids/ReadMe.md) |
@@ -344,8 +346,8 @@ bộ màu HighContrast, Mask/PasswordChar/Compact/CheckBox/ToggleSwitch/ComboBox
 
 - Cân nhắc đổi tên các control trùng tên WPF (ví dụ `UiButton`) hoặc thêm `XmlnsDefinition`.
 - Cân nhắc đổi namespace cho khớp tên thư mục mới (`...Controls.Boxs.*` → `...Controls.Boxes.*`): cần `[Obsolete]`/`TypeForwardedTo` và sửa `xmlns` ở ứng dụng, nên chưa làm.
-- Theme hoá nốt khung tab Dragablz (`TabItem.*`, `Button.*`) và màu viền của `Button` theo `Appearance`.
-- Cảnh báo nullable còn lại: khoảng 240 (chủ yếu CS8603/CS8625/CS8600/CS8601 trong `Datas/DataGrids`, `Dragablz`, `Helpers/Icon`). Đợt này đã xử lý các nhóm máy móc (trường/thuộc tính/sự kiện không khởi tạo, tham số `sender` của handler).
+- Theme hoá nốt màu viền của `Button` theo `Appearance`.
+- Cảnh báo nullable còn lại: khoảng 240 (chủ yếu CS8603/CS8625/CS8600/CS8601 trong `Datas/DataGrids`, `Helpers/Icon`; mã Dragablz đã gỡ). Đợt này đã xử lý các nhóm máy móc (trường/thuộc tính/sự kiện không khởi tạo, tham số `sender` của handler).
 - MAUI: thêm control (DatePicker, DataGrid, ...); Compact tự mở rộng khi focus; xử lý viền gốc của `ComboBox` trên Windows/iOS; build iOS/MacCatalyst trên macOS và Windows target trên Windows; thử trên thiết bị/giả lập.
 - Đưa phép tính breakpoint của `ResponsiveGrid` và logic lọc DataGrid sang Core nếu MAUI cần.
 - Hai thư viện Icon cũ (`Contellation.Custom.Icons`, `Helpers/Icon`, ...) đã được gộp thành `Contellation.Icons` (xem [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md)). Font Awesome Pro đã gỡ khỏi repo; các khoá `FontAwesome_*` trong `Generic/FontFamily.xaml` dùng font Free từ `Contellation.Icons.Wpf` (khoá `*_Pro` đã bỏ).

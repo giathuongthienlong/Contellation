@@ -10,13 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\ILanguageDictionary.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\ICancelable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IInterLayoutClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IItemsOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IManualInterTabClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\INewTabHost.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\In_Gravatar.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\IInterTabClient.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIcon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Window\IDialogResultable.cs" />
