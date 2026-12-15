@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Events;
 using Contellation.Custom.Extensions.Inputs;
 
@@ -25,6 +25,12 @@ namespace Contellation.Custom.Controls
         public IRelayCommand TemplateButtonCommand => (IRelayCommand)GetValue(TemplateButtonCommandProperty);
         public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(nameof(TemplateButtonCommand),
             typeof(IRelayCommand), typeof(ThumbRate), new PropertyMetadata(null));
+
+        // Thêm DefaultStyleKey để template từ theme được áp.
+        static ThumbRate()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(ThumbRate), new FrameworkPropertyMetadata(typeof(ThumbRate)));
+        }
 
         public ThumbRate()
         {

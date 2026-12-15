@@ -1,7 +1,8 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style TargetType="{x:Type TextBlock}">
+    <!--  Đổi style ngầm định → style có khoá DefaultTextBlockStyle (quy tắc thư viện: không áp style ngầm định lên control WPF gốc). Dùng: Style="{StaticResource DefaultTextBlockStyle}"  -->
+    <Style x:Key="DefaultTextBlockStyle" TargetType="{x:Type TextBlock}">
 
         <!--<Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>-->
 
