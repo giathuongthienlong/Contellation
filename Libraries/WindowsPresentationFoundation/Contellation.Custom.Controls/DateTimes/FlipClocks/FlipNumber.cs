@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -9,6 +9,12 @@ namespace Contellation.Custom.Controls
 {
     public class FlipNumber : Viewport3D
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static FlipNumber()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(FlipNumber), new FrameworkPropertyMetadata(typeof(FlipNumber)));
+        }
+
         private bool _isLoaded;
 
         private TextBlock _page1TextDown;

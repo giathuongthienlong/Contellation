@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.DateTimes.Scheduletimelines;
+using Contellation.Custom.Controls.DateTimes.Scheduletimelines;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Controls;
@@ -15,9 +15,128 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementStackPanelMainData, Type = typeof(StackPanel))]
     [TemplatePart(Name = ElementPopupInfo, Type = typeof(Popup))]
     [TemplatePart(Name = ElementCcInfo, Type = typeof(ContentControl))]
-    public class Scheduletimeline : Control
+    [TemplatePart(Name = ElementTimeBar, Type = typeof(TimeBar))]
+    // Sửa: thêm INotifyPropertyChanged — lớp đã có event PropertyChanged và template dùng DataTrigger trên IsNeedSidePanel/IsOnManipulate,
+    // nhưng WPF chỉ lắng nghe PropertyChanged khi lớp khai báo interface này → trigger không bao giờ cập nhật.
+    public class Scheduletimeline : Control, INotifyPropertyChanged
     {
         public event PropertyChangedEventHandler PropertyChanged;
+
+        // Thêm DefaultStyleKey: thiếu → không lấy được style/template trong Scheduletimeline.xaml khi chỉ merge theme.
+        static Scheduletimeline()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Scheduletimeline), new FrameworkPropertyMetadata(typeof(Scheduletimeline)));
+        }
+
+        // ===================================================================================================
+        // Mục 5: kết hợp TimeBar vào Scheduletimeline.
+        // TimeBar (PART_TimeBar, nằm dưới vùng dữ liệu) là thanh điều hướng thời gian của lịch:
+        //  - SelectedTime luôn là thời điểm GIỮA vùng nhìn. Kéo/nhấn trên TimeBar → lịch cuộn tới thời điểm đó (giữ nguyên độ rộng vùng nhìn);
+        //    kéo/zoom lịch → TimeBar chạy theo.
+        //  - Hotspots của TimeBar = khoảng [Begin, End] của mọi Job trong Data → thấy ngay chỗ nào có việc.
+        //  - ShowTimeBar=False ẩn TimeBar (giữ hành vi cũ). TimeBar vẫn dùng độc lập được như trước.
+        // ===================================================================================================
+        private TimeBar? timeBar_Navigator;
+        private const string ElementTimeBar = "PART_TimeBar";
+        private bool _syncingSelectedTime;
+        private int _hotspotsSignature;
+        private Line? SelectedMarker;
+
+        /// <summary>Hiện TimeBar điều hướng dưới lịch (mặc định <see langword="true"/>).</summary>
+        public bool ShowTimeBar
+        {
+            get { return (bool)GetValue(ShowTimeBarProperty); }
+            set { SetValue(ShowTimeBarProperty, value); }
+        }
+        public static readonly DependencyProperty ShowTimeBarProperty = DependencyProperty.Register(nameof(ShowTimeBar), typeof(bool),
+            typeof(Scheduletimeline), new PropertyMetadata(true, (d, _) => ((Scheduletimeline)d).RedrawNowMarker()));
+
+        /// <summary>
+        /// Thời điểm đang chọn = giữa vùng nhìn (LeftEdge..RightEdge). Gán giá trị → lịch cuộn để thời điểm này nằm giữa.
+        /// Mặc định binding hai chiều.
+        /// </summary>
+        public DateTime SelectedTime
+        {
+            get { return (DateTime)GetValue(SelectedTimeProperty); }
+            set { SetValue(SelectedTimeProperty, value); }
+        }
+        public static readonly DependencyProperty SelectedTimeProperty = DependencyProperty.Register(nameof(SelectedTime), typeof(DateTime),
+            typeof(Scheduletimeline), new FrameworkPropertyMetadata(default(DateTime), FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedTimeChanged));
+
+        private static void OnSelectedTimeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var timeline = (Scheduletimeline)d;
+            var oldValue = (DateTime)e.OldValue;
+            var newValue = (DateTime)e.NewValue;
+
+            if (!timeline._syncingSelectedTime && newValue != default)
+            {
+                // Đưa thời điểm được chọn về giữa vùng nhìn, giữ nguyên độ rộng.
+                var half = TimeSpan.FromTicks((timeline.RightEdge - timeline.LeftEdge).Ticks / 2);
+                timeline._syncingSelectedTime = true;
+                try
+                {
+                    timeline.LeftEdge = newValue - half;
+                    timeline.RightEdge = newValue + half;
+                }
+                finally { timeline._syncingSelectedTime = false; }
+                timeline.RedrawGrid();
+            }
+
+            timeline.RaiseEvent(new RoutedPropertyChangedEventArgs<DateTime>(oldValue, newValue, SelectedTimeChangedEvent));
+        }
+
+        /// <summary>Phát khi <see cref="SelectedTime"/> đổi (kéo TimeBar, kéo/zoom lịch hoặc gán từ code).</summary>
+        public static readonly RoutedEvent SelectedTimeChangedEvent = EventManager.RegisterRoutedEvent(nameof(SelectedTimeChanged), RoutingStrategy.Bubble,
+            typeof(RoutedPropertyChangedEventHandler<DateTime>), typeof(Scheduletimeline));
+
+        public event RoutedPropertyChangedEventHandler<DateTime> SelectedTimeChanged
+        {
+            add => AddHandler(SelectedTimeChangedEvent, value);
+            remove => RemoveHandler(SelectedTimeChangedEvent, value);
+        }
+
+        /// <summary>Cập nhật SelectedTime = giữa vùng nhìn (sau khi kéo/zoom lịch) mà không cuộn lại lịch.</summary>
+        private void SyncSelectedTimeFromView()
+        {
+            if (_syncingSelectedTime) return;
+            var center = LeftEdge + TimeSpan.FromTicks((RightEdge - LeftEdge).Ticks / 2);
+            if (center == SelectedTime) return;
+            _syncingSelectedTime = true;
+            try { SetCurrentValue(SelectedTimeProperty, center); }
+            finally { _syncingSelectedTime = false; }
+        }
+
+        /// <summary>Đổ Hotspots của TimeBar theo các Job (chỉ khi dữ liệu thay đổi, so bằng chữ ký đơn giản).</summary>
+        private void UpdateTimeBarHotspots()
+        {
+            if (timeBar_Navigator == null) return;
+            var jobs = Data?.Items?.Where(i => i?.Jobs != null).SelectMany(i => i.Jobs).Where(j => j != null && j.End > j.Begin).ToList()
+                       ?? new List<TimelinerJob>();
+            int signature = jobs.Count;
+            foreach (var j in jobs) { signature = unchecked(signature * 31 + j.Begin.GetHashCode() * 17 + j.End.GetHashCode()); }
+            if (signature == _hotspotsSignature && timeBar_Navigator.Hotspots.Count == jobs.Count) return;
+            _hotspotsSignature = signature;
+
+            timeBar_Navigator.Hotspots.Clear();
+            foreach (var j in jobs) { timeBar_Navigator.Hotspots.Add(new Contellation.Custom.Structs.DateTimeRange(j.Begin, j.End)); }
+        }
+
+        /// <summary>Phần tử nguồn sự kiện chuột có nằm trong TimeBar không (để lịch không chiếm chuột khi người dùng thao tác trên TimeBar).</summary>
+        private bool IsFromTimeBar(object? source)
+        {
+            if (timeBar_Navigator == null || source is not DependencyObject d) return false;
+            while (d != null)
+            {
+                if (ReferenceEquals(d, timeBar_Navigator)) return true;
+                if (ReferenceEquals(d, this)) return false;
+                d = d is Visual || d is System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+            }
+            return false;
+        }
+
+        /// <summary>Bút vẽ đường kẻ theo chủ đề (SeparatorBrush), thay cho SystemColors.ActiveBorderBrush cố định.</summary>
+        private Brush LineBrush => TryFindResource("SeparatorBrush") as Brush ?? SystemColors.ActiveBorderBrush;
 
         private Grid? grid_Timeline;
         private const string ElementGridTimeline = nameof(grid_Timeline)/*"grid_Timeline"*/;
@@ -121,6 +240,8 @@ namespace Contellation.Custom.Controls
 
                 }
                 input.RedrawGrid();
+                // Mục 5: đổi LeftEdge/RightEdge từ code/binding → SelectedTime (giữa vùng nhìn) và TimeBar cập nhật theo.
+                input.SyncSelectedTimeFromView();
             }
         }
 
@@ -143,6 +264,16 @@ namespace Contellation.Custom.Controls
         public Scheduletimeline()
         {
             Loaded += OnLoaded;
+
+            // Sửa: giá trị mặc định LeftEdge/RightEdge/Now trong PropertyMetadata được tính MỘT lần lúc nạp kiểu (DateTime.Now tĩnh)
+            // → control tạo sau đó vài giờ vẫn hiển thị khung giờ cũ. Gán lại theo thời điểm tạo control (SetCurrentValue: không đè binding/giá trị người dùng).
+            var now = DateTime.Now;
+            SetCurrentValue(NowProperty, now);
+            SetCurrentValue(LeftEdgeProperty, now - TimeSpan.FromMinutes(10));
+            SetCurrentValue(RightEdgeProperty, now + TimeSpan.FromMinutes(10));
+
+            // Thêm: trước đây đổi kích thước control không vẽ lại thước thời gian/dữ liệu.
+            SizeChanged += (_, _) => RedrawGrid();
         }
 
         public override void OnApplyTemplate()
@@ -156,12 +287,19 @@ namespace Contellation.Custom.Controls
             stackPanel_MainData = GetTemplateChild(ElementStackPanelMainData) is StackPanel _MainData ? _MainData : new StackPanel();
             popup_info = GetTemplateChild(ElementPopupInfo) is Popup popupinfo ? popupinfo : new Popup();
             cc_info = GetTemplateChild(ElementCcInfo) is ContentControl ccinfo ? ccinfo : new ContentControl();
+
+            // Mục 5: TimeBar điều hướng (tùy chọn trong template). SelectedTime đồng bộ qua binding hai chiều trong template.
+            timeBar_Navigator = GetTemplateChild(ElementTimeBar) as TimeBar;
+            _hotspotsSignature = 0;
+            UpdateTimeBarHotspots();
         }
 
         protected override void OnPreviewMouseUp(MouseButtonEventArgs e)
         {
             base.OnPreviewMouseUp(e);
-            if (e.LeftButton == MouseButtonState.Released)
+            // Sửa: chỉ xử lý khi đang kéo lịch. Trước đây mọi lần nhả chuột trái đều bị đánh dấu Handled ở pha Preview
+            // → phần tử con (nút trong popup, TimeBar...) không nhận được MouseUp.
+            if (e.LeftButton == MouseButtonState.Released && IsOnManipulate)
             {
                 IsOnManipulate = false;
                 //popup_info.IsOpen = false;
@@ -181,12 +319,16 @@ namespace Contellation.Custom.Controls
                 LeftEdge = initCaptureLeftEdge + TimeSpan.FromMilliseconds(deltapx * initCaptureScalePx.TotalMilliseconds);
                 RightEdge = initCaptureRightEdge + TimeSpan.FromMilliseconds(deltapx * initCaptureScalePx.TotalMilliseconds);
                 RedrawGrid();
+                // Mục 5: TimeBar chạy theo khi kéo lịch.
+                SyncSelectedTimeFromView();
                 e.Handled = true;
             }
         }
 
         protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)
         {
+            // Sửa: chưa có template → grid_Timeline null (NullReferenceException). Lăn chuột trên TimeBar → để TimeBar đổi khoảng vạch, không zoom lịch.
+            if (grid_Timeline == null || IsFromTimeBar(e.OriginalSource)) { base.OnPreviewMouseWheel(e); return; }
             if (e.LeftButton == MouseButtonState.Pressed)
             {
 
@@ -216,6 +358,8 @@ namespace Contellation.Custom.Controls
                 }
             }
             RedrawGrid();
+            // Mục 5: zoom quanh chuột làm giữa vùng nhìn thay đổi → cập nhật SelectedTime/TimeBar.
+            SyncSelectedTimeFromView();
             base.OnPreviewMouseWheel(e);
             //e.Handled = true;
         }
@@ -224,10 +368,14 @@ namespace Contellation.Custom.Controls
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(null));
             RedrawGrid();
+            // Mục 5: SelectedTime chưa được gán (mặc định) → lấy giữa vùng nhìn để TimeBar hiển thị đúng chỗ.
+            if (SelectedTime == default) { SyncSelectedTimeFromView(); }
         }
 
         protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
         {
+            // Mục 5: thao tác trên TimeBar do TimeBar tự xử lý (trước đó lịch chụp chuột ở pha Preview nên TimeBar không kéo được).
+            if (IsFromTimeBar(e.OriginalSource) && !(popup_info?.IsOpen ?? false)) { base.OnPreviewMouseDown(e); return; }
 
             if (e.LeftButton == MouseButtonState.Pressed && Mouse.Capture(this as IInputElement) && !popup_info.IsOpen)
             {
@@ -270,7 +418,8 @@ namespace Contellation.Custom.Controls
                     X2 = nowOffset,
                     Y1 = 0,
                     Y2 = grid_Timeline.ActualHeight,
-                    Stroke = Brushes.Red,
+                    // Đổi màu đỏ cố định sang DangerBrush của chủ đề.
+                    Stroke = TryFindResource("DangerBrush") as Brush ?? Brushes.Red,
                     StrokeThickness = 1,
                 };
                 grid_Timeline.Children.Add(NowMarker1);
@@ -288,11 +437,25 @@ namespace Contellation.Custom.Controls
                     X2 = nowOffset,
                     Y1 = 0,
                     Y2 = grid_MainGrid.ActualHeight,
-                    Stroke = Brushes.Red,
+                    Stroke = TryFindResource("DangerBrush") as Brush ?? Brushes.Red,
                     StrokeThickness = 1,
                 };
                 grid_MainGrid.Children.Add(NowMarker2);
             }
+
+            // Mục 5: vạch thời điểm đang chọn (giữa vùng nhìn, đồng bộ với TimeBar) trên vùng dữ liệu.
+            var selectedOffset = (SelectedTime - LeftEdge).ToPixcel(span, xSize);
+            bool showSelected = ShowTimeBar && SelectedTime != default;
+            if (SelectedMarker == null || !grid_MainGrid.Children.Contains(SelectedMarker))
+            {
+                SelectedMarker = new Line { Y1 = 0, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 2 }, IsHitTestVisible = false };
+                SelectedMarker.SetResourceReference(Shape.StrokeProperty, "AccentBrush");
+                grid_MainGrid.Children.Add(SelectedMarker);
+            }
+            SelectedMarker.X1 = selectedOffset;
+            SelectedMarker.X2 = selectedOffset;
+            SelectedMarker.Y2 = grid_MainGrid.ActualHeight;
+            SelectedMarker.Visibility = showSelected ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public void RedrawGrid()
@@ -332,7 +495,7 @@ namespace Contellation.Custom.Controls
                 {
                     Width = majorWithPx,
                     Margin = new Thickness(majorOffsetPx, 0, 0, 0),
-                    BorderBrush = SystemColors.ActiveBorderBrush,
+                    BorderBrush = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                     BorderThickness = new Thickness(1, 0, 1, 0),
                     HorizontalAlignment = HorizontalAlignment.Left,
                     Child = new StackPanel
@@ -394,7 +557,7 @@ namespace Contellation.Custom.Controls
                         X2 = majorOffsetPx + minorOffsetPx,
                         Y1 = 0,
                         Y2 = grid_MainGrid.ActualHeight,
-                        Stroke = SystemColors.ActiveBorderBrush,
+                        Stroke = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                         StrokeThickness = 1,
                     });
                 }
@@ -406,7 +569,7 @@ namespace Contellation.Custom.Controls
                     X2 = majorOffsetPx,
                     Y1 = 0,
                     Y2 = grid_MainGrid.ActualHeight,
-                    Stroke = SystemColors.ActiveBorderBrush,
+                    Stroke = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                     StrokeThickness = 1,
                 });
                 currentMajor += majorSpan;
@@ -418,6 +581,8 @@ namespace Contellation.Custom.Controls
         public void RedrawData()
         {
             if (grid_Timeline == null) return;
+            // Mục 5: đồng bộ Hotspots của TimeBar theo dữ liệu (bỏ qua nếu không đổi).
+            UpdateTimeBarHotspots();
             var xSize = grid_Timeline.ActualWidth;
             stackPanel_Threads.Children.Clear();
             stackPanel_MainData.Children.Clear();
@@ -442,13 +607,14 @@ namespace Contellation.Custom.Controls
                 var heightItem = heightText + 4 + (isTextUp ? heightText + 2 : 0);
                 stackPanel_Threads.Children.Add(new Border
                 {
-                    BorderBrush = SystemColors.ActiveBorderBrush,
+                    BorderBrush = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                     BorderThickness = new Thickness(0, 0, 0, 1),
                     Child = new TextBlock
                     {
                         Text = item.Name,
                         Margin = new Thickness(2),
-                        Foreground = Brushes.White,
+                        // Sửa: chữ trắng cố định trên nền sáng (ControlBrush) → không đọc được. Dùng Foreground của control.
+                        Foreground = Foreground,
                         HorizontalAlignment = HorizontalAlignment.Right,
                         TextAlignment = System.Windows.TextAlignment.Right,
                         //FlowDirection = FlowDirection.RightToLeft,
@@ -458,13 +624,14 @@ namespace Contellation.Custom.Controls
                 });
                 var bd = new Border
                 {
-                    BorderBrush = SystemColors.ActiveBorderBrush,
+                    BorderBrush = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                     BorderThickness = new Thickness(0, 0, 0, 1),
                     Child = new Grid(),
                     Height = heightItem,
                 };
                 double lastItemLeftEdge = double.NaN;
-                foreach (var job in item.Jobs.OrderByDescending(x => x.Begin))
+                // Sửa: Jobs = null → NullReferenceException.
+                foreach (var job in (item.Jobs ?? new List<TimelinerJob>()).OrderByDescending(x => x.Begin))
                 {
                     if (job.End > LeftEdge && job.Begin < RightEdge)
                     {
@@ -477,9 +644,10 @@ namespace Contellation.Custom.Controls
                         };
                         gr.PreviewMouseDown += (s, e) =>
                         {
-                            cc_info.ContentTemplate = DataTemplatePopup ?? (DataTemplate)this.Resources["defaultTemplate"];
+                            // Sửa: khoá "defaultTemplate" không tồn tại trong Resources của control → popup trống.
+                            // Mặc định lấy template "ScheduletimelineJobPopupTemplate" khai báo trong Scheduletimeline.xaml; chữ theo chủ đề (bỏ màu đen cố định).
+                            cc_info.ContentTemplate = DataTemplatePopup ?? TryFindResource("ScheduletimelineJobPopupTemplate") as DataTemplate;
                             cc_info.Content = job;
-                            cc_info.Foreground = Brushes.Black;
                             popup_info.IsOpen = true;
                             Mouse.Capture(this);
                             e.Handled = true;
@@ -503,12 +671,12 @@ namespace Contellation.Custom.Controls
                                             new GradientStop
                                             {
                                                 Offset = 0,
-                                                Color = ((SolidColorBrush)job.Color).Color
+                                                Color = (job.Color as SolidColorBrush)?.Color ?? Colors.Gray /* Sửa: ép kiểu (SolidColorBrush) ném InvalidCastException với brush khác */
                                             },
                                             new GradientStop
                                             {
                                                 Offset = 0.5,
-                                                Color = ((SolidColorBrush)job.Color).Color
+                                                Color = (job.Color as SolidColorBrush)?.Color ?? Colors.Gray /* Sửa: ép kiểu (SolidColorBrush) ném InvalidCastException với brush khác */
                                             },
                                             new GradientStop
                                             {
@@ -522,7 +690,7 @@ namespace Contellation.Custom.Controls
                                             }
                                         }
                                     },
-                                BorderBrush = SystemColors.ActiveBorderBrush,
+                                BorderBrush = LineBrush, /* đổi màu đường kẻ cố định sang SeparatorBrush theo chủ đề */
                                 BorderThickness = new Thickness(1),
                                 HorizontalAlignment = HorizontalAlignment.Left,
                                 VerticalAlignment = VerticalAlignment.Center,
