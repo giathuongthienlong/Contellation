@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace Contellation.Custom.Controls
 {
@@ -7,6 +7,12 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class HyperlinkButton : Button
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static HyperlinkButton()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(HyperlinkButton), new FrameworkPropertyMetadata(typeof(HyperlinkButton)));
+        }
+
         /// <summary> Gets or sets the URL (or application shortcut) to open. </summary>
         public string NavigateUri
         {

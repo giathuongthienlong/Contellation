@@ -1,4 +1,4 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
 namespace Contellation.Custom.Controls
@@ -40,6 +40,14 @@ namespace Contellation.Custom.Controls
         /// <param name="value">The new value of <see cref="FlyoutProperty"/>.</param>
         protected virtual void OnFlyoutChanged(object value)
         {
+            // Sửa: gỡ handler của menu cũ khi đổi Flyout (trước đây menu cũ vẫn giữ handler → rò rỉ và đổi IsDropDownOpen sai).
+            if (_contextMenu is not null)
+            {
+                _contextMenu.Opened -= OnContextMenuOpened;
+                _contextMenu.Closed -= OnContextMenuClosed;
+                _contextMenu = null;
+            }
+
             if (value is ContextMenu contextMenu)
             {
                 _contextMenu = contextMenu;
@@ -74,6 +82,12 @@ namespace Contellation.Custom.Controls
         /// <param name="currentValue">The new value of <see cref="IsDropDownOpenProperty"/>.</param>
         protected virtual void OnIsDropDownOpenChanged(bool currentValue) { }
 
+        // Dùng style mặc định riêng của SplitButton (thiếu DefaultStyleKey thì theme chỉ áp style của ui:Button, không có nút mũi tên).
+        static SplitButton()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(SplitButton), new FrameworkPropertyMetadata(typeof(SplitButton)));
+        }
+
         public SplitButton()
         {
             Unloaded += static (sender, _) =>
@@ -81,6 +95,16 @@ namespace Contellation.Custom.Controls
                 var self = (SplitButton)sender;
 
                 self.ReleaseTemplateResources();
+            };
+
+            // Sửa: trước đây Unloaded gỡ handler Click nhưng không gắn lại khi control được nạp lại (đổi tab, ẩn/hiện) → nút mũi tên không mở menu nữa.
+            Loaded += static (sender, _) =>
+            {
+                var self = (SplitButton)sender;
+                if (self.SplitButtonToggleButton is null) { return; }
+
+                self.SplitButtonToggleButton.Click -= self.OnSplitButtonToggleButtonOnClick;
+                self.SplitButtonToggleButton.Click += self.OnSplitButtonToggleButtonOnClick;
             };
         }
 
@@ -114,7 +138,11 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Triggered when the control is unloaded. Releases resource bindings.
         /// </summary>
-        protected virtual void ReleaseTemplateResources() { SplitButtonToggleButton.Click -= OnSplitButtonToggleButtonOnClick; }
+        // Sửa: kiểm tra null — Unloaded có thể xảy ra trước khi template được áp (NullReferenceException).
+        protected virtual void ReleaseTemplateResources()
+        {
+            if (SplitButtonToggleButton is not null) { SplitButtonToggleButton.Click -= OnSplitButtonToggleButtonOnClick; }
+        }
 
         private void OnSplitButtonToggleButtonOnClick(object sender, RoutedEventArgs e)
         {
