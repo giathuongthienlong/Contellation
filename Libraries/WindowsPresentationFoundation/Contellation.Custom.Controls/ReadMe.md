@@ -66,7 +66,7 @@ Chỉ cần **một** dòng, một trong hai cách sau là đủ:
 xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
 
-Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Dialogs;assembly=Contellation.Custom`.
+`Dialog` nay cũng nằm trong `Contellation.Custom.Controls` (trước ở `Contellation.Custom.Controls.Windows.Dialogs`): dùng chung `xmlns:ui`.
 
 ### 2.4 Style ngầm định (implicit) - đã thay đổi
 
@@ -89,6 +89,15 @@ Riêng `Dialog` nằm ở `clr-namespace:Contellation.Custom.Controls.Windows.Di
 | `RadioButton` | `{StaticResource DefaultRadioButtonStyle}` (hoặc `ui:RadioButton`) |
 | `ScrollBar` | `{StaticResource UiScrollBar}` |
 | `ScrollViewer` | `{StaticResource UiScrollViewer}` (hoặc `ui:PassiveScrollViewer`) |
+| `TabControl` / `TabItem` | `DefaultTabControlStyle` / `DefaultTabItemStyle` (hoặc `ui:TabControl` kéo-thả) |
+| `StatusBar`, `RichTextBox`, `ToggleButton` | `DefaultStatusBarStyle`, `DefaultRichTextBoxStyle`, `DefaultToggleButtonStyle` |
+| `ListBox` / `ListBoxItem` | `DefaultListBoxStyle` / `DefaultListBoxItemStyle` |
+| `TreeView` / `TreeViewItem` | `DefaultTreeViewStyle` / `DefaultTreeViewItemStyle` |
+| `Frame`, `Page`, `Separator`, `Slider` | `DefaultFrameStyle`, `DefaultPageStyle`, `DefaultSeparatorStyle`, `DefaultSliderStyle` |
+| `TextBlock`, `AccessText`, `Label`, `ToolTip` | `DefaultTextBlockStyle`, `DefaultAccessTextStyle`, `DefaultLabelStyle`, `DefaultToolTipStyle` |
+
+Các dòng `TabControl` → `ToolTip` ở trên là mới (đợt rà soát control): trước đây các dictionary này khai báo style ngầm định cho control gốc
+(một số chưa được merge nên không có hiệu lực); nay là style có khoá, và các dictionary đã được merge trong `Generic/Contellation.xaml`.
 
 **Quy tắc `OverridesDefaultStyle` (tránh lỗi khởi tạo control):**
 
@@ -124,7 +133,7 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 
 | Control | Lớp cha | Dictionary | Trạng thái |
 |---|---|---|---|
-| `Window` | `System.Windows.Window` | Windows/Normal/Window.xaml | Đang dùng trong app (MainWindow); màu theo chủ đề |
+| `Window` | `System.Windows.Window` | Windows/Normal/Window.xaml | Đang dùng trong app (MainWindow); màu theo chủ đề; `TitleBar` tuỳ chỉnh / `ShowTitleBar` ([hướng dẫn](Bars/TitleBars/ReadMe.md)) |
 | `TitleBar` | `Control` | Bars/TitleBars/TitleBar.xaml | Dùng trong template của `Window`; [hướng dẫn](Bars/TitleBars/ReadMe.md) |
 | `ClientArea` | `Border` | (dùng trong template Window) | Có |
 | `Button` | `System.Windows.Controls.Button` | Buttons/Normal/Button.xaml | Đang dùng trong app (LoginUser); [hướng dẫn](Buttons/Normal/ReadMe.md) |
@@ -148,7 +157,9 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `NotifyIcon` | `FrameworkElement` | (không có XAML) | Có; gỡ khỏi khay khi Unloaded |
 | `ResponsiveGrid`, `SimplePanel`, `PassiveScrollViewer` | `Panel` / `ScrollViewer` | (không có XAML riêng) | Có |
 | `Element` (attached) | - | - | Placeholder, Icon (Kind), CornerRadius, ... — [hướng dẫn](Attachs/ReadMe.md) |
-| Dragablz (`TabablzControl`, `Layout`, ...) | - | Dragablz/*.xaml | Mã bên thứ ba được nhúng vào; giữ nguyên |
+| `TabControl`, `TabItem` (+ `TabView`, `TabViewItem`) | `TabControl` / `TabItem` | Tabs/TabControls/TabControl.xaml | Mới: kéo-thả đổi thứ tự, chuyển giữa control, tách cửa sổ; [hướng dẫn](Tabs/ReadMe.md) |
+| `Scheduletimeline`, `TimeBar` | `Control` | DateTimes/Scheduletimelines, DateTimes/TimeBars | TimeBar ghép vào Scheduletimeline; [hướng dẫn](DateTimes/Scheduletimelines/ReadMe.md) |
+| Dragablz (`TabablzControl`, `Layout`, ...) | - | Tabs/Dragablz/*.xaml | Mã bên thứ ba nhúng vào, giữ để tương thích; MahApps/MaterialDesign.xaml không merge mặc định |
 
 ### 2.7 Tài liệu từng control
 
@@ -173,6 +184,8 @@ Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, c
 | `Flyout` | [Flyouts/ReadMe.md](Flyouts/ReadMe.md) |
 | `ToggleSwitch` | [Toggles/ToggleSwitchs/ReadMe.md](Toggles/ToggleSwitchs/ReadMe.md) |
 | Thanh cuộn | [Scrolls/ReadMe.md](Scrolls/ReadMe.md) |
+| `TabControl` kéo-thả | [Tabs/ReadMe.md](Tabs/ReadMe.md) |
+| `Scheduletimeline` + `TimeBar` | [DateTimes/Scheduletimelines/ReadMe.md](DateTimes/Scheduletimelines/ReadMe.md) |
 | Thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
 
 Với TextBox và Button, gán biểu tượng bằng `ui:Element.Icon="fa:User"` (không cần `FontFamilyIcon`). TitleBar nhận Kind hoặc `Window.Icon` (ảnh).
