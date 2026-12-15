@@ -18,6 +18,8 @@ using System.Windows.Threading;
 
 namespace Contellation.Custom.Controls
 {
+    // Ghi chú: thư viện nay có Contellation.Custom.Controls.TabControl/TabItem (TabControl kéo-thả mới, mục 4) cùng namespace,
+    // nên các tham chiếu TabControl/TabItem trong file này được ghi rõ System.Windows.Controls.* để Dragablz giữ nguyên hành vi cũ.
     //original code specific to keeping visual tree "alive" sourced from http://stackoverflow.com/questions/12432062/binding-to-itemssource-of-tabcontrol-in-wpf    
 
     /// <summary>
@@ -26,7 +28,7 @@ namespace Contellation.Custom.Controls
     /// </summary>
     [TemplatePart(Name = HeaderItemsControlPartName, Type = typeof(DragablzItemsControl))]
     [TemplatePart(Name = ItemsHolderPartName, Type = typeof(Panel))]
-    public class TabablzControl : TabControl
+    public class TabablzControl : System.Windows.Controls.TabControl
     {
         /// <summary>
         /// Template part.
@@ -160,7 +162,7 @@ namespace Contellation.Custom.Controls
         }
 
         /// <summary>
-        /// Style to apply to header items which are not their own item container (<see cref="TabItem"/>).  Typically items bound via the <see cref="ItemsSource"/> will use this style.
+        /// Style to apply to header items which are not their own item container (<see cref="System.Windows.Controls.TabItem"/>).  Typically items bound via the <see cref="ItemsSource"/> will use this style.
         /// </summary>
         [Obsolete]
         public Style CustomHeaderItemStyle
@@ -722,7 +724,7 @@ namespace Contellation.Custom.Controls
             Func<IList, IEnumerable<DragablzItem>> notTabItems =
                 l =>
                     l.Cast<object>()
-                        .Where(o => !(o is TabItem))
+                        .Where(o => !(o is System.Windows.Controls.TabItem))
                         .Select(o => _dragablzItemsControl.ItemContainerGenerator.ContainerFromItem(o))
                         .OfType<DragablzItem>();
             foreach (var addedItem in notTabItems(e.AddedItems))
@@ -735,12 +737,12 @@ namespace Contellation.Custom.Controls
                 removedItem.IsSelected = false;
             }
 
-            foreach (var tabItem in e.AddedItems.OfType<TabItem>().Select(t => _dragablzItemsControl.ItemContainerGenerator.ContainerFromItem(t)).OfType<DragablzItem>())
+            foreach (var tabItem in e.AddedItems.OfType<System.Windows.Controls.TabItem>().Select(t => _dragablzItemsControl.ItemContainerGenerator.ContainerFromItem(t)).OfType<DragablzItem>())
             {
                 tabItem.IsSelected = true;
                 tabItem.BringIntoView();
             }
-            foreach (var tabItem in e.RemovedItems.OfType<TabItem>().Select(t => _dragablzItemsControl.ItemContainerGenerator.ContainerFromItem(t)).OfType<DragablzItem>())
+            foreach (var tabItem in e.RemovedItems.OfType<System.Windows.Controls.TabItem>().Select(t => _dragablzItemsControl.ItemContainerGenerator.ContainerFromItem(t)).OfType<DragablzItem>())
             {
                 tabItem.IsSelected = false;
             }
@@ -926,7 +928,7 @@ namespace Contellation.Custom.Controls
         {
             if (_dragablzItemsControl == null) return;
 
-            foreach (var pair in _dragablzItemsControl.Items.OfType<TabItem>().Select(tabItem =>
+            foreach (var pair in _dragablzItemsControl.Items.OfType<System.Windows.Controls.TabItem>().Select(tabItem =>
                 new
                 {
                     tabItem,
@@ -946,7 +948,7 @@ namespace Contellation.Custom.Controls
 
             if (_dragablzItemsControl == null || SelectedItem == null) return;
 
-            var tabItem = SelectedItem as TabItem;
+            var tabItem = SelectedItem as System.Windows.Controls.TabItem;
             tabItem?.SetCurrentValue(IsSelectedProperty, true);
 
             var containerFromItem =
@@ -976,7 +978,7 @@ namespace Contellation.Custom.Controls
             e.DragablzItem.IsSelected = true;
             e.DragablzItem.PartitionAtDragStart = InterTabController?.Partition;
             var item = _dragablzItemsControl.ItemContainerGenerator.ItemFromContainer(e.DragablzItem);
-            var tabItem = item as TabItem;
+            var tabItem = item as System.Windows.Controls.TabItem;
             if (tabItem != null)
                 tabItem.IsSelected = true;
             SelectedItem = item;
@@ -1244,12 +1246,12 @@ namespace Contellation.Custom.Controls
             e.Cancel = true;
         }
 
-        private bool IsTransposing(TabControl target)
+        private bool IsTransposing(System.Windows.Controls.TabControl target)
         {
             return IsVertical(this) != IsVertical(target);
         }
 
-        private static bool IsVertical(TabControl tabControl)
+        private static bool IsVertical(System.Windows.Controls.TabControl tabControl)
         {
             return tabControl.TabStripPlacement == Dock.Left
                    || tabControl.TabStripPlacement == Dock.Right;
@@ -1401,7 +1403,7 @@ namespace Contellation.Custom.Controls
 
         private static object GetContent(object item)
         {
-            return (item is TabItem) ? ((TabItem)item).Content : item;
+            return (item is System.Windows.Controls.TabItem) ? ((System.Windows.Controls.TabItem)item).Content : item;
         }
 
         /// <summary>
@@ -1435,8 +1437,8 @@ namespace Contellation.Custom.Controls
         /// <returns></returns>
         private ContentPresenter FindChildContentPresenter(object data)
         {
-            if (data is TabItem)
-                data = ((TabItem)data).Content;
+            if (data is System.Windows.Controls.TabItem)
+                data = ((System.Windows.Controls.TabItem)data).Content;
 
             return data == null
                 ? null
@@ -1533,7 +1535,7 @@ namespace Contellation.Custom.Controls
                 dragablzItem.UnderlyingContent = o;
             }
 
-            SetIsWrappingTabItem(dependencyObject, o is TabItem);
+            SetIsWrappingTabItem(dependencyObject, o is System.Windows.Controls.TabItem);
         }
     }
 }

@@ -1,11 +1,13 @@
-﻿using Contellation.Custom.Interfaces.Control.Dragablz;
+using Contellation.Custom.Interfaces.Control.Dragablz;
 using System.Windows.Data;
 
 namespace Contellation.Custom.Controls
 {
+    // Ghi chú: thư viện nay có Contellation.Custom.Controls.TabControl/TabItem (TabControl kéo-thả mới, mục 4) cùng namespace,
+    // nên các tham chiếu TabControl/TabItem trong file này được ghi rõ System.Windows.Controls.* để Dragablz giữ nguyên hành vi cũ.
     /// <summary>
     /// Provides a simple implementation of <see cref="IInterLayoutClient"/>, but only really useful if 
-    /// <see cref="TabItem"/> instances are specified in XAML.  If you are binding via ItemsSource then
+    /// <see cref="System.Windows.Controls.TabItem"/> instances are specified in XAML.  If you are binding via ItemsSource then
     /// you most likely want to create your own implementation of <see cref="IInterLayoutClient"/>.
     /// </summary>
     public class DefaultInterLayoutClient : IInterLayoutClient
