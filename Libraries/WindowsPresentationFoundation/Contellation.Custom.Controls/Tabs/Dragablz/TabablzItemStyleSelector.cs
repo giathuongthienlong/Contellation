@@ -1,7 +1,9 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 
 namespace Contellation.Custom.Controls.Dragablz
 {
+    // Ghi chú: thư viện nay có Contellation.Custom.Controls.TabControl/TabItem (TabControl kéo-thả mới, mục 4) cùng namespace,
+    // nên các tham chiếu TabControl/TabItem trong file này được ghi rõ System.Windows.Controls.* để Dragablz giữ nguyên hành vi cũ.
     /// <summary>
     /// Selects style to apply to a <see cref="DragablzItem"/> according to the tab item content itself.
     /// </summary>
@@ -18,7 +20,7 @@ namespace Contellation.Custom.Controls.Dragablz
 
         public override Style SelectStyle(object item, DependencyObject container)
         {
-            if (item is TabItem) return _defaultHeaderItemStyle;
+            if (item is System.Windows.Controls.TabItem) return _defaultHeaderItemStyle;
 
             return _customHeaderItemStyle;
         }
