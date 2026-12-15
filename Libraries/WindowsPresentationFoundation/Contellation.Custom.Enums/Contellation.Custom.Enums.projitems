@@ -9,13 +9,16 @@
     <Import_RootNamespace>Contellation.Custom.Enums</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\AutoSuggestionBoxTextChangeReason.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\CheckComboBoxDisplayMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\TextBoxMaskedFilterType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\DataGridPagingMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Button\ButtonAction.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\CacheSlot.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\ListViewViewState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslatableElements.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslateLanguage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DateTime\ComparerTypeCode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\AddLocationHint.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\BranchItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DropZoneLocation.cs" />
@@ -28,12 +31,27 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\TabEmptiedResponse.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\WindowMessage.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\WindowSizingMessage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\InfoBar\InfoBarSeverity.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxResult.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Placements\HorizontalPlacement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Scheduletimeline\Mode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TaskBarProgressState.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Texts\FontTypography.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ThumbRate\ThumbRateState.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\ScrollDirection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\SpacingMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowBackdropType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowCornerPreference.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ComparisonConditionType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ControlStoryboardOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\CustomPropertyValueEditor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\FluidMoveScope.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ForwardChaining.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\KeyTriggerFiredOn.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ScreenType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TagType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingMode.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Control\Button\" />

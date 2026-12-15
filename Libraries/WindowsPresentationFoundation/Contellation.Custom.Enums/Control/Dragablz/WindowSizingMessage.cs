@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Contellation.Custom.Enums.Control.Dragablz
+﻿namespace Contellation.Custom.Enums.Control.Dragablz
 {
     public enum WindowSizingMessage
     {

@@ -1,7 +1,4 @@
-﻿using System.Windows;
-using System.Windows.Media;
-
-namespace Contellation.Custom.Interactivities.Layouts
+﻿namespace Contellation.Custom.Interactivities.Layouts
 {
     public class AdornerContainer : System.Windows.Documents.Adorner
     {
@@ -11,7 +8,10 @@ namespace Contellation.Custom.Interactivities.Layouts
 
         protected override Size ArrangeOverride(Size finalSize)
         {
-            if (this.child != null) { this.child.Arrange(new Rect(finalSize)); }
+            if (this.child != null)
+            {
+                this.child.Arrange(new Rect(finalSize));
+            }
 
             return finalSize;
         }

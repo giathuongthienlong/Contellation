@@ -1,6 +1,4 @@
-﻿using Contellation.Custom.Controls;
-using System.ComponentModel;
-using System.Globalization;
+﻿using System.ComponentModel;
 
 namespace Contellation.Custom.Converters.Controls
 {
@@ -24,6 +22,6 @@ namespace Contellation.Custom.Converters.Controls
 
         //    return new BreakPoints() { XS_SM = list[0], SM_MD = list[1], MD_LG = list[2] };
         //}
-        
+
     }
 }

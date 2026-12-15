@@ -29,18 +29,64 @@
     <None Include="$(MSBuildThisFileDirectory)Scrolls\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Arcs\Arc.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Attachs\Element.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Bars\Breadcrumb\BreadcrumbBar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Bars\Breadcrumb\BreadcrumbBarItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Bars\Info\InfoBar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Bars\Snack\Snackbar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Bars\Snack\SnackbarPresenter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Borders\ClientArea.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\AutoSuggest\AutoSuggestBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Number\NumberBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\RichText\RichTextBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Check\CheckBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\CheckComboBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\ComboBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\GridComboBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Combo\ItemTextConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\Anchor\AnchorButton.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\Hyperlink\HyperlinkButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Radio\RadioButton.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Buttons\Split\SplitButton.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Cards\Color\CardColor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Cards\Control\CardControl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Cards\Control\CardControlAutomationPeer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Cards\Expander\CardExpander.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Cards\Normal\Card.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\GridViews\GridViewColumn.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\GridViews\GridViewHeaderRowPresenter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\GridViews\GridViewRowPresenter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\ListViews\ListView.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\ListViews\ListViewItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGrid.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGridHeader.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGridItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeViews\TreeViewItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\FlipClocks\FlipClock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\FlipClocks\FlipNumber.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\Scheduletimeline.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\SpanMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\Stuff.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerJob.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\ComparerGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\DateTimeRangeComparer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\MouseDragElementBehaviorEx.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\TimeBar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Gravatars\Gravatar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Gravatars\GravatarGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateGroupNames.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateNames.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateUtilities.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Loading.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Screen\LoadingScreen.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Panels\CirclePanel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Progress\Ring\ProgressRing.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\LoadMoreHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\DropDown\DropDownButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Buttons\Normal\Button.cs" />
@@ -69,63 +115,63 @@
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DatePickers\DatePickers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\DateTimePicker.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimeRangeComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\CanvasOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\ContainerCustomisations.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\CollectionTeaser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\Extensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\FuncComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\InterTabTransfer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\MultiComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\Native.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Core\TabHeaderDragStartInformation.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DefaultInterLayoutClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DefaultInterTabClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\Branch.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\BranchAccessor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\BranchResult.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\CouldBeHeaderedStyleSelector.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\DropZone.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\Extensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\Finder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\FloatingItemSnapShot.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\FloatTransfer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\Layout.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\LayoutAccessor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\LocationReport.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\LocationReportBuilder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\LocationReportException.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\LocationSnapShot.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\Tiler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DragablzColors.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DragablzIcon.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DragablzItem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DragablzItemsControl.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\DragablzWindow.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\HeaderedDragablzItem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\HeaderedItemViewModel.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\HorizontalOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\HorizontalPositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\InterTabController.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\MoveItemRequest.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\NewTabHost.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\PositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Referenceless\AnonymousDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Referenceless\DefaultDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Referenceless\Disposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Referenceless\SerialDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\StackOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\StackPositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\StoryboardCompletionListener.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\TabablzControl.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Dockablz\TilerCalculator.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\TabablzItemStyleSelector.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Themes\MaterialDesignAssist.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Themes\Ripple.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Themes\RippleAssist.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Themes\SystemCommandIcon.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\Trapezoid.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\VerticalOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Dragablz\VerticalPositionMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\CanvasOrganiser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\ContainerCustomisations.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\CollectionTeaser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\Extensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\FuncComparer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\InterTabTransfer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\MultiComparer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\Native.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\TabHeaderDragStartInformation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DefaultInterLayoutClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DefaultInterTabClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Branch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\BranchAccessor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\BranchResult.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\CouldBeHeaderedStyleSelector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\DropZone.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Extensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Finder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\FloatingItemSnapShot.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\FloatTransfer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Layout.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LayoutAccessor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReport.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReportBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReportException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationSnapShot.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Tiler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzColors.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzItemsControl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzWindow.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HeaderedDragablzItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HeaderedItemViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HorizontalOrganiser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HorizontalPositionMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\InterTabController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MoveItemRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\NewTabHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\PositionMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\AnonymousDisposable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\DefaultDisposable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\Disposable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\SerialDisposable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StackOrganiser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StackPositionMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StoryboardCompletionListener.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzControl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\TilerCalculator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzItemStyleSelector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\MaterialDesignAssist.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\Ripple.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\RippleAssist.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\SystemCommandIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Trapezoid.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\VerticalOrganiser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\VerticalPositionMonitor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Panels\SimplePanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\BreakPoints.cs" />
@@ -133,8 +179,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollBars\DynamicScrollBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabViews\TabView.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabViews\TabViewItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Texts\Blocks\SpeTextBlock.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Texts\Blocks\TextBlock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Internal\InternalNotifyIconManager.cs" />
@@ -142,6 +193,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\NotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayData.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\GridView\VirtualizingGridView.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\ItemsControls\VirtualizingItemsControl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\UniformGrid\VirtualizingUniformGrid.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\WrapPanel\VirtualizingPanelBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\WrapPanel\VirtualizingWrapPanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Dialogs\Dialog.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Dialogs\DialogContainer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\MessageBoxes\MessageBoxs.cs" />
@@ -149,6 +205,30 @@
     <Compile Include="$(MSBuildThisFileDirectory)Windows\WindowBackdrop.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Page Include="$(MSBuildThisFileDirectory)Bars\Breadcrumb\BreadcrumbBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Bars\Info\InfoBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Bars\Snack\Snackbar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Bars\Status\StatusBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Bars\Tool\ToolBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\AutoSuggest\AutoSuggestBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Boxes\Check\CheckBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -165,11 +245,23 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\RichText\RichTextBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\Anchor\AnchorButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Buttons\DropDown\DropDownButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\Hyperlink\HyperlinkButton.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -181,7 +273,59 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\Split\SplitButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Buttons\Toggle\ToggleButton.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Cards\Color\CardColor.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Cards\Control\CardControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Cards\Expander\CardExpander.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Cards\Normal\Card.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Datas\DataGrids\DataGrid.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\ListBoxs\ListBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\ListBoxs\ListBoxItem.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\ListViews\ListView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\ListViews\ListViewItem.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGrid.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\TreeViews\TreeView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Datas\TreeViews\TreeViewItem.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -209,19 +353,35 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Dragablz\MahApps.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\FlipClocks\FlipClock.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Dragablz\MaterialDesign.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\Scheduletimeline.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Dragablz\TabablzControl.xaml">
+    <Page Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\TimeBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MahApps.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MaterialDesign.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Frames\Frame.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -253,6 +413,58 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Gravatars\Gravatar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Loading.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\Arc.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\DoubleBounce.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\FlipPlane.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\Pulse.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\Ring.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\ThreeDots.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\Wave.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Screen\LoadingScreen.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Panels\Page.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Progress\Normal\ProgressBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Progress\Ring\ProgressRing.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Scrolls\DefaultTextBoxScrollViewerStyle.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -273,6 +485,34 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Separators\Separator.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Sliders\Slider.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Status\StatusBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Texts\Access\AccessText.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Texts\Blocks\TextBlock.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Texts\Labels\Label.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Themes\Generic.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -289,7 +529,31 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)ToolBars\ToolBar.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)ToolTips\ToolTip.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Virtualizings\GridView\VirtualizingGridView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Virtualizings\ItemsControls\VirtualizingItemsControl.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Virtualizings\WrapPanel\VirtualizingWrapPanel.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -307,7 +571,6 @@
     </Page>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="$(MSBuildThisFileDirectory)Bars\" />
     <Folder Include="$(MSBuildThisFileDirectory)Scrolls\ScrollBars\" />
     <Folder Include="$(MSBuildThisFileDirectory)Windows\Normal\" />
   </ItemGroup>

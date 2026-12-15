@@ -3,7 +3,6 @@ using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.Custom.Interops.Unsafes;
 using System.ComponentModel;
-using System.Windows;
 
 namespace Contellation.Custom.Controls
 {

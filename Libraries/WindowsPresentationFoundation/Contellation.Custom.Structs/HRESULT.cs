@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using System.Text;
-
-namespace Contellation.Custom.Structs
+﻿namespace Contellation.Custom.Structs
 {
     /// <summary>
     /// Common Windows API result;

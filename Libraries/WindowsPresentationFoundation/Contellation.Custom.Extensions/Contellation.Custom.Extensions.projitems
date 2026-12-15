@@ -10,9 +10,35 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DialogExtension.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\EnumerableExtension.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\MultiStyle.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimeExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\IRelayCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\RelayCommand.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ActionCommand.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\AttachableCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\CallMethodAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ChangePropertyAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ComparisonCondition.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ComparisonLogic.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ConditionalExpression.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ConditionBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ConditionCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\DataStateBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\DataStoreChangedTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\DataTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ExceptionStringTable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ExtendedVisualStateManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\GoToStateAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\InvokeCommandAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\LaunchUriOrFileAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\PropertyChangedTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\PrototypingActionBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\RemoveElementAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\Serializer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\SetDataStoreValueAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TimerTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\VisualStateUtilities.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UiElement.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ValueExtension.cs" />
   </ItemGroup>

@@ -1,5 +1,4 @@
 using Contellation.Custom.Events;
-using System.Windows;
 using System.Windows.Controls.Primitives;
 
 namespace Contellation.Custom.Controls

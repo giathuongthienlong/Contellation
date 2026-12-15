@@ -2,7 +2,6 @@
 using Contellation.Custom.Interfaces.Control;
 using System.ComponentModel;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {

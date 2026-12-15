@@ -3,10 +3,7 @@ using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
-using System.Runtime.InteropServices;
-using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls.Windows
 {

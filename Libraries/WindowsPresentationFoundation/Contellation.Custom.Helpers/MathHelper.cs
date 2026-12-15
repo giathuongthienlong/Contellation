@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Contellation.Custom.Helpers
+﻿namespace Contellation.Custom.Helpers
 {
     public static class MathHelper
     {

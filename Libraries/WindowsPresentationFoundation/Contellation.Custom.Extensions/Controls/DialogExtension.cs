@@ -1,6 +1,5 @@
-﻿using Contellation.Custom.Controls.Windows.Dialogs;
+﻿using Contellation.Custom.Controls;
 using Contellation.Custom.Interfaces;
-using System.Windows;
 
 namespace Contellation.Custom.Extensions
 {

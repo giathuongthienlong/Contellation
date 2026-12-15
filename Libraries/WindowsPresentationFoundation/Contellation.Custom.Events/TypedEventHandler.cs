@@ -1,6 +1,4 @@
-﻿using System.Windows;
-
-namespace Contellation.Custom.Events
+﻿namespace Contellation.Custom.Events
 {
     /// <summary>
     /// Represents a method that handles general events.

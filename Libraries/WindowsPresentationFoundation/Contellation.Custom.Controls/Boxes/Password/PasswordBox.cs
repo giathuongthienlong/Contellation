@@ -105,6 +105,37 @@ namespace Contellation.Custom.Controls
             CommandBindings.Add(new CommandBinding(ToggleRevealCommand, (s, e) => ToggleReveal()));
         }
 
+        public bool IsSafeEnabled
+        {
+            get { return (bool)GetValue(IsSafeEnabledProperty); }
+            set { SetValue(IsSafeEnabledProperty, value); }
+        }
+        public static readonly DependencyProperty IsSafeEnabledProperty = DependencyProperty.Register(nameof(IsSafeEnabled), typeof(bool),
+            typeof(PasswordBox), new PropertyMetadata(true, OnIsSafeEnabledChanged));
+
+        private static void OnIsSafeEnabledChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var p = (PasswordBox)d;
+            p.SetCurrentValue(UnsafePasswordProperty, !(bool)e.NewValue ? p.Password : string.Empty);
+        }
+
+        public string UnsafePassword
+        {
+            get { return (string)GetValue(UnsafePasswordProperty); }
+            set { SetValue(UnsafePasswordProperty, value); }
+        }
+        public static readonly DependencyProperty UnsafePasswordProperty = DependencyProperty.Register(nameof(UnsafePassword), typeof(string),
+            typeof(PasswordBox), new FrameworkPropertyMetadata(default(string), FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnUnsafePasswordChanged));
+
+        private static void OnUnsafePasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var p = (PasswordBox)d;
+            if (!p.IsSafeEnabled)
+            {
+                p.Password = e.NewValue != null ? e.NewValue.ToString() : string.Empty;
+            }
+        }
+
         #region Event Handlers
         private static void OnPasswordChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {

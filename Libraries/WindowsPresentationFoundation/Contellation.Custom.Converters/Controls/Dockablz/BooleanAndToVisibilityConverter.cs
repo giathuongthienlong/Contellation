@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Windows;
 using System.Windows.Data;
 
 namespace Contellation.Custom.Converters
@@ -9,7 +8,7 @@ namespace Contellation.Custom.Converters
         public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
         {
             if (values == null)
-                { return Visibility.Collapsed; }
+            { return Visibility.Collapsed; }
 
             return values.Select(GetBool).All(b => b) ? Visibility.Visible : Visibility.Collapsed;
         }

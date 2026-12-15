@@ -1,5 +1,4 @@
 ﻿using Contellation.Custom.Controls;
-using System.Windows;
 using System.Windows.Controls.Primitives;
 
 namespace Contellation.Custom.Handlers.Control.Dragablz

@@ -1,6 +1,5 @@
 using Contellation.Custom.Enums.Control.Placements;
 using System.ComponentModel;
-using System.Windows;
 
 namespace Contellation.Custom.Controls
 {

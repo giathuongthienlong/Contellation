@@ -2,12 +2,8 @@ using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Text;
 using System.Windows;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {

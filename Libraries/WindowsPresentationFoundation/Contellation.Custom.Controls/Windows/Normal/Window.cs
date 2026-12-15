@@ -4,8 +4,6 @@ using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Structs;
-using System.Runtime.InteropServices;
-using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Shell;
 
@@ -277,7 +275,7 @@ namespace Contellation.Custom.Controls
 
             window.ContentRendered -= OnWindowContentRendered;
 
-            IntPtr handle = new WindowInteropHelper(window).Handle; 
+            IntPtr handle = new WindowInteropHelper(window).Handle;
             if (handle == IntPtr.Zero) { return; }          // ← guard
 
             //HwndSource windowSource = HwndSource.FromHwnd(handle) ?? throw new InvalidOperationException("Window source is null");

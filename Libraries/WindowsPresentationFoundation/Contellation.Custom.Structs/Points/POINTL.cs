@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices;
-
-namespace Contellation.Custom.Structs.Points
+﻿namespace Contellation.Custom.Structs.Points
 {
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
 

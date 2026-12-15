@@ -1,0 +1,20 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:styles="clr-namespace:Contellation.Custom.Extensions.Controls"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/Arc.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/DoubleBounce.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/FlipPlane.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/Pulse.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/Ring.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/ThreeDots.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Styles/Wave.xaml"/>
+
+    </ResourceDictionary.MergedDictionaries>
+    <Style TargetType="{x:Type controls:Loading}" 
+       BasedOn="{styles:MultiStyle LoadingArcStyle LoadingArcsStyle LoadingArcsRingStyle LoadingDoubleBounceStyle LoadingFlipPlaneStyle LoadingPulseStyle LoadingRingStyle LoadingThreeDotsStyle LoadingWaveStyle}" />
+
+</ResourceDictionary>

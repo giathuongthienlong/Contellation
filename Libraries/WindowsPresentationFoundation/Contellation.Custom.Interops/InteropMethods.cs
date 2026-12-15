@@ -1,11 +1,7 @@
 ﻿using Contellation.Custom.Properties;
 using Contellation.Custom.Structs;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
 using System.Security;
-using System.Text;
 using static Contellation.Custom.Interops.User32;
 
 namespace Contellation.Custom.Interops

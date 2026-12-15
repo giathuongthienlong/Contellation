@@ -1,5 +1,4 @@
 ﻿using Contellation.Custom.Controls;
-using System.Windows;
 
 namespace Contellation.Custom.Events.Control.Dragablz
 {

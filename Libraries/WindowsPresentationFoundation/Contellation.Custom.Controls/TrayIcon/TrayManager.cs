@@ -1,7 +1,6 @@
 ﻿using Contellation.Custom.Handlers.Control;
 using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Interops;
-using System.Windows;
 using System.Windows.Interop;
 
 namespace Contellation.Custom.Controls

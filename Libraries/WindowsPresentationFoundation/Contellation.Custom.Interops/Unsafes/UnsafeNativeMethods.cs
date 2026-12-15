@@ -3,11 +3,7 @@ using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
 using Microsoft.Win32;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Interops.Unsafes
 {

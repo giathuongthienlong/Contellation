@@ -1,9 +1,7 @@
 using Contellation.Custom.Controls.TrayIcon.Internal;
 using Contellation.Custom.Events;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {

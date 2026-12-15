@@ -1,6 +1,4 @@
-﻿using System.Windows;
-
-namespace Contellation.Custom.Events.Control.Dragablz
+﻿namespace Contellation.Custom.Events.Control.Dragablz
 {
     public class LocationChangedEventArgs : EventArgs
     {

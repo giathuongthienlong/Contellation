@@ -2,8 +2,6 @@
 using Contellation.Custom.Structs.Points;
 using Contellation.Custom.Structs.Rects;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
-using System.Windows;
 
 namespace Contellation.Custom.Interops
 {

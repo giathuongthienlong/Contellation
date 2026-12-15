@@ -1,6 +1,5 @@
 using Contellation.Custom.Events.Control;
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Controls;
 
 namespace Contellation.Custom.Controls

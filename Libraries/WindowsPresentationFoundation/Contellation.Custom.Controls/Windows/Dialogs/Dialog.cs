@@ -1,12 +1,10 @@
 using Contellation.Custom.Helpers;
 using Contellation.Custom.Interactivities.Layouts;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 
-namespace Contellation.Custom.Controls.Windows.Dialogs
+namespace Contellation.Custom.Controls
 {
     [TemplatePart(Name = BackElement, Type = typeof(Border))]
     public class Dialog : ContentControl

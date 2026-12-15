@@ -2,11 +2,9 @@
 using Contellation.Custom.Handlers.Control;
 using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Interops;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls.TrayIcon.Internal
 {

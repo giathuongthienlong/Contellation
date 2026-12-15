@@ -3,9 +3,7 @@ using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Interops;
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {

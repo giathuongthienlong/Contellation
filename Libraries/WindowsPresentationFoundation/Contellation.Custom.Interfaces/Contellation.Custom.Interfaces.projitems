@@ -15,10 +15,14 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IItemsOrganiser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\IManualInterTabClient.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\INewTabHost.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\In_Gravatar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\IInterTabClient.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIcon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Window\IDialogResultable.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\In_Behavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\In_Condition.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\In_TickTimer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)IValueRange.cs" />
   </ItemGroup>
   <ItemGroup>
