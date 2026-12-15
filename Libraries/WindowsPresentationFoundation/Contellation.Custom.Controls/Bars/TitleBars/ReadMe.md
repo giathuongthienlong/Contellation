@@ -16,6 +16,7 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 - Nút điều hướng dùng `ui:Button` + `TypeAction`, tự có biểu tượng Contellation.Icons
 - Ẩn từng nút (`ShowMinimize`, `ShowMaximize`, `ShowClose`, `ShowHelp`)
 - Sự kiện `CloseClicked`, `MaximizeClicked`, `MinimizeClicked`, `HelpClicked`
+- Nút Đóng tôn trọng `Window.CloseBehavior`: đóng hẳn, thu nhỏ, hoặc ẩn xuống khay (`ui:TrayIcon`) — xem [Đóng hẳn và ẩn xuống khay](#đóng-hẳn-và-ẩn-xuống-khay)
 - Template mặc định của `ui:Window` chuyển `Window.Title` và `Window.Icon` xuống TitleBar
 
 ## Dùng trong `ui:Window` (mới)
@@ -60,6 +61,64 @@ myWindow.DefaultTitleBar.ShowHelp = true;
 myWindow.DefaultTitleBar.HelpClicked += (s, e) => ShowHelp();
 ```
 
+## Đóng hẳn và ẩn xuống khay
+
+`ui:Window` có `CloseBehavior` quyết định nút **Đóng** (nút X của TitleBar, Alt+F4, `Close()`) làm gì:
+
+| `CloseBehavior` | Bấm Đóng |
+|---|---|
+| `Close` (mặc định) | Đóng hẳn cửa sổ như WPF thường. `ShutdownOnClose="True"` → tắt luôn ứng dụng khi cửa sổ đóng. |
+| `HideToTray` | Huỷ đóng, ẩn cửa sổ xuống khay hệ thống (`ui:TrayIcon`). Nhấn đúp icon hoặc menu **Mở** để hiện lại; menu **Thoát** để tắt hẳn. |
+| `Minimize` | Huỷ đóng, chỉ thu nhỏ xuống thanh tác vụ. |
+
+Thuộc tính / phương thức khác:
+
+| Tên | Kiểu | Mặc định | Mô tả |
+|---|---|---|---|
+| `TrayIcon` | `ui:TrayIcon?` | `null` | Icon khay tự đặt. `null` → `DefaultTrayIcon` (icon = `Window.Icon`, tooltip = `Title`, menu Mở/Thoát). |
+| `MinimizeToTray` | `bool` | `false` | Bấm Thu nhỏ cũng ẩn xuống khay. |
+| `AlwaysShowTrayIcon` | `bool` | `false` | Luôn hiện icon trong khay (mặc định chỉ hiện khi cửa sổ đang ẩn trong khay). |
+| `ShutdownOnClose` | `bool` | `false` | Khi cửa sổ đóng hẳn thì gọi `Application.Shutdown()`. |
+| `IsInTray` | `bool` (chỉ đọc) | - | Cửa sổ đang ẩn trong khay. |
+| `IsClosingForReal` | `bool` (CLR) | - | Đọc trong handler `Closing`: `true` = đóng thật, `false` = sắp ẩn/thu nhỏ. |
+| `HideToTray()` / `RestoreFromTray()` | phương thức | - | Ẩn xuống khay / hiện lại (bỏ thu nhỏ, kích hoạt). |
+| `ExitApplication()` | phương thức | - | Thoát thật ứng dụng (bỏ qua `CloseBehavior`). |
+| `ForceClose()` | phương thức | - | Đóng thật riêng cửa sổ này (bỏ qua `CloseBehavior`). |
+| `HiddenToTray` | sự kiện | - | Sau khi cửa sổ đã ẩn xuống khay (ví dụ để hiện balloon). |
+
+- `Closing` vẫn huỷ được như thường: handler đặt `e.Cancel = true` thì cửa sổ không đóng **và** cũng không ẩn.
+- Tắt ứng dụng (`Application.Shutdown()`, `TitleBar.ForceShutdown`, menu Thoát) luôn đóng thật, không bị giữ lại trong khay.
+- Icon khay được gỡ và giải phóng khi cửa sổ đóng hẳn / ứng dụng tắt.
+
+```xml
+<!-- Bấm X: ẩn xuống khay. Thoát hẳn qua menu khay. -->
+<ui:Window Title="Contellation" Icon="pack://application:,,,/Assets/app.png"
+           CloseBehavior="HideToTray" MinimizeToTray="True" />
+
+<!-- Đóng hẳn và tắt ứng dụng -->
+<ui:Window Title="Contellation" CloseBehavior="Close" ShutdownOnClose="True" />
+
+<!-- Icon khay tự cấu hình -->
+<ui:Window Title="Contellation" CloseBehavior="HideToTray" AlwaysShowTrayIcon="True">
+    <ui:Window.TrayIcon>
+        <ui:TrayIcon ToolTipText="Contellation đang chạy" OpenMenuText="Mở" ExitMenuText="Thoát" />
+    </ui:Window.TrayIcon>
+</ui:Window>
+```
+
+```csharp
+// Hiện balloon lần đầu ẩn xuống khay
+HiddenToTray += (s, e) => ActualTrayIcon.ShowBalloon("Contellation", "Ứng dụng vẫn chạy trong khay.");
+
+// Phân biệt đóng thật / ẩn trong Closing
+Closing += (s, e) =>
+{
+    if (IsClosingForReal && HasUnsavedChanges) { e.Cancel = !ConfirmDiscard(); }
+};
+```
+
+Chi tiết icon khay: [TrayIcon/ReadMe.md](../../TrayIcon/ReadMe.md).
+
 ## Bảng thuộc tính
 
 | Thuộc tính | Kiểu | Mặc định | Mô tả |
@@ -75,7 +134,7 @@ myWindow.DefaultTitleBar.HelpClicked += (s, e) => ShowHelp();
 | `ShowClose` | `bool` | `true` | Hiện nút Đóng. |
 | `ShowHelp` | `bool` | `false` | Hiện nút Trợ giúp. Nhấn chỉ phát `HelpClicked`. |
 | `CanMaximize` | `bool` | `true` | Cho phép đổi trạng thái phóng to. |
-| `ForceShutdown` | `bool` | `false` | `true`: nút Đóng gọi `Application.Shutdown()` thay vì đóng cửa sổ. |
+| `ForceShutdown` | `bool` | `false` | `true`: nút Đóng gọi `Application.Shutdown()` thay vì đóng cửa sổ (đóng thật, bỏ qua `Window.CloseBehavior`). |
 | `CloseWindowByDoubleClickOnIcon` | `bool` | `false` | Nhấn đúp biểu tượng để đóng cửa sổ. |
 | `TemplateButtonCommand` | `IRelayCommand` | gán trong hàm tạo | Lệnh nút trong template, tham số `ButtonAction`. Không gán từ XAML. |
 | `MaximizeActionOverride` | `Action<TitleBar, Window>?` | `null` | Thay hành vi phóng to / khôi phục. |

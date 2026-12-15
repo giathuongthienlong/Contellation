@@ -1,7 +1,7 @@
 # TabControl — thẻ kéo-thả (`ui:TabControl`, `ui:TabItem`)
 
 `ui:TabControl` kế thừa `System.Windows.Controls.TabControl`, dùng như TabControl bình thường và có thêm kéo-thả
-(gộp ý tưởng của Dragablz vào một control gọn, không cần thư viện ngoài):
+(gộp ý tưởng kéo-thả kiểu Dragablz vào một control gọn, không cần thư viện ngoài):
 
 - Kéo thẻ để **đổi thứ tự** trong cùng control.
 - Kéo thẻ sang **một `ui:TabControl` khác** có cùng `DragGroup` (kể cả ở cửa sổ khác).
@@ -97,11 +97,17 @@ Thư viện không còn tự áp style lên `TabControl`/`TabItem` gốc của W
             ItemContainerStyle="{DynamicResource DefaultTabItemStyle}" />
 ```
 
-## Dragablz (cũ)
+## Dragablz đã gỡ
 
-`Tabs/Dragablz` (`TabablzControl`, `Layout`, ...) vẫn được biên dịch để tương thích; `Tabs/Dragablz/TabablzControl.xaml` được merge.
-`MahApps.xaml` và `MaterialDesign.xaml` **không** merge mặc định vì dùng khoá của MahApps / MaterialDesign — tự merge nếu cần.
-Khuyến nghị dùng `ui:TabControl` cho mã mới. Thư mục `Dragablz/` cũ ở gốc project (không nằm trong projitems) là bản trùng, có thể xoá.
+Mã Dragablz nhúng (`TabablzControl`, `Layout`, `DragablzItem`, `IInterTabClient`, các enum/event/handler/converter `Dragablz`/`Dockablz`,
+theme MahApps/MaterialDesign) **đã bị xoá**. Chuyển sang `ui:TabControl`:
+
+| Dragablz | `ui:TabControl` |
+|---|---|
+| `<dragablz:TabablzControl>` | `<ui:TabControl>` |
+| `InterTabController` + `IInterTabClient` (tách cửa sổ) | `AllowTearOut="True"` (+ `DragGroup` để kéo qua lại giữa các control) |
+| `ShowDefaultCloseButton` | `ShowCloseButton` (nút Đóng trên từng thẻ, lệnh `CloseTabCommand`, sự kiện `TabClosing`) |
+| `ShowDefaultAddButton` / `NewItemFactory` | `ShowAddButton` + `NewItemFactory` hoặc sự kiện `NewTabRequested` |
 
 ## Chủ đề
 
