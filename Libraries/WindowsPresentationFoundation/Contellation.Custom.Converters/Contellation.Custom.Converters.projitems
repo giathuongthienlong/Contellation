@@ -12,12 +12,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controls\BreakPointsTypeConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DataGrid\SolidBrushToColorConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DataGrid\StringFormatConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\BooleanAndToVisibilityConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\BrushToRadialGradientBrushConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\EqualityToBooleanConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\EqualityToVisibilityConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\ShowDefaultCloseButtonConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\TabablzHeaderSizeConverter.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\BooleanToVisibilityConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\EmptyStringToCollapsedConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\InverseBooleanConverter.cs" />

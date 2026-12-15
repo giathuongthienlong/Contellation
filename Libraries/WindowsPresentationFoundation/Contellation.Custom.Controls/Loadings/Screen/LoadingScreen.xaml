@@ -3,34 +3,64 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: LoadingScreenBackground→OverlayBrush; LoadingScreenForeground→AccentBrush  -->
 
-    <Style TargetType="{x:Type controls:LoadingScreen}">
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <!--  Viết lại thành style có khoá DefaultLoadingScreenStyle + style ngầm định BasedOn nó: người dùng có thể BasedOn style mặc định
+          hoặc tự thay Template. Bỏ setter Background trùng lặp (AccentBrush rồi lại OverlayBrush – setter sau đè setter trước).  -->
+    <Style x:Key="DefaultLoadingScreenStyle" TargetType="{x:Type controls:LoadingScreen}">
         <Setter Property="Background" Value="{DynamicResource OverlayBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="IndicatorBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Focusable" Value="False" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <!--  Bỏ OverridesDefaultStyle=True: style này nằm trong chuỗi style ngầm định/theme của control ui:* → ODS chặn style theme mặc định (quy tắc thư viện: không đặt ODS trong style ngầm định)  -->
         <Setter Property="Template">
             <Setter.Value>
+                <!--  Template mới: Content ở dưới, lớp phủ (PART_Overlay) ở trên, chỉ hiện khi IsActive. Lớp phủ có Background nên chặn
+                      chuột/bàn phím tới nội dung bên dưới trong lúc tải. Bỏ ProgressRing cố định → dùng controls:Loading (đổi kiểu được).  -->
                 <ControlTemplate TargetType="{x:Type controls:LoadingScreen}">
-                    <Grid
-                        Width="{TemplateBinding Width}"
-                        Height="{TemplateBinding Height}"
-                        Background="{TemplateBinding Background}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <Grid>
+                        <ContentPresenter x:Name="PART_Content"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
 
-                        <Grid Grid.Column="0" VerticalAlignment="Center">
-                            <controls:ProgressRing IsIndeterminate="True" />
-                        </Grid>
-
-                        <Grid Grid.Column="1" VerticalAlignment="Center">
-                            <ContentPresenter />
-                        </Grid>
+                        <Border x:Name="PART_Overlay" Background="{TemplateBinding Background}" Visibility="Collapsed">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <controls:Loading x:Name="PART_Indicator"
+                                                  IsActive="{TemplateBinding IsActive}"
+                                                  Mode="{TemplateBinding Mode}"
+                                                  SpeedRatio="{TemplateBinding SpeedRatio}"
+                                                  Foreground="{TemplateBinding IndicatorBrush}" />
+                                <TextBlock x:Name="PART_Text"
+                                           Margin="0,12,0,0"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           Text="{TemplateBinding Text}" />
+                            </StackPanel>
+                        </Border>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsActive" Value="True">
+                            <Setter TargetName="PART_Overlay" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <!--  Ẩn TextBlock khi không có thông báo để chỉ báo nằm đúng giữa.  -->
+                        <Trigger Property="Text" Value="{x:Null}">
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Text" Value="">
+                            <Setter TargetName="PART_Text" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!--  Style ngầm định: LoadingScreen không đặt Style dùng DefaultLoadingScreenStyle.  -->
+    <Style TargetType="{x:Type controls:LoadingScreen}" BasedOn="{StaticResource DefaultLoadingScreenStyle}" />
 
 </ResourceDictionary>
