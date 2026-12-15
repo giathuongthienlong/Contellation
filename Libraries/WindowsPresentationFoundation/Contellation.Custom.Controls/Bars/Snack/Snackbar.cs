@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Bars.Snack;
+using Contellation.Custom.Controls.Bars.Snack;
 using Contellation.Custom.Events;
 using Contellation.Custom.Extensions.Inputs;
 
@@ -9,6 +9,12 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class Snackbar : System.Windows.Controls.ContentControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static Snackbar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Snackbar), new FrameworkPropertyMetadata(typeof(Snackbar)));
+        }
+
         /// <summary> 
         /// Gets or sets displayed Icon
         /// </summary>

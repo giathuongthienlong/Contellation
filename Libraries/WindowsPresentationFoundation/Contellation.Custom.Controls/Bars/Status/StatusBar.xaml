@@ -1,5 +1,6 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: C_E4000000→ControlForegroundColor  -->
 
     <Style x:Key="{x:Static StatusBar.SeparatorStyleKey}" TargetType="{x:Type Separator}">
         <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
@@ -27,10 +28,11 @@
         <Setter Property="Margin" Value="0" />
     </Style>-->
 
-    <Style TargetType="{x:Type StatusBar}">
+    <!--  Đổi style ngầm định → style có khoá DefaultStatusBarStyle (quy tắc thư viện: không áp style ngầm định lên control WPF gốc). Dùng: Style="{StaticResource DefaultStatusBarStyle}"  -->
+    <Style x:Key="DefaultStatusBarStyle" TargetType="{x:Type StatusBar}">
         <Setter Property="Foreground">
             <Setter.Value>
-                <SolidColorBrush Color="{DynamicResource C_E4000000}" />
+                <SolidColorBrush Color="{DynamicResource ControlForegroundColor}" />
             </Setter.Value>
         </Setter>
         <Setter Property="Background">
