@@ -27,6 +27,9 @@
     <None Include="$(MSBuildThisFileDirectory)Flyouts\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Scrolls\ReadMe.md" />
+    <!-- Thêm: hướng dẫn TabControl kéo-thả (mục 4) và Scheduletimeline + TimeBar (mục 5). -->
+    <None Include="$(MSBuildThisFileDirectory)Tabs\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Arcs\Arc.cs" />
@@ -179,6 +182,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollBars\DynamicScrollBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.cs" />
+    <!-- Thêm (mục 4): TabControl/TabItem kéo-thả viết trong thư viện (thay thế dần Dragablz). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControl.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControlEventArgs.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabViews\TabView.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabViews\TabViewItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Texts\Blocks\SpeTextBlock.cs" />
@@ -493,10 +500,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Status\StatusBar.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <!-- Xoá Status\StatusBar.xaml: bản sao trùng của Bars\Status\StatusBar.xaml (cùng khoá style; Status\StatusBar.xaml còn có 2 style ngầm định StatusBar trùng khoá → lỗi khi nạp). -->
     <Page Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -537,10 +541,7 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)ToolBars\ToolBar.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <!-- Xoá ToolBars\ToolBar.xaml: bản sao y hệt Bars\Tool\ToolBar.xaml (khai báo trùng cùng khoá style). -->
     <Page Include="$(MSBuildThisFileDirectory)ToolTips\ToolTip.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

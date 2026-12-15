@@ -1,4 +1,6 @@
-﻿using Contellation.Custom.Interfaces;
+using Contellation.Custom.Interfaces;
+// Sửa: Interaction (Contellation.Custom.Interactivities) chưa được using nên không build được.
+using Contellation.Custom.Interactivities;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;

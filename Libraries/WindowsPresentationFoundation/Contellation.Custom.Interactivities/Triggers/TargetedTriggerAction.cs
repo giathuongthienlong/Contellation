@@ -1,4 +1,6 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+// Sửa: thiếu using cho NameResolvedEventArgs (nằm ở Contellation.Custom.Events.Interactivity) nên không build được.
+using Contellation.Custom.Events.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using Contellation.Custom.Interfaces;
 using System.ComponentModel;
 using System.Globalization;
