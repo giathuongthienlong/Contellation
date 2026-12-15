@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Handlers.Control;
 using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Interops;
@@ -6,7 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 
-namespace Contellation.Custom.Controls.TrayIcon.Internal
+// Đổi namespace: Contellation.Custom.Controls.TrayIcon.Internal → ...Trays.Internal vì namespace "TrayIcon" trùng tên với lớp mới ui:TrayIcon (CS0101).
+namespace Contellation.Custom.Controls.Trays.Internal
 {
     /// <summary>
     /// Internal service for Notify Icon management.

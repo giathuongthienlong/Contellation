@@ -1,4 +1,4 @@
-using Contellation.Custom.Controls.TrayIcon.Internal;
+using Contellation.Custom.Controls.Trays.Internal; // Đổi namespace: Contellation.Custom.Controls.TrayIcon.Internal → ...Trays.Internal vì namespace "TrayIcon" trùng tên với lớp mới ui:TrayIcon (CS0101).
 using Contellation.Custom.Events;
 using System.Windows.Controls;
 using System.Windows.Interop;
