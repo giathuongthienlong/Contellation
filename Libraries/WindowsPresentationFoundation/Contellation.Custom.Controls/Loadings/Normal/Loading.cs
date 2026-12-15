@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Loadings.Normal.Indicator;
+using Contellation.Custom.Controls.Loadings.Normal.Indicator;
 using Contellation.Custom.Enums;
 using System.Windows.Controls;
 
@@ -29,6 +29,8 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty IsActiveProperty = DependencyProperty.Register(nameof(IsActive), typeof(bool),
             typeof(Loading), new PropertyMetadata(true, OnIsActiveChanged));
 
+        /// <summary>Kiểu hiển thị mặc định của thư viện (Wave, Ring, Pulse…). Chỉ có tác dụng với style mặc định (DefaultLoadingStyle);
+        /// khi người dùng đặt Style/Template riêng thì Template của họ được dùng.</summary>
         public LoadingMode Mode
         {
             get { return (LoadingMode)GetValue(ModeProperty); }
@@ -36,6 +38,29 @@ namespace Contellation.Custom.Controls
         }
         public static readonly DependencyProperty ModeProperty = DependencyProperty.Register(nameof(Mode), typeof(LoadingMode),
             typeof(Loading), new PropertyMetadata(default(LoadingMode)));
+
+        // Thêm Size: trước đây mỗi kiểu tự cố định Width/Height (16/25/40…) trong Trigger, muốn đổi cỡ phải đặt cả Width lẫn Height
+        // và đặt sai còn bị Trigger đè. Nay style mặc định bind Width/Height theo Size → chỉ cần Size="24". Mỗi kiểu có Size mặc định riêng
+        // (đặt trong style); đặt Width/Height trực tiếp vẫn được ưu tiên hơn Size.
+        /// <summary>Kích thước chỉ báo (px). Kiểu tròn/vuông: Width = Height = Size; kiểu ngang (Wave, ThreeDots): Height = Size.</summary>
+        public double Size
+        {
+            get { return (double)GetValue(SizeProperty); }
+            set { SetValue(SizeProperty, value); }
+        }
+        public static readonly DependencyProperty SizeProperty = DependencyProperty.Register(nameof(Size), typeof(double),
+            typeof(Loading), new PropertyMetadata(40d), IsValidSize);
+
+        // Chặn giá trị âm/vô hạn (Width/Height âm sẽ ném lỗi khi layout); NaN được phép (= tự co theo nội dung).
+        private static bool IsValidSize(object value) => value is double d && (double.IsNaN(d) || (d >= 0 && !double.IsPositiveInfinity(d)));
+
+        /// <summary>Tiền tố khoá style mặc định của thư viện, ví dụ "DefaultLoadingRingStyle".</summary>
+        // Thêm tiện ích: lấy khoá style mặc định theo kiểu để gán trong code (FindResource(Loading.GetDefaultStyleKey(LoadingMode.Ring))).
+        public static string GetDefaultStyleKey(LoadingMode mode) => $"DefaultLoading{mode}Style";
+
+        /// <summary>Khoá ControlTemplate mặc định theo kiểu, ví dụ "LoadingRingTemplate".</summary>
+        // Thêm tiện ích: người dùng tự viết style vẫn dùng lại được template có sẵn của thư viện.
+        public static string GetDefaultTemplateKey(LoadingMode mode) => $"Loading{mode}Template";
 
         static Loading()
         {
