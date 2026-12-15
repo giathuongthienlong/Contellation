@@ -1,8 +1,14 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
 
     public class CardColor : System.Windows.Controls.Control
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static CardColor()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(CardColor), new FrameworkPropertyMetadata(typeof(CardColor)));
+        }
+
         /// <summary>
         /// Gets or sets the main text displayed below the color.
         /// </summary>

@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Cards.Control;
+using Contellation.Custom.Controls.Cards.Control;
 using System.Windows.Automation.Peers;
 
 namespace Contellation.Custom.Controls
@@ -6,6 +6,12 @@ namespace Contellation.Custom.Controls
 
     public class CardControl : System.Windows.Controls.Primitives.ButtonBase
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static CardControl()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(CardControl), new FrameworkPropertyMetadata(typeof(CardControl)));
+        }
+
         /// <summary>
         /// Gets or sets header which is used for each item in the control.
         /// </summary>
@@ -36,7 +42,8 @@ namespace Contellation.Custom.Controls
             get { return (FontFamily?)GetValue(FontFamilyIconProperty); }
             set { SetValue(FontFamilyIconProperty, value); }
         }
-        public static readonly DependencyProperty FontFamilyIconProperty = DependencyProperty.Register(nameof(Icon), typeof(FontFamily),
+        // Sửa: trước đăng ký bằng nameof(Icon) → trùng tên với IconProperty trên cùng kiểu → ArgumentException khi khởi tạo kiểu CardControl.
+        public static readonly DependencyProperty FontFamilyIconProperty = DependencyProperty.Register(nameof(FontFamilyIcon), typeof(FontFamily),
             typeof(CardControl), new PropertyMetadata(null));
 
         /// <summary>
