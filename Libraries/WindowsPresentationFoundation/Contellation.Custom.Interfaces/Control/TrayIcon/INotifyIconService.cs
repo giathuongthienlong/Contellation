@@ -1,6 +1,5 @@
 ﻿using Contellation.Custom.Controls;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Interfaces.Control
 {
@@ -47,6 +46,6 @@ namespace Contellation.Custom.Interfaces.Control
         /// <summary>
         /// Sets parent window of the tray icon.
         /// </summary>
-        public void SetParentWindow(Window window);
+        public void SetParentWindow(System.Windows.Window window);
     }
 }

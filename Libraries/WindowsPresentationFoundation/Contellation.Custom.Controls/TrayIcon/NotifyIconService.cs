@@ -12,7 +12,7 @@ namespace Contellation.Custom.Controls
     {
         private readonly InternalNotifyIconManager internalNotifyIconManager;
 
-        public Window ParentWindow { get; internal set; } = null!;
+        public System.Windows.Window ParentWindow { get; internal set; } = null!;
 
         public int Id => internalNotifyIconManager.Id;
 
@@ -59,7 +59,7 @@ namespace Contellation.Custom.Controls
         }
 
         /// <inheritdoc />
-        public void SetParentWindow(Window parentWindow)
+        public void SetParentWindow(System.Windows.Window parentWindow)
         {
             if (ParentWindow is not null)
             {

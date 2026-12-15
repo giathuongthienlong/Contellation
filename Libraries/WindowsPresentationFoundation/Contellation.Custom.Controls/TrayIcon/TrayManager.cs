@@ -20,7 +20,7 @@ namespace Contellation.Custom.Controls
             return Register(notifyIcon, GetParentSource());
         }
 
-        public static bool Register(INotifyIcon notifyIcon, Window parentWindow)
+        public static bool Register(INotifyIcon notifyIcon, System.Windows.Window parentWindow)
         {
             if (parentWindow == null)
             {
@@ -126,7 +126,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         private static HwndSource? GetParentSource()
         {
-            Window mainWindow = (Window)Application.Current.MainWindow;
+            System.Windows.Window mainWindow = (System.Windows.Window)Application.Current.MainWindow;
 
             if (mainWindow == null)
             {
