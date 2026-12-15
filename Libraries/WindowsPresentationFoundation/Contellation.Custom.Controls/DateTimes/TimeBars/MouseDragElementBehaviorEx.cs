@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Handlers.Control.DateTime;
+using Contellation.Custom.Handlers.Control.DateTime;
 using Contellation.Custom.Interactivities;
 using Contellation.Custom.Interactivities.Layouts;
 using System.Windows.Input;
@@ -9,24 +9,27 @@ namespace Contellation.Custom.Controls
     {
         public double X
         {
-            get { return (double)GetValue(MouseDragElementBehavior.XProperty); }
-            set { SetValue(MouseDragElementBehavior.XProperty, value); }
+            // Sửa: wrapper trước đọc/ghi MouseDragElementBehavior.XProperty (DP của lớp khác) nên OnXChanged của XProperty bên dưới không bao giờ chạy.
+            get { return (double)GetValue(XProperty); }
+            set { SetValue(XProperty, value); }
         }
         public static readonly DependencyProperty XProperty = DependencyProperty.Register(nameof(X), typeof(double),
             typeof(MouseDragElementBehaviorEx), new PropertyMetadata(double.NaN, OnXChanged));
 
         public double Y
         {
-            get { return (double)GetValue(MouseDragElementBehavior.YProperty); }
-            set { SetValue(MouseDragElementBehavior.YProperty, value); }
+            // Sửa: tương tự X — dùng đúng YProperty của lớp này.
+            get { return (double)GetValue(YProperty); }
+            set { SetValue(YProperty, value); }
         }
         public static readonly DependencyProperty YProperty = DependencyProperty.Register(nameof(Y), typeof(double),
             typeof(MouseDragElementBehaviorEx), new PropertyMetadata(double.NaN, OnYChanged));
 
         public bool ConstrainToParentBounds
         {
-            get { return (bool)GetValue(MouseDragElementBehavior.ConstrainToParentBoundsProperty); }
-            set { SetValue(MouseDragElementBehavior.ConstrainToParentBoundsProperty, value); }
+            // Sửa: dùng đúng ConstrainToParentBoundsProperty của lớp này (để OnConstrainToParentBoundsChanged chạy).
+            get { return (bool)GetValue(ConstrainToParentBoundsProperty); }
+            set { SetValue(ConstrainToParentBoundsProperty, value); }
         }
         public static readonly DependencyProperty ConstrainToParentBoundsProperty = DependencyProperty.Register(nameof(ConstrainToParentBounds), typeof(bool),
                 typeof(MouseDragElementBehaviorEx), new PropertyMetadata(false, OnConstrainToParentBoundsChanged));

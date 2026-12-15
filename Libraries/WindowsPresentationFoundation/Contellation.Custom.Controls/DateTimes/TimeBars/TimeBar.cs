@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events;
+using Contellation.Custom.Events;
 using Contellation.Custom.Structs;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -19,6 +19,15 @@ namespace Contellation.Custom.Controls
     [TemplatePart(Name = ElementHotspots, Type = typeof(Panel))]
     public class TimeBar : Control
     {
+        // Thêm DefaultStyleKey: thiếu → TimeBar dùng style của Control (không có template) → OnApplyTemplate ném Exception ở CheckNull.
+        static TimeBar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(TimeBar), new FrameworkPropertyMetadata(typeof(TimeBar)));
+        }
+
+        // Thêm: giữ behavior kéo đang gắn trên PART_BorderTop để gỡ khi template được áp lại (trước đây mỗi lần OnApplyTemplate thêm 1 behavior mới, không gỡ cái cũ).
+        private MouseDragElementBehaviorEx? _dragBehavior;
+
         #region Constants
 
         private Border _borderTop;
@@ -72,12 +81,13 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Tick string
         /// </summary>
-        internal string SpeStr
+        // Đổi internal → public getter (setter vẫn internal): template TimeBar.xaml cần {TemplateBinding SpeStr}, XAML không truy cập được DP internal.
+        public string SpeStr
         {
             get { return (string)GetValue(SpeStrProperty); }
-            set { SetValue(SpeStrProperty, value); }
+            internal set { SetValue(SpeStrProperty, value); }
         }
-        internal static readonly DependencyProperty SpeStrProperty = DependencyProperty.Register(nameof(SpeStr), typeof(string),
+        public static readonly DependencyProperty SpeStrProperty = DependencyProperty.Register(nameof(SpeStr), typeof(string),
             typeof(TimeBar), new PropertyMetadata("Interval 1h"));
 
         /// <summary>
@@ -214,6 +224,13 @@ namespace Contellation.Custom.Controls
                 foreach (DateTimeRange item in e.NewItems) { _dateTimeRanges.Add(item); }
             }
             else if (e.Action == NotifyCollectionChangedAction.Reset) { _dateTimeRanges.Clear(); }
+
+            // Thêm: trước đây đổi Hotspots không vẽ lại cho tới khi kéo/cuộn → cập nhật ngay (Scheduletimeline đổ Hotspots theo các Job).
+            if (_panelHotspots != null)
+            {
+                if (_dateTimeRanges.Count > 0) { UpdateHotspots(); }
+                else { _panelHotspots.Children.Clear(); }
+            }
         }
 
         public override void OnApplyTemplate()
@@ -222,6 +239,17 @@ namespace Contellation.Custom.Controls
             {
                 _borderTop.MouseLeftButtonDown -= BorderTop_OnMouseLeftButtonDown;
                 _borderTop.PreviewMouseLeftButtonUp -= BorderTop_OnPreviewMouseLeftButtonUp;
+            }
+            // Thêm: gỡ behavior kéo khỏi PART_BorderTop cũ (tránh gắn chồng nhiều behavior / giữ tham chiếu template cũ).
+            if (_dragBehavior != null)
+            {
+                _dragBehavior.DragBegun -= DragElementBehavior_OnDragBegun;
+                _dragBehavior.Dragging -= MouseDragElementBehavior_OnDragging;
+                _dragBehavior.DragFinished -= MouseDragElementBehavior_OnDragFinished;
+                // Gỡ khỏi BehaviorCollection của border cũ (collection tự gọi Detach).
+                if (_borderTop != null) { Interactivities.Interaction.GetBehaviors(_borderTop).Remove(_dragBehavior); }
+                else { _dragBehavior.Detach(); }
+                _dragBehavior = null;
             }
 
             base.OnApplyTemplate();
@@ -232,7 +260,8 @@ namespace Contellation.Custom.Controls
             _canvasSpe = GetTemplateChild(ElementCanvasSpe) as Canvas;
             _panelHotspots = GetTemplateChild(ElementHotspots) as Panel;
 
-            CheckNull();
+            // Sửa: thiếu part thì bỏ qua (trước đây ném Exception() không thông điệp làm sập ứng dụng khi dùng template tùy chỉnh).
+            if (!CheckNull()) { return; }
             _borderTop.MouseLeftButtonDown += BorderTop_OnMouseLeftButtonDown;
             _borderTop.PreviewMouseLeftButtonUp += BorderTop_OnPreviewMouseLeftButtonUp;
 
@@ -243,15 +272,17 @@ namespace Contellation.Custom.Controls
             behavior.DragFinished += MouseDragElementBehavior_OnDragFinished;
             var collection = Interactivities.Interaction.GetBehaviors(_borderTop);
             collection.Add(behavior);
+            _dragBehavior = behavior;
 
             if (_isLoaded) { Update(); }
 
             _textBlockSelected.Text = SelectedTime.ToString(TimeFormat);
         }
 
-        private void CheckNull()
+        // Đổi: trả về false khi thiếu part thay vì ném Exception().
+        private bool CheckNull()
         {
-            if (_borderTop == null || _textBlockMove == null || _textBlockSelected == null || _canvasSpe == null) { throw new Exception(); }
+            return !(_borderTop == null || _textBlockMove == null || _textBlockSelected == null || _canvasSpe == null);
         }
 
         /// <summary>
@@ -329,6 +360,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         private void UpdateSpeBlock()
         {
+            // Thêm: số khối vạch có thể ít hơn _speCount (chưa Update/chiều rộng 0) → tránh IndexOutOfRange.
+            if (_speBlockList.Count < _speCount || _itemWidth <= 0) { return; }
             var rest = (_totalOffsetX + _tempOffsetX) % _itemWidth;
             for (var i = 0; i < _speCount; i++)
             {
@@ -461,6 +494,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         private void UpdateMouseFollowBlockPos()
         {
+            // Thêm: chưa có template (SelectedTime đổi trước OnApplyTemplate) thì bỏ qua → tránh NullReferenceException.
+            if (_textBlockMove == null) { return; }
             var p = Mouse.GetPosition(this);
             var mlliseconds = (p.X - ActualWidth / 2) / _itemWidth * _timeSpeList[_speIndex];
             if (double.IsNaN(mlliseconds) || double.IsInfinity(mlliseconds)) { return; }
@@ -503,7 +538,9 @@ namespace Contellation.Custom.Controls
             var start = selectedTime - timeSpan;
             var end = selectedTime + timeSpan;
 
-            var set = _dateTimeRanges.GetViewBetween(new DateTimeRange(start), new DateTimeRange(end));
+            // Sửa: GetViewBetween theo bộ so sánh cũ bỏ sót khoảng bắt đầu trước 'start' nhưng còn kéo dài vào vùng nhìn,
+            // và ném ArgumentException khi lower > upper. Lọc trực tiếp các khoảng giao với [start, end].
+            var set = _dateTimeRanges.Where(r => r.End > start && r.Start < end);
             var unitLength = ActualWidth / mlliseconds * 0.5;
 
             foreach (var range in set)
