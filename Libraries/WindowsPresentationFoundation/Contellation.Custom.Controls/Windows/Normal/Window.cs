@@ -1,9 +1,11 @@
-﻿using Contellation.Custom.Controls.Windows;
+using Contellation.Custom.Controls.Windows;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Structs;
+using System.Collections;
+using System.Windows.Data;
 using System.Windows.Interop;
 using System.Windows.Shell;
 
@@ -90,6 +92,120 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty IsMaximizedProperty = DependencyProperty.Register(nameof(IsMaximized), typeof(bool),
             typeof(Window), new PropertyMetadata(false));
 
+        // ===================================================================================================
+        // Thêm (yêu cầu mục 3): thanh tiêu đề do người dùng tự cung cấp; không cung cấp thì dùng TitleBar mặc định của thư viện.
+        // Trước đây template ui:Window gắn cứng một ui:TitleBar → người dùng không thay được (đặt TitleBar trong Content sẽ thành 2 thanh).
+        // Template chỉ hiển thị ActualTitleBar = TitleBar ?? TitleBar mặc định, nên luôn chỉ có MỘT TitleBar được nạp
+        // (TitleBar mặc định không bị nạp ẩn → không có hook HWND/hit-test thừa của các nút bị ẩn).
+        // ===================================================================================================
+
+        /// <summary>
+        /// Thanh tiêu đề tùy chỉnh. Có thể là <see cref="Controls.TitleBar"/> (khuyến nghị: tự xử lý kéo cửa sổ, nút, Snap Layout)
+        /// hoặc bất kỳ phần tử giao diện nào. <see langword="null"/> (mặc định) = dùng TitleBar mặc định của thư viện.
+        /// Nếu là <see cref="Controls.TitleBar"/> chưa đặt Title/Icon thì tự lấy theo <see cref="System.Windows.Window.Title"/>/<see cref="System.Windows.Window.Icon"/>.
+        /// </summary>
+        public object? TitleBar
+        {
+            get => GetValue(TitleBarProperty);
+            set => SetValue(TitleBarProperty, value);
+        }
+        /// <summary>Identifies the <see cref="TitleBar"/> dependency property.</summary>
+        public static readonly DependencyProperty TitleBarProperty = DependencyProperty.Register(nameof(TitleBar), typeof(object),
+            typeof(Window), new PropertyMetadata(null, (d, _) => ((Window)d).UpdateActualTitleBar()));
+
+        /// <summary>Hiện/ẩn vùng thanh tiêu đề (mặc định <see langword="true"/>).</summary>
+        public bool ShowTitleBar
+        {
+            get => (bool)GetValue(ShowTitleBarProperty);
+            set => SetValue(ShowTitleBarProperty, value);
+        }
+        /// <summary>Identifies the <see cref="ShowTitleBar"/> dependency property.</summary>
+        public static readonly DependencyProperty ShowTitleBarProperty = DependencyProperty.Register(nameof(ShowTitleBar), typeof(bool),
+            typeof(Window), new PropertyMetadata(true));
+
+        private static readonly DependencyPropertyKey ActualTitleBarPropertyKey = DependencyProperty.RegisterReadOnly(nameof(ActualTitleBar), typeof(object),
+            typeof(Window), new PropertyMetadata(null));
+        /// <summary>Identifies the <see cref="ActualTitleBar"/> dependency property.</summary>
+        public static readonly DependencyProperty ActualTitleBarProperty = ActualTitleBarPropertyKey.DependencyProperty;
+        /// <summary>
+        /// Thanh tiêu đề đang hiển thị (chỉ đọc): <see cref="TitleBar"/> nếu có, ngược lại là <see cref="DefaultTitleBar"/>.
+        /// Template tùy chỉnh của ui:Window nên hiển thị thuộc tính này (ContentPresenter Content="{TemplateBinding ActualTitleBar}").
+        /// </summary>
+        public object? ActualTitleBar => GetValue(ActualTitleBarProperty);
+
+        private Controls.TitleBar? _defaultTitleBar;
+        private object? _logicalTitleBar;
+
+        /// <summary>
+        /// TitleBar mặc định của thư viện (tạo khi cần; Title/Icon gắn theo cửa sổ). Có thể chỉnh trực tiếp,
+        /// ví dụ <c>DefaultTitleBar.ShowHelp = true</c>, mà không cần tự tạo TitleBar.
+        /// </summary>
+        public Controls.TitleBar DefaultTitleBar => _defaultTitleBar ??= CreateDefaultTitleBar();
+
+        private Controls.TitleBar CreateDefaultTitleBar()
+        {
+            // Giữ nguyên thông số TitleBar mà template cũ gắn cứng (Margin 5,0,0,0, không viền, nền TitleBarBackground).
+            var bar = new Controls.TitleBar
+            {
+                Margin = new Thickness(5, 0, 0, 0),
+                BorderThickness = new Thickness(0),
+                BorderBrush = Brushes.Transparent
+            };
+            bar.SetResourceReference(BackgroundProperty, "TitleBarBackground");
+            BindTitleAndIcon(bar);
+            return bar;
+        }
+
+        /// <summary>Gắn Title/Icon của TitleBar theo cửa sổ nếu người dùng chưa tự đặt (giá trị cục bộ hoặc binding).</summary>
+        private void BindTitleAndIcon(Controls.TitleBar bar)
+        {
+            if (bar.ReadLocalValue(Controls.TitleBar.TitleProperty) == DependencyProperty.UnsetValue)
+            {
+                bar.SetBinding(Controls.TitleBar.TitleProperty, new Binding(nameof(Title)) { Source = this });
+            }
+            if (bar.ReadLocalValue(Controls.TitleBar.IconProperty) == DependencyProperty.UnsetValue)
+            {
+                bar.SetBinding(Controls.TitleBar.IconProperty, new Binding(nameof(Icon)) { Source = this });
+            }
+        }
+
+        private void UpdateActualTitleBar()
+        {
+            object? custom = TitleBar;
+            if (custom is Controls.TitleBar customBar) { BindTitleAndIcon(customBar); }
+
+            object effective = custom ?? DefaultTitleBar;
+
+            // Đưa thanh tiêu đề vào cây logic của cửa sổ (giống Header của HeaderedContentControl) để DataContext,
+            // tài nguyên và ElementName hoạt động như phần tử bình thường trong cửa sổ.
+            if (_logicalTitleBar is not null && !ReferenceEquals(_logicalTitleBar, effective))
+            {
+                RemoveLogicalChild(_logicalTitleBar);
+                _logicalTitleBar = null;
+            }
+            if (_logicalTitleBar is null && effective is FrameworkElement fe && fe.Parent is null)
+            {
+                AddLogicalChild(fe);
+                _logicalTitleBar = fe;
+            }
+
+            SetValue(ActualTitleBarPropertyKey, effective);
+        }
+
+        /// <inheritdoc />
+        protected override IEnumerator LogicalChildren
+        {
+            get
+            {
+                // Thêm thanh tiêu đề vào danh sách con logic (đi kèm AddLogicalChild ở UpdateActualTitleBar).
+                var children = new List<object>();
+                IEnumerator? baseChildren = base.LogicalChildren;
+                while (baseChildren is not null && baseChildren.MoveNext()) { children.Add(baseChildren.Current); }
+                if (_logicalTitleBar is not null) { children.Add(_logicalTitleBar); }
+                return children.GetEnumerator();
+            }
+        }
+
         static Window()
         {
             DefaultStyleKeyProperty.OverrideMetadata(typeof(Window), new FrameworkPropertyMetadata(typeof(Window)));
@@ -101,6 +217,9 @@ namespace Contellation.Custom.Controls
             SetResourceReference(StyleProperty, typeof(Window));
 
             _commonPadding = Padding;
+
+            // Thêm (mục 3): khởi tạo ActualTitleBar = TitleBar mặc định khi người dùng chưa cung cấp TitleBar.
+            UpdateActualTitleBar();
 
             Loaded += (s, e) => OnLoaded(e);
         }

@@ -1,5 +1,6 @@
-﻿using BLL.Interfaces;
-using Contellation.Custom.Controls.Windows.Dialogs;
+using BLL.Interfaces;
+// Dialog đã chuyển từ namespace Contellation.Custom.Controls.Windows.Dialogs sang Contellation.Custom.Controls (namespace cũ không còn → lỗi CS0246).
+using Contellation.Custom.Controls;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;

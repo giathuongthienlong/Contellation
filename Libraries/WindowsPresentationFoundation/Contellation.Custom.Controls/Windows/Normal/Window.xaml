@@ -72,14 +72,13 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition/>
                 </Grid.RowDefinitions>
-                <Grid Background="{DynamicResource TitleBarAreaBackground}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <ui:TitleBar BorderThickness="0" BorderBrush="Transparent" 
-                                 Background="{DynamicResource TitleBarBackground}" Margin="5 0 0 0" Grid.Column="0"
-                                 Title="{TemplateBinding Title}" Icon="{TemplateBinding Icon}"/>
+                <!--
+                    Đổi (mục 3): trước đây gắn cứng <ui:TitleBar Title=... Icon=.../> nên người dùng không thay được thanh tiêu đề.
+                    Nay hiển thị ActualTitleBar = Window.TitleBar (người dùng tự cung cấp) hoặc TitleBar mặc định của thư viện (tạo trong Window.cs,
+                    giữ nguyên Margin/Background/Title/Icon như cũ). ShowTitleBar=False ẩn cả vùng này.
+                -->
+                <Grid x:Name="PART_TitleBarArea" Background="{DynamicResource TitleBarAreaBackground}">
+                    <ContentPresenter x:Name="PART_TitleBarHost" Content="{TemplateBinding ActualTitleBar}" Focusable="False" />
                 </Grid>
                 <AdornerDecorator Grid.Row="1">
                     <ContentPresenter ClipToBounds="True"/>
@@ -88,6 +87,10 @@
             </Grid>
         </Border>
         <ControlTemplate.Triggers>
+            <!--  Thêm (mục 3): ẩn vùng thanh tiêu đề  -->
+            <Trigger Property="ShowTitleBar" Value="False">
+                <Setter TargetName="PART_TitleBarArea" Property="Visibility" Value="Collapsed" />
+            </Trigger>
             <MultiTrigger>
                 <MultiTrigger.Conditions>
                     <Condition Property="ResizeMode" Value="CanResizeWithGrip"/>

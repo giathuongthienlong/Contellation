@@ -1,6 +1,7 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="clr-namespace:Contellation.Custom.Controls.Windows.Dialogs">
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Sửa xmlns: Dialog/DialogContainer đã chuyển sang namespace Contellation.Custom.Controls (commit c411cf9) nhưng file này vẫn trỏ namespace cũ → lỗi MC3050  -->
 
     <Style x:Key="DialogBaseStyle" TargetType="{x:Type controls:Dialog}">
         <Setter Property="Focusable" Value="False"/>
