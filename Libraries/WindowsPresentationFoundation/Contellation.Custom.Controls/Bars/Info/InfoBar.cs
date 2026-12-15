@@ -1,10 +1,11 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions.Inputs;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Contellation.Custom.Controls.Bars.Info
+// Đổi namespace về Contellation.Custom.Controls như mọi control khác: XAML dùng xmlns:controls/ui trỏ tới namespace này (trước đó lỗi MC3050 "Cannot find the type").
+namespace Contellation.Custom.Controls
 {
     /// <summary>
     /// An <see cref="InfoBar" /> is an inline notification for essential app-
@@ -15,6 +16,12 @@ namespace Contellation.Custom.Controls.Bars.Info
     /// </summary>
     public class InfoBar : System.Windows.Controls.ContentControl
     {
+        // Thêm: không có DefaultStyleKey thì WPF lấy style của ContentControl → template InfoBar.xaml không bao giờ được dùng.
+        static InfoBar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(InfoBar), new FrameworkPropertyMetadata(typeof(InfoBar)));
+        }
+
         /// <summary>
         /// Gets or sets a value indicating whether the user can close the <see cref="InfoBar" />. Defaults to <c>true</c>.
         /// </summary>

@@ -1,10 +1,16 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     /// <summary>
     /// Represents an item in a <see cref="BreadcrumbBar"/> control.
     /// </summary>
     public class BreadcrumbBarItem : System.Windows.Controls.ContentControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static BreadcrumbBarItem()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(BreadcrumbBarItem), new FrameworkPropertyMetadata(typeof(BreadcrumbBarItem)));
+        }
+
         /// <summary>
         /// Gets or sets displayed <see cref="IconElement"/>.
         /// </summary>

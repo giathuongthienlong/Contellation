@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events;
+using Contellation.Custom.Events;
 using Contellation.Custom.Events.Control;
 using Contellation.Custom.Extensions.Inputs;
 using System.Collections.Specialized;
@@ -10,6 +10,12 @@ namespace Contellation.Custom.Controls
     [StyleTypedProperty(Property = nameof(ItemContainerStyle), StyleTargetType = typeof(BreadcrumbBarItem))]
     public class BreadcrumbBar : System.Windows.Controls.ItemsControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static BreadcrumbBar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(BreadcrumbBar), new FrameworkPropertyMetadata(typeof(BreadcrumbBar)));
+        }
+
         [Localizability(LocalizationCategory.NeverLocalize)]
         public ICommand? Command
         {
