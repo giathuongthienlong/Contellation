@@ -1,7 +1,8 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
-                    xmlns:converters="clr-namespace:Contellation.Custom.Controls.Progress.Converters">
+                    xmlns:converters="clr-namespace:Contellation.Custom.Converters.Controls">
+    <!--  Sửa xmlns: ProgressThicknessConverter (mới thêm) nằm ở Contellation.Custom.Converters.Controls  -->
 
     <converters:ProgressThicknessConverter x:Key="ProgressThicknessConverter" />
 
@@ -9,10 +10,10 @@
         <Setter Property="Height" Value="60" />
         <Setter Property="Width" Value="60" />
         <Setter Property="Focusable" Value="False" />
-        <Setter Property="Foreground" Value="{DynamicResource ProgressRingForegroundThemeBrush}" />
-        <Setter Property="CoverRingStroke" Value="{DynamicResource ProgressRingBackgroundThemeBrush}" />
+        <!--  Khoá màu WPF-UI không tồn tại → khoá chủ đề của thư viện; bỏ OverridesDefaultStyle (style mặc định/implicit)  -->
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="CoverRingStroke" Value="{DynamicResource ControlHighlightBackground}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
-        <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:ProgressRing}">

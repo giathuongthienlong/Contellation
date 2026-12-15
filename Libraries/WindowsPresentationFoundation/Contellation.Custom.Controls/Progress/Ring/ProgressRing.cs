@@ -1,10 +1,16 @@
-﻿using Brush = System.Windows.Media.Brush;
+using Brush = System.Windows.Media.Brush;
 using Brushes = System.Windows.Media.Brushes;
 
 namespace Contellation.Custom.Controls
 {
     public class ProgressRing : System.Windows.Controls.Control
     {
+        // Thêm DefaultStyleKey để template từ theme được áp (thiếu thì ProgressRing không hiển thị khi chỉ dùng theme Generic.xaml).
+        static ProgressRing()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(ProgressRing), new FrameworkPropertyMetadata(typeof(ProgressRing)));
+        }
+
         /// <summary>
         /// Gets or sets the progress.
         /// </summary>
