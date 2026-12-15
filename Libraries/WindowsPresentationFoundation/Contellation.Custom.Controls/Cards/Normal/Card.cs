@@ -1,7 +1,13 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class Card : System.Windows.Controls.ContentControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static Card()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Card), new FrameworkPropertyMetadata(typeof(Card)));
+        }
+
         /// <summary>
         /// Gets or sets additional content displayed at the bottom.
         /// </summary>

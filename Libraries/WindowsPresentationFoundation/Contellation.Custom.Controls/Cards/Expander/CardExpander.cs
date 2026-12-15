@@ -1,7 +1,13 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class CardExpander : System.Windows.Controls.Expander
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static CardExpander()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(CardExpander), new FrameworkPropertyMetadata(typeof(CardExpander)));
+        }
+
         /// <summary>
         /// Gets or sets displayed <see cref="IconElement"/>.
         /// </summary>
