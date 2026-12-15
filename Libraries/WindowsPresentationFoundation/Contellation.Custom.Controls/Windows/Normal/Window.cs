@@ -11,7 +11,8 @@ using System.Windows.Shell;
 
 namespace Contellation.Custom.Controls
 {
-    public class Window : System.Windows.Window
+    // Sửa: thêm "partial" để tách phần đóng/khay (CloseBehavior, TrayIcon...) sang Window.Tray.cs.
+    public partial class Window : System.Windows.Window
     {
         private double _tempNonClientAreaHeight;
         private readonly Thickness _commonPadding;
@@ -202,6 +203,8 @@ namespace Contellation.Custom.Controls
                 IEnumerator? baseChildren = base.LogicalChildren;
                 while (baseChildren is not null && baseChildren.MoveNext()) { children.Add(baseChildren.Current); }
                 if (_logicalTitleBar is not null) { children.Add(_logicalTitleBar); }
+                // Thêm: biểu tượng khay (Window.Tray.cs) cũng là con logic của cửa sổ.
+                if (_logicalTrayIcon is not null) { children.Add(_logicalTrayIcon); }
                 return children.GetEnumerator();
             }
         }
@@ -236,6 +239,8 @@ namespace Contellation.Custom.Controls
         protected override void OnStateChanged(EventArgs e)
         {
             base.OnStateChanged(e);
+            // Thêm: ghi nhớ trạng thái để khôi phục từ khay và xử lý MinimizeToTray (Window.Tray.cs).
+            HandleTrayStateChanged();
             if (WindowState == WindowState.Maximized)
             {
                 BorderThickness = new Thickness();
