@@ -26,6 +26,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\NullToCollapsedConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Passwordbox\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\ResponsiveVisibilityConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Progress\ProgressThicknessConverter.cs" />
+    <!-- Thêm: converter cho animation mở/đóng của CardExpander (khoá StaticResource bị thiếu). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Cards\AnimationFactorToValueConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\LeftSplitCornerRadius.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\LeftSplitThickness.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\RightSplitCornerRadius.cs" />

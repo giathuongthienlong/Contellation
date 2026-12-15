@@ -1,4 +1,4 @@
-﻿using System.Windows.Input;
+using System.Windows.Input;
 
 namespace Contellation.Custom.Controls
 {
@@ -7,6 +7,12 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class PassiveScrollViewer : System.Windows.Controls.ScrollViewer
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static PassiveScrollViewer()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(PassiveScrollViewer), new FrameworkPropertyMetadata(typeof(PassiveScrollViewer)));
+        }
+
         /// <summary>
         /// Gets or sets a value indicating whether blocked inner scrolling should be propagated forward.
         /// </summary>
