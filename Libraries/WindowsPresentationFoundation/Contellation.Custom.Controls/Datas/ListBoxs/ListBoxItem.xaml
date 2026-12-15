@@ -1,10 +1,11 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: ListBoxItemForeground→ControlForeground; ListBoxItemSelectedBackgroundThemeBrush→ControlSelectionBrush; ListBoxItemSelectedForegroundThemeBrush→ControlSelectionForeground  -->
 
     <Style x:Key="DefaultListBoxItemStyle" TargetType="{x:Type ListBoxItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ListBoxItemForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ListBoxItemSelectedBackgroundThemeBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ListBoxItemSelectedBackgroundThemeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlSelectionBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlSelectionBrush}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="12" />
         <Setter Property="Border.CornerRadius" Value="0" />
@@ -19,8 +20,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ListBoxItemSelectedBackgroundThemeBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ListBoxItemSelectedForegroundThemeBrush}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlSelectionBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlSelectionForeground}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -28,6 +29,6 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DefaultListBoxItemStyle}" TargetType="{x:Type ListBoxItem}" />
+    <!--  Bỏ style ngầm định cho control gốc ListBoxItem (quy tắc thư viện: không áp style ngầm định lên control WPF gốc vì sẽ đổi giao diện toàn ứng dụng khi merge Contellation.xaml). Dùng: Style="{StaticResource DefaultListBoxItemStyle}"  -->
 
 </ResourceDictionary>

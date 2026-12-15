@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control.DataGrid;
+using Contellation.Custom.Enums.Control.DataGrid;
 using System.ComponentModel;
 
 namespace Contellation.Custom.Controls
@@ -25,16 +25,27 @@ namespace Contellation.Custom.Controls
             /// Hook for derived classes to react to ViewState property changes
         }
 
-        public ListView() { Loaded += OnLoaded; }
+        // Sửa rò rỉ bộ nhớ: AddValueChanged giữ tham chiếu mạnh tới ListView mãi mãi (trước đây không bao giờ RemoveValueChanged).
+        // Nay gắn khi Loaded và gỡ khi Unloaded; Loaded có thể chạy nhiều lần (đổi tab) nên không tự gỡ handler Loaded nữa.
+        private static readonly DependencyPropertyDescriptor? ViewDescriptor =
+            DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.ListView.ViewProperty, typeof(System.Windows.Controls.ListView));
+
+        public ListView()
+        {
+            Loaded += OnLoaded;
+            Unloaded += OnUnloaded;
+        }
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            Loaded -= OnLoaded; /// prevent memory leaks
-
-            /// Setup initial ViewState and hook into View property changes
-            var descriptor = DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.ListView.ViewProperty, typeof(System.Windows.Controls.ListView));
-            descriptor?.AddValueChanged(this, OnViewPropertyChanged);
+            ViewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
+            ViewDescriptor?.AddValueChanged(this, OnViewPropertyChanged);
             UpdateViewState(); /// set the initial state
+        }
+
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            ViewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
         }
 
         private void OnViewPropertyChanged(object? sender, EventArgs e)
