@@ -1,9 +1,15 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 
 namespace Contellation.Custom.Controls
 {
     public class VirtualizingItemsControl : System.Windows.Controls.ItemsControl
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static VirtualizingItemsControl()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(VirtualizingItemsControl), new FrameworkPropertyMetadata(typeof(VirtualizingItemsControl)));
+        }
+
         /// <summary>
         /// Gets or sets the cache length unit.
         /// </summary>

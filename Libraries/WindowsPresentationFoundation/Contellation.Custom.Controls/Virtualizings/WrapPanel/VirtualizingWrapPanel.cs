@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Structs.Control;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -7,6 +7,12 @@ namespace Contellation.Custom.Controls
 {
     public class VirtualizingWrapPanel : VirtualizingPanelBase
     {
+        // Thêm DefaultStyleKey: để style ngầm định trong VirtualizingWrapPanel.xaml (theme) áp dụng được cho panel này.
+        static VirtualizingWrapPanel()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(VirtualizingWrapPanel), new FrameworkPropertyMetadata(typeof(VirtualizingWrapPanel)));
+        }
+
         /// <summary>
         /// Gets or sets the size of the single child element.
         /// </summary>
