@@ -29,6 +29,8 @@
     <None Include="$(MSBuildThisFileDirectory)Scrolls\ReadMe.md" />
     <!-- Thêm: hướng dẫn TabControl kéo-thả (mục 4) và Scheduletimeline + TimeBar (mục 5). -->
     <None Include="$(MSBuildThisFileDirectory)Tabs\ReadMe.md" />
+    <!-- Thêm (yêu cầu sửa Loadings): tài liệu cách dùng Loading/LoadingScreen, style mặc định và style riêng. -->
+    <None Include="$(MSBuildThisFileDirectory)Loadings\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
@@ -118,63 +120,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DatePickers\DatePickers.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimePickers\DateTimePicker.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\DateTimeRangeComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\CanvasOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\ContainerCustomisations.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\CollectionTeaser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\Extensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\FuncComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\InterTabTransfer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\MultiComparer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\Native.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Core\TabHeaderDragStartInformation.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DefaultInterLayoutClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DefaultInterTabClient.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Branch.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\BranchAccessor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\BranchResult.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\CouldBeHeaderedStyleSelector.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\DropZone.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Extensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Finder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\FloatingItemSnapShot.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\FloatTransfer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Layout.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LayoutAccessor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReport.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReportBuilder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationReportException.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\LocationSnapShot.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\Tiler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzColors.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzIcon.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzItem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzItemsControl.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\DragablzWindow.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HeaderedDragablzItem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HeaderedItemViewModel.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HorizontalOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\HorizontalPositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\InterTabController.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MoveItemRequest.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\NewTabHost.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\PositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\AnonymousDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\DefaultDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\Disposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Referenceless\SerialDisposable.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StackOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StackPositionMonitor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\StoryboardCompletionListener.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzControl.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Dockablz\TilerCalculator.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzItemStyleSelector.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\MaterialDesignAssist.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\Ripple.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\RippleAssist.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Themes\SystemCommandIcon.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\Trapezoid.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\VerticalOrganiser.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\VerticalPositionMonitor.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Panels\SimplePanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ResponsiveGrids\BreakPoints.cs" />
@@ -182,7 +128,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollBars\DynamicScrollBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.cs" />
-    <!-- Thêm (mục 4): TabControl/TabItem kéo-thả viết trong thư viện (thay thế dần Dragablz). -->
+    <!-- Thêm (mục 4): TabControl/TabItem kéo-thả viết trong thư viện (thay thế Dragablz, đã gỡ). -->
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControl.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControlEventArgs.cs" />
@@ -200,6 +146,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\NotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayData.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayManager.cs" />
+    <!-- Thêm: ui:TrayIcon (Shell_NotifyIconW + HwndSource ẩn) và phần khay của ui:Window (CloseBehavior, MinimizeToTray...). -->
+    <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\TrayIcon.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Windows\Normal\Window.Tray.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\GridView\VirtualizingGridView.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\ItemsControls\VirtualizingItemsControl.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\UniformGrid\VirtualizingUniformGrid.cs" />
@@ -372,18 +321,6 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MahApps.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\MaterialDesign.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="$(MSBuildThisFileDirectory)Tabs\Dragablz\TabablzControl.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
     <Page Include="$(MSBuildThisFileDirectory)Flyouts\Flyout.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
@@ -425,6 +362,11 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Loading.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <!-- Thêm (yêu cầu sửa Loadings): Base.xaml chứa DefaultLoadingBaseStyle dùng chung cho mọi kiểu Loading. -->
+    <Page Include="$(MSBuildThisFileDirectory)Loadings\Normal\Styles\Base.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

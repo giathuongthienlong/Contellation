@@ -8,7 +8,7 @@ using System.Windows.Input;
 namespace Contellation.Custom.Controls
 {
     /// <summary>
-    /// Thêm mới (mục 4): TabControl kéo-thả viết trong thư viện, kết hợp TabControls (style) và các tính năng chính của Dragablz
+    /// Thêm mới (mục 4): TabControl kéo-thả viết trong thư viện, kết hợp TabControls (style) và các tính năng chính của Dragablz (Dragablz nay đã gỡ khỏi thư viện)
     /// mà không cần thư viện ngoài:
     /// <list type="bullet">
     /// <item>Kéo để đổi thứ tự thẻ (<see cref="AllowDragReorder"/>).</item>

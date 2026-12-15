@@ -85,13 +85,9 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/ItemsControls/VirtualizingItemsControl.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/WrapPanel/VirtualizingWrapPanel.xaml" />
 
-        <!-- Sửa (mục 4): đường dẫn cũ "Dragablz/..." không tồn tại trong assembly (file nằm ở Tabs/Dragablz) → nạp Generic sẽ ném IOException.
-             - TabControl.xaml: TabControl kéo-thả mới của thư viện (controls:TabControl) + style có khoá cho TabControl gốc.
-             - TabablzControl.xaml: style Dragablz cũ (giữ để tương thích).
-             - MahApps.xaml / MaterialDesign.xaml KHÔNG merge mặc định: chúng dùng khoá của MahApps/MaterialDesign (AccentColorBrush, PrimaryHueMidBrush...)
-               không có trong thư viện; ứng dụng nào dùng thì tự merge Tabs/Dragablz/MahApps.xaml hoặc MaterialDesign.xaml. -->
+        <!-- TabControl.xaml: TabControl kéo-thả của thư viện (controls:TabControl) + style có khoá cho TabControl gốc.
+             Xoá: dòng merge Tabs/Dragablz/TabablzControl.xaml — Dragablz đã gỡ khỏi thư viện, ui:TabControl thay thế. -->
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Tabs/TabControls/TabControl.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Tabs/Dragablz/TabablzControl.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DefaultTextBoxScrollViewerStyle.xaml" />
         
