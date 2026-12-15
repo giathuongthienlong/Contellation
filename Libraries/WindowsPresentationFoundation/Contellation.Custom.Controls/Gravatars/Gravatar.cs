@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Gravatars;
+using Contellation.Custom.Controls.Gravatars;
 using Contellation.Custom.Helpers;
 using Contellation.Custom.Interfaces.Control;
 using System.Windows.Controls;
@@ -8,6 +8,12 @@ namespace Contellation.Custom.Controls
 
     public class Gravatar : ContentControl
     {
+        // Thêm: thiếu DefaultStyleKey → control dùng style của ContentControl, template Gravatar.xaml không được áp dụng.
+        static Gravatar()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(Gravatar), new FrameworkPropertyMetadata(typeof(Gravatar)));
+        }
+
         public In_Gravatar Generator
         {
             get { return (In_Gravatar)GetValue(GeneratorProperty); }
@@ -43,8 +49,10 @@ namespace Contellation.Custom.Controls
             var ctl = (Gravatar)d;
             var v = (ImageSource)e.NewValue;
 
-            ctl.Background = v != null ? new ImageBrush(v) { Stretch = Stretch.UniformToFill }
-            : ResourceHelper.GetResourceInternal<Brush>("SecondaryRegionBrush");
+            // Sửa: khoá "SecondaryRegionBrush" (HandyControl) không có trong thư viện → Background bị gán null (mất nền).
+            // Khi bỏ Source thì xoá giá trị cục bộ để Background trở về giá trị của style.
+            if (v != null) ctl.SetCurrentValue(BackgroundProperty, new ImageBrush(v) { Stretch = Stretch.UniformToFill });
+            else ctl.ClearValue(BackgroundProperty);
         }
     }
 }

@@ -1,7 +1,8 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style TargetType="{x:Type Frame}">
+    <!--  Đổi style ngầm định → style có khoá DefaultFrameStyle (quy tắc thư viện: không áp style ngầm định lên control WPF gốc). Dùng: Style="{StaticResource DefaultFrameStyle}"  -->
+    <Style x:Key="DefaultFrameStyle" TargetType="{x:Type Frame}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="NavigationUIVisibility" Value="Hidden" />
         <Setter Property="Padding" Value="0" />

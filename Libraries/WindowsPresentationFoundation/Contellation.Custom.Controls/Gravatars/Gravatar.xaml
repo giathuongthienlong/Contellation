@@ -1,10 +1,24 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="pack://application:,,,/Libraries.Custom;component/Generics/Styles.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
     </ResourceDictionary.MergedDictionaries>
+
+    <!--  Thêm: style BorderCircularClip (GravatarCircle dùng nhưng thư viện không có → lỗi StaticResource). Cắt nội dung thành hình tròn bằng OpacityMask hình elip (co giãn theo mọi kích thước).  -->
+    <Style x:Key="BorderCircularClip" TargetType="{x:Type Border}">
+        <Setter Property="OpacityMask">
+            <Setter.Value>
+                <VisualBrush Stretch="Fill">
+                    <VisualBrush.Visual>
+                        <Ellipse Width="1" Height="1" Fill="Black" />
+                    </VisualBrush.Visual>
+                </VisualBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <Style x:Key="GravatarBaseStyle" TargetType="{x:Type controls:Gravatar}">
         <Setter Property="Focusable" Value="False"/>
