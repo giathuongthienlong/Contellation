@@ -1,7 +1,13 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class TreeViewItem : System.Windows.Controls.TreeViewItem
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static TreeViewItem()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(TreeViewItem), new FrameworkPropertyMetadata(typeof(TreeViewItem)));
+        }
+
         /// <summary>
         /// Gets or sets displayed <see cref="Icon"/>.
         /// </summary>

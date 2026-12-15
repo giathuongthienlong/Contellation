@@ -1,11 +1,13 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style TargetType="{x:Type controls:FlipClock}">
+    <!--  Sửa: style này dành cho FlipNumber (Viewport3D có Camera), trước đây khai báo nhầm TargetType FlipClock → lỗi MC4005 và
+          trùng khoá ngầm định với style FlipClock bên dưới. Màu "Aqua" cố định đổi sang khoá chủ đề.  -->
+    <Style TargetType="{x:Type controls:FlipNumber}">
         <Setter Property="FontSize" Value="70"/>
-        <Setter Property="Foreground" Value="{DynamicResource Col_FFFFFF}"/>
-        <Setter Property="Background" Value="Aqua"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentForeground}"/>
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
         <Setter Property="Width" Value="120"/>
         <Setter Property="Height" Value="180"/>
         <Setter Property="Camera">

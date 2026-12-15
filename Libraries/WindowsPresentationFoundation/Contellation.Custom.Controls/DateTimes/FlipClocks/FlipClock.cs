@@ -1,4 +1,4 @@
-﻿using System.Windows.Controls;
+using System.Windows.Controls;
 using System.Windows.Threading;
 
 namespace Contellation.Custom.Controls
@@ -41,6 +41,12 @@ namespace Contellation.Custom.Controls
             };
         }
 
+        // Thêm DefaultStyleKey để style/template của FlipClock được áp từ theme (thiếu thì control không có template, không hiển thị gì).
+        static FlipClock()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(FlipClock), new FrameworkPropertyMetadata(typeof(FlipClock)));
+        }
+
         public FlipClock()
         {
             _dispatcherTimer = new DispatcherTimer(DispatcherPriority.Render)
@@ -51,7 +57,8 @@ namespace Contellation.Custom.Controls
             IsVisibleChanged += FlipClock_IsVisibleChanged;
         }
 
-        ~FlipClock() => Dispose();
+        // Bỏ finalizer "~FlipClock() => Dispose()": finalizer chạy trên luồng GC, gọi DispatcherTimer.Stop() từ luồng khác
+        // sẽ ném InvalidOperationException và làm sập ứng dụng. Timer đã dừng khi control bị ẩn (IsVisibleChanged).
 
         public void Dispose()
         {
