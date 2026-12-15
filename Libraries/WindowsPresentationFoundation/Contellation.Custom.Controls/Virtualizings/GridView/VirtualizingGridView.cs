@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using System.Windows.Controls;
 using System.Windows.Data;
 
@@ -6,6 +6,12 @@ namespace Contellation.Custom.Controls
 {
     public class VirtualizingGridView : ListView
     {
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static VirtualizingGridView()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(VirtualizingGridView), new FrameworkPropertyMetadata(typeof(VirtualizingGridView)));
+        }
+
         /// <summary>
         /// Gets or sets a value that specifies the orientation in which items are arranged. The default value is <see cref="Orientation.Vertical"/>.
         /// </summary>

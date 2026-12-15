@@ -1,5 +1,6 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: C_202020→"#202020"  -->
 
     <Style x:Key="DefaultToolTipStyle" TargetType="{x:Type ToolTip}">
         <Setter Property="MaxWidth" Value="260" />
@@ -20,7 +21,7 @@
                             Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" MaxWidth="{TemplateBinding MaxWidth}"
                             Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" >
                         <Border.Effect>
-                            <DropShadowEffect BlurRadius="30" Direction="0" Opacity="0.4" ShadowDepth="0" Color="{DynamicResource C_202020}" />
+                            <DropShadowEffect BlurRadius="30" Direction="0" Opacity="0.4" ShadowDepth="0" Color="#202020" />
                         </Border.Effect>
                         <ContentPresenter Margin="4" HorizontalAlignment="Left" VerticalAlignment="Top">
                             <ContentPresenter.Resources>
@@ -35,6 +36,6 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DefaultToolTipStyle}" TargetType="{x:Type ToolTip}" />
+    <!--  Bỏ style ngầm định cho control gốc ToolTip (quy tắc thư viện: không áp style ngầm định lên control WPF gốc vì sẽ đổi giao diện toàn ứng dụng khi merge Contellation.xaml). Dùng: Style="{StaticResource DefaultToolTipStyle}"  -->
 
 </ResourceDictionary>
