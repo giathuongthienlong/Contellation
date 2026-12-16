@@ -35,6 +35,9 @@
     <!-- Thêm: hành vi nút Đóng của ui:Window và biểu tượng balloon của ui:TrayIcon. -->
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowCloseBehavior.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayBalloonIcon.cs" />
+    <!-- Thêm: hình dạng và nội dung thay thế của ui:Gravatar (yêu cầu Gravatars dễ dùng hơn). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\GravatarShape.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\GravatarFallback.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ComparisonConditionType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ControlStoryboardOption.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\CustomPropertyValueEditor.cs" />
@@ -44,6 +47,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ScreenType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TagType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingMode.cs" />
+    <!-- Thêm: đơn vị và hình chỉ báo cho chế độ tiến độ (phần trăm theo số lượng/dung lượng) của Loading. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingProgressUnit.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingProgressShape.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Control\Button\" />

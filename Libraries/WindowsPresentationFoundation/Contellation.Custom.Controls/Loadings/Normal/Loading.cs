@@ -5,7 +5,8 @@ using System.Windows.Controls;
 namespace Contellation.Custom.Controls
 {
     [TemplatePart(Name = TemplateBorderName, Type = typeof(Border))]
-    public class Loading : Control
+    // Đổi thành partial: phần tiến độ phần trăm (Value/Maximum/ProgressUnit...) tách sang Loading.Progress.cs cho dễ đọc.
+    public partial class Loading : Control
     {
         /// ReSharper disable once InconsistentNaming
         protected Border PART_Border;
