@@ -104,6 +104,64 @@ Style/Template của người dùng luôn được ưu tiên (đặt trực ti�
 </Style>
 ```
 
+## Tiến độ phần trăm (theo số lượng hoặc dung lượng)
+
+Đặt `IsIndeterminate="False"` → chỉ báo chuyển sang **vòng** (mặc định) hoặc **thanh** hiển thị tiến độ `Value / Maximum`.
+Áp dụng cho style ngầm định, mọi `DefaultLoading{Mode}Style` và mọi style `BasedOn="{StaticResource DefaultLoadingBaseStyle}"`.
+
+| Thuộc tính | Kiểu | Mặc định | Mô tả |
+|---|---|---|---|
+| `IsIndeterminate` | `bool` | `true` | `false` = hiện tiến độ. |
+| `Value` | `double` | `0` | Đã xong: số mục / số byte / phần trăm. |
+| `Maximum` | `double` | `100` | Tổng. |
+| `ProgressUnit` | `LoadingProgressUnit` | `Percent` | `Percent` → "42%"; `Count` → "42 / 100 (42%)"; `Bytes` → "12.3 MB / 50 MB (24%)" (cơ số 1024). |
+| `ProgressShape` | `LoadingProgressShape` | `Ring` | `Ring`: % ở giữa vòng, chữ phụ ở dưới; `Bar`: thanh ngang + chữ ở dưới. |
+| `ProgressTextFormat` | `string?` | `null` | Định dạng riêng: `{0}` = phần trăm (số), `{1}` = Value, `{2}` = Maximum (đã định dạng theo đơn vị), `{3}` = "42%". |
+| `ShowProgressText` | `bool` | `true` | Ẩn/hiện chữ. |
+| `ProgressThickness` | `double` | `4` | Độ dày vòng / chiều cao thanh. |
+| `Percentage` *(chỉ đọc)* | `double` | | 0..100. |
+| `Progress` *(chỉ đọc)* | `double` | | 0..1. |
+| `PercentageText`, `DetailText`, `ProgressText` *(chỉ đọc)* | `string` | | Chữ đã định dạng – dùng khi tự viết template. |
+
+```xml
+<!-- Theo phần trăm -->
+<ui:Loading IsIndeterminate="False" Value="{Binding Percent}" />
+
+<!-- Theo số lượng: "42 / 100 (42%)" -->
+<ui:Loading IsIndeterminate="False" ProgressUnit="Count" Value="{Binding Done}" Maximum="{Binding Total}" />
+
+<!-- Theo dung lượng, dạng thanh: "12.3 MB / 50 MB (24%)" -->
+<ui:Loading IsIndeterminate="False" ProgressUnit="Bytes" ProgressShape="Bar" Width="240"
+            Value="{Binding BytesReceived}" Maximum="{Binding TotalBytes}" />
+
+<!-- Chữ tuỳ ý -->
+<ui:Loading IsIndeterminate="False" ProgressUnit="Bytes" ProgressTextFormat="Đã tải {1} / {2} – {0:0.0}%" ... />
+
+<!-- Chưa biết tổng → quay lại hoạt ảnh -->
+<ui:Loading Mode="Ring" IsIndeterminate="{Binding TotalUnknown}" Value="{Binding Done}" Maximum="{Binding Total}" />
+
+<!-- Style có sẵn dùng độc lập -->
+<ui:Loading Style="{StaticResource DefaultLoadingProgressBarStyle}" Value="{Binding Done}" Maximum="{Binding Total}" ProgressUnit="Count" />
+```
+
+Lớp phủ cũng hiện được tiến độ (các thuộc tính trên có cả ở `ui:LoadingScreen`):
+
+```xml
+<ui:LoadingScreen IsActive="{Binding IsBusy}" Text="Đang tải tệp..."
+                  IsIndeterminate="False" ProgressUnit="Bytes"
+                  Value="{Binding BytesReceived}" Maximum="{Binding TotalBytes}">
+    <ui:DataGrid ItemsSource="{Binding Items}" />
+</ui:LoadingScreen>
+```
+
+Không dùng MVVM: `IProgress<double> p = loading.CreateProgress();` rồi `p.Report(x)` từ luồng nền (tự về luồng UI).
+Dùng lại định dạng ở chỗ khác: `Loading.FormatBytes(12_900_000)` → "12.3 MB", `Loading.FormatCount(12345)` → "12,345" (theo culture).
+
+Tự viết template tiến độ: dùng `controls:LoadingProgressVisual` (`Shape`, `Progress`, `Thickness`, `Fill`, `TrackBrush`) hoặc bind vào `Progress`/`ProgressText`.
+Template có sẵn: `LoadingProgressRingTemplate`, `LoadingProgressBarTemplate`. Style: `DefaultLoadingProgressRingStyle`, `DefaultLoadingProgressBarStyle`.
+
+Lưu ý: ở chế độ tiến độ, `Mode` không có tác dụng (mọi kiểu dùng chung vòng/thanh); `Size` là đường kính vòng (mặc định 40).
+
 ## `ui:LoadingScreen` (lớp phủ)
 
 | Thuộc tính | Kiểu | Mặc định | Mô tả |
