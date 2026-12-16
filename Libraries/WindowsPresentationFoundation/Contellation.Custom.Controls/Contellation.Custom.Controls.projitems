@@ -32,6 +32,8 @@
     <!-- Thêm (yêu cầu sửa Loadings): tài liệu cách dùng Loading/LoadingScreen, style mặc định và style riêng. -->
     <None Include="$(MSBuildThisFileDirectory)Loadings\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ReadMe.md" />
+    <!-- Thêm: hướng dẫn ui:Gravatar (Email/Size/Shape/Fallback, tải ảnh nền + đệm). -->
+    <None Include="$(MSBuildThisFileDirectory)Gravatars\ReadMe.md" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Arcs\Arc.cs" />
@@ -79,16 +81,27 @@
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerData.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerJob.cs" />
+    <!-- Thêm (Scheduletimeline mượt hơn + tích hợp TimeBar): thước/vùng dữ liệu/cột tên tự vẽ bằng OnRender, tính vạch thước dùng chung, sự kiện JobClick. -->
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ScheduletimelineRuler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ScheduletimelineSurface.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\ScheduletimelineRowHeaders.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelineTicks.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DateTimes\Scheduletimelines\TimelinerJobEventArgs.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\ComparerGenerator.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\DateTimeRangeComparer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\MouseDragElementBehaviorEx.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\TimeBars\TimeBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Gravatars\Gravatar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Gravatars\GravatarGenerator.cs" />
+    <!-- Thêm: tải + lưu đệm ảnh gravatar.com theo email (luồng nền, không thư viện ngoài) cho ui:Gravatar. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Gravatars\GravatarImageCache.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateGroupNames.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateNames.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Indicator\VisualStateUtilities.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Loading.cs" />
+    <!-- Thêm (tiến độ phần trăm cho Loadings): phần Value/Maximum/ProgressUnit của Loading và phần tử vẽ vòng/thanh tiến độ. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\Loading.Progress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loadings\Normal\LoadingProgressVisual.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Loadings\Screen\LoadingScreen.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Panels\CirclePanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Progress\Ring\ProgressRing.cs" />

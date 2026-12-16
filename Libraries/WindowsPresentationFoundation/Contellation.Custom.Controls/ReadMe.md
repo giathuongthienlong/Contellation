@@ -156,11 +156,12 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `MessageBox` | `ui:Window` | Windows/MessageBoxes/MessageBox.xaml | Có; nay đã được merge |
 | `TrayIcon` | `FrameworkElement` | (không có XAML) | Mới: icon khay hệ thống tự viết (Shell_NotifyIconW), menu Mở/Thoát mặc định, balloon; gắn với `ui:Window` ([hướng dẫn](TrayIcon/ReadMe.md)) |
 | `NotifyIcon` | `FrameworkElement` | (không có XAML) | Cũ, giữ để tương thích; nên dùng `TrayIcon` |
-| `Loading`, `LoadingScreen` | `Control` / `ContentControl` | Loadings/Normal/Loading.xaml, Loadings/Screen/LoadingScreen.xaml | 9 kiểu chỉ báo, `Size`, style mặc định có khoá + style riêng; lớp phủ chờ tải ([hướng dẫn](Loadings/ReadMe.md)) |
+| `Loading`, `LoadingScreen` | `Control` / `ContentControl` | Loadings/Normal/Loading.xaml, Loadings/Screen/LoadingScreen.xaml | 9 kiểu chỉ báo, `Size`, style mặc định có khoá + style riêng; **tiến độ %** theo số lượng/dung lượng (`IsIndeterminate=False`, `Value`/`Maximum`, `ProgressUnit`); lớp phủ chờ tải ([hướng dẫn](Loadings/ReadMe.md)) |
 | `ResponsiveGrid`, `SimplePanel`, `PassiveScrollViewer` | `Panel` / `ScrollViewer` | (không có XAML riêng) | Có |
 | `Element` (attached) | - | - | Placeholder, Icon (Kind), CornerRadius, ... — [hướng dẫn](Attachs/ReadMe.md) |
 | `TabControl`, `TabItem` (+ `TabView`, `TabViewItem`) | `TabControl` / `TabItem` | Tabs/TabControls/TabControl.xaml | Mới: kéo-thả đổi thứ tự, chuyển giữa control, tách cửa sổ; [hướng dẫn](Tabs/ReadMe.md) |
-| `Scheduletimeline`, `TimeBar` | `Control` | DateTimes/Scheduletimelines, DateTimes/TimeBars | TimeBar ghép vào Scheduletimeline; [hướng dẫn](DateTimes/Scheduletimelines/ReadMe.md) |
+| `Scheduletimeline`, `TimeBar` | `Control` | DateTimes/Scheduletimelines, DateTimes/TimeBars | Viết lại: tự vẽ (OnRender) + ảo hoá cho mượt; TimeBar tích hợp vào thước thời gian; `JobClick`, `ZoomTo`/`GoToNow`; `TimeBar` vẫn dùng riêng được; [hướng dẫn](DateTimes/Scheduletimelines/ReadMe.md) |
+| `Gravatar` | `ContentControl` | Gravatars/Gravatar.xaml | `Email` (ảnh gravatar.com tải nền + đệm), `Size`, `Shape` (Square/Rounded/Circle), `Fallback` (Identicon/Initials/None); [hướng dẫn](Gravatars/ReadMe.md) |
 
 ### 2.7 Tài liệu từng control
 
@@ -188,6 +189,7 @@ Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, c
 | Thanh cuộn | [Scrolls/ReadMe.md](Scrolls/ReadMe.md) |
 | `TabControl` kéo-thả | [Tabs/ReadMe.md](Tabs/ReadMe.md) |
 | `Scheduletimeline` + `TimeBar` | [DateTimes/Scheduletimelines/ReadMe.md](DateTimes/Scheduletimelines/ReadMe.md) |
+| `Gravatar` | [Gravatars/ReadMe.md](Gravatars/ReadMe.md) |
 | Thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
 
 Với TextBox và Button, gán biểu tượng bằng `ui:Element.Icon="fa:User"` (không cần `FontFamilyIcon`). TitleBar nhận Kind hoặc `Window.Icon` (ảnh).
