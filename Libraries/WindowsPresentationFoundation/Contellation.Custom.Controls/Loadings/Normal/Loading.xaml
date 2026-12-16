@@ -64,6 +64,22 @@
                 <Setter Property="Width" Value="Auto"/>
                 <Setter Property="Template" Value="{StaticResource LoadingThreeDotsTemplate}"/>
             </Trigger>
+            <!--  Thêm (tiến độ phần trăm): lặp lại trigger của DefaultLoadingBaseStyle ở CUỐI style này – trigger của style con đứng sau
+                  trigger style nền nên các trigger Mode ở trên sẽ đè Template/Size; đặt lại ở đây để IsIndeterminate=False luôn thắng.  -->
+            <Trigger Property="IsIndeterminate" Value="False">
+                <Setter Property="Size" Value="40"/>
+                <Setter Property="Width" Value="Auto"/>
+                <Setter Property="Height" Value="Auto"/>
+                <Setter Property="Template" Value="{StaticResource LoadingProgressRingTemplate}"/>
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsIndeterminate" Value="False"/>
+                    <Condition Property="ProgressShape" Value="Bar"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="MinWidth" Value="160"/>
+                <Setter Property="Template" Value="{StaticResource LoadingProgressBarTemplate}"/>
+            </MultiTrigger>
         </Style.Triggers>
     </Style>
 

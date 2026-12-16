@@ -32,7 +32,15 @@
                                                   IsActive="{TemplateBinding IsActive}"
                                                   Mode="{TemplateBinding Mode}"
                                                   SpeedRatio="{TemplateBinding SpeedRatio}"
-                                                  Foreground="{TemplateBinding IndicatorBrush}" />
+                                                  Foreground="{TemplateBinding IndicatorBrush}"
+                                                  IsIndeterminate="{TemplateBinding IsIndeterminate}"
+                                                  Value="{TemplateBinding Value}"
+                                                  Maximum="{TemplateBinding Maximum}"
+                                                  ProgressUnit="{TemplateBinding ProgressUnit}"
+                                                  ProgressShape="{TemplateBinding ProgressShape}"
+                                                  ProgressTextFormat="{TemplateBinding ProgressTextFormat}"
+                                                  ShowProgressText="{TemplateBinding ShowProgressText}" />
+                                <!--  Thêm 7 dòng trên (tiến độ phần trăm): chuyển tiếp chế độ/giá trị tiến độ của LoadingScreen xuống chỉ báo.  -->
                                 <TextBlock x:Name="PART_Text"
                                            Margin="0,12,0,0"
                                            HorizontalAlignment="Center"

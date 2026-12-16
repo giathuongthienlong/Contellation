@@ -87,6 +87,73 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty IndicatorStyleProperty = DependencyProperty.Register(nameof(IndicatorStyle), typeof(Style),
             typeof(LoadingScreen), new PropertyMetadata(null, OnIndicatorPropertyChanged));
 
+        // ---------------- Thêm (yêu cầu tiến độ phần trăm theo số lượng/dung lượng) ----------------
+        // Các thuộc tính dưới đây chỉ chuyển tiếp xuống chỉ báo PART_Indicator (controls:Loading) qua TemplateBinding,
+        // để lớp phủ hiện được "12.3 MB / 50 MB (24%)" mà người dùng không phải tự viết template. Ý nghĩa giống hệt trên Loading.
+
+        /// <summary>true (mặc định) = hoạt ảnh chờ; false = hiện tiến độ theo Value/Maximum.</summary>
+        public bool IsIndeterminate
+        {
+            get { return (bool)GetValue(IsIndeterminateProperty); }
+            set { SetValue(IsIndeterminateProperty, value); }
+        }
+        public static readonly DependencyProperty IsIndeterminateProperty = Loading.IsIndeterminateProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(true));
+
+        /// <summary>Đã xong (số mục / số byte / phần trăm theo <see cref="ProgressUnit"/>).</summary>
+        public double Value
+        {
+            get { return (double)GetValue(ValueProperty); }
+            set { SetValue(ValueProperty, value); }
+        }
+        public static readonly DependencyProperty ValueProperty = Loading.ValueProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(0d));
+
+        /// <summary>Tổng (mặc định 100).</summary>
+        public double Maximum
+        {
+            get { return (double)GetValue(MaximumProperty); }
+            set { SetValue(MaximumProperty, value); }
+        }
+        public static readonly DependencyProperty MaximumProperty = Loading.MaximumProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(100d));
+
+        /// <summary>Đơn vị: Percent / Count / Bytes.</summary>
+        public LoadingProgressUnit ProgressUnit
+        {
+            get { return (LoadingProgressUnit)GetValue(ProgressUnitProperty); }
+            set { SetValue(ProgressUnitProperty, value); }
+        }
+        public static readonly DependencyProperty ProgressUnitProperty = Loading.ProgressUnitProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(LoadingProgressUnit.Percent));
+
+        /// <summary>Vòng (mặc định) hay thanh.</summary>
+        public LoadingProgressShape ProgressShape
+        {
+            get { return (LoadingProgressShape)GetValue(ProgressShapeProperty); }
+            set { SetValue(ProgressShapeProperty, value); }
+        }
+        public static readonly DependencyProperty ProgressShapeProperty = Loading.ProgressShapeProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(LoadingProgressShape.Ring));
+
+        /// <summary>Định dạng chữ tiến độ ({0} %, {1} đã xong, {2} tổng, {3} "42%"); null = mặc định.</summary>
+        public string? ProgressTextFormat
+        {
+            get { return (string?)GetValue(ProgressTextFormatProperty); }
+            set { SetValue(ProgressTextFormatProperty, value); }
+        }
+        public static readonly DependencyProperty ProgressTextFormatProperty = Loading.ProgressTextFormatProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(null));
+
+        /// <summary>Hiện chữ tiến độ (mặc định true).</summary>
+        public bool ShowProgressText
+        {
+            get { return (bool)GetValue(ShowProgressTextProperty); }
+            set { SetValue(ShowProgressTextProperty, value); }
+        }
+        public static readonly DependencyProperty ShowProgressTextProperty = Loading.ShowProgressTextProperty.AddOwner(typeof(LoadingScreen),
+            new PropertyMetadata(true));
+
         public override void OnApplyTemplate()
         {
             base.OnApplyTemplate();

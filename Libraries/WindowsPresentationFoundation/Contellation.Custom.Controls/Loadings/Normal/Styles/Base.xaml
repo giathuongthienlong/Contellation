@@ -2,6 +2,60 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
+    <!--  Thêm mới (yêu cầu tiến độ phần trăm theo số lượng/dung lượng): hai template có tiến độ dùng chung cho mọi kiểu.
+          Đặt ở Base.xaml để trigger IsIndeterminate=False của DefaultLoadingBaseStyle (bên dưới) tham chiếu được bằng StaticResource.
+          Giữ PART_Border để IsActive=False vẫn ẩn chỉ báo như các template cũ. Rãnh nền = cùng màu Foreground với Opacity thấp
+          → đổi màu/theme chỉ cần đổi Foreground.  -->
+    <ControlTemplate x:Key="LoadingProgressRingTemplate" TargetType="{x:Type controls:Loading}">
+        <Border x:Name="PART_Border" Background="{TemplateBinding Background}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid Width="{TemplateBinding Size}" Height="{TemplateBinding Size}">
+                    <controls:LoadingProgressVisual Shape="Ring" Progress="1" Opacity="0.2"
+                                                    Thickness="{TemplateBinding ProgressThickness}" Fill="{TemplateBinding Foreground}"/>
+                    <controls:LoadingProgressVisual Shape="Ring" Progress="{TemplateBinding Progress}"
+                                                    Thickness="{TemplateBinding ProgressThickness}" Fill="{TemplateBinding Foreground}"/>
+                    <!--  Viewbox DownOnly: vòng nhỏ thì thu chữ phần trăm cho vừa, vòng lớn giữ đúng FontSize.  -->
+                    <Viewbox x:Name="PART_PercentBox" Margin="6" StretchDirection="DownOnly">
+                        <TextBlock Margin="4,0" Text="{TemplateBinding PercentageText}" FontSize="{TemplateBinding FontSize}"
+                                   Foreground="{DynamicResource ControlForeground}"/>
+                    </Viewbox>
+                </Grid>
+                <TextBlock x:Name="PART_DetailText" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="{TemplateBinding DetailText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource ControlForeground}"/>
+            </StackPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="ShowProgressText" Value="False">
+                <Setter TargetName="PART_PercentBox" Property="Visibility" Value="Collapsed"/>
+                <Setter TargetName="PART_DetailText" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+            <!--  Đơn vị Percent: phần trăm đã ở giữa vòng → ẩn dòng phụ rỗng để chỉ báo nằm đúng giữa.  -->
+            <Trigger Property="DetailText" Value="">
+                <Setter TargetName="PART_DetailText" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="LoadingProgressBarTemplate" TargetType="{x:Type controls:Loading}">
+        <Border x:Name="PART_Border" Background="{TemplateBinding Background}">
+            <StackPanel VerticalAlignment="Center">
+                <Grid>
+                    <controls:LoadingProgressVisual Shape="Bar" Progress="1" Opacity="0.2"
+                                                    Thickness="{TemplateBinding ProgressThickness}" Fill="{TemplateBinding Foreground}"/>
+                    <controls:LoadingProgressVisual Shape="Bar" Progress="{TemplateBinding Progress}"
+                                                    Thickness="{TemplateBinding ProgressThickness}" Fill="{TemplateBinding Foreground}"/>
+                </Grid>
+                <TextBlock x:Name="PART_ProgressText" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
+                           Text="{TemplateBinding ProgressText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource ControlForeground}"/>
+            </StackPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+            <Trigger Property="ShowProgressText" Value="False">
+                <Setter TargetName="PART_ProgressText" Property="Visibility" Value="Collapsed"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
     <!--  Thêm mới: style nền chung cho mọi kiểu Loading. Trước đây mỗi file lặp lại Foreground/căn lề/Width/Height trong Trigger riêng
           → nay gom về một chỗ: màu theo theme (AccentBrush, đổi theme tự đổi), căn giữa, Width/Height bám theo thuộc tính Size.
           Người dùng muốn tự viết style riêng có thể BasedOn="{StaticResource DefaultLoadingBaseStyle}" rồi chỉ đặt Template.  -->
@@ -16,6 +70,38 @@
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="IsTabStop" Value="False"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <!--  Thêm (tiến độ phần trăm): trigger nằm ở style nền nên MỌI style BasedOn nó (DefaultLoading{Mode}Style, style riêng của
+              người dùng) tự đổi sang template có tiến độ khi IsIndeterminate=False. Trigger của style có ưu tiên cao hơn Setter
+              → đè Template/Width/Height/Size của kiểu hoạt ảnh; giá trị đặt trực tiếp trên control vẫn thắng.
+              Width/Height = Auto vì dưới vòng còn dòng chữ phụ; cỡ vòng vẫn theo Size (40 nếu không đặt).  -->
+        <Style.Triggers>
+            <Trigger Property="IsIndeterminate" Value="False">
+                <Setter Property="Size" Value="40"/>
+                <Setter Property="Width" Value="Auto"/>
+                <Setter Property="Height" Value="Auto"/>
+                <Setter Property="Template" Value="{StaticResource LoadingProgressRingTemplate}"/>
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="IsIndeterminate" Value="False"/>
+                    <Condition Property="ProgressShape" Value="Bar"/>
+                </MultiTrigger.Conditions>
+                <Setter Property="MinWidth" Value="160"/>
+                <Setter Property="Template" Value="{StaticResource LoadingProgressBarTemplate}"/>
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--  Thêm mới: style có khoá cho chỉ báo tiến độ dùng độc lập (Style="{StaticResource DefaultLoadingProgressRingStyle}"
+          chỉ cần bind Value/Maximum).  -->
+    <Style x:Key="DefaultLoadingProgressRingStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingBaseStyle}">
+        <Setter Property="IsIndeterminate" Value="False"/>
+        <Setter Property="ProgressShape" Value="Ring"/>
+    </Style>
+
+    <Style x:Key="DefaultLoadingProgressBarStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingBaseStyle}">
+        <Setter Property="IsIndeterminate" Value="False"/>
+        <Setter Property="ProgressShape" Value="Bar"/>
     </Style>
 
 </ResourceDictionary>
