@@ -7,7 +7,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
-    <!--  Thêm: style BorderCircularClip (GravatarCircle dùng nhưng thư viện không có → lỗi StaticResource). Cắt nội dung thành hình tròn bằng OpacityMask hình elip (co giãn theo mọi kích thước).  -->
+    <!--  Thêm: style BorderCircularClip (GravatarCircle dùng nhưng thư viện không có → lỗi StaticResource). Cắt nội dung thành hình tròn bằng OpacityMask hình elip (co giãn theo mọi kích thước).
+          Giữ lại để tương thích (người dùng có thể đã dùng khoá này); Gravatar mới không cần nữa vì bo tròn bằng Shape/ActualCornerRadius.  -->
     <Style x:Key="BorderCircularClip" TargetType="{x:Type Border}">
         <Setter Property="OpacityMask">
             <Setter.Value>
@@ -20,19 +21,46 @@
         </Setter>
     </Style>
 
+    <!--  Viết lại (yêu cầu Gravatars dễ dùng hơn):
+          - Width/Height bám theo Size (giống ui:Loading) → chỉ cần Size="40"; đặt Width/Height trực tiếp vẫn thắng.
+          - Nền theo chủ đề (ControlSubtleBackground) thay cho #eeeeee cố định (Dark theme bị chói).
+          - Template 4 lớp: nền (bo theo ActualCornerRadius) → Content (identicon/nội dung riêng) → chữ viết tắt → ảnh (Source/Gravatar).
+            Ảnh vẽ bằng Background=ImageBrush của Border nên tự bo góc/tròn theo CornerRadius (không cần OpacityMask tốn GPU).
+          - Có ảnh thì ẩn identicon/chữ viết tắt; IsLoading không đổi giao diện (Fallback hiện trong lúc chờ).  -->
     <Style x:Key="GravatarBaseStyle" TargetType="{x:Type controls:Gravatar}">
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Width" Value="72"/>
-        <Setter Property="Height" Value="72"/>
-        <Setter Property="Background" Value="#eeeeee"/>
-        <!--<Setter Property="CornerRadius" Value="4"/>-->
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Width" Value="{Binding Size, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Height" Value="{Binding Size, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Background" Value="{DynamicResource ControlSubtleBackground}"/>
         <Setter Property="Padding" Value="6"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:Gravatar}">
-                    <Border ClipToBounds="True" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"/>
-                    </Border>
+                    <Grid>
+                        <Border x:Name="PART_Background" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding ActualCornerRadius}"/>
+                        <!--  Nền chữ viết tắt: ActualInitialsBackground = null khi không hiện chữ → Border không vẽ gì, khỏi cần trigger.  -->
+                        <Border x:Name="PART_InitialsBackground" Background="{TemplateBinding ActualInitialsBackground}"
+                                CornerRadius="{TemplateBinding ActualCornerRadius}"/>
+                        <ContentPresenter x:Name="PART_Content" Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PART_Initials" Text="{TemplateBinding ActualInitials}" Foreground="{TemplateBinding InitialsForeground}"
+                                   FontSize="{TemplateBinding ActualInitialsFontSize}" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="PART_Image" Background="{TemplateBinding ActualImageBrush}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding ActualCornerRadius}" Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--  Có ảnh: hiện lớp ảnh, ẩn identicon/chữ viết tắt bên dưới (không vẽ thừa).  -->
+                        <Trigger Property="HasImage" Value="True">
+                            <Setter TargetName="PART_Image" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="PART_Content" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_Initials" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_InitialsBackground" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -40,17 +68,10 @@
 
     <Style BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}"/>
 
+    <!--  Đổi: GravatarCircle trước đây thay cả template và cắt bằng OpacityMask; nay chỉ đặt Shape=Circle (cùng template chung).  -->
     <Style x:Key="GravatarCircle" BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}">
         <Setter Property="Padding" Value="16"/>
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="{x:Type controls:Gravatar}">
-                    <Border Style="{StaticResource BorderCircularClip}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
-                        <ContentPresenter Margin="{TemplateBinding Padding}"/>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Shape" Value="Circle"/>
     </Style>
 
     <Style x:Key="GravatarCircleImg" BasedOn="{StaticResource GravatarCircle}" TargetType="{x:Type controls:Gravatar}">
