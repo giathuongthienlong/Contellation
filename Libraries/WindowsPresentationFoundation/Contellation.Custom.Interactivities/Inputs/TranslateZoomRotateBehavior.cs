@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interactivities.Layouts;
+using Contellation.Custom.Interactivities.Layouts;
 using System.Windows.Input;
 
 namespace Contellation.Custom.Interactivities.Inputs
@@ -9,12 +9,13 @@ namespace Contellation.Custom.Interactivities.Inputs
 
         private Transform cachedRenderTransform;
 
-        private bool isDragging = false;
-        private bool isAdjustingTransform = false;
-        private Point lastMousePoint;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): isDragging, isAdjustingTransform, lastMousePoint, lastScaleX, lastScaleY → _isDragging, _isAdjustingTransform, _lastMousePoint, _lastScaleX, _lastScaleY. Chỉ là private nên không ảnh hưởng API.
+        private bool _isDragging = false;
+        private bool _isAdjustingTransform = false;
+        private Point _lastMousePoint;
 
-        private double lastScaleX = 1.0;
-        private double lastScaleY = 1.0;
+        private double _lastScaleX = 1.0;
+        private double _lastScaleY = 1.0;
         private const double HardMinimumScale = 1e-6;
         #endregion
 
@@ -175,15 +176,15 @@ namespace Contellation.Custom.Interactivities.Inputs
 
         internal void ApplyScaleTransform(double scaleX, double scaleY, Point scalePoint)
         {
-            double newScaleX = scaleX * this.lastScaleX;
+            double newScaleX = scaleX * _lastScaleX;
             newScaleX = Math.Min(Math.Max(Math.Max(TranslateZoomRotateBehavior.HardMinimumScale, this.MinimumScale), newScaleX), this.MaximumScale);
-            scaleX = newScaleX / this.lastScaleX;
-            this.lastScaleX = scaleX * this.lastScaleX;
+            scaleX = newScaleX / _lastScaleX;
+            _lastScaleX = scaleX * _lastScaleX;
 
-            double newScaleY = scaleY * this.lastScaleY;
+            double newScaleY = scaleY * _lastScaleY;
             newScaleY = Math.Min(Math.Max(Math.Max(TranslateZoomRotateBehavior.HardMinimumScale, this.MinimumScale), newScaleY), this.MaximumScale);
-            scaleY = newScaleY / this.lastScaleY;
-            this.lastScaleY = scaleY * this.lastScaleY;
+            scaleY = newScaleY / _lastScaleY;
+            _lastScaleY = scaleY * _lastScaleY;
 
             Matrix matrix = this.MatrixTransform.Matrix;
             matrix.ScaleAt(scaleX, scaleY, scalePoint.X, scalePoint.Y);
@@ -264,8 +265,8 @@ namespace Contellation.Custom.Interactivities.Inputs
             this.AssociatedObject.MouseMove += this.AssociatedObject_MouseMove;
             this.AssociatedObject.LostMouseCapture += this.AssociatedObject_LostMouseCapture;
             e.Handled = true;
-            this.lastMousePoint = e.GetPosition(this.AssociatedObject);
-            this.isDragging = true;
+            _lastMousePoint = e.GetPosition(this.AssociatedObject);
+            _isDragging = true;
         }
 
         private void MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -276,18 +277,18 @@ namespace Contellation.Custom.Interactivities.Inputs
 
         private void AssociatedObject_LostMouseCapture(object sender, MouseEventArgs e)
         {
-            this.isDragging = false;
+            _isDragging = false;
             this.AssociatedObject.MouseMove -= this.AssociatedObject_MouseMove;
             this.AssociatedObject.LostMouseCapture -= this.AssociatedObject_LostMouseCapture;
         }
 
         private void AssociatedObject_MouseMove(object sender, MouseEventArgs e)
         {
-            if (this.isDragging && !this.isAdjustingTransform)
+            if (_isDragging && !_isAdjustingTransform)
             {
-                this.isAdjustingTransform = true;
+                _isAdjustingTransform = true;
                 Point newPoint = e.GetPosition(this.AssociatedObject);
-                Vector delta = newPoint - this.lastMousePoint;
+                Vector delta = newPoint - _lastMousePoint;
                 if ((this.SupportedGestures & ManipulationModes.TranslateX) == 0)
                 {
                     delta.X = 0;
@@ -301,8 +302,8 @@ namespace Contellation.Custom.Interactivities.Inputs
                 Vector transformedDelta = this.FullTransformValue.Transform(delta);
                 this.ApplyTranslateTransform(transformedDelta.X, transformedDelta.Y);
                 // Need to get the position again, as it probably changed when updating the transform.
-                this.lastMousePoint = e.GetPosition(this.AssociatedObject);
-                this.isAdjustingTransform = false;
+                _lastMousePoint = e.GetPosition(this.AssociatedObject);
+                _isAdjustingTransform = false;
             }
         }
 

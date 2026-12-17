@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Interactivity;
+using Contellation.Custom.Enums.Interactivity;
 using Contellation.Custom.Events.Interactivity;
 using System.Windows.Input;
 
@@ -38,7 +38,8 @@ namespace Contellation.Custom.Interactivities.Inputs
         public static readonly DependencyProperty FiredOnProperty = DependencyProperty.Register(nameof(FiredOn), typeof(KeyTriggerFiredOn),
             typeof(KeyTrigger));
 
-        private UIElement targetElement;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): targetElement → _targetElement. Chỉ là private nên không ảnh hưởng API.
+        private UIElement _targetElement;
 
         protected override string GetEventName()
         {
@@ -83,20 +84,20 @@ namespace Contellation.Custom.Interactivities.Inputs
         {
             if (this.ActiveOnFocus)
             {
-                this.targetElement = this.Source;
+                _targetElement = this.Source;
             }
             else
             {
-                this.targetElement = KeyTrigger.GetRoot(this.Source);
+                _targetElement = KeyTrigger.GetRoot(this.Source);
             }
 
             if (this.FiredOn == KeyTriggerFiredOn.KeyDown)
             {
-                this.targetElement.KeyDown += this.OnKeyPress;
+                _targetElement.KeyDown += this.OnKeyPress;
             }
             else
             {
-                this.targetElement.KeyUp += this.OnKeyPress;
+                _targetElement.KeyUp += this.OnKeyPress;
             }
 
             UnregisterLoaded(Source as FrameworkElement);
@@ -104,15 +105,15 @@ namespace Contellation.Custom.Interactivities.Inputs
 
         protected override void OnDetaching()
         {
-            if (this.targetElement != null)
+            if (_targetElement != null)
             {
                 if (this.FiredOn == KeyTriggerFiredOn.KeyDown)
                 {
-                    this.targetElement.KeyDown -= this.OnKeyPress;
+                    _targetElement.KeyDown -= this.OnKeyPress;
                 }
                 else
                 {
-                    this.targetElement.KeyUp -= this.OnKeyPress;
+                    _targetElement.KeyUp -= this.OnKeyPress;
                 }
             }
 

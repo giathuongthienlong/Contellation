@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using System.Diagnostics;
 using System.Windows.Input;
 
@@ -8,8 +8,9 @@ namespace Contellation.Custom.Interactivities.Layouts
     {
         #region Fields
 
-        private bool settingPosition;
-        private Point relativePosition;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): settingPosition, relativePosition → _settingPosition, _relativePosition. Chỉ là private nên không ảnh hưởng API.
+        private bool _settingPosition;
+        private Point _relativePosition;
         private Transform cachedRenderTransform;
 
         #endregion
@@ -145,7 +146,7 @@ namespace Contellation.Custom.Interactivities.Layouts
 
         private void UpdatePosition(Point point)
         {
-            if (!this.settingPosition && this.AssociatedObject != null)
+            if (!_settingPosition && this.AssociatedObject != null)
             {
                 GeneralTransform elementToRoot = this.AssociatedObject.TransformToVisual(this.RootElement);
                 Point translation = MouseDragElementBehavior.GetTransformOffset(elementToRoot);
@@ -339,7 +340,7 @@ namespace Contellation.Custom.Interactivities.Layouts
 
         internal void StartDrag(Point positionInElementCoordinates)
         {
-            this.relativePosition = positionInElementCoordinates;
+            _relativePosition = positionInElementCoordinates;
 
             this.AssociatedObject.CaptureMouse();
 
@@ -350,16 +351,16 @@ namespace Contellation.Custom.Interactivities.Layouts
 
         internal void HandleDrag(Point newPositionInElementCoordinates)
         {
-            double relativeXDiff = newPositionInElementCoordinates.X - this.relativePosition.X;
-            double relativeYDiff = newPositionInElementCoordinates.Y - this.relativePosition.Y;
+            double relativeXDiff = newPositionInElementCoordinates.X - _relativePosition.X;
+            double relativeYDiff = newPositionInElementCoordinates.Y - _relativePosition.Y;
 
             GeneralTransform elementToRoot = this.AssociatedObject.TransformToVisual(this.RootElement);
             Point relativeDifferenceInRootCoordinates = TransformAsVector(elementToRoot, relativeXDiff, relativeYDiff);
 
-            this.settingPosition = true;
+            _settingPosition = true;
             this.ApplyTranslation(relativeDifferenceInRootCoordinates.X, relativeDifferenceInRootCoordinates.Y);
             this.UpdatePosition();
-            this.settingPosition = false;
+            _settingPosition = false;
         }
 
         internal void EndDrag()
