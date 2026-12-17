@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; AccentBrush→C_AccentBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; PopupBackground→C_PopupBackgroundBrush; PopupBorderBrush→Col_StrokeDefaultBrush.  -->
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: ControlContentThemeFontSize→ControlFontSize; FlyoutBackground→PopupBackground; FlyoutBorderBrush→PopupBorderBrush; ListViewItemBackgroundPointerOver→ControlBackgroundPointerOver; ListViewItemForeground→ControlForeground; ListViewItemPillFillBrush→AccentBrush; TextControlThemePadding→ControlPadding  -->
 
     <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
@@ -9,7 +10,7 @@
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="DefaultAutoSuggestBoxItemContainerStyle" TargetType="{x:Type controls:ListViewItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Border.CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
         <Setter Property="Margin" Value="0,0,0,2" />
@@ -34,7 +35,7 @@
                                 Margin="0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource AccentBrush}"
+                                Fill="{DynamicResource C_AccentBrush}"
                                 RadiusX="2"
                                 RadiusY="2"
                                 Visibility="Collapsed" />
@@ -43,7 +44,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                             <Setter TargetName="ActiveRectangle" Property="Visibility" Value="Visible" />
                         </Trigger>
 
@@ -53,7 +54,7 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                             </MultiTrigger.Conditions>
                             <MultiTrigger.Setters>
-                                <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                                <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                             </MultiTrigger.Setters>
                             <MultiTrigger.EnterActions>
                                 <BeginStoryboard>
@@ -129,8 +130,8 @@
                                 Margin="0"
                                 Padding="0,6,0,6"
                                 HorizontalAlignment="Stretch"
-                                Background="{DynamicResource PopupBackground}"
-                                BorderBrush="{DynamicResource PopupBorderBrush}"
+                                Background="{DynamicResource C_PopupBackgroundBrush}"
+                                BorderBrush="{DynamicResource Col_StrokeDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 SnapsToDevicePixels="True">

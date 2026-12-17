@@ -2,6 +2,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlFillColorDefault→Col_FillSubtleColor; ControlForegroundSecondary→C_TextSecondaryBrush; ControlForegroundSecondaryColor→C_TextSecondaryColor; PopupBorderBrush→Col_StrokeDefaultBrush; PopupBackgroundColor→C_PopupBackgroundColor.  -->
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: MenuBorderColorDefaultBrush→PopupBorderBrush; SystemFillColorSolidNeutralBackground→PopupBackgroundColor; TextFillColorTertiary→ControlForegroundSecondaryColor  -->
 
     <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
@@ -12,7 +13,7 @@
     <Style x:Key="ToolBarButtonBaseStyle" TargetType="{x:Type ButtonBase}">
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Opacity="0.0" Color="{DynamicResource ControlFillColorDefault}" />
+                <SolidColorBrush Opacity="0.0" Color="{DynamicResource Col_FillSubtleColor}" />
             </Setter.Value>
         </Setter>
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -88,7 +89,7 @@
                                     <DrawingBrush.Drawing>
                                         <DrawingGroup>
                                             <!--  Đổi Brush="#AAA" → ControlForegroundSecondary: chấm tay nắm ToolBar theo chủ đề (nền tối vẫn thấy).  -->
-                                            <GeometryDrawing Brush="{DynamicResource ControlForegroundSecondary}" Geometry="M 4 4 L 4 8 L 8 8 L 8 4 z" />
+                                            <GeometryDrawing Brush="{DynamicResource C_TextSecondaryBrush}" Geometry="M 4 4 L 4 8 L 8 8 L 8 4 z" />
                                         </DrawingGroup>
                                     </DrawingBrush.Drawing>
                                 </DrawingBrush>
@@ -103,7 +104,7 @@
     <Style x:Key="ToolBarOverflowButtonStyle" TargetType="{x:Type ToggleButton}">
         <Setter Property="Foreground">
             <Setter.Value>
-                <SolidColorBrush Color="{DynamicResource ControlForegroundSecondaryColor}" />
+                <SolidColorBrush Color="{DynamicResource C_TextSecondaryColor}" />
             </Setter.Value>
         </Setter>
         <Setter Property="Background" Value="Transparent" />
@@ -149,9 +150,9 @@
                                 <Popup x:Name="OverflowPopup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PopupAnimation="Slide" StaysOpen="False"
                                        IsOpen="{Binding IsOverflowOpen, RelativeSource={RelativeSource TemplatedParent}}">
                                     <Border x:Name="DropDownBorder" Margin="12,0,12,18" Padding="0,3,0,3" BorderThickness="1" CornerRadius="8"
-                                            SnapsToDevicePixels="True" BorderBrush="{DynamicResource PopupBorderBrush}" >
+                                            SnapsToDevicePixels="True" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}" >
                                         <Border.Background>
-                                            <SolidColorBrush Color="{DynamicResource PopupBackgroundColor}" />
+                                            <SolidColorBrush Color="{DynamicResource C_PopupBackgroundColor}" />
                                         </Border.Background>
 
                                         <ToolBarOverflowPanel x:Name="PART_ToolBarOverflowPanel" Margin="0" Focusable="True" WrapWidth="200" 
@@ -181,7 +182,7 @@
     <Style x:Key="{x:Type ToolBarTray}" TargetType="{x:Type ToolBarTray}">
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="{DynamicResource ControlFillColorDefault}" />
+                <SolidColorBrush Color="{DynamicResource Col_FillSubtleColor}" />
             </Setter.Value>
         </Setter>
         <Setter Property="Margin" Value="0" />
