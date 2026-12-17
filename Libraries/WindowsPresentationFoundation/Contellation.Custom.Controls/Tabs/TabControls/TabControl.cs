@@ -632,9 +632,10 @@ namespace Contellation.Custom.Controls
                     Margin = new Thickness(10, 6, 10, 6)
                 };
                 var border = new Border { Child = presenter, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Opacity = 0.9 };
-                border.SetResourceReference(Border.BackgroundProperty, "PopupBackground");
-                border.SetResourceReference(Border.BorderBrushProperty, "AccentBrush");
-                border.SetResourceReference(TextElement.ForegroundProperty, "ControlForeground");
+                // Đổi (pt56u - bảng màu chuẩn): khoá cũ PopupBackground/AccentBrush/ControlForeground → khoá chuẩn C_* qua ColorKeys (tránh gõ sai chuỗi; khoá cũ vẫn còn làm alias).
+                border.SetResourceReference(Border.BackgroundProperty, Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.PopupBackground));
+                border.SetResourceReference(Border.BorderBrushProperty, Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.Accent));
+                border.SetResourceReference(TextElement.ForegroundProperty, Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.TextPrimary));
                 _ghost = new Popup
                 {
                     Child = border,

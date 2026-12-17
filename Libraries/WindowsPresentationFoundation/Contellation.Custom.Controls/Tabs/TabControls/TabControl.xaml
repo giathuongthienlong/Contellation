@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrush→C_BorderBrush; ControlForegroundSecondary→C_TextSecondaryBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; ControlDisabledForeground→C_TextDisabledBrush; ControlHighlightBackground→Col_FillHoverBrush; ControlBackgroundPressed→C_SurfacePressedBrush; ControlSubtleBackground→Col_FillSubtleBrush; AccentBrush→C_AccentBrush.  -->
 
     <!--
         Cập nhật (mục 4 + rà soát mục 1):
@@ -13,9 +14,9 @@
     -->
 
     <Style x:Key="DefaultTabControlStyle" TargetType="{x:Type TabControl}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">
@@ -41,7 +42,7 @@
     </Style>
 
     <Style x:Key="DefaultTabItemStyle" TargetType="{x:Type TabItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -64,16 +65,16 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Panel.ZIndex" Value="100" />
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -85,7 +86,7 @@
 
     <Style x:Key="TabControlStripButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -97,11 +98,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlBackgroundPressed}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource C_SurfacePressedBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -110,10 +111,10 @@
     </Style>
 
     <Style x:Key="DefaultUiTabControlStyle" TargetType="{x:Type controls:TabControl}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
-        <Setter Property="HeaderBackground" Value="{DynamicResource ControlSubtleBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
+        <Setter Property="HeaderBackground" Value="{DynamicResource Col_FillSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -169,7 +170,7 @@
     </Style>
 
     <Style x:Key="DefaultUiTabItemStyle" TargetType="{x:Type controls:TabItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="12,6,8,6" />
@@ -200,19 +201,19 @@
                             </Button>
                             <!--  Gạch nhấn dưới thẻ đang chọn  -->
                             <Rectangle x:Name="SelectedIndicator" Grid.ColumnSpan="2" Height="2" Margin="-4,0,-4,-6" VerticalAlignment="Bottom"
-                                       Fill="{DynamicResource AccentBrush}" Visibility="Collapsed" />
+                                       Fill="{DynamicResource C_AccentBrush}" Visibility="Collapsed" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter Property="Panel.ZIndex" Value="100" />
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
                             <Setter TargetName="SelectedIndicator" Property="Visibility" Value="Visible" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                         <MultiDataTrigger>
                             <MultiDataTrigger.Conditions>
@@ -223,10 +224,10 @@
                         </MultiDataTrigger>
                         <Trigger Property="IsDragging" Value="True">
                             <Setter TargetName="Border" Property="Opacity" Value="0.75" />
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource C_AccentBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

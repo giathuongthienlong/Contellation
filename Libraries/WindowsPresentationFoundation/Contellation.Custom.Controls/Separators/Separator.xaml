@@ -1,10 +1,11 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: SeparatorBrush→C_SeparatorBrush.  -->
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: SeparatorBorderBrush→SeparatorBrush  -->
 
     <!--  Đổi style ngầm định → style có khoá DefaultSeparatorStyle (quy tắc thư viện: không áp style ngầm định lên control WPF gốc). Dùng: Style="{StaticResource DefaultSeparatorStyle}"  -->
     <Style x:Key="DefaultSeparatorStyle" TargetType="{x:Type Separator}">
-        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_SeparatorBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="BorderThickness" Value="1,1,0,0" />
