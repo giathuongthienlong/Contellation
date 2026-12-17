@@ -69,7 +69,9 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DateTimePickerBaseStyle}" TargetType="{x:Type controls:DateTimePicker}"/>
+    <!--  Thêm khoá DefaultDateTimePickerStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultDateTimePickerStyle" BasedOn="{StaticResource DateTimePickerBaseStyle}" TargetType="{x:Type controls:DateTimePicker}" />
+    <Style BasedOn="{StaticResource DefaultDateTimePickerStyle}" TargetType="{x:Type controls:DateTimePicker}" />
 
 
 </ResourceDictionary>

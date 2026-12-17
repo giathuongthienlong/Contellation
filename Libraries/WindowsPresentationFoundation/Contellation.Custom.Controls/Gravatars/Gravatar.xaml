@@ -66,7 +66,9 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}"/>
+    <!--  Thêm khoá DefaultGravatarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultGravatarStyle" BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}" />
+    <Style BasedOn="{StaticResource DefaultGravatarStyle}" TargetType="{x:Type controls:Gravatar}" />
 
     <!--  Đổi: GravatarCircle trước đây thay cả template và cắt bằng OpacityMask; nay chỉ đặt Shape=Circle (cùng template chung).  -->
     <Style x:Key="GravatarCircle" BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}">

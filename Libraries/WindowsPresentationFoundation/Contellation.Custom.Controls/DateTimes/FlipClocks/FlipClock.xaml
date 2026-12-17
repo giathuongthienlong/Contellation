@@ -4,7 +4,8 @@
 
     <!--  Sửa: style này dành cho FlipNumber (Viewport3D có Camera), trước đây khai báo nhầm TargetType FlipClock → lỗi MC4005 và
           trùng khoá ngầm định với style FlipClock bên dưới. Màu "Aqua" cố định đổi sang khoá chủ đề.  -->
-    <Style TargetType="{x:Type controls:FlipNumber}">
+    <!--  Thêm khoá DefaultFlipNumberStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultFlipNumberStyle" TargetType="{x:Type controls:FlipNumber}">
         <Setter Property="FontSize" Value="70"/>
         <Setter Property="Foreground" Value="{DynamicResource AccentForeground}"/>
         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
@@ -17,7 +18,10 @@
         </Setter>
     </Style>
 
-    <Style TargetType="{x:Type controls:FlipClock}">
+    <Style BasedOn="{StaticResource DefaultFlipNumberStyle}" TargetType="{x:Type controls:FlipNumber}" />
+
+    <!--  Thêm khoá DefaultFlipClockStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultFlipClockStyle" TargetType="{x:Type controls:FlipClock}">
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -34,5 +38,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultFlipClockStyle}" TargetType="{x:Type controls:FlipClock}" />
 
 </ResourceDictionary>

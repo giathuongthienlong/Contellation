@@ -116,6 +116,8 @@
         <Setter Property="Template" Value="{StaticResource SchedulesTimeLine_Style}" />
     </Style>
 
-    <Style BasedOn="{StaticResource SchedulesTimeLineStyle}" TargetType="{x:Type controls:Scheduletimeline}" />
+    <!--  Thêm khoá DefaultScheduletimelineStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultScheduletimelineStyle" BasedOn="{StaticResource SchedulesTimeLineStyle}" TargetType="{x:Type controls:Scheduletimeline}" />
+    <Style BasedOn="{StaticResource DefaultScheduletimelineStyle}" TargetType="{x:Type controls:Scheduletimeline}"  />
 
 </ResourceDictionary>
