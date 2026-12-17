@@ -22,7 +22,7 @@ Bản viết lại tập trung vào hai việc: **chạy mượt hơn** và **đ
 xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
 
-Style: `DateTimes/Scheduletimelines/Scheduletimeline.xaml` (đã merge trong `Generic/Contellation.xaml`).
+Style: `DateTimes/Scheduletimelines/Scheduletimeline.xaml` (đã merge trong `Generic/Contellation.xaml`). Khoá `DefaultScheduletimelineStyle` (mới), gốc là `SchedulesTimeLineStyle` (giữ nguyên).
 
 ## Thao tác
 
@@ -113,7 +113,7 @@ Timeline.ZoomToFit();
 
 ## Thay đổi phá vỡ tương thích (breaking)
 
-- Template mới: part cũ `grid_Timeline`, `grid_MainGrid`, `stackPanel_Threads`, `stackPanel_MainData`, `scrollViewer_MainData`, `PART_TimeBar` **không còn**. Template tuỳ biến cũ sẽ không vẽ gì → chép template mới (`SchedulesTimeLine_Style`) rồi sửa. Part mới: `PART_Ruler`, `PART_Surface`, `PART_RowHeaders`, `PART_VerticalScrollBar`; `popup_info`/`cc_info` giữ nguyên.
+- Template mới: part cũ `grid_Timeline`, `grid_MainGrid`, `stackPanel_Threads`, `stackPanel_MainData`, `scrollViewer_MainData`, `PART_TimeBar` **không còn**. Template tuỳ biến cũ sẽ không vẽ gì → chép template mới (`SchedulesTimeLineStyle`) rồi sửa. Part mới: `PART_Ruler`, `PART_Surface`, `PART_RowHeaders`, `PART_VerticalScrollBar`; `popup_info`/`cc_info` giữ nguyên.
 - `ShowTimeBar` nay bật/tắt TimeBar **tích hợp trong thước** (không còn control `ui:TimeBar` bên dưới, không còn `Hotspots` của TimeBar đó).
 - Bấm vào công việc: popup mở khi **nhả chuột mà không kéo** (trước mở ngay khi nhấn và chiếm chuột).
 - Dữ liệu được đệm: sửa `Items`/`Jobs` tại chỗ phải gọi `Refresh()` (trước được vẽ lại ở lần kéo kế tiếp); gán `Data` mới thì tự làm mới.
