@@ -4,6 +4,7 @@
                     xmlns:system="clr-namespace:System;assembly=System.Runtime"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:converters="clr-namespace:Contellation.Custom.Converters.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_B3FFFFFF→Col_LayerBrush; Col_E4000000→C_TextPrimaryBrush; Col_0F000000→Col_StrokeSubtleBrush; Col_4DF9F9F9→Col_LayerPressedBrush; Col_5C000000→C_TextDisabledBrush.  -->
 
     <!--  Thêm: khai báo converter mà template bên dưới dùng qua {StaticResource AnimationFactorToValueConverter}; trước đây khoá này không tồn tại → lỗi khi nạp template.  -->
     <converters:AnimationFactorToValueConverter x:Key="AnimationFactorToValueConverter" />
@@ -51,9 +52,9 @@
 
     <Style x:Key="DefaultUiCardExpanderStyle" TargetType="{x:Type controls:CardExpander}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource Col_B3FFFFFF}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
+        <Setter Property="Background" Value="{DynamicResource Col_LayerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="14 16 14 16" />
         <Setter Property="ContentPadding" Value="14 16 14 16" />
@@ -108,7 +109,7 @@
                         <!--  Collapsed content to expand  -->
                         <Grid Grid.Row="1" ClipToBounds="True">
                             <Border x:Name="ContentPresenterBorder" BorderThickness="1,0,1,1" CornerRadius="0,0,4,4" Visibility="Collapsed"
-                                    Background="{DynamicResource Col_B3FFFFFF}" BorderBrush="{TemplateBinding BorderBrush}" >
+                                    Background="{DynamicResource Col_LayerBrush}" BorderBrush="{TemplateBinding BorderBrush}" >
                                 <ContentPresenter x:Name="ContentPresenter" Margin="{TemplateBinding ContentPadding}" Content="{TemplateBinding Content}" 
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                                 <Border.Tag>
@@ -160,10 +161,10 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Background" Value="{DynamicResource Col_4DF9F9F9}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_5C000000}" />
-                            <Setter TargetName="ExpanderToggleButton" Property="Foreground" Value="{DynamicResource Col_5C000000}" />
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="ExpanderToggleButton" Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                         <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="ControlIcon" Property="Margin" Value="0" />

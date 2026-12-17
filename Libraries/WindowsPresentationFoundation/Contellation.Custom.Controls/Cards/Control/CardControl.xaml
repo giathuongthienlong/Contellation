@@ -2,12 +2,13 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_B3FFFFFF→Col_LayerBrush; Col_E4000000→C_TextPrimaryBrush; Col_0F000000→Col_StrokeSubtleBrush; Col_80F9F9F9→Col_LayerHoverBrush; ControlElevationBorderBrush→Col_StrokeSubtleBrush; Col_4DF9F9F9→Col_LayerPressedBrush; Col_5C000000→C_TextDisabledBrush; Col_9E000000→C_TextSecondaryBrush.  -->
 
     <Style x:Key="DefaultUiCardControlStyle" TargetType="{x:Type controls:CardControl}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource Col_B3FFFFFF}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
+        <Setter Property="Background" Value="{DynamicResource Col_LayerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="14 16 14 16" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -51,25 +52,25 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource Col_80F9F9F9}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerHoverBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Background" Value="{DynamicResource Col_4DF9F9F9}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_5C000000}" />
-                            <Setter TargetName="HeaderContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_5C000000}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_5C000000}" />
-                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="{DynamicResource Col_5C000000}" />
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="HeaderContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource Col_4DF9F9F9}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_9E000000}" />
-                            <Setter TargetName="HeaderContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_9E000000}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_9E000000}" />
-                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="{DynamicResource Col_9E000000}" />
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="HeaderContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ChevronIcon" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsVisibleIcon" Value="False">
                             <Setter TargetName="ChevronIcon" Property="Visibility" Value="Collapsed" />

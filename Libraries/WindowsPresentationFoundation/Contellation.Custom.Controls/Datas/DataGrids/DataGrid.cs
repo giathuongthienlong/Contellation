@@ -741,13 +741,15 @@ namespace Contellation.Custom.Controls
 
             if (filterDataGrid == null) return;
 
-            var hostingWindow = Window.GetWindow(this);
+            // Xoá (pt56u): biến hostingWindow = Window.GetWindow(this) chỉ dùng làm fallback màu nền bên dưới, nay không cần nữa.
 
             // set the background color of the filter popup
             // chỉ gán khi ứng dụng chưa đặt (trước đây luôn ghi đè giá trị người dùng bằng màu trắng)
             if (FilterPopupBackground == null)
             {
-                FilterPopupBackground = TryFindResource("PopupBackground") as Brush ?? hostingWindow?.Background ?? new SolidColorBrush(Colors.White);
+                // Đổi (pt56u - bảng màu chuẩn): trước đây chụp một lần TryFindResource("PopupBackground") (fallback trắng cứng) nên đổi
+                // Light/Dark/màu tuỳ biến lúc chạy không cập nhật popup lọc. Nay gắn tham chiếu động tới khoá chuẩn C_PopupBackgroundBrush.
+                SetResourceReference(FilterPopupBackgroundProperty, Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.PopupBackground));
             }
 
             if (filterDataGrid.PersistentFilter) { filterDataGrid.LoadPreset(); }
