@@ -9,11 +9,13 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
-    <Style TargetType="{x:Type controls:Snackbar}">
-        <Setter Property="Foreground" Value="#E4000000" />
-        <Setter Property="ContentForeground" Value="#E4000000" />
-        <Setter Property="Background" Value="#F9F9F9" />
-        <Setter Property="BorderBrush" Value="#0F000000" />
+    <!--  Thêm khoá DefaultSnackbarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultSnackbarStyle" TargetType="{x:Type controls:Snackbar}">
+        <!--  Sửa (rà soát controls): mã hex cố định chỉ đúng cho Light → khoá Col_* cùng giá trị (Light không đổi), được Theme.Dark/HighContrast ghi đè.  -->
+        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
+        <Setter Property="ContentForeground" Value="{DynamicResource Col_E4000000}" />
+        <Setter Property="Background" Value="{DynamicResource Col_F9F9F9}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
         <Setter Property="Margin" Value="24" />
         <Setter Property="MinHeight" Value="68" />
         <Setter Property="Focusable" Value="False" />
@@ -133,5 +135,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultSnackbarStyle}" TargetType="{x:Type controls:Snackbar}" />
 
 </ResourceDictionary>

@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -81,7 +82,7 @@
                                 <Rectangle x:Name="ActiveRectangle" Width="3" Height="16" Margin="0"
                                            HorizontalAlignment="Left" VerticalAlignment="Center"
                                            RadiusX="2" RadiusY="2" Visibility="Collapsed" 
-                                           Fill="{DynamicResource Col_559ce4}"/>
+                                           Fill="{DynamicResource ControlSelectionBrush}"/>
                             </Grid>
                         </Border>
                     </Grid>

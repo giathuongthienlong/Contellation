@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_ABCFF2→ControlFocusIndicatorBrush, Col_A6A6A6→ControlForegroundSecondary, Col_2D3236→ControlBorderBrushStrong  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
@@ -9,7 +10,7 @@
 
     <Style x:Key="DefaultCheckBoxStyle" TargetType="{x:Type CheckBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="11 5 11 6" />
         <Setter Property="Border.CornerRadius" Value="4" />
@@ -58,15 +59,15 @@
                         <Trigger Property="IsChecked" Value="{x:Null}">
                             <Setter TargetName="ControlIcon" Property="Kind" Value="fa:Minus" />
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource Col_ABCFF2}" />
-                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource ControlFocusIndicatorBrush}" />
+                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource Col_ABCFF2}" />
-                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource ControlFocusIndicatorBrush}" />
+                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -83,7 +84,7 @@
                                 <Condition Property="IsChecked" Value="{x:Null}" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource Col_B6F6F0}" />
-                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -91,13 +92,13 @@
                                 <Condition Property="IsChecked" Value="True" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource Col_B6F6F0}" />
-                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource Col_A6A6A6}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_A6A6A6}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_A6A6A6}" />
+                            <Setter TargetName="ControlBorderIconPresenter" Property="Background" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="StrokeBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -113,10 +114,10 @@
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_2D3236}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="IconForeground" Value="{DynamicResource Col_2D3236}" />
-        <Setter Property="CheckedBackground" Value="{DynamicResource Col_ABCFF2}" />
+        <Setter Property="IconForeground" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="CheckedBackground" Value="{DynamicResource ControlFocusIndicatorBrush}" />
         <Setter Property="Padding" Value="8,0,0,0" />
         <Setter Property="controls:Element.CornerRadius" Value="4" />
         <Setter Property="HorizontalAlignment" Value="Left" />
