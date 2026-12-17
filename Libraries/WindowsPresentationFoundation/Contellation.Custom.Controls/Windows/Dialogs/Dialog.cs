@@ -143,7 +143,8 @@ namespace Contellation.Custom.Controls
             {
                 Close(token);
                 DialogDict[token] = dialog;
-                ContainerDict.TryGetValue(token, out element);
+                // Sửa (rà soát controls): token chưa Register → element null → GetChild(null) lỗi. Nay rơi về cửa sổ đang active (giống Toast).
+                if (!ContainerDict.TryGetValue(token, out element!) || element == null) { element = WindowHelper.GetActiveWindow(); }
                 decorator = element is Window ?
                     VisualHelper.GetChild<AdornerDecorator>(element) :
                     VisualHelper.GetChild<DialogContainer>(element);

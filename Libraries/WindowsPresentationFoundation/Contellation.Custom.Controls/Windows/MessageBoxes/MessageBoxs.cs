@@ -247,12 +247,31 @@ namespace Contellation.Custom.Controls
 
         protected virtual void CenterWindowOnScreen()
         {
-            /* TODO: MessageBox should be displayed on the window on which the application */
-            double screenWidth = SystemParameters.PrimaryScreenWidth;
-            double screenHeight = SystemParameters.PrimaryScreenHeight;
+            // Sửa TODO (rà soát controls): trước luôn căn giữa màn hình chính → trên máy nhiều màn hình MessageBox hiện xa cửa sổ ứng dụng.
+            // Nay căn giữa theo Owner (hoặc cửa sổ đang active của ứng dụng) nếu có và không thu nhỏ; không có thì căn giữa WorkArea (trừ taskbar).
+            System.Windows.Window? anchor = Owner;
+            if (anchor == null && Application.Current != null)
+            {
+                foreach (System.Windows.Window w in Application.Current.Windows)
+                {
+                    if (w != this && w.IsActive) { anchor = w; break; }
+                }
+            }
 
-            SetCurrentValue(LeftProperty, (screenWidth / 2) - (Width / 2));
-            SetCurrentValue(TopProperty, (screenHeight / 2) - (Height / 2));
+            if (anchor != null && anchor.WindowState != WindowState.Minimized && anchor.ActualWidth > 0)
+            {
+                // Cửa sổ phóng to có Left/Top không phản ánh vị trí thật → dùng RestoreBounds chỉ khi Normal; Maximized thì lấy WorkArea.
+                Rect r = anchor.WindowState == WindowState.Maximized
+                    ? SystemParameters.WorkArea
+                    : new Rect(anchor.Left, anchor.Top, anchor.ActualWidth, anchor.ActualHeight);
+                SetCurrentValue(LeftProperty, r.Left + (r.Width - Width) / 2);
+                SetCurrentValue(TopProperty, r.Top + (r.Height - Height) / 2);
+                return;
+            }
+
+            Rect work = SystemParameters.WorkArea;
+            SetCurrentValue(LeftProperty, work.Left + (work.Width - Width) / 2);
+            SetCurrentValue(TopProperty, work.Top + (work.Height - Height) / 2);
         }
 
         /// <summary>

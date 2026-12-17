@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Structs;
 
 namespace Contellation.Custom.Controls
@@ -16,7 +16,9 @@ namespace Contellation.Custom.Controls
             {
                 if (comparerType == ComparerTypeCode.DateTimeRange)
                 {
-                    return (IComparer<T>)new DateTimeRangeComparer();
+                    // Sửa (rà soát controls): ghi rõ bản trong DateTimes.TimeBar — tên ngắn trỏ nhầm bản cũ ở namespace Controls
+                    // (so sánh sai, làm SortedSet của TimeBar bỏ mất các khoảng chồng nhau).
+                    return (IComparer<T>)new DateTimes.TimeBar.DateTimeRangeComparer();
                 }
 
                 return null;
