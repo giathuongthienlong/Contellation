@@ -6,7 +6,7 @@
 xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
 
-Style: `Gravatars/Gravatar.xaml` (đã merge trong `Generic/Contellation.xaml`).
+Style: `Gravatars/Gravatar.xaml` (đã merge trong `Generic/Contellation.xaml`). Khoá `DefaultGravatarStyle` (mới, gốc `GravatarBaseStyle`); biến thể `GravatarCircle`, `GravatarCircleImg`.
 
 ## Dùng nhanh
 

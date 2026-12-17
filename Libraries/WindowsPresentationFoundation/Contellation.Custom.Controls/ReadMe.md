@@ -1,6 +1,6 @@
 # Thư viện giao diện Contellation (Core / WPF / MAUI)
 
-Tài liệu tổng cho bộ control giao diện. Mô tả đúng những gì đang có trong nhánh `refactor/customControls`.
+Tài liệu tổng cho bộ control giao diện. Mô tả đúng những gì đang có trong nhánh `refactor/controls`. Quy ước viết code: [`../CODING_CONVENTIONS.md`](../CODING_CONVENTIONS.md).
 Mục nào chưa làm được ghi rõ là **chưa có** hoặc **đề xuất**.
 
 ## 1. Kiến trúc
@@ -63,8 +63,13 @@ Chỉ cần **một** dòng, một trong hai cách sau là đủ:
 ### 2.3 xmlns
 
 ```xml
-xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+xmlns:ui="http://schemas.contellation.com/wpf"                                    <!-- mới (XmlnsDefinition), ngắn hơn -->
+xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom" <!-- cũ, vẫn dùng được -->
+xmlns:icons="http://schemas.contellation.com/icons"
 ```
+
+- URI `http://schemas.contellation.com/wpf` chỉ ánh xạ namespace `Contellation.Custom.Controls`.
+- Interactivity và các namespace con, ví dụ `Controls.Bars.Snack` của `SnackbarPresenter`, vẫn dùng `clr-namespace`.
 
 `Dialog` nay cũng nằm trong `Contellation.Custom.Controls` (trước ở `Contellation.Custom.Controls.Windows.Dialogs`): dùng chung `xmlns:ui`.
 
@@ -162,35 +167,63 @@ ThemeManager.Apply(ApplicationTheme.Dark);   // hoặc ApplicationTheme.HighCont
 | `TabControl`, `TabItem` (+ `TabView`, `TabViewItem`) | `TabControl` / `TabItem` | Tabs/TabControls/TabControl.xaml | Mới: kéo-thả đổi thứ tự, chuyển giữa control, tách cửa sổ; [hướng dẫn](Tabs/ReadMe.md) |
 | `Scheduletimeline`, `TimeBar` | `Control` | DateTimes/Scheduletimelines, DateTimes/TimeBars | Viết lại: tự vẽ (OnRender) + ảo hoá cho mượt; TimeBar tích hợp vào thước thời gian; `JobClick`, `ZoomTo`/`GoToNow`; `TimeBar` vẫn dùng riêng được; [hướng dẫn](DateTimes/Scheduletimelines/ReadMe.md) |
 | `Gravatar` | `ContentControl` | Gravatars/Gravatar.xaml | `Email` (ảnh gravatar.com tải nền + đệm), `Size`, `Shape` (Square/Rounded/Circle), `Fallback` (Identicon/Initials/None); [hướng dẫn](Gravatars/ReadMe.md) |
+| `Toast`, `ToastWindow`, `ToastService` | `Control` / `Window` | ToastNotifications/Toast.xaml | Mới (đợt rà soát): Success/Info/Warning/Error/Fatal/Ask, xếp chồng `MaxCount`, tự ẩn + dừng khi rê chuột, nút hành động, vị trí, host theo cửa sổ hoặc màn hình, `In_ToastService` cho MVVM ([hướng dẫn](ToastNotifications/ReadMe.md)) |
+| `PinBox` | `Control` | Boxes/Pin/PinBox.xaml | Nay đã biên dịch và merge; sửa phím, nạp lại ([hướng dẫn](Boxes/ReadMe.md)) |
+| `AutoSuggestBox`, `RichTextBox` | `ItemsControl` / `RichTextBox` | Boxes/AutoSuggest, Boxes/RichText | [hướng dẫn](Boxes/ReadMe.md) |
+| `TreeGrid`, `TreeGridItem`, `TreeGridExpander` | `TreeView` / `TreeViewItem` / `ToggleButton` | Datas/TreeGrids/TreeGrid.xaml | Viết lại (trước ném NotImplementedException): cây + cột `GridViewColumn`, `ChildrenPath`, `Indent` ([hướng dẫn](Datas/ReadMe.md)) |
+| `ListView`, `ListViewItem`, `GridViewColumn`, `TreeViewItem` | WPF gốc | Datas/ListViews, Datas/TreeViews | [hướng dẫn](Datas/ReadMe.md) |
+| `BreadcrumbBar`, `InfoBar`, `Snackbar` | `ItemsControl` / `ContentControl` | Bars/... | [hướng dẫn](Bars/ReadMe.md) |
+| `Card`, `CardControl`, `CardExpander`, `CardColor` | `ContentControl` / `ButtonBase` / `Expander` / `Control` | Cards/... | [hướng dẫn](Cards/ReadMe.md) |
+| `HyperlinkButton`, `AnchorButton`, `SplitButton` | `ui:Button` | Buttons/... | [hướng dẫn](Buttons/ReadMe.md) |
+| `FlipClock`, `TimeBar` | `Control` | DateTimes/FlipClocks, DateTimes/TimeBars | [hướng dẫn](DateTimes/ReadMe.md) |
+| `ProgressRing`, `Arc` | `Control` / `Shape` | Progress/Ring, Arcs | [ProgressRing](Progress/ReadMe.md), [Arc](Arcs/ReadMe.md) |
+| `ThumbRate` | `Control` | ThumbRates/ThumbRate.xaml | [hướng dẫn](ThumbRates/ReadMe.md) |
+| `CirclePanel`, `SimplePanel` | `Panel` | (không có XAML) | [hướng dẫn](Panels/ReadMe.md) |
+| `ui:ScrollViewer` | `ScrollViewer` | Scrolls/ScrollViewers/ScrollViewer.xaml | Mới (của bạn): quán tính, xuyên cuộn; nay có style `DefaultUiScrollViewerStyle` ([hướng dẫn](Scrolls/ReadMe.md)) |
+| `ui:TextBlock` | `TextBlock` | Texts/Blocks/TextBlock.xaml | `FontTypography` nay có tác dụng ([hướng dẫn](Texts/ReadMe.md)) |
+| `VirtualizingWrapPanel`, `VirtualizingGridView`, `VirtualizingItemsControl` | `VirtualizingPanel` / `ListView` / `ItemsControl` | Virtualizings/... | [hướng dẫn](Virtualizings/ReadMe.md) |
 
 ### 2.7 Tài liệu từng control
 
-Hướng dẫn dùng (xmlns, bảng thuộc tính, ví dụ XAML, chủ đề, chuyển từ glyph cũ):
+Mỗi thư mục có `ReadMe.md` tiếng Việt, gồm: control là gì, `xmlns`, ví dụ XAML/C#, thuộc tính và sự kiện, khoá style và cách tuỳ biến, thay đổi.
 
-| Control / API | File |
-|---|---|
-| Thuộc tính gắn `Element` (Placeholder, Icon, ...) | [Attachs/ReadMe.md](Attachs/ReadMe.md) |
-| `Button` | [Buttons/Normal/ReadMe.md](Buttons/Normal/ReadMe.md) |
-| `TextBox` | [Boxes/Text/Readme.md](Boxes/Text/Readme.md) |
-| `TitleBar` | [Bars/TitleBars/ReadMe.md](Bars/TitleBars/ReadMe.md) |
-| `NumberBox` | [Boxes/Number/Readme.md](Boxes/Number/Readme.md) |
-| `PasswordBox` | [Boxes/Password/Readme.md](Boxes/Password/Readme.md) |
-| `DateTimePicker` | [DateTimes/DateTimePickers/Readme.md](DateTimes/DateTimePickers/Readme.md) |
-| `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
-| `TrayIcon`, `NotifyIcon` (cũ) | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
-| `Loading`, `LoadingScreen` | [Loadings/ReadMe.md](Loadings/ReadMe.md) |
-| `ComboBox`, `CheckComboBox`, `GridComboBox` | [Boxes/Combo/ReadMe.md](Boxes/Combo/ReadMe.md) |
-| `CheckBox` | [Boxes/Check/ReadMe.md](Boxes/Check/ReadMe.md) |
-| `DataGrid` (phân trang, LoadMore, nhóm, lọc) | [Datas/DataGrids/ReadMe.md](Datas/DataGrids/ReadMe.md) |
-| `DropDownButton` | [Buttons/DropDown/ReadMe.md](Buttons/DropDown/ReadMe.md) |
-| `RadioButton` | [Buttons/Radio/ReadMe.md](Buttons/Radio/ReadMe.md) |
-| `Flyout` | [Flyouts/ReadMe.md](Flyouts/ReadMe.md) |
-| `ToggleSwitch` | [Toggles/ToggleSwitchs/ReadMe.md](Toggles/ToggleSwitchs/ReadMe.md) |
-| Thanh cuộn | [Scrolls/ReadMe.md](Scrolls/ReadMe.md) |
-| `TabControl` kéo-thả | [Tabs/ReadMe.md](Tabs/ReadMe.md) |
-| `Scheduletimeline` + `TimeBar` | [DateTimes/Scheduletimelines/ReadMe.md](DateTimes/Scheduletimelines/ReadMe.md) |
-| `Gravatar` | [Gravatars/ReadMe.md](Gravatars/ReadMe.md) |
-| Thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
+| Nhóm | Control | File |
+|---|---|---|
+| Quy ước code | — | [../CODING_CONVENTIONS.md](../CODING_CONVENTIONS.md) |
+| Thuộc tính gắn | `Element`, `PanelElement` | [Attachs/ReadMe.md](Attachs/ReadMe.md) |
+| Arcs | `Arc` | [Arcs/ReadMe.md](Arcs/ReadMe.md) |
+| Bars | `BreadcrumbBar`, `InfoBar`, `Snackbar`, style `StatusBar`/`ToolBar` | [Bars/ReadMe.md](Bars/ReadMe.md) |
+| | `TitleBar` (+ `ui:Window`) | [Bars/TitleBars/ReadMe.md](Bars/TitleBars/ReadMe.md) |
+| Borders | `ClientArea` | [Borders/ReadMe.md](Borders/ReadMe.md) |
+| Boxes | mục lục + `AutoSuggestBox`, `PinBox`, `RichTextBox` | [Boxes/ReadMe.md](Boxes/ReadMe.md) |
+| | `TextBox` / `PasswordBox` / `NumberBox` | [Text](Boxes/Text/Readme.md), [Password](Boxes/Password/Readme.md), [Number](Boxes/Number/Readme.md) |
+| | `ComboBox`, `CheckComboBox`, `GridComboBox` / `CheckBox` | [Combo](Boxes/Combo/ReadMe.md), [Check](Boxes/Check/ReadMe.md) |
+| Buttons | mục lục + `HyperlinkButton`, `AnchorButton`, `SplitButton` | [Buttons/ReadMe.md](Buttons/ReadMe.md) |
+| | `Button` / `DropDownButton` / `RadioButton` | [Normal](Buttons/Normal/ReadMe.md), [DropDown](Buttons/DropDown/ReadMe.md), [Radio](Buttons/Radio/ReadMe.md) |
+| Cards | `Card`, `CardControl`, `CardExpander`, `CardColor` | [Cards/ReadMe.md](Cards/ReadMe.md) |
+| Datas | mục lục + `ListView`, `TreeView`, `TreeGrid` | [Datas/ReadMe.md](Datas/ReadMe.md) |
+| | `DataGrid` | [Datas/DataGrids/ReadMe.md](Datas/DataGrids/ReadMe.md) |
+| DateTimes | mục lục + `CalendarDatePicker`, `DatePicker`, `CalendarWithClock`, `ListClock`, `FlipClock`, `TimeBar` | [DateTimes/ReadMe.md](DateTimes/ReadMe.md) |
+| | `DateTimePicker` / `Scheduletimeline` | [DateTimePickers](DateTimes/DateTimePickers/Readme.md), [Scheduletimelines](DateTimes/Scheduletimelines/ReadMe.md) |
+| Flyouts | `Flyout` | [Flyouts/ReadMe.md](Flyouts/ReadMe.md) |
+| Frames | style `Frame`, `Page` | [Frames/ReadMe.md](Frames/ReadMe.md) |
+| Gravatars | `Gravatar` | [Gravatars/ReadMe.md](Gravatars/ReadMe.md) |
+| Loadings | `Loading`, `LoadingScreen` | [Loadings/ReadMe.md](Loadings/ReadMe.md) |
+| Panels | `CirclePanel`, `SimplePanel` | [Panels/ReadMe.md](Panels/ReadMe.md) |
+| Progress | `ProgressRing` | [Progress/ReadMe.md](Progress/ReadMe.md) |
+| ResponsiveGrids | `ResponsiveGrid` | [ResponsiveGrids/Readme.md](ResponsiveGrids/Readme.md) |
+| Scrolls | `ui:ScrollViewer`, `PassiveScrollViewer`, `DynamicScrollViewer`, `DynamicScrollBar` | [Scrolls/ReadMe.md](Scrolls/ReadMe.md) |
+| Separators / Sliders / ToolTips | style control gốc | [Separators](Separators/ReadMe.md), [Sliders](Sliders/ReadMe.md), [ToolTips](ToolTips/ReadMe.md) |
+| Tabs | `TabControl`, `TabItem`, `TabView` | [Tabs/ReadMe.md](Tabs/ReadMe.md) |
+| Texts | `ui:TextBlock`, style `TextBlock`/`Label`/`AccessText` | [Texts/ReadMe.md](Texts/ReadMe.md) |
+| Themes | `ThemeManager`, khoá chủ đề | [Themes/ReadMe.md](Themes/ReadMe.md) |
+| ThumbRates | `ThumbRate` | [ThumbRates/ReadMe.md](ThumbRates/ReadMe.md) |
+| ToastNotifications | `Toast`, `ToastService` | [ToastNotifications/ReadMe.md](ToastNotifications/ReadMe.md) |
+| Toggles | `ToggleSwitch` | [Toggles/ToggleSwitchs/ReadMe.md](Toggles/ToggleSwitchs/ReadMe.md) |
+| TrayIcon | `TrayIcon`, `NotifyIcon` (cũ) | [TrayIcon/ReadMe.md](TrayIcon/ReadMe.md) |
+| Virtualizings | `VirtualizingWrapPanel`, `VirtualizingGridView`, `VirtualizingItemsControl` | [Virtualizings/ReadMe.md](Virtualizings/ReadMe.md) |
+| Windows | `Window`, `Dialog`, `MessageBox` | [Windows/ReadMe.md](Windows/ReadMe.md) |
+| Icon | thư viện biểu tượng hợp nhất | [`Libraries/Icons/ReadMe.md`](../../Icons/ReadMe.md) |
 
 Với TextBox và Button, gán biểu tượng bằng `ui:Element.Icon="fa:User"` (không cần `FontFamilyIcon`). TitleBar nhận Kind hoặc `Window.Icon` (ảnh).
 
@@ -332,21 +365,31 @@ Khoá cũ (WPF) vẫn giữ làm alias, có cùng giá trị và đổi theo ch�
 
 ## 5. Thêm control mới (quy ước)
 
-1. Mỗi control một thư mục: `<Nhóm>/<Tên>/<Tên>.cs` + `<Tên>.xaml` (+ `ReadMe.md` nếu cần).
-2. Trong static constructor gọi `DefaultStyleKeyProperty.OverrideMetadata(typeof(X), new FrameworkPropertyMetadata(typeof(X)))`. Style có `x:Key="DefaultXStyle"` và một style ngầm định `TargetType="{x:Type ui:X}"` dựa trên nó.
-3. Thêm dòng merge vào `Generic/Contellation.xaml`. Khai báo `Page` trong `Contellation.Custom.Controls.projitems`.
-4. Màu dùng `DynamicResource` với khoá ở mục 4. Không dùng mã hex trong template.
-5. Thuộc tính giá trị mà người dùng hay binding (Value, Text, Password, Date, ...) đặt `BindsTwoWayByDefault`.
-6. `[TemplatePart]` phải khớp tên và kiểu trong XAML. `OnApplyTemplate` gỡ handler cũ trước khi gắn lại và chịu được phần template bị thiếu.
-7. Logic không phụ thuộc UI (tính toán, định dạng) đặt trong `Contellation.Custom.Core` để MAUI dùng lại.
-8. Interface mới dùng tiền tố `In_`. Tham số dùng tiền tố `_` (`_value`). Tài liệu `<summary>` viết bằng tiếng Việt.
+Quy ước đầy đủ: [`../CODING_CONVENTIONS.md`](../CODING_CONVENTIONS.md). Tóm tắt:
+
+1. Mỗi control một thư mục: `<Nhóm>/<Tên>/<Tên>.cs` + `<Tên>.xaml` + `ReadMe.md`.
+2. Static constructor gọi `DefaultStyleKeyProperty.OverrideMetadata(...)`.
+   - Trong XAML có style khoá `DefaultXStyle`, hoặc `DefaultUiXStyle` khi trùng tên control WPF.
+   - Thêm một style ngầm định `BasedOn` khoá đó, không thêm setter, không `OverridesDefaultStyle`.
+3. Thêm `<Compile>`/`<Page>` vào `.projitems` và dòng merge vào `Generic/Contellation.xaml`.
+4. Màu dùng `DynamicResource` với khoá chủ đề ở mục 4. Không dùng mã hex hay `Col_*` cho code mới.
+5. Thuộc tính giá trị (Value, Text, Password, Date, ...) đặt `BindsTwoWayByDefault`. Đổi từ bên trong thì dùng `SetCurrentValue`.
+6. `[TemplatePart]` khớp XAML.
+   - `OnApplyTemplate` gỡ handler cũ và **không ném** khi thiếu part.
+   - Không gỡ chính `Loaded`/`Unloaded` trong `Unloaded`.
+7. Logic không phụ thuộc UI đặt trong `Contellation.Custom.Core` để MAUI dùng lại.
+8. Tên:
+   - interface mới dùng tiền tố `In_`;
+   - trường private dùng `_camelCase`;
+   - tham số dùng camelCase. Ghi chú cũ "tham số dùng tiền tố `_`" đã bỏ: xem lý do trong `CODING_CONVENTIONS.md` §3.1.
+9. Mọi thay đổi code có comment "vì sao". `<summary>` viết tiếng Việt. Không dùng thư viện ngoài.
 
 ## 6. Việc còn lại (đề xuất, chưa làm)
 
 Đã làm xong ở đợt này (xem lịch sử nhánh): đổi tên thư mục/tệp sai chính tả (namespace giữ nguyên), chuyển DataGrid/Calendar/DatePicker/MessageBox và các ô nhập sang khoá chủ đề,
 bộ màu HighContrast, Mask/PasswordChar/Compact/CheckBox/ToggleSwitch/ComboBox cho MAUI, giảm cảnh báo nullable (còn lại ở dưới).
 
-- Cân nhắc đổi tên các control trùng tên WPF (ví dụ `UiButton`) hoặc thêm `XmlnsDefinition`.
+- Đã thêm `XmlnsDefinition` (`http://schemas.contellation.com/wpf`) cho `Contellation.Custom.Controls`. Còn lại: cân nhắc đổi tên các control trùng tên WPF (ví dụ `UiButton`), và `XmlnsDefinition` cho Interactivity (đang vướng lớp trùng tên giữa 3 namespace).
 - Cân nhắc đổi namespace cho khớp tên thư mục mới (`...Controls.Boxs.*` → `...Controls.Boxes.*`): cần `[Obsolete]`/`TypeForwardedTo` và sửa `xmlns` ở ứng dụng, nên chưa làm.
 - Theme hoá nốt màu viền của `Button` theo `Appearance`.
 - Cảnh báo nullable còn lại: khoảng 240 (chủ yếu CS8603/CS8625/CS8600/CS8601 trong `Datas/DataGrids`, `Helpers/Icon`; mã Dragablz đã gỡ). Đợt này đã xử lý các nhóm máy móc (trường/thuộc tính/sự kiện không khởi tạo, tham số `sender` của handler).
