@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:controlType="clr-namespace:Contellation.Custom.Enums.Control"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlSubtleBackground→Col_FillSubtleBrush; InfoBrush→C_InfoBrush; ControlForegroundSecondary→C_TextSecondaryBrush; SuccessBrush→C_SuccessBrush; CautionBrush→C_WarningBrush; DangerBrush→C_ErrorBrush.  -->
 
     <!--
         Viết lại toàn bộ file: bản trước là bản sao y hệt BreadcrumbBar.xaml (không có style nào cho controls:InfoBar,
@@ -12,9 +13,9 @@
     -->
     <!--  Thêm khoá DefaultInfoBarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
     <Style x:Key="DefaultInfoBarStyle" TargetType="{x:Type controls:InfoBar}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlSubtleBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource InfoBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Col_FillSubtleBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_InfoBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="FontSize" Value="{DynamicResource ControlFontSize}" />
@@ -36,7 +37,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <icons:Icon x:Name="SeverityIcon" Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center"
-                                        FontSize="16" Kind="fa:CircleInfo" Foreground="{DynamicResource InfoBrush}" />
+                                        FontSize="16" Kind="fa:CircleInfo" Foreground="{DynamicResource C_InfoBrush}" />
                             <TextBlock Grid.Column="1" Margin="0,0,8,0" VerticalAlignment="Center" FontWeight="SemiBold"
                                        Text="{TemplateBinding Title}" />
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Vertical">
@@ -48,7 +49,7 @@
                             <Button x:Name="CloseButton" Grid.Column="3" Width="28" Height="28" Margin="8,0,0,0" Padding="0"
                                     VerticalAlignment="Center" Background="Transparent" BorderThickness="0" Cursor="Hand"
                                     Command="{TemplateBinding TemplateButtonCommand}" ToolTip="Close">
-                                <icons:Icon FontSize="12" Kind="fa:Xmark" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                                <icons:Icon FontSize="12" Kind="fa:Xmark" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             </Button>
                         </Grid>
                     </Border>
@@ -60,19 +61,19 @@
                             <Setter TargetName="CloseButton" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="Severity" Value="{x:Static controlType:InfoBarSeverity.Success}">
-                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource C_SuccessBrush}" />
                             <Setter TargetName="SeverityIcon" Property="Kind" Value="fa:CircleCheck" />
-                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource C_SuccessBrush}" />
                         </Trigger>
                         <Trigger Property="Severity" Value="{x:Static controlType:InfoBarSeverity.Warning}">
-                            <Setter Property="BorderBrush" Value="{DynamicResource CautionBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource C_WarningBrush}" />
                             <Setter TargetName="SeverityIcon" Property="Kind" Value="fa:TriangleExclamation" />
-                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource CautionBrush}" />
+                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource C_WarningBrush}" />
                         </Trigger>
                         <Trigger Property="Severity" Value="{x:Static controlType:InfoBarSeverity.Error}">
-                            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource C_ErrorBrush}" />
                             <Setter TargetName="SeverityIcon" Property="Kind" Value="fa:CircleXmark" />
-                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                            <Setter TargetName="SeverityIcon" Property="Foreground" Value="{DynamicResource C_ErrorBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

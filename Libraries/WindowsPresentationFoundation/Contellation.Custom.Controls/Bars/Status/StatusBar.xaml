@@ -1,9 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlElevationBorderBrush→Col_StrokeSubtleBrush; ControlForegroundColor→C_TextPrimaryColor; C_B3FFFFFF→Col_LayerColor.  -->
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: C_E4000000→ControlForegroundColor  -->
 
     <Style x:Key="{x:Static StatusBar.SeparatorStyleKey}" TargetType="{x:Type Separator}">
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Margin" Value="6,0" />
         <Setter Property="BorderThickness" Value="1,1,0,0" />
@@ -32,15 +33,15 @@
     <Style x:Key="DefaultStatusBarStyle" TargetType="{x:Type StatusBar}">
         <Setter Property="Foreground">
             <Setter.Value>
-                <SolidColorBrush Color="{DynamicResource ControlForegroundColor}" />
+                <SolidColorBrush Color="{DynamicResource C_TextPrimaryColor}" />
             </Setter.Value>
         </Setter>
         <Setter Property="Background">
             <Setter.Value>
-                <SolidColorBrush Color="{DynamicResource C_B3FFFFFF}" />
+                <SolidColorBrush Color="{DynamicResource Col_LayerColor}" />
             </Setter.Value>
         </Setter>
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="12" />
         <Setter Property="Margin" Value="0" />

@@ -2,6 +2,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_E4000000→C_TextPrimaryBrush; Col_F9F9F9→C_SurfaceAltBrush; Col_0F000000→Col_StrokeSubtleBrush.  -->
 
     <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
     <ResourceDictionary.MergedDictionaries>
@@ -12,10 +13,10 @@
     <!--  Thêm khoá DefaultSnackbarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
     <Style x:Key="DefaultSnackbarStyle" TargetType="{x:Type controls:Snackbar}">
         <!--  Sửa (rà soát controls): mã hex cố định chỉ đúng cho Light → khoá Col_* cùng giá trị (Light không đổi), được Theme.Dark/HighContrast ghi đè.  -->
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="ContentForeground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="Background" Value="{DynamicResource Col_F9F9F9}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="ContentForeground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
         <Setter Property="Margin" Value="24" />
         <Setter Property="MinHeight" Value="68" />
         <Setter Property="Focusable" Value="False" />
@@ -32,7 +33,8 @@
                                 MinHeight="{TemplateBinding MinHeight}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                                 RenderTransform="{TemplateBinding SlideTransform}" Visibility="{TemplateBinding Visibility}">
                             <Border.Effect>
-                                <DropShadowEffect BlurRadius="30" Direction="0" Opacity="0.4" ShadowDepth="0" Color="#202020" />
+                                <!-- Đổi (pt56u): màu bóng đổ lấy từ khoá C_ShadowColor thay mã hex, để không còn hex trong template và người dùng đổi được qua ThemeManager.SetColor. -->
+                                <DropShadowEffect BlurRadius="30" Direction="0" Opacity="0.4" ShadowDepth="0" Color="{DynamicResource C_ShadowColor}" />
                             </Border.Effect>
                             <Grid>
                                 <Grid.ColumnDefinitions>
