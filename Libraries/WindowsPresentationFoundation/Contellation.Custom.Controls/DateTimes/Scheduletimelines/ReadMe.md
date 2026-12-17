@@ -49,7 +49,7 @@ Style: `DateTimes/Scheduletimelines/Scheduletimeline.xaml` (đã merge trong `Ge
 | `MinVisibleSpan` / `MaxVisibleSpan` | `TimeSpan` | 2 giây / 100 năm | Giới hạn zoom. |
 | `ShowJobPopup` | `bool` | `true` | Mở popup khi bấm công việc. |
 | `DataTemplatePopup` | `DataTemplate` | `ScheduletimelineJobPopupTemplate` | Nội dung popup (DataContext = `TimelinerJob`). |
-| `GridLineBrush` / `NowLineBrush` / `SelectionBrush` | `Brush` | `SeparatorBrush` / `DangerBrush` / `AccentBrush` | Màu lưới, vạch Now, vạch chọn + dải tổng quan + viền khi trỏ chuột. |
+| `GridLineBrush` / `NowLineBrush` / `SelectionBrush` | `Brush` | `C_SeparatorBrush` / `C_ErrorBrush` / `C_AccentBrush` | Màu lưới, vạch Now, vạch chọn + dải tổng quan + viền khi trỏ chuột. |
 | `Foreground`, `FontFamily`, `FontSize`... | | theo chủ đề | Chữ trên thước, tên dòng, tên công việc. |
 
 Sự kiện: `SelectedTimeChanged` (`RoutedPropertyChangedEventHandler<DateTime>`), `JobClick` (`TimelinerJobEventArgs`: `Job`, `Item`, `SuppressPopup`).

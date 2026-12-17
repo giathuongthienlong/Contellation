@@ -134,7 +134,7 @@ Không nên bật LoadMore cùng `PagingMode="Client"`.
 - Bộ lọc theo cột, lưu/tải preset, `ShowStatusBar`, `ShowRowsCount`, `FilterLanguage`... giữ nguyên như FilterDataGrid.
 - Tiêu đề cột nay hiện **mũi tên sắp xếp** (tăng/giảm) khi cột đang được sắp xếp.
 - Các glyph FontAwesome dạng ký tự trong popup lọc, nút lọc, ô check đã chuyển sang `icons:Icon` (trước đây biểu tượng chế độ tìm "bắt đầu bằng" không có FontFamily nên hiện ô vuông).
-- Sửa lỗi: `FilterPopupBackground` do ứng dụng gán bị ghi đè thành trắng khi grid được nạp; nay chỉ gán mặc định (`PopupBackground` của chủ đề) khi chưa có giá trị.
+- Sửa lỗi: `FilterPopupBackground` do ứng dụng gán bị ghi đè thành trắng khi grid được nạp; nay chỉ gán mặc định (`C_PopupBackgroundBrush` của chủ đề) khi chưa có giá trị.
 - Sửa lỗi: style `DefaultDataGridCellsPresenterStyle` có template sai kiểu (`DataGridColumnHeadersPresenter`) — sẽ lỗi khi dùng.
 
 ## 5. Lưu ý

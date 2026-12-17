@@ -28,7 +28,7 @@ xmlns:icons="http://schemas.contellation.com/icons"
     <StackPanel> ... </StackPanel>
 </ui:CardExpander>
 
-<ui:CardColor Title="Accent" Subtitle="#0078D4" Brush="{DynamicResource AccentBrush}" />
+<ui:CardColor Title="Accent" Subtitle="#0078D4" Brush="{DynamicResource C_AccentBrush}" />
 ```
 
 | Control | Thuộc tính chính |
@@ -42,4 +42,4 @@ xmlns:icons="http://schemas.contellation.com/icons"
   - `DefaultCardStyle`, `DefaultCardColorStyle` (khoá mới, style ngầm định giữ nguyên);
   - `DefaultUiCardControlStyle`;
   - `DefaultUiCardExpanderStyle`.
-- Màu nền và viền theo chủ đề (`ControlBackground`, `ControlBorderBrush`).
+- Màu nền và viền theo chủ đề (`C_SurfaceBackgroundBrush`, `C_BorderBrush`).

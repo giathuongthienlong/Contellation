@@ -44,4 +44,4 @@ xmlns:icons="http://schemas.contellation.com/icons"
 
 ## 3. ToggleButton gốc
 
-Gán `Style="{StaticResource DefaultToggleButtonStyle}"`. Màu chọn dùng `ControlSelectionBrush`, viền focus `ControlFocusIndicatorBrush`.
+Gán `Style="{StaticResource DefaultToggleButtonStyle}"`. Khi bật dùng màu nhấn `C_AccentBrush` / `C_AccentHoverBrush` / `C_AccentPressedBrush` với chữ `C_TextOnAccentBrush`, viền focus `C_FocusIndicatorBrush` (bảng màu: [Themes/ReadMe.md](../Themes/ReadMe.md)).
