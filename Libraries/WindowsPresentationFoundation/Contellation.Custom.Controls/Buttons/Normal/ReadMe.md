@@ -79,4 +79,4 @@ ThemeManager.Apply(ApplicationTheme.Dark);
 
 Trước: `Content` là chữ `"O"` / `"X"`, hoặc `ui:Element.Icon` là mã glyph + `FontFamilyIcon`. Nay: `ui:Element.Icon="fa:FloppyDisk"`; nút tiêu đề tự chọn Kind theo `TypeAction`.
 
-Xem [`Libraries/Icons/ReadMe.md`](../../../../../Icons/ReadMe.md).
+Xem [`Libraries/Icons/ReadMe.md`](../../../../Icons/ReadMe.md).
