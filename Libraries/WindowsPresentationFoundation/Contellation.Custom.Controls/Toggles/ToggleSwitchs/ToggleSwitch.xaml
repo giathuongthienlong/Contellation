@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: AccentBrush→C_AccentBrush; ControlForeground→C_TextPrimaryBrush; ControlBorderBrushStrong→C_BorderStrongBrush; ControlSubtleBackground→Col_FillSubtleBrush; AccentForeground→C_TextOnAccentBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; ControlBackgroundPressed→C_SurfacePressedBrush; AccentBrushLight→C_AccentLightBrush; AccentBrushDark→C_AccentDarkBrush; ControlDisabledBorderBrush→C_BorderDisabledBrush; ControlDisabledBackground→C_DisabledBackgroundBrush; ControlDisabledForeground→C_TextDisabledBrush.  -->
     <!--  Màu theo chủ đề (rà soát controls): ToggleSwitch tô lại kiểu Fluent — bật: rãnh AccentBrush + núm AccentForeground; tắt: viền/núm ControlBorderBrushStrong; vô hiệu: ControlDisabled*. Bản cũ chuyển từ thiết kế nền tối (núm đen trên rãnh đen mờ → nền sáng gần như không thấy). Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_77000000→AccentBrush, Col_000000→ControlBorderBrushStrong, Col_19000000→ControlSubtleBackground, Col_C5FFFFFF→ControlBorderBrushStrong, Col_000000→AccentForeground, Col_8BFFFFFF→ControlBackgroundPointerOver, Col_80000000→ControlForeground, Col_8BFFFFFF→ControlBackgroundPressed, Col_80000000→AccentBrushLight, Col_80000000→AccentBrushDark, Col_80000000→ControlDisabledBorderBrush, Col_80000000→ControlDisabledBackground, Col_000000→ControlDisabledForeground, Col_5DFFFFFF→ControlDisabledForeground, Col_28FFFFFF→ControlDisabledBorderBrush, Col_77000000→ControlDisabledBackground  -->
 
     <ResourceDictionary.MergedDictionaries>
@@ -17,9 +18,9 @@
 
     <Style x:Key="DefaultUiToggleSwitchStyle" TargetType="{x:Type controls:ToggleSwitch}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="Background" Value="{DynamicResource C_AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource ToggleSwitchBorderThemeThickness}" />
         <Setter Property="Padding" Value="{StaticResource ToggleSwitchPadding}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -49,10 +50,10 @@
                                 Height="{StaticResource ToggleButtonHeight}"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource ControlSubtleBackground}"
+                                Fill="{DynamicResource Col_FillSubtleBrush}"
                                 RadiusX="10"
                                 RadiusY="10"
-                                Stroke="{DynamicResource ControlBorderBrushStrong}"
+                                Stroke="{DynamicResource C_BorderStrongBrush}"
                                 StrokeThickness="1" />
                             <Rectangle
                                 x:Name="ActiveToggleRectangle"
@@ -71,7 +72,7 @@
                                 Height="12"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource ControlBorderBrushStrong}"
+                                Fill="{DynamicResource C_BorderStrongBrush}"
                                 RadiusX="7"
                                 RadiusY="7"
                                 StrokeThickness="0">
@@ -85,7 +86,7 @@
                                 Height="12"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource AccentForeground}"
+                                Fill="{DynamicResource C_TextOnAccentBrush}"
                                 Opacity="0.0"
                                 RadiusX="7"
                                 RadiusY="7"
@@ -299,9 +300,9 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlBackgroundPointerOver}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlBorderBrushStrong}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource C_SurfaceHoverBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource C_BorderStrongBrush}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -311,9 +312,9 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlBackgroundPressed}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlBorderBrushStrong}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource C_SurfacePressedBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource C_BorderStrongBrush}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -323,9 +324,9 @@
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource AccentBrushLight}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource AccentBrushLight}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource AccentForeground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_AccentLightBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource C_AccentLightBrush}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource C_TextOnAccentBrush}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -335,9 +336,9 @@
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource AccentBrushDark}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource AccentBrushDark}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource AccentForeground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_AccentDarkBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource C_AccentDarkBrush}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource C_TextOnAccentBrush}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -345,19 +346,19 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlDisabledForeground}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ActiveToggleRectangle" Property="Fill" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ActiveToggleRectangle" Property="Fill" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

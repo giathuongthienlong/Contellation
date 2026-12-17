@@ -2,6 +2,7 @@
                     xmlns:controlType="clr-namespace:Contellation.Custom.Enums.Control"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlSelectionBrush→C_SelectionBackgroundBrush.  -->
     <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush  -->
 
     <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
@@ -14,7 +15,7 @@
           (không có assembly "Contellation.Custom.Enums") → lỗi MC3050.  -->
     <Style x:Key="DefaultUiThumbRateStyle" TargetType="{x:Type controls:ThumbRate}">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlSelectionBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_SelectionBackgroundBrush}" />
         <Setter Property="FontSize" Value="24" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="KeyboardNavigation.IsTabStop" Value="False" />
