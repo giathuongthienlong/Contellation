@@ -7,7 +7,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
     </ResourceDictionary.MergedDictionaries>
     
-    <Style TargetType="{x:Type controls:MessageBox}">
+    <!--  Thêm khoá DefaultUiMessageBoxStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultUiMessageBoxStyle" TargetType="{x:Type controls:MessageBox}">
         <Setter Property="MaxWidth" Value="450" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
@@ -143,4 +144,6 @@
             </Trigger>
         </Style.Triggers>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultUiMessageBoxStyle}" TargetType="{x:Type controls:MessageBox}" />
 </ResourceDictionary>

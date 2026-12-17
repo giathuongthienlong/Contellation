@@ -19,6 +19,8 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource DialogBaseStyle}" TargetType="{x:Type controls:Dialog}"/>
+    <!--  Thêm khoá DefaultDialogStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultDialogStyle" BasedOn="{StaticResource DialogBaseStyle}" TargetType="{x:Type controls:Dialog}" />
+    <Style BasedOn="{StaticResource DefaultDialogStyle}" TargetType="{x:Type controls:Dialog}" />
     
 </ResourceDictionary>

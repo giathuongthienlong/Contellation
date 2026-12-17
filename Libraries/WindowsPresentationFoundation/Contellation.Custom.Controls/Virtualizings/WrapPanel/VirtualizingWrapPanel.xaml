@@ -2,7 +2,8 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style TargetType="{x:Type controls:VirtualizingWrapPanel}">
+    <!--  Thêm khoá DefaultVirtualizingWrapPanelStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultVirtualizingWrapPanelStyle" TargetType="{x:Type controls:VirtualizingWrapPanel}">
         <Setter Property="Margin" Value="0" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
@@ -10,5 +11,7 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <!--  Bỏ OverridesDefaultStyle=True: style này nằm trong chuỗi style ngầm định/theme của control ui:* → ODS chặn style theme mặc định (quy tắc thư viện: không đặt ODS trong style ngầm định)  -->
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultVirtualizingWrapPanelStyle}" TargetType="{x:Type controls:VirtualizingWrapPanel}" />
 
 </ResourceDictionary>

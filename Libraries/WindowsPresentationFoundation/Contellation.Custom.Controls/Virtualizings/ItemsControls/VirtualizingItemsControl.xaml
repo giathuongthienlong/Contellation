@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
 
-    <Style TargetType="{x:Type controls:VirtualizingItemsControl}">
+    <!--  Thêm khoá DefaultVirtualizingItemsControlStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultVirtualizingItemsControlStyle" TargetType="{x:Type controls:VirtualizingItemsControl}">
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
@@ -38,5 +39,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultVirtualizingItemsControlStyle}" TargetType="{x:Type controls:VirtualizingItemsControl}" />
 
 </ResourceDictionary>
