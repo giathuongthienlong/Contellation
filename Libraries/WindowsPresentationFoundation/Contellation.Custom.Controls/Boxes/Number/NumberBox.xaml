@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:conv="clr-namespace:Contellation.Custom.Converters"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrushStrong→C_BorderStrongBrush; ControlForegroundSecondary→C_TextSecondaryBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -13,10 +14,10 @@
     <Style x:Key="UiNumberBoxStyle" TargetType="{x:Type controls:NumberBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1 1 1 0" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -57,7 +58,7 @@
                                                                   TextElement.Foreground="{TemplateBinding Foreground}" />
                                     <!-- Chữ gợi ý: mặc định ẩn; chỉ hiện khi PlaceholderEnabled và ô còn trống. -->
                                     <TextBlock x:Name="PlaceholderTextBox" Margin="0" Padding="1,0" VerticalAlignment="Top" Visibility="Collapsed"
-                                               Foreground="{DynamicResource ControlForegroundSecondary}"
+                                               Foreground="{DynamicResource C_TextSecondaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
                                 </Grid>
 
@@ -79,14 +80,14 @@
                                                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                  Command="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}" CommandParameter="increment"
                                                  controls:Element.Icon="fa:ChevronUp" FontSize="8"
-                                                 Foreground="{DynamicResource ControlForeground}" MouseOverBackground="{DynamicResource ControlBackgroundPointerOver}" MouseOverBorderBrush="Transparent"/>
+                                                 Foreground="{DynamicResource C_TextPrimaryBrush}" MouseOverBackground="{DynamicResource C_SurfaceHoverBrush}" MouseOverBorderBrush="Transparent"/>
 
                                     <controls:Button x:Name="InlineDecrementButton" Grid.Row="1" Width="24" Height="12" Margin="0,2,2,3" Padding="0,0,0,0"
                                                  Cursor="Arrow" IsTabStop="False" Visibility="Collapsed" Background="Transparent" BorderBrush="Transparent"
                                                  HorizontalAlignment="Center" VerticalAlignment="Top" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                                  Command="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}" CommandParameter="decrement"
                                                  controls:Element.Icon="fa:ChevronDown" FontSize="8"
-                                                 Foreground="{DynamicResource ControlForeground}" MouseOverBackground="{DynamicResource ControlBackgroundPointerOver}" MouseOverBorderBrush="Transparent"/>
+                                                 Foreground="{DynamicResource C_TextPrimaryBrush}" MouseOverBackground="{DynamicResource C_SurfaceHoverBrush}" MouseOverBorderBrush="Transparent"/>
 
                                 </Grid>
 
@@ -97,7 +98,7 @@
                         </Border>
                           <!--The Accent Border is a separate element so that changes to the border thickness do not affect the position of the element-->  
                         <Border x:Name="AccentBorder" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                BorderBrush="{DynamicResource ControlBorderBrushStrong}"
+                                BorderBrush="{DynamicResource C_BorderStrongBrush}"
                                 BorderThickness="0 0 0 1" CornerRadius="{TemplateBinding Border.CornerRadius}" />
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -158,7 +159,7 @@
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="AccentBorder" Property="BorderThickness" Value="0,0,0,2" />
-                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
                             <Setter TargetName="ContentBorder" Property="Background" Value="Transparent" />
                         </Trigger>
                         <MultiTrigger>
@@ -178,13 +179,13 @@
                             <Setter Property="Cursor" Value="IBeam" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ControlIconLeft" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ControlIconRight" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="PlaceholderTextBox" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ControlIconLeft" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ControlIconRight" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="PlaceholderTextBox" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                             <Setter Property="ClearButtonEnabled" Value="False" />
                             <Setter Property="SpinButtonPlacementMode" Value="Hidden" />
                         </Trigger>

@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_E4000000→C_TextPrimaryBrush; ControlSelectionBrush→C_SelectionBackgroundBrush; Col_09000000→Col_FillSubtleBrush; Col_5C000000→C_TextDisabledBrush; Col_B3FFFFFF→Col_LayerBrush; Col_000000→C_BorderBrush; Col_9E000000→C_TextSecondaryBrush; Col_F9F9F9→C_SurfaceAltBrush; Col_66757575→Col_StrokeDefaultBrush; Col_80b9ee→C_AccentHoverBrush; Col_80F9F9F9→Col_LayerHoverBrush; Col_4DF9F9F9→Col_LayerPressedBrush; Col_0F000000→Col_StrokeSubtleBrush; ControlForegroundSecondary→C_TextSecondaryBrush; ControlHighlightBackground→Col_FillHoverBrush; ControlForeground→C_TextPrimaryBrush; ControlSubtleBackground→Col_FillSubtleBrush; ControlDisabledForeground→C_TextDisabledBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrushStrong→C_BorderStrongBrush; ControlPlaceholderForeground→C_TextTertiaryBrush; PopupBackground→C_PopupBackgroundBrush; PopupBorderBrush→Col_StrokeDefaultBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; ControlDisabledBackground→C_DisabledBackgroundBrush; ControlDisabledBorderBrush→C_BorderDisabledBrush; SeparatorBrush→C_SeparatorBrush. Ngoại lệ theo ngữ cảnh: Col_000000→C_BorderBrush (viền ComboBox).  -->
     <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush  -->
 
     <ResourceDictionary.MergedDictionaries>
@@ -19,8 +20,8 @@
     <Style x:Key="DefaultComboBoxTextBoxStyle" TargetType="{x:Type TextBox}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource Col_E4000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Visibility" Value="Hidden" />
         <Setter Property="Cursor" Value="IBeam" />
@@ -41,7 +42,7 @@
 
     <Style x:Key="DefaultComboBoxToggleButtonStyle" TargetType="{x:Type ToggleButton}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -63,7 +64,7 @@
 
     <Style x:Key="DefaultComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="10,8,8,8" />
         <Setter Property="Cursor" Value="Hand" />
@@ -82,20 +83,20 @@
                                 <Rectangle x:Name="ActiveRectangle" Width="3" Height="16" Margin="0"
                                            HorizontalAlignment="Left" VerticalAlignment="Center"
                                            RadiusX="2" RadiusY="2" Visibility="Collapsed" 
-                                           Fill="{DynamicResource ControlSelectionBrush}"/>
+                                           Fill="{DynamicResource C_SelectionBackgroundBrush}"/>
                             </Grid>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_09000000}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_FillSubtleBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="ActiveRectangle" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="PART_ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_E4000000}" />
+                            <Setter TargetName="PART_ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource Col_5C000000}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -106,9 +107,9 @@
     <Style x:Key="DefaultComboBoxStyle" TargetType="{x:Type ComboBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource Col_E4000000}" />
-        <Setter Property="Background" Value="{DynamicResource Col_B3FFFFFF}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Col_LayerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
@@ -158,7 +159,7 @@
                                             <Border.RenderTransform>
                                                 <RotateTransform Angle="0"/>
                                             </Border.RenderTransform>
-                                            <icons:Icon Kind="fa:ChevronDown" Size="11" Foreground="{DynamicResource Col_9E000000}" />
+                                            <icons:Icon Kind="fa:ChevronDown" Size="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                         </Border>
                                     </Grid>
                                     <Grid Grid.Column="0" Grid.ColumnSpan="2" Margin="0">
@@ -178,8 +179,8 @@
                                        Placement="{TemplateBinding Popup.Placement}" PopupAnimation="{TemplateBinding Popup.PopupAnimation}" >
                                     <Border x:Name="DropDownBorder" Margin="0" Padding="0,4,0,6" SnapsToDevicePixels="True" 
                                             BorderThickness="1" CornerRadius="8,8,8,8"
-                                            Background="{DynamicResource Col_F9F9F9}"
-                                            BorderBrush="{DynamicResource Col_66757575}" >
+                                            Background="{DynamicResource C_SurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource Col_StrokeDefaultBrush}" >
                                         <Border.RenderTransform>
                                             <TranslateTransform />
                                         </Border.RenderTransform>
@@ -201,7 +202,7 @@
                         </Border>
                         <Border x:Name="AccentBorder"  BorderThickness="0,0,0,2" Visibility="Collapsed" 
                                 HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                BorderBrush="{DynamicResource Col_80b9ee}"
+                                BorderBrush="{DynamicResource C_AccentHoverBrush}"
                                 CornerRadius="{TemplateBinding Border.CornerRadius}"
                             />
                     </Grid>
@@ -250,7 +251,7 @@
                                 <Condition Property="IsKeyboardFocusWithin" Value="True" />
                                 <Condition Property="IsEditable" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_B3FFFFFF}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_LayerBrush}" />
                             <Setter TargetName="AccentBorder" Property="Visibility" Value="Visible" />
                         </MultiTrigger>
                         <MultiTrigger>
@@ -259,12 +260,12 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsKeyboardFocusWithin" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_80F9F9F9}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_LayerHoverBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_4DF9F9F9}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource Col_0F000000}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_5C000000}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -283,7 +284,7 @@
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="4" />
         <Setter Property="Template">
@@ -294,8 +295,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -306,7 +307,7 @@
     <!-- Mục của ui:ComboBox (giữ dáng của DefaultComboBoxItemStyle, màu theo chủ đề) -->
     <Style x:Key="DefaultUiComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="10,8,8,8" />
         <Setter Property="Cursor" Value="Hand" />
@@ -321,20 +322,20 @@
                                 <ContentPresenter x:Name="PART_ContentPresenter" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"
                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                                 <Rectangle x:Name="ActiveRectangle" Width="3" Height="16" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                           RadiusX="2" RadiusY="2" Visibility="Collapsed" Fill="{DynamicResource ControlSelectionBrush}" />
+                                           RadiusX="2" RadiusY="2" Visibility="Collapsed" Fill="{DynamicResource C_SelectionBackgroundBrush}" />
                             </Grid>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="ActiveRectangle" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlSubtleBackground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_FillSubtleBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -345,7 +346,7 @@
     <!-- Mục của ui:CheckComboBox: ô đánh dấu + nội dung -->
     <Style x:Key="DefaultCheckComboBoxItemStyle" TargetType="{x:Type controls:CheckComboBoxItem}">
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="8,6,8,6" />
         <Setter Property="Cursor" Value="Hand" />
@@ -367,10 +368,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -393,15 +394,15 @@
         <Setter Property="Orientation" Value="Horizontal" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="Margin" Value="8,6,8,2" />
-        <Setter Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
     </Style>
 
     <Style x:Key="DefaultUiComboBoxStyle" TargetType="{x:Type controls:ComboBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
@@ -451,7 +452,7 @@
                                                       ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                                       TextElement.Foreground="{TemplateBinding Foreground}" />
                                     <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C_TextTertiaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
                                     <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                                              FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
@@ -464,17 +465,17 @@
                                 </Button>
 
                                 <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
-                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             </Grid>
                         </Border>
                         <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+                                BorderBrush="{DynamicResource C_SelectionBackgroundBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
 
                         <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
                                IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
                             <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    Background="{DynamicResource C_PopupBackgroundBrush}" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}"
                                     TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
                                 <Border.RenderTransform>
                                     <TranslateTransform />
@@ -496,7 +497,7 @@
                                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                                         </controls:DynamicScrollViewer>
                                         <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
-                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                                          TextElement.Foreground="{DynamicResource C_TextSecondaryBrush}" Content="{TemplateBinding EmptyContent}" />
                                     </Grid>
                                 </DockPanel>
                             </Border>
@@ -565,12 +566,12 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsKeyboardFocusWithin" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -584,7 +585,7 @@
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Margin" Value="6,0,6,0" />
         <Setter Property="Padding" Value="8,6,8,6" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -596,7 +597,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHighlightBackground}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -642,7 +643,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Margin="0,1,4,1" Padding="8,1,2,1" CornerRadius="10" Background="{DynamicResource ControlHighlightBackground}">
+                                                <Border Margin="0,1,4,1" Padding="8,1,2,1" CornerRadius="10" Background="{DynamicResource Col_FillHoverBrush}">
                                                     <StackPanel Orientation="Horizontal">
                                                         <TextBlock VerticalAlignment="Center" FontSize="12">
                                                             <TextBlock.Text>
@@ -662,7 +663,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C_TextTertiaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
                                 </Grid>
 
@@ -672,17 +673,17 @@
                                 </Button>
 
                                 <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
-                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             </Grid>
                         </Border>
                         <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+                                BorderBrush="{DynamicResource C_SelectionBackgroundBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
 
                         <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
                                IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
                             <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    Background="{DynamicResource C_PopupBackgroundBrush}" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}"
                                     TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
                                 <Border.RenderTransform>
                                     <TranslateTransform />
@@ -698,7 +699,7 @@
                                                            IsChecked="{Binding IsAllSelected, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
                                                            Content="{Binding SelectAllContent, RelativeSource={RelativeSource TemplatedParent}}" />
                                     </Button>
-                                    <Separator x:Name="SelectAllSeparator" DockPanel.Dock="Top" Visibility="Collapsed" Margin="6,2" Background="{DynamicResource SeparatorBrush}" />
+                                    <Separator x:Name="SelectAllSeparator" DockPanel.Dock="Top" Visibility="Collapsed" Margin="6,2" Background="{DynamicResource C_SeparatorBrush}" />
                                     <StackPanel x:Name="LoadingFooter" DockPanel.Dock="Bottom" Visibility="Collapsed" Style="{StaticResource UiComboBoxLoadingFooterStyle}">
                                         <icons:Icon Kind="fa:Spinner" Spin="True" Size="12" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <ContentPresenter Content="{TemplateBinding LoadingContent}" VerticalAlignment="Center" />
@@ -711,7 +712,7 @@
                                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                                         </controls:DynamicScrollViewer>
                                         <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
-                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                                          TextElement.Foreground="{DynamicResource C_TextSecondaryBrush}" Content="{TemplateBinding EmptyContent}" />
                                     </Grid>
                                 </DockPanel>
                             </Border>
@@ -785,12 +786,12 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsKeyboardFocusWithin" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -833,7 +834,7 @@
                                                       ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                                       TextElement.Foreground="{TemplateBinding Foreground}" />
                                     <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ControlPlaceholderForeground}"
+                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C_TextTertiaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
                                     <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" HorizontalAlignment="Stretch" VerticalAlignment="Center"
                                              FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
@@ -846,17 +847,17 @@
                                 </Button>
 
                                 <icons:Icon x:Name="ChevronIcon" Grid.Column="3" Margin="4,0,10,0" Size="11" VerticalAlignment="Center" IsHitTestVisible="False"
-                                            Kind="fa:ChevronDown" Foreground="{DynamicResource ControlForegroundSecondary}" />
+                                            Kind="fa:ChevronDown" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             </Grid>
                         </Border>
                         <Border x:Name="AccentBorder" BorderThickness="0,0,0,2" Visibility="Collapsed" IsHitTestVisible="False"
-                                BorderBrush="{DynamicResource ControlSelectionBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
+                                BorderBrush="{DynamicResource C_SelectionBackgroundBrush}" CornerRadius="{TemplateBinding controls:Element.CornerRadius}" />
 
                         <Popup x:Name="PART_Popup" Focusable="False" AllowsTransparency="True" VerticalOffset="1" Placement="Bottom"
                                IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}" PopupAnimation="None">
                             <Border x:Name="PART_DropDownBorder" Padding="0,4,0,6" SnapsToDevicePixels="True" BorderThickness="1" CornerRadius="{DynamicResource PopupCornerRadius}"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Width="{TemplateBinding DropDownWidth}"
-                                    Background="{DynamicResource PopupBackground}" BorderBrush="{DynamicResource PopupBorderBrush}"
+                                    Background="{DynamicResource C_PopupBackgroundBrush}" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}"
                                     TextElement.Foreground="{TemplateBinding Foreground}" TextElement.FontSize="{TemplateBinding FontSize}">
                                 <Border.RenderTransform>
                                     <TranslateTransform />
@@ -880,7 +881,7 @@
                                                   HeadersVisibility="Column" GridLinesVisibility="None"
                                                   VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" />
                                         <ContentPresenter x:Name="EmptyPresenter" Margin="12,8" Visibility="Collapsed" HorizontalAlignment="Center"
-                                                          TextElement.Foreground="{DynamicResource ControlForegroundSecondary}" Content="{TemplateBinding EmptyContent}" />
+                                                          TextElement.Foreground="{DynamicResource C_TextSecondaryBrush}" Content="{TemplateBinding EmptyContent}" />
                                     </Grid>
                                 </DockPanel>
                             </Border>
@@ -952,12 +953,12 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsKeyboardFocusWithin" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
