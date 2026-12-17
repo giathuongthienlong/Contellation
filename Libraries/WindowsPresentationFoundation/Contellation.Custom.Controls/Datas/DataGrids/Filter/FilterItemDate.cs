@@ -14,7 +14,8 @@ namespace Contellation.Custom.Controls
             set { SetIsChecked(value, true, true); }
         }
 
-        private bool? initialState;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): initialState → _initialState. Chỉ là private nên không ảnh hưởng API.
+        private bool? _initialState;
         /// <summary>
         /// Initial state
         /// </summary>
@@ -22,7 +23,7 @@ namespace Contellation.Custom.Controls
         {
             set
             {
-                initialState = value;
+                _initialState = value;
                 isChecked = value;
             }
         }
@@ -37,7 +38,7 @@ namespace Contellation.Custom.Controls
 
             isChecked = value;
 
-            IsChanged = initialState != isChecked;
+            IsChanged = _initialState != isChecked;
 
             // filter Item linked to the day, it propagates the states changes.
             // Only the days have a reference to an item in the list used to generate the tree.

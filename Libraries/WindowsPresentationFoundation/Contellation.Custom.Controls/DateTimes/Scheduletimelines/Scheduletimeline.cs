@@ -60,8 +60,9 @@ namespace Contellation.Custom.Controls
         private ScheduletimelineSurface? _surface;
         private ScheduletimelineRowHeaders? _rowHeaders;
         private ScrollBar? _verticalScrollBar;
-        private Popup? popup_info;
-        private ContentControl? cc_info;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): popupInfo, ccInfo → _popupInfo, _ccInfo. Chỉ là private nên không ảnh hưởng API.
+        private Popup? _popupInfo;
+        private ContentControl? _ccInfo;
 
         // Thêm DefaultStyleKey: thiếu → không lấy được style/template trong Scheduletimeline.xaml khi chỉ merge theme.
         static Scheduletimeline()
@@ -305,8 +306,8 @@ namespace Contellation.Custom.Controls
             _surface = GetTemplateChild(PartSurface) as ScheduletimelineSurface;
             _rowHeaders = GetTemplateChild(PartRowHeaders) as ScheduletimelineRowHeaders;
             _verticalScrollBar = GetTemplateChild(PartVerticalScrollBar) as ScrollBar;
-            popup_info = GetTemplateChild(ElementPopupInfo) as Popup;
-            cc_info = GetTemplateChild(ElementCcInfo) as ContentControl;
+            _popupInfo = GetTemplateChild(ElementPopupInfo) as Popup;
+            _ccInfo = GetTemplateChild(ElementCcInfo) as ContentControl;
 
             // Các phần tử tự vẽ lấy dữ liệu trực tiếp từ control (không binding từng giá trị → không có chi phí binding khi kéo).
             if (_ruler != null) _ruler.Owner = this;
@@ -841,7 +842,7 @@ namespace Contellation.Custom.Controls
         protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
         {
             // Giữ hành vi cũ: đang mở popup mà bấm vào lịch → đóng popup.
-            if (popup_info?.IsOpen == true && e.ChangedButton == MouseButton.Left) popup_info.IsOpen = false;
+            if (_popupInfo?.IsOpen == true && e.ChangedButton == MouseButton.Left) _popupInfo.IsOpen = false;
             base.OnPreviewMouseDown(e);
         }
 
@@ -849,11 +850,11 @@ namespace Contellation.Custom.Controls
         {
             var args = new TimelinerJobEventArgs(JobClickEvent, this, job, item);
             RaiseEvent(args);
-            if (!ShowJobPopup || args.SuppressPopup || popup_info == null || cc_info == null) return;
+            if (!ShowJobPopup || args.SuppressPopup || _popupInfo == null || _ccInfo == null) return;
             // Sửa (giữ): khoá "defaultTemplate" cũ không tồn tại → mặc định ScheduletimelineJobPopupTemplate.
-            cc_info.ContentTemplate = DataTemplatePopup ?? TryFindResource("ScheduletimelineJobPopupTemplate") as DataTemplate;
-            cc_info.Content = job;
-            popup_info.IsOpen = true;
+            _ccInfo.ContentTemplate = DataTemplatePopup ?? TryFindResource("ScheduletimelineJobPopupTemplate") as DataTemplate;
+            _ccInfo.Content = job;
+            _popupInfo.IsOpen = true;
         }
 
         protected override void OnPreviewMouseWheel(MouseWheelEventArgs e)

@@ -10,35 +10,36 @@ namespace Contellation.Custom.Controls
     /// </summary>
     public class NotifyIconService : INotifyIconService
     {
-        private readonly InternalNotifyIconManager internalNotifyIconManager;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): internalNotifyIconManager → _internalNotifyIconManager. Chỉ là private nên không ảnh hưởng API.
+        private readonly InternalNotifyIconManager _internalNotifyIconManager;
 
         public System.Windows.Window ParentWindow { get; internal set; } = null!;
 
-        public int Id => internalNotifyIconManager.Id;
+        public int Id => _internalNotifyIconManager.Id;
 
-        public bool IsRegistered => internalNotifyIconManager.IsRegistered;
+        public bool IsRegistered => _internalNotifyIconManager.IsRegistered;
 
         public string TooltipText
         {
-            get => internalNotifyIconManager.TooltipText;
-            set => internalNotifyIconManager.TooltipText = value;
+            get => _internalNotifyIconManager.TooltipText;
+            set => _internalNotifyIconManager.TooltipText = value;
         }
 
         public ContextMenu? ContextMenu
         {
-            get => internalNotifyIconManager.ContextMenu;
-            set => internalNotifyIconManager.ContextMenu = value;
+            get => _internalNotifyIconManager.ContextMenu;
+            set => _internalNotifyIconManager.ContextMenu = value;
         }
 
         public ImageSource? Icon
         {
-            get => internalNotifyIconManager.Icon;
-            set => internalNotifyIconManager.Icon = value;
+            get => _internalNotifyIconManager.Icon;
+            set => _internalNotifyIconManager.Icon = value;
         }
 
         public NotifyIconService()
         {
-            internalNotifyIconManager = new InternalNotifyIconManager();
+            _internalNotifyIconManager = new InternalNotifyIconManager();
 
             RegisterHandlers();
         }
@@ -47,15 +48,15 @@ namespace Contellation.Custom.Controls
         {
             if (ParentWindow is not null)
             {
-                return internalNotifyIconManager.Register(ParentWindow);
+                return _internalNotifyIconManager.Register(ParentWindow);
             }
 
-            return internalNotifyIconManager.Register();
+            return _internalNotifyIconManager.Register();
         }
 
         public bool Unregister()
         {
-            return internalNotifyIconManager.Unregister();
+            return _internalNotifyIconManager.Unregister();
         }
 
         /// <inheritdoc />
@@ -102,17 +103,17 @@ namespace Contellation.Custom.Controls
 
         private void OnParentWindowClosing(object? sender, CancelEventArgs e)
         {
-            internalNotifyIconManager.Dispose();
+            _internalNotifyIconManager.Dispose();
         }
 
         private void RegisterHandlers()
         {
-            internalNotifyIconManager.LeftClick += OnLeftClick;
-            internalNotifyIconManager.LeftDoubleClick += OnLeftDoubleClick;
-            internalNotifyIconManager.RightClick += OnRightClick;
-            internalNotifyIconManager.RightDoubleClick += OnRightDoubleClick;
-            internalNotifyIconManager.MiddleClick += OnMiddleClick;
-            internalNotifyIconManager.MiddleDoubleClick += OnMiddleDoubleClick;
+            _internalNotifyIconManager.LeftClick += OnLeftClick;
+            _internalNotifyIconManager.LeftDoubleClick += OnLeftDoubleClick;
+            _internalNotifyIconManager.RightClick += OnRightClick;
+            _internalNotifyIconManager.RightDoubleClick += OnRightDoubleClick;
+            _internalNotifyIconManager.MiddleClick += OnMiddleClick;
+            _internalNotifyIconManager.MiddleDoubleClick += OnMiddleDoubleClick;
         }
     }
 }
