@@ -11,4 +11,4 @@ xmlns:icons="http://schemas.contellation.com/icons"
 
 - **Thuộc tính:** `State`, kiểu `ThumbRateState` (`None`, `Liked`, `Disliked`). Bấm lại nút đang chọn thì trở về `None`.
 - **Sự kiện:** `StateChanged`.
-- **Style:** `DefaultUiThumbRateStyle`. Màu chọn: `ControlSelectionBrush`.
+- **Style:** `DefaultUiThumbRateStyle`. Màu chọn: `C_SelectionBackgroundBrush`.

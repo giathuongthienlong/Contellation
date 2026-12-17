@@ -159,14 +159,14 @@ Màu theo khoá chủ đề, nên tự đổi theo Light/Dark/HighContrast:
 
 | Loại | Icon | Màu |
 |---|---|---|
-| Success | `fa:CircleCheck` | `SuccessBrush` |
-| Info | `fa:CircleInfo` | `InfoBrush` |
-| Warning | `fa:TriangleExclamation` | `CautionBrush` |
-| Error | `fa:CircleXmark` | `DangerBrush` |
-| Fatal | `fa:Skull` | `DangerBrush` |
-| Ask | `fa:CircleQuestion` | `AccentBrush` |
+| Success | `fa:CircleCheck` | `C_SuccessBrush` |
+| Info | `fa:CircleInfo` | `C_InfoBrush` |
+| Warning | `fa:TriangleExclamation` | `C_WarningBrush` |
+| Error | `fa:CircleXmark` | `C_ErrorBrush` |
+| Fatal | `fa:Skull` | `C_ErrorBrush` |
+| Ask | `fa:CircleQuestion` | `C_AccentBrush` |
 
-Nền dùng `PopupBackground`, viền `PopupBorderBrush`, chữ `ControlForeground`.
+Nền dùng `C_PopupBackgroundBrush`, viền `Col_StrokeDefaultBrush`, chữ `C_TextPrimaryBrush`.
 
 ```xml
 <!-- App.xaml: đổi giao diện mọi Toast -->
