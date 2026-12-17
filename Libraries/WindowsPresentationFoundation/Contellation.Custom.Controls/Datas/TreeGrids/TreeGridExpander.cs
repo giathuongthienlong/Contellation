@@ -8,7 +8,8 @@ namespace Contellation.Custom.Controls
     // hoặc đặt tay trong CellTemplate: <ui:TreeGridExpander/>).
     public class TreeGridExpander : ToggleButton
     {
-        private static readonly IValueConverter s_hiddenWhenFalse = new BoolToHiddenConverter();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): s_hiddenWhenFalse → _hiddenWhenFalse. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly IValueConverter _hiddenWhenFalse = new BoolToHiddenConverter();
 
         static TreeGridExpander()
         {
@@ -29,7 +30,7 @@ namespace Contellation.Custom.Controls
 
             SetBinding(IsCheckedProperty, new Binding(nameof(TreeViewItem.IsExpanded)) { Source = item, Mode = BindingMode.TwoWay });
             // Hidden thay vì Collapsed: nút không có con vẫn giữ chỗ nên chữ các hàng cùng cấp thẳng hàng.
-            SetBinding(VisibilityProperty, new Binding(nameof(ItemsControl.HasItems)) { Source = item, Converter = s_hiddenWhenFalse });
+            SetBinding(VisibilityProperty, new Binding(nameof(ItemsControl.HasItems)) { Source = item, Converter = _hiddenWhenFalse });
             Margin = new Thickness(item.Level * (grid?.Indent ?? 16d), 0, 4, 0);
         }
 

@@ -27,7 +27,8 @@ namespace Contellation.Custom.Controls
 
         // Sửa rò rỉ bộ nhớ: AddValueChanged giữ tham chiếu mạnh tới ListView mãi mãi (trước đây không bao giờ RemoveValueChanged).
         // Nay gắn khi Loaded và gỡ khi Unloaded; Loaded có thể chạy nhiều lần (đổi tab) nên không tự gỡ handler Loaded nữa.
-        private static readonly DependencyPropertyDescriptor? ViewDescriptor =
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): ViewDescriptor → _viewDescriptor. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly DependencyPropertyDescriptor? _viewDescriptor =
             DependencyPropertyDescriptor.FromProperty(System.Windows.Controls.ListView.ViewProperty, typeof(System.Windows.Controls.ListView));
 
         public ListView()
@@ -38,14 +39,14 @@ namespace Contellation.Custom.Controls
 
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
-            ViewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
-            ViewDescriptor?.AddValueChanged(this, OnViewPropertyChanged);
+            _viewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
+            _viewDescriptor?.AddValueChanged(this, OnViewPropertyChanged);
             UpdateViewState(); /// set the initial state
         }
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            ViewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
+            _viewDescriptor?.RemoveValueChanged(this, OnViewPropertyChanged);
         }
 
         private void OnViewPropertyChanged(object? sender, EventArgs e)

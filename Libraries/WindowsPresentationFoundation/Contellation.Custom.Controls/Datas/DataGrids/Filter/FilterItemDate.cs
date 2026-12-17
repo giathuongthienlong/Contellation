@@ -4,13 +4,14 @@ namespace Contellation.Custom.Controls
     {
         public List<FilterItemDate> Children { get; set; } = null!;
 
-        private bool? isChecked;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isChecked → _isChecked. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool? _isChecked;
         /// <summary>
         /// State of checkbox
         /// </summary>
         public bool? IsChecked
         {
-            get { return isChecked; }
+            get { return _isChecked; }
             set { SetIsChecked(value, true, true); }
         }
 
@@ -24,7 +25,7 @@ namespace Contellation.Custom.Controls
             set
             {
                 _initialState = value;
-                isChecked = value;
+                _isChecked = value;
             }
         }
 
@@ -34,11 +35,11 @@ namespace Contellation.Custom.Controls
 
         private void SetIsChecked(bool? value, bool updateChildren, bool updateParent)
         {
-            if (value == isChecked) return;
+            if (value == _isChecked) return;
 
-            isChecked = value;
+            _isChecked = value;
 
-            IsChanged = _initialState != isChecked;
+            IsChanged = _initialState != _isChecked;
 
             // filter Item linked to the day, it propagates the states changes.
             // Only the days have a reference to an item in the list used to generate the tree.
@@ -52,7 +53,7 @@ namespace Contellation.Custom.Controls
             if (Level == 0) { Tree?.Skip(1).ToList().ForEach(c => { c.SetIsChecked(value, true, true); }); }
 
             // state.HasValue : !null
-            if (updateChildren && isChecked.HasValue && Level > 0) { Children?.ForEach(c => { c.SetIsChecked(value, true, false); }); }
+            if (updateChildren && _isChecked.HasValue && Level > 0) { Children?.ForEach(c => { c.SetIsChecked(value, true, false); }); }
 
             if (updateParent) { Parent?.VerifyCheckedState(); }
 

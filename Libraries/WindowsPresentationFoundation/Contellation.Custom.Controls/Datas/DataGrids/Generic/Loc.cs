@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Enums.Control.DataGrid;
 using Contellation.Custom.Interfaces.Control;
 using System.Globalization;
@@ -8,7 +8,8 @@ namespace Contellation.Custom.Controls.Datas.DataGrids.Generic
 {
     public class Loc
     {
-        private TranslateLanguage language = TranslateLanguage.English;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): language → _language. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private TranslateLanguage _language = TranslateLanguage.English;
 
         /// <summary>
         ///     Translate into language
@@ -26,15 +27,15 @@ namespace Contellation.Custom.Controls.Datas.DataGrids.Generic
 
         public TranslateLanguage Language
         {
-            get { return language; }
+            get { return _language; }
             set
             {
-                language = value;
+                _language = value;
 
                 var type = typeof(Loc);
                 var propertyInfo =
                     type.GetProperty(
-                        Enum.GetName(typeof(TranslateLanguage), language) ??
+                        Enum.GetName(typeof(TranslateLanguage), _language) ??
                         throw new ArgumentException("Language is required", nameof(TranslateLanguage)),
                         BindingFlags.Static | BindingFlags.NonPublic);
 
