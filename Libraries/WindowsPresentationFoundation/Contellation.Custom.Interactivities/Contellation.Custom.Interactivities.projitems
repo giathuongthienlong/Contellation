@@ -9,6 +9,35 @@
     <Import_RootNamespace>Contellation.Custom.Interactivities</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\CustomPropertyValueEditorAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\DefaultTriggerAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attributes\TypeConstraintAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Behaviors\Behavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Behaviors\Behavior.handle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Behaviors\BehaviorCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Inputs\KeyTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Inputs\TranslateZoomRotateBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactions\InteractionContext.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Layouts\AdornerContainer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactions\Interaction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Layouts\FluidMoveBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Layouts\FluidMoveBehaviorBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Layouts\FluidMoveSetTagBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Layouts\MouseDragElementBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\ControlStoryboardAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\PlaySoundAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\StoryboardAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\StoryboardCompletedTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\StoryboardTrigger.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Medias\TransitionEffect.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)NameResolvers\NameResolver.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TargetedTriggerAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TargetedTriggerAction.handle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerAction.handle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerActionCollection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerBase.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerBase.handle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Triggers\TriggerCollection.cs" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlBackground→C_SurfaceBackgroundBrush; ControlForeground→C_TextPrimaryBrush; ControlBorderBrush→C_BorderBrush; AccentBrush→C_AccentBrush; ControlForegroundSecondary→C_TextSecondaryBrush; PopupBackground→C_PopupBackgroundBrush.  -->
+
+    <!--
+        Viết lại toàn bộ file (mục 5 + rà soát mục 1):
+        - Bản trước là bản sao các style Calendar (DefaultCalendar*Style trùng khoá với DateTimes/Calendars/Calendar.xaml,
+          kèm một style ngầm định cho Calendar gốc → đổi giao diện mọi Calendar trong ứng dụng) và KHÔNG có style nào cho controls:TimeBar
+          → TimeBar không có template, OnApplyTemplate ném Exception (CheckNull).
+        - Nay là template TimeBar đủ các part mà TimeBar.cs cần: PART_BorderTop (vùng kéo), PART_CanvasSpe (vạch thời gian),
+          PART_TextBlockMove (thời gian theo chuột), PART_TextBlockSelected (thời gian đã chọn), PART_Hotspots (dải khoảng thời gian có dữ liệu).
+        - Màu dùng khoá chủ đề của thư viện; không đặt OverridesDefaultStyle.
+        TimeBar dùng độc lập hoặc nằm sẵn trong Scheduletimeline (Scheduletimeline.ShowTimeBar).
+    -->
+    <Style x:Key="DefaultTimeBarStyle" TargetType="{x:Type controls:TimeBar}">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="HotspotsBrush" Value="{DynamicResource C_AccentBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinWidth" Value="200" />
+        <Setter Property="Height" Value="58" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TimeBar}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                        <Grid ClipToBounds="True">
+                            <!--  Vùng kéo: kéo ngang để đổi thời gian, nhấn để chọn thời gian tại vị trí chuột, lăn chuột để đổi khoảng vạch  -->
+                            <Border x:Name="PART_BorderTop" Background="Transparent" Cursor="Hand">
+                                <Canvas x:Name="PART_CanvasSpe" Height="34" Margin="0,2,0,0" VerticalAlignment="Top" />
+                            </Border>
+
+                            <Grid x:Name="PART_Hotspots" Height="4" Margin="0,36,0,0" VerticalAlignment="Top" IsHitTestVisible="False" />
+
+                            <!--  Vạch giữa = thời gian đang chọn  -->
+                            <Rectangle Width="2" Margin="0,0,0,18" HorizontalAlignment="Center" Fill="{DynamicResource C_AccentBrush}" IsHitTestVisible="False" />
+
+                            <TextBlock x:Name="PART_TextBlockSelected" Margin="0,0,0,2" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource C_AccentBrush}" IsHitTestVisible="False" />
+
+                            <TextBlock x:Name="SpeText" Margin="6,0,0,2" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}" IsHitTestVisible="False"
+                                       Text="{TemplateBinding SpeStr}" Visibility="Collapsed" />
+
+                            <TextBlock x:Name="PART_TextBlockMove" Padding="4,0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                                       Background="{DynamicResource C_PopupBackgroundBrush}" Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       IsHitTestVisible="False" Visibility="Collapsed" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="PART_TextBlockMove" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ShowSpeStr" Value="True">
+                            <Setter TargetName="SpeText" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource DefaultTimeBarStyle}" TargetType="{x:Type controls:TimeBar}" />
+
+</ResourceDictionary>

@@ -1,6 +1,4 @@
-﻿using System.Windows;
-
-namespace Contellation.Custom.Extensions
+﻿namespace Contellation.Custom.Extensions
 {
     internal static class UiElement
     {

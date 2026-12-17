@@ -11,14 +11,45 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/TitleBars/TitleBar.xaml" />
+        <!-- Thêm (rà soát mục 1): các dictionary đã có trong projitems nhưng chưa được merge → control ui:* không có style. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/Breadcrumb/BreadcrumbBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/Info/InfoBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/Snack/Snackbar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/Status/StatusBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Bars/Tool/ToolBar.xaml" />
 
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/AutoSuggest/AutoSuggestBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/RichText/RichTextBox.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Check/CheckBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Combo/ComboBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Number/NumberBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Password/PasswordBox.xaml" />
+        <!-- Thêm (rà soát controls): PinBox (ô nhập mã PIN). -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Pin/PinBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Text/TextBox.xaml" />
         
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/DropDown/DropDownButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Radio/RadioButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Anchor/AnchorButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Hyperlink/HyperlinkButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Split/SplitButton.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Toggle/ToggleButton.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Cards/Color/CardColor.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Cards/Control/CardControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Cards/Expander/CardExpander.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Cards/Normal/Card.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/DataGrids/DataGrid.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/ListBoxs/ListBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/ListBoxs/ListBoxItem.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/ListViews/ListView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/ListViews/ListViewItem.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/TreeGrids/TreeGrid.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/TreeViews/TreeView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Datas/TreeViews/TreeViewItem.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/CalendarDatePickers/CalendarDatePicker.xaml" />
@@ -26,10 +57,41 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Clocks/ListClock.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DateTimePickers/DateTimePicker.xaml" />
-        
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/TabablzControl.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/MahApps.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Dragablz/MaterialDesign.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/FlipClocks/FlipClock.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/TimeBars/TimeBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Scheduletimelines/Scheduletimeline.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Flyouts/Flyout.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Frames/Frame.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Gravatars/Gravatar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Normal/Loading.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Screen/LoadingScreen.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Panels/Page.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Progress/Normal/ProgressBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Progress/Ring/ProgressRing.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Separators/Separator.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Sliders/Slider.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/ScrollBars/ScrollBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/ScrollViewers/ScrollViewer.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DynamicScrollBars/DynamicScrollBar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DynamicScrollViewers/DynamicScrollViewer.xaml" />
+
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Toggles/ToggleSwitchs/ToggleSwitch.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Texts/Access/AccessText.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Texts/Blocks/TextBlock.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Texts/Labels/Label.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ThumbRates/ThumbRate.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ToolTips/ToolTip.xaml" />
+        <!-- Thêm: style Toast/ToastWindow (thông báo nổi) — trước chưa merge nên Toast không có template. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ToastNotifications/Toast.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/GridView/VirtualizingGridView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/ItemsControls/VirtualizingItemsControl.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/WrapPanel/VirtualizingWrapPanel.xaml" />
+
+        <!-- TabControl.xaml: TabControl kéo-thả của thư viện (controls:TabControl) + style có khoá cho TabControl gốc.
+             Xoá: dòng merge Tabs/Dragablz/TabablzControl.xaml — Dragablz đã gỡ khỏi thư viện, ui:TabControl thay thế. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Tabs/TabControls/TabControl.xaml" />
 
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Scrolls/DefaultTextBoxScrollViewerStyle.xaml" />
         

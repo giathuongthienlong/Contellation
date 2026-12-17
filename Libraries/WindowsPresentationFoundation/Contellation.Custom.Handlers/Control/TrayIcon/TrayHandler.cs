@@ -22,7 +22,7 @@ namespace Contellation.Custom.Handlers.Control
         {
             System.Diagnostics.Debug.WriteLine(
                 $"INFO | New {typeof(TrayHandler)} registered with handle: #{Handle}, and parent: #{parent}",
-                "Wpf.Ui.TrayHandler"
+                "Contellation.Custom.Handlers.TrayHandler"
             );
         }
     }

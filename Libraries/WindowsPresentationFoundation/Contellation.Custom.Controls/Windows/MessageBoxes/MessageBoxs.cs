@@ -3,7 +3,6 @@ using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.Custom.Interops.Unsafes;
 using System.ComponentModel;
-using System.Windows;
 
 namespace Contellation.Custom.Controls
 {
@@ -136,57 +135,6 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(nameof(TemplateButtonCommand),
             typeof(IRelayCommand), typeof(MessageBox), new PropertyMetadata(null));
 
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the primary button
-        ///// </summary>
-        //public SymbolRegular PrimaryButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(PrimaryButtonIconProperty);
-        //    set => SetValue(PrimaryButtonIconProperty, value);
-        //}
-
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the secondary button
-        ///// </summary>
-        //public SymbolRegular SecondaryButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(SecondaryButtonIconProperty);
-        //    set => SetValue(SecondaryButtonIconProperty, value);
-        //}
-
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the close button
-        ///// </summary>
-        //public SymbolRegular CloseButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(CloseButtonIconProperty);
-        //    set => SetValue(CloseButtonIconProperty, value);
-        //}
-
-        ///// <summary>Identifies the <see cref="PrimaryButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty PrimaryButtonIconProperty = DependencyProperty.Register(
-        //    nameof(PrimaryButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
-        ///// <summary>Identifies the <see cref="SecondaryButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty SecondaryButtonIconProperty = DependencyProperty.Register(
-        //    nameof(SecondaryButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
-        ///// <summary>Identifies the <see cref="CloseButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty CloseButtonIconProperty = DependencyProperty.Register(
-        //    nameof(CloseButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
         /// <summary>
         /// Initializes a new instance of the <see cref="MessageBox"/> class.
         /// </summary>
@@ -299,12 +247,31 @@ namespace Contellation.Custom.Controls
 
         protected virtual void CenterWindowOnScreen()
         {
-            /* TODO: MessageBox should be displayed on the window on which the application */
-            double screenWidth = SystemParameters.PrimaryScreenWidth;
-            double screenHeight = SystemParameters.PrimaryScreenHeight;
+            // Sửa TODO (rà soát controls): trước luôn căn giữa màn hình chính → trên máy nhiều màn hình MessageBox hiện xa cửa sổ ứng dụng.
+            // Nay căn giữa theo Owner (hoặc cửa sổ đang active của ứng dụng) nếu có và không thu nhỏ; không có thì căn giữa WorkArea (trừ taskbar).
+            System.Windows.Window? anchor = Owner;
+            if (anchor == null && Application.Current != null)
+            {
+                foreach (System.Windows.Window w in Application.Current.Windows)
+                {
+                    if (w != this && w.IsActive) { anchor = w; break; }
+                }
+            }
 
-            SetCurrentValue(LeftProperty, (screenWidth / 2) - (Width / 2));
-            SetCurrentValue(TopProperty, (screenHeight / 2) - (Height / 2));
+            if (anchor != null && anchor.WindowState != WindowState.Minimized && anchor.ActualWidth > 0)
+            {
+                // Cửa sổ phóng to có Left/Top không phản ánh vị trí thật → dùng RestoreBounds chỉ khi Normal; Maximized thì lấy WorkArea.
+                Rect r = anchor.WindowState == WindowState.Maximized
+                    ? SystemParameters.WorkArea
+                    : new Rect(anchor.Left, anchor.Top, anchor.ActualWidth, anchor.ActualHeight);
+                SetCurrentValue(LeftProperty, r.Left + (r.Width - Width) / 2);
+                SetCurrentValue(TopProperty, r.Top + (r.Height - Height) / 2);
+                return;
+            }
+
+            Rect work = SystemParameters.WorkArea;
+            SetCurrentValue(LeftProperty, work.Left + (work.Width - Width) / 2);
+            SetCurrentValue(TopProperty, work.Top + (work.Height - Height) / 2);
         }
 
         /// <summary>

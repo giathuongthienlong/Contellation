@@ -1,12 +1,10 @@
 using Contellation.Custom.Helpers;
 using Contellation.Custom.Interactivities.Layouts;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 
-namespace Contellation.Custom.Controls.Windows.Dialogs
+namespace Contellation.Custom.Controls
 {
     [TemplatePart(Name = BackElement, Type = typeof(Border))]
     public class Dialog : ContentControl
@@ -25,8 +23,9 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
         private Border _backElement = null!;
         private AdornerContainer _container = null!;
 
-        private static readonly Dictionary<string, FrameworkElement> ContainerDict = new();
-        private static readonly Dictionary<string, Dialog> DialogDict = new();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): ContainerDict → _containerDict, DialogDict → _dialogDict. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly Dictionary<string, FrameworkElement> _containerDict = new();
+        private static readonly Dictionary<string, Dialog> _dialogDict = new();
 
         public static readonly DependencyProperty IsClosedProperty = DependencyProperty.Register(
             nameof(IsClosed), typeof(bool), typeof(Dialog), new PropertyMetadata(false));
@@ -87,18 +86,18 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
         public static void Register(string token, FrameworkElement element)
         {
             if (string.IsNullOrEmpty(token) || element == null) return;
-            ContainerDict[token] = element;
+            _containerDict[token] = element;
         }
 
         public static void Unregister(string token, FrameworkElement element)
         {
             if (string.IsNullOrEmpty(token) || element == null) return;
 
-            if (ContainerDict.ContainsKey(token))
+            if (_containerDict.ContainsKey(token))
             {
-                if (ReferenceEquals(ContainerDict[token], element))
+                if (ReferenceEquals(_containerDict[token], element))
                 {
-                    ContainerDict.Remove(token);
+                    _containerDict.Remove(token);
                 }
             }
         }
@@ -106,10 +105,10 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
         public static void Unregister(FrameworkElement element)
         {
             if (element == null) return;
-            var first = ContainerDict.FirstOrDefault(item => ReferenceEquals(element, item.Value));
+            var first = _containerDict.FirstOrDefault(item => ReferenceEquals(element, item.Value));
             if (!string.IsNullOrEmpty(first.Key))
             {
-                ContainerDict.Remove(first.Key);
+                _containerDict.Remove(first.Key);
             }
         }
 
@@ -117,9 +116,9 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
         {
             if (string.IsNullOrEmpty(token)) return;
 
-            if (ContainerDict.ContainsKey(token))
+            if (_containerDict.ContainsKey(token))
             {
-                ContainerDict.Remove(token);
+                _containerDict.Remove(token);
             }
         }
 
@@ -144,8 +143,9 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
             else
             {
                 Close(token);
-                DialogDict[token] = dialog;
-                ContainerDict.TryGetValue(token, out element);
+                _dialogDict[token] = dialog;
+                // Sửa (rà soát controls): token chưa Register → element null → GetChild(null) lỗi. Nay rơi về cửa sổ đang active (giống Toast).
+                if (!_containerDict.TryGetValue(token, out element!) || element == null) { element = WindowHelper.GetActiveWindow(); }
                 decorator = element is Window ?
                     VisualHelper.GetChild<AdornerDecorator>(element) :
                     VisualHelper.GetChild<DialogContainer>(element);
@@ -176,7 +176,7 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
 
         public static void Close(string token)
         {
-            if (DialogDict.TryGetValue(token, out Dialog dialog))
+            if (_dialogDict.TryGetValue(token, out Dialog dialog))
             {
                 dialog.Close();
             }
@@ -188,10 +188,10 @@ namespace Contellation.Custom.Controls.Windows.Dialogs
             {
                 Close(WindowHelper.GetActiveWindow());
             }
-            else if (ContainerDict.TryGetValue(_token, out var element))
+            else if (_containerDict.TryGetValue(_token, out var element))
             {
                 Close(element);
-                DialogDict.Remove(_token);
+                _dialogDict.Remove(_token);
             }
         }
 

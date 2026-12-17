@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="UiScrollViewer" TargetType="{x:Type ScrollViewer}">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ScrollViewer}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="{TemplateBinding Padding}">
+                            <ScrollContentPresenter CanContentScroll="{TemplateBinding CanContentScroll}" />
+                        </Grid>
+
+                        <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1" Style="{DynamicResource UiScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" 
+                                   Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" Value="{TemplateBinding VerticalOffset}" />
+
+                        <ScrollBar x:Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Style="{DynamicResource UiScrollBar}"
+                                   Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}" 
+                                   Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" Value="{TemplateBinding HorizontalOffset}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Không còn style ngầm định cho ScrollViewer gốc (chỉ ui:* mới tự áp style).
+         ScrollViewer gốc muốn dùng: Style="{StaticResource UiScrollViewer}". -->
+    <!--  Thêm (rà soát controls): ui:ScrollViewer (lớp mới của bạn) trước không có style nào → rơi về giao diện ScrollViewer mặc định
+          của Windows thay vì UiScrollViewer. Style ngầm định theo đúng kiểu ui:ScrollViewer nên không ảnh hưởng ScrollViewer gốc.  -->
+    <Style x:Key="DefaultUiScrollViewerStyle" BasedOn="{StaticResource UiScrollViewer}" TargetType="{x:Type controls:ScrollViewer}" />
+    <Style BasedOn="{StaticResource DefaultUiScrollViewerStyle}" TargetType="{x:Type controls:ScrollViewer}" />
+
+    <!--  Thêm khoá DefaultPassiveScrollViewerStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultPassiveScrollViewerStyle" BasedOn="{StaticResource UiScrollViewer}" TargetType="{x:Type controls:PassiveScrollViewer}" />
+    <Style BasedOn="{StaticResource DefaultPassiveScrollViewerStyle}" TargetType="{x:Type controls:PassiveScrollViewer}"  />
+
+</ResourceDictionary>

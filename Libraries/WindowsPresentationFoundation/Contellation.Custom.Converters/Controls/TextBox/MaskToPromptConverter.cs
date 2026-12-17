@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Text;
 using System.Windows.Data;
 
 namespace Contellation.Custom.Converters.Controls

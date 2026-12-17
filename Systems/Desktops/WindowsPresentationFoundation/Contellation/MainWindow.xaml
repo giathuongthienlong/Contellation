@@ -17,4 +17,9 @@
             </ContentControl.Style>
         </ContentControl>
     </Grid>
+
+
+    <ui:Window.TrayIcon>
+        <ui:TrayIcon ToolTipText="Contellation" OpenMenuText="Mở" ExitMenuText="Thoát"/>
+    </ui:Window.TrayIcon>
 </ui:Window>

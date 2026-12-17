@@ -1,5 +1,4 @@
 ﻿using Contellation.Custom.Helpers;
-using System.Windows;
 
 namespace Contellation.Custom.Extensions
 {

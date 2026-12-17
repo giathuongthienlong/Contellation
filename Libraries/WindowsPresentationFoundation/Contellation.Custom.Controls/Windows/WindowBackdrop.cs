@@ -1,12 +1,9 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
-using System.Runtime.InteropServices;
-using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls.Windows
 {
@@ -56,7 +53,8 @@ namespace Contellation.Custom.Controls.Windows
                 return ApplyBackdrop(windowHandle, backdropType);
             }
 
-            window.Loaded += (sender, _1) =>
+            // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): tham số không dùng "_1" → "e" (không dùng "_" vì thân lambda có "_ = ..." sẽ gán vào tham số).
+            window.Loaded += (sender, e) =>
             {
                 IntPtr windowHandle =
                     new WindowInteropHelper(sender as System.Windows.Window ?? null)?.Handle ?? IntPtr.Zero;
@@ -281,15 +279,11 @@ namespace Contellation.Custom.Controls.Windows
 
             if (windowSource?.RootVisual is System.Windows.Window window)
             {
-                var backgroundBrush = window.Resources["ApplicationBackgroundBrush"];
-
-                // Manual fallback
-                //if (backgroundBrush is not SolidColorBrush)
-                //{
-                //    backgroundBrush = GetFallbackBackgroundBrush();
-                //}
-
-                window.Background = (SolidColorBrush)backgroundBrush;
+                // Đổi (pt56u - bảng màu chuẩn): trước đây đọc window.Resources["ApplicationBackgroundBrush"] - indexer chỉ tìm trong
+                // Resources của chính cửa sổ và khoá này không tồn tại, nên Background bị gán null. Nay gắn tham chiếu động tới khoá chuẩn
+                // C_WindowBackgroundBrush: tìm được ở cấp Application và tự đổi khi đổi chủ đề/màu tuỳ biến.
+                window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty,
+                    Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.WindowBackground));
             }
 
             return true;

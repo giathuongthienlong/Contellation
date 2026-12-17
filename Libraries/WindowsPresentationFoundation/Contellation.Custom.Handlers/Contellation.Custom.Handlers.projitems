@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,11 +9,8 @@
     <Import_RootNamespace>Contellation.Custom.Handlers</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragCompletedEventHandler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragDeltaEventHandler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzDragStartedEventHandler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DragablzItemEventHandler.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\FloatRequestedEventHandler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DateTime\ArithmeticHelper.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\NotifyIconEventHandler.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\TrayHandler.cs" />
   </ItemGroup>

@@ -8,7 +8,8 @@ namespace Contellation.Custom.Controls
     [DataContract]
     public sealed class FilterCommon : NotifyProperty
     {
-        private bool isFiltered;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isFiltered → _isFiltered. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _isFiltered;
 
         public HashSet<object> PreviouslyFilteredItems { get; set; } = new HashSet<object>(EqualityComparer<object>.Default);
 
@@ -53,10 +54,10 @@ namespace Contellation.Custom.Controls
         }
         public bool IsFiltered
         {
-            get { return isFiltered; }
+            get { return _isFiltered; }
             set
             {
-                isFiltered = value;
+                _isFiltered = value;
                 OnPropertyChanged(nameof(IsFiltered));
             }
         }

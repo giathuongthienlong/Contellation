@@ -1,0 +1,60 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:controlType="clr-namespace:Contellation.Custom.Enums.Control"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlSelectionBrush→C_SelectionBackgroundBrush.  -->
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush  -->
+
+    <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Sửa xmlns controlType: enum ThumbRateState nằm trong assembly Contellation.Custom (shared project), namespace Contellation.Custom.Enums.Control
+          (không có assembly "Contellation.Custom.Enums") → lỗi MC3050.  -->
+    <Style x:Key="DefaultUiThumbRateStyle" TargetType="{x:Type controls:ThumbRate}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource C_SelectionBackgroundBrush}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="KeyboardNavigation.IsTabStop" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <!--  Bỏ OverridesDefaultStyle khỏi style mặc định (implicit)  -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:ThumbRate}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <controls:Button x:Name="ThumbsUpButtonIcon" Grid.Column="0" Background="Transparent" BorderBrush="Transparent"
+                            Command="{Binding Path=TemplateButtonCommand, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                            CommandParameter="{x:Static controlType:ThumbRateState.Liked}"
+                            Foreground="{TemplateBinding Foreground}" controls:Element.Icon="far:ThumbsUp"/>
+
+                        <controls:Button  x:Name="ThumbsDownButtonIcon" Grid.Column="1" Background="Transparent" BorderBrush="Transparent"
+                            Command="{Binding Path=TemplateButtonCommand, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}"
+                            CommandParameter="{x:Static controlType:ThumbRateState.Disliked}"
+                            Foreground="{TemplateBinding Foreground}" controls:Element.Icon="far:ThumbsDown"/>
+
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--  ui:Button không có Icon/FontFamilyIcon/Filled: dùng ui:Element.Icon; trạng thái đã chọn hiện biểu tượng đặc (fa:), chưa chọn là viền (far:)  -->
+                        <Trigger Property="State" Value="Liked">
+                            <Setter TargetName="ThumbsUpButtonIcon" Property="controls:Element.Icon" Value="fa:ThumbsUp" />
+                        </Trigger>
+                        <Trigger Property="State" Value="Disliked">
+                            <Setter TargetName="ThumbsDownButtonIcon" Property="controls:Element.Icon" Value="fa:ThumbsDown" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource DefaultUiThumbRateStyle}" TargetType="{x:Type controls:ThumbRate}" />
+
+</ResourceDictionary>

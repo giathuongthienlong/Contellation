@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices;
-
-namespace Contellation.Custom.Interops
+﻿namespace Contellation.Custom.Interops
 {
 #pragma warning disable SA1307 // Accessible fields should begin with upper-case letter
 

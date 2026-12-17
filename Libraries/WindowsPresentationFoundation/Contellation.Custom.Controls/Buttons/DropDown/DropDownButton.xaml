@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls"
+                    xmlns:icons="http://schemas.contellation.com/icons">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Thickness x:Key="ButtonChevronIconMargin">8,0,0,0</Thickness>
+
+    <!--
+        DropDownButton dùng lại toàn bộ template của ui:Button (Appearance, Element.Icon, màu hover/nhấn),
+        chỉ thêm mũi tên ở cuối nội dung qua ContentTemplate. Mũi tên xoay 180° khi menu đang mở.
+    -->
+    <DataTemplate x:Key="DropDownButtonContentTemplate">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Content="{Binding}" RecognizesAccessKey="True" />
+            <icons:Icon x:Name="ChevronIcon" Grid.Column="1" VerticalAlignment="Center" Margin="{StaticResource ButtonChevronIconMargin}"
+                        Size="11"
+                        Kind="{Binding Path=DropDownIcon, RelativeSource={RelativeSource AncestorType={x:Type controls:DropDownButton}}}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Path=IsDropDownOpen, RelativeSource={RelativeSource AncestorType={x:Type controls:DropDownButton}}}" Value="True">
+                <Setter TargetName="ChevronIcon" Property="Rotation" Value="180" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Path=DropDownIcon, RelativeSource={RelativeSource AncestorType={x:Type controls:DropDownButton}}}" Value="{x:Null}">
+                <Setter TargetName="ChevronIcon" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <Style x:Key="DefaultUiDropDownButtonStyle" BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="{x:Type controls:DropDownButton}">
+        <Setter Property="ContentTemplate" Value="{StaticResource DropDownButtonContentTemplate}" />
+    </Style>
+
+    <Style BasedOn="{StaticResource DefaultUiDropDownButtonStyle}" TargetType="{x:Type controls:DropDownButton}" />
+
+</ResourceDictionary>

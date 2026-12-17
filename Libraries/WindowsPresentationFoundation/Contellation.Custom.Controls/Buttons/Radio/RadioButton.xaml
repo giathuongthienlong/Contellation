@@ -1,0 +1,135 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlSelectionBrush→C_SelectionBackgroundBrush; Col_E4000000→C_TextPrimaryBrush; Col_06000000→Col_FillSubtleBrush; ControlBorderBrushStrong→C_BorderStrongBrush; Col_FFFFFF→C_TextOnAccentBrush; CircleElevationBorderBrush→Col_StrokeDefaultBrush; Col_18000000→Col_FillPressedBrush; Col_37000000→Col_StrokeDefaultBrush; Col_80b9ee→C_AccentHoverBrush; Col_0F000000→Col_FillHoverBrush; Col_5C000000→C_TextDisabledBrush; Col_00FFFFFF→Col_TransparentBrush. Ngoại lệ theo ngữ cảnh: Col_0F000000→Col_FillHoverBrush (tô vòng tròn khi rê chuột (không phải viền)).  -->
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush, Col_2D3236→ControlBorderBrushStrong  -->
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Style nền (không có OverridesDefaultStyle) dùng chung cho RadioButton gốc và ui:RadioButton. -->
+
+    <Style x:Key="DefaultRadioButtonBaseStyle" TargetType="{x:Type RadioButton}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <!-- Đổi (pt56u): nền vòng tròn khi đã chọn dùng màu nhấn (C_AccentBrush) như CheckBox/ToggleButton/ToggleSwitch, thay màu vùng chọn xanh riêng. -->
+        <Setter Property="Background" Value="{DynamicResource C_AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="8,6,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="MinWidth" Value="120" />
+        <Setter Property="KeyboardNavigation.IsTabStop" Value="True" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RadioButton}">
+                    <Grid HorizontalAlignment="Stretch" Background="Transparent" VerticalAlignment="{TemplateBinding VerticalAlignment}" >
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="20" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Height="32" VerticalAlignment="Top">
+                            <Ellipse x:Name="OuterEllipse" Width="20" Height="20" StrokeThickness="1" UseLayoutRounding="False" 
+                                     Fill="{DynamicResource Col_FillSubtleBrush}" Stroke="{DynamicResource C_BorderStrongBrush}" />
+                            <!--  A seperate element is added since the two orthogonal state groups that cannot touch the same property  -->
+                            <Ellipse x:Name="CheckOuterEllipse" Width="20" Height="20" Opacity="0" StrokeThickness="1" UseLayoutRounding="False" 
+                                     Fill="{TemplateBinding Background}" Stroke="{TemplateBinding Background}" />
+                            <Ellipse x:Name="CheckGlyph" Width="12" Height="12" Opacity="0" UseLayoutRounding="False"
+                                     Fill="{DynamicResource C_TextOnAccentBrush}" Stroke="{DynamicResource Col_StrokeDefaultBrush}" >
+                                <Ellipse.LayoutTransform>
+                                    <ScaleTransform ScaleX="1.0" ScaleY="1.0" />
+                                </Ellipse.LayoutTransform>
+                            </Ellipse>
+                            <!--  A seperate element is added since the two orthogonal state groups that cannot touch the same property  -->
+                            <Border x:Name="PressedCheckGlyph" Width="4" Height="4" CornerRadius="6" Opacity="0" UseLayoutRounding="False" 
+                                    Background="{DynamicResource C_TextOnAccentBrush}" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}" />
+
+                        </Grid>
+                        <ContentPresenter x:Name="ContentPresenter" Grid.Column="1" Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsPressed" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="CheckGlyph" Property="Opacity" Value="1.0" />
+                            <Setter TargetName="OuterEllipse" Property="Fill" Value="{DynamicResource Col_FillPressedBrush}" />
+                            <Setter TargetName="OuterEllipse" Property="Stroke" Value="{DynamicResource Col_StrokeDefaultBrush}" />
+                        </MultiTrigger>
+
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="CheckGlyph" Property="Opacity" Value="1.0" />
+                            <Setter TargetName="OuterEllipse" Property="Opacity" Value="0.0" />
+                            <Setter TargetName="CheckOuterEllipse" Property="Opacity" Value="1.0" />
+                        </Trigger>
+                        <Trigger Property="FlowDirection" Value="RightToLeft">
+                            <Setter Property="HorizontalAlignment" Value="Right" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <!-- Đổi (pt56u): rê chuột lên ô CHƯA chọn chỉ tô nhẹ màu nhấn pha 15% (Col_AccentSubtleBrush); tô đặc C_AccentHover trông như đã chọn. -->
+                            <Setter TargetName="OuterEllipse" Property="Fill" Value="{DynamicResource Col_AccentSubtleBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                                <Condition Property="IsEnabled" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="OuterEllipse" Property="Fill" Value="{DynamicResource Col_FillHoverBrush}" />
+                            <Setter TargetName="PressedCheckGlyph" Property="Background" Value="{DynamicResource C_AccentHoverBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="False" />
+                                <Condition Property="IsEnabled" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="OuterEllipse" Property="Fill" Value="{DynamicResource Col_TransparentBrush}" />
+                            <Setter TargetName="OuterEllipse" Property="Stroke" Value="{DynamicResource Col_StrokeDefaultBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="True" />
+                                <Condition Property="IsEnabled" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                            <Setter TargetName="OuterEllipse" Property="Fill" Value="{DynamicResource Col_TransparentBrush}" />
+                            <!--<Setter TargetName="OuterEllipse" Property="Stroke" Value="{DynamicResource RadioButtonOuterEllipseCheckedStrokeDisabled}" />-->
+                            <Setter TargetName="CheckGlyph" Property="Opacity" Value="0.7" />
+                            <Setter TargetName="CheckOuterEllipse" Property="Opacity" Value="0.7" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- RadioButton gốc muốn dùng giao diện này: Style="{StaticResource DefaultRadioButtonStyle}" (không còn style ngầm định cho control gốc). -->
+    <Style x:Key="DefaultRadioButtonStyle" BasedOn="{StaticResource DefaultRadioButtonBaseStyle}" TargetType="{x:Type RadioButton}">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+    </Style>
+
+    <!-- ui:RadioButton (style mặc định). -->
+    <Style x:Key="DefaultUiRadioButtonStyle" BasedOn="{StaticResource DefaultRadioButtonBaseStyle}" TargetType="{x:Type controls:RadioButton}" />
+    <Style BasedOn="{StaticResource DefaultUiRadioButtonStyle}" TargetType="{x:Type controls:RadioButton}" />
+
+</ResourceDictionary>

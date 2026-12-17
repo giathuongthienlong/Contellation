@@ -1,8 +1,6 @@
 using Contellation.Custom.Events;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {
@@ -132,12 +130,11 @@ namespace Contellation.Custom.Controls
             _clockPresenter = GetTemplateChild(ElementClockPresenter) as ContentPresenter;
             _calendarPresenter = GetTemplateChild(ElementCalendarPresenter) as ContentPresenter;
 
-            CheckNull();
-
-            _clockPresenter.Content = _clock;
-            _calendarPresenter.Content = _calendar;
-
-            _buttonConfirm.Click += ButtonConfirm_OnClick;
+            // Sửa (rà soát controls): bỏ CheckNull() ném Exception() trống làm sập ứng dụng khi template tự viết thiếu part;
+            // nay part nào có thì gắn part đó (theo quy ước: OnApplyTemplate chịu được part thiếu).
+            if (_clockPresenter != null) _clockPresenter.Content = _clock;
+            if (_calendarPresenter != null) _calendarPresenter.Content = _calendar;
+            if (_buttonConfirm != null) _buttonConfirm.Click += ButtonConfirm_OnClick;
         }
 
         #endregion
@@ -187,10 +184,7 @@ namespace Contellation.Custom.Controls
             return _isHandlerSuspended != null && _isHandlerSuspended.ContainsKey(property);
         }
 
-        private void CheckNull()
-        {
-            if (_buttonConfirm == null || _clockPresenter == null || _calendarPresenter == null) throw new Exception();
-        }
+        // Xoá CheckNull(): ném Exception() không thông điệp — xem OnApplyTemplate.
 
         private void ButtonConfirm_OnClick(object sender, RoutedEventArgs e)
         {

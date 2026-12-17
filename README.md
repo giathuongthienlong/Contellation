@@ -27,7 +27,7 @@ Repo sẽ xây dựng các hệ thống nghiệp vụ sau (tên viết tắt đ�
 | **WMS** | Warehouse Management System | Quản lý kho |
 | **TMS** | Transportation Management System | Quản lý vận tải |
 | **CMS** | Content Management System | Quản lý nội dung |
-| **Container Manager System** | Container Manager System | Quản lý container (ví dụ theo dõi container, bãi và trạng thái). Không viết tắt thành CMS — tên đó đã dùng cho Content Management System. |
+| **Container Management System** | Container Management System | Quản lý container (ví dụ theo dõi container, bãi và trạng thái). Không viết tắt thành CMS — tên đó đã dùng cho Content Management System. |
 
 Mỗi sản phẩm ở bảng trên sẽ chạy trên **đủ bốn nền tảng**. Phần web của mọi sản phẩm dùng **Blazor**.
 
@@ -47,7 +47,7 @@ Trạng thái từng sản phẩm × nền tảng — tất cả vẫn là kế 
 | WMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | TMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 | CMS | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
-| Container Manager System | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
+| Container Management System | chưa triển khai | chưa triển khai | chưa triển khai | chưa triển khai |
 
 Hai kiểu hosting Blazor khác nhau về cách dùng thư viện hiện có:
 
@@ -62,7 +62,7 @@ Phụ thuộc hiện có trong solution (mũi tên nét đứt là hướng dự
 
 ```mermaid
 flowchart TB
-  subgraph apps["Ứng dụng — mọi sản phẩm<br/>(HRM, CRM, WMS, TMS, CMS, Container Manager System)"]
+  subgraph apps["Ứng dụng — mọi sản phẩm<br/>(HRM, CRM, WMS, TMS, CMS, Container Management System)"]
     AppWPF["Desktop — WPF"]
     AppMAUI["Mobile — MAUI"]
     AppBlazor["Web — Blazor"]
@@ -182,7 +182,7 @@ Tài liệu: [`ReadMe.md`](Libraries/Icons/ReadMe.md) · giấy phép font: [`Th
 ### Systems và ứng dụng WPF Contellation — đang phát triển (khung)
 
 - [`Systems`](Systems/Desktops/WindowsPresentationFoundation/Systems/) (`net6.0-windows`): lớp View/ViewModel của desktop. Gồm cửa sổ chính, màn hình đăng nhập, hộp thoại, theme merge `Contellation.Custom`. Shared project đi kèm: [Interfaces](Systems/Desktops/WindowsPresentationFoundation/Systems.Interfaces/), [ViewModels](Systems/Desktops/WindowsPresentationFoundation/Systems.ViewModels/), [ResourceDictionaries](Systems/Desktops/WindowsPresentationFoundation/Systems.ResourceDictionaries/).
-- [`Contellation`](Systems/Desktops/WindowsPresentationFoundation/Contellation/) (`WinExe`, `net6.0-windows`): ứng dụng WPF, tham chiếu `Systems`. Đây là host để chạy giao diện, **chưa** chứa nghiệp vụ của các sản phẩm (HRM, CRM, WMS, TMS, CMS, Container Manager System).
+- [`Contellation`](Systems/Desktops/WindowsPresentationFoundation/Contellation/) (`WinExe`, `net6.0-windows`): ứng dụng WPF, tham chiếu `Systems`. Đây là host để chạy giao diện, **chưa** chứa nghiệp vụ của các sản phẩm (HRM, CRM, WMS, TMS, CMS, Container Management System).
 
 Các project này chưa có ReadMe riêng.
 
@@ -250,7 +250,7 @@ Các mục dưới đây là hướng đi, **chưa làm** trừ khi đã ghi ở
 
 1. Tiếp tục hoàn thiện thư viện nền (Genaral, control WPF, Core, khung MAUI) — công việc hiện tại trên các nhánh `refactor/*`.
 2. Thay mẫu `Contellation.API` bằng API nghiệp vụ, tham chiếu Cores/Genaral khi sẵn sàng.
-3. Phát triển ứng dụng desktop WPF từ khung hiện có cho **mọi sản phẩm** (HRM, CRM, WMS, TMS, CMS, Container Manager System).
+3. Phát triển ứng dụng desktop WPF từ khung hiện có cho **mọi sản phẩm** (HRM, CRM, WMS, TMS, CMS, Container Management System).
 4. Thêm ứng dụng MAUI cho mọi sản phẩm và kiểm tra trên thiết bị; bổ sung control còn thiếu.
 5. Thêm ứng dụng web Blazor cho mọi sản phẩm (chưa có project). Blazor Server có thể bắt đầu với thư viện hiện tại; nếu dùng Blazor WebAssembly thì cần tách `Contellation.Genaral.Https` trước.
 6. Các việc kỹ thuật đã ghi trong ReadMe thư viện: sửa hạn chế đã biết của Genaral, đổi tên thư mục sai chính tả, hoàn thiện theme Dark cho một số control WPF, v.v.

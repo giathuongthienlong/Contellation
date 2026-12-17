@@ -1,10 +1,12 @@
-﻿using BLL.Interfaces;
-using Contellation.Custom.Controls.Windows.Dialogs;
+using BLL.Interfaces;
+// Dialog đã chuyển từ namespace Contellation.Custom.Controls.Windows.Dialogs sang Contellation.Custom.Controls (namespace cũ không còn → lỗi CS0246).
+using Contellation.Custom.Controls;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.Custom.Themes;
 using Contellation.Genaral.QRCoder;
+using System.Collections;
 using System.Windows;
 using Systems.Interfaces;
 using Systems.Windows;
@@ -31,6 +33,15 @@ namespace Systems.ViewModels
             DependencyProperty.Register(nameof(TypeGeneral), typeof(int),
                 typeof(MainViewModel), new PropertyMetadata(0));
 
+        public Dictionary<int, string> DataList
+        {
+            get => (Dictionary<int, string>)GetValue(DataListProperty);
+            set => SetValue(DataListProperty, value);
+        }
+        public static readonly DependencyProperty DataListProperty =
+            DependencyProperty.Register(nameof(DataList), typeof(Dictionary<int, string>),
+                typeof(MainViewModel), new PropertyMetadata(new Dictionary<int, string>()));
+
         public In_Repository RepositoryWapper
         {
             get => (In_Repository)GetValue(RepositoryWrapperProperty);
@@ -56,6 +67,15 @@ namespace Systems.ViewModels
         public MainViewModel(In_Repository _RepositoryWapper)
         {
             SetCurrentValue(RepositoryWrapperProperty, _RepositoryWapper);
+
+            SetCurrentValue(DataListProperty, new Dictionary<int, string>()
+            {
+                { 1, "One " },
+                { 2, "Two " },
+                { 3, "Three " },
+                { 4, "Four " },
+                { 5, "Five " }
+            });
         }
 
         protected async void OnMenu_Click(string? p = "")

@@ -9,29 +9,52 @@
     <Import_RootNamespace>Contellation.Custom.Enums</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\AutoSuggestionBoxTextChangeReason.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\CheckComboBoxDisplayMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Boxes\TextBoxMaskedFilterType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\DataGridPagingMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Button\ButtonAction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Theme\ThemeMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\CacheSlot.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\ListViewViewState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslatableElements.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\TranslateLanguage.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\AddLocationHint.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\BranchItem.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\DropZoneLocation.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\EmptyHeaderSizingHint.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\HitTest.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\InterTabTransferReason.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\SizeGrip.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\SystemCommand.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\SystemCommandType.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\TabEmptiedResponse.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\WindowMessage.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Control\Dragablz\WindowSizingMessage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\DateTime\ComparerTypeCode.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\InfoBar\InfoBarSeverity.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxButton.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\MessageBoxResult.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Placements\HorizontalPlacement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Scheduletimeline\Mode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TaskBarProgressState.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Texts\FontTypography.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ThumbRate\ThumbRateState.cs" />
+    <!-- Thêm: vị trí hiển thị Toast cho host tự tạo. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastPosition.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastShowMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\ScrollDirection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\SpacingMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowBackdropType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowCornerPreference.cs" />
+    <!-- Thêm: hành vi nút Đóng của ui:Window và biểu tượng balloon của ui:TrayIcon. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\WindowCloseBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\TrayBalloonIcon.cs" />
+    <!-- Thêm: hình dạng và nội dung thay thế của ui:Gravatar (yêu cầu Gravatars dễ dùng hơn). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\GravatarShape.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\GravatarFallback.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ComparisonConditionType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ControlStoryboardOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\CustomPropertyValueEditor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\FluidMoveScope.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ForwardChaining.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\KeyTriggerFiredOn.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ScreenType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TagType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingMode.cs" />
+    <!-- Thêm: đơn vị và hình chỉ báo cho chế độ tiến độ (phần trăm theo số lượng/dung lượng) của Loading. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingProgressUnit.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Loading\LoadingProgressShape.cs" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="$(MSBuildThisFileDirectory)Control\Button\" />

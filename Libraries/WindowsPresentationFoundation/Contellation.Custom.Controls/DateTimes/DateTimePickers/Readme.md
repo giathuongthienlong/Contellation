@@ -1,4 +1,4 @@
-# DateTimePicker - Contellation Custom Controls
+# DateTimePicker — chọn ngày giờ (`ui:DateTimePicker`)
 
 **DateTimePicker** là control chọn ngày giờ nâng cao, kết hợp giữa TextBox và Popup Calendar + Clock, hỗ trợ format linh hoạt và binding hai chiều.
 
@@ -63,6 +63,11 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
     SelectedDateTimeChanged="DateTimePicker_SelectedDateTimeChanged" />
 
 ```
+
+### Style và template
+
+- Khoá style: `DefaultDateTimePickerStyle` (mới), gốc là `DateTimePickerBaseStyle` (giữ nguyên). Tuỳ biến bằng `BasedOn="{StaticResource DefaultDateTimePickerStyle}"`.
+- Template part: `PART_Popup`, `PART_Button`, `PART_TextBox`. Template tự viết thiếu part thì control bỏ qua phần đó; trước đây control ném `Exception("Some template parts are missing.")`.
 
 ### Best Practices
 Luôn set DateTimeFormat rõ ràng để tránh lỗi parse trên các máy có culture khác nhau.

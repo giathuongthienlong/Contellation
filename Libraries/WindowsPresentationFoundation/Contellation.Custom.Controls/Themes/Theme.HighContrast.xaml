@@ -2,124 +2,523 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-        Bộ màu chủ đề: Tương phản cao (nền đen, chữ trắng, nhấn vàng).
-        Tên khoá giống hệt Contellation.Custom.Core.Themes.ThemeKeys và bộ màu MAUI.
-        Mọi khoá ở đây là SolidColorBrush (kèm khoá kiểu Color: "...Brush..." đổi thành "...Color...", các khoá khác thêm hậu tố "Color").
-        ThemeManager.Apply(...) thay cả dictionary này nên template phải dùng DynamicResource.
+        Bảng màu chuẩn của Contellation - chủ đề Tương phản cao (HighContrast).
+        Viết lại (pt56u): thay toàn bộ màu cũ bằng một bảng màu ngữ nghĩa duy nhất, dùng cho MỌI style/template của thư viện.
+        Ba file Theme.Light/Dark/HighContrast có CÙNG tập khoá, cùng thứ tự (để đổi chủ đề luôn ghi đè đủ): thêm/bớt màu thì sửa cả ba file và Themes/ColorKeys.cs.
+
+        Quy tắc đặt tên (xem CODING_CONVENTIONS.md mục 3.3 và Themes/ReadMe.md):
+          - C_*   = màu ĐẶC (alpha = FF, phủ kín nền bên dưới).
+          - Col_* = màu PHA (có alpha < FF, trộn với nền bên dưới).
+          - Mỗi màu có hai khoá: ...Color (System.Windows.Media.Color) và ...Brush (SolidColorBrush), ví dụ C_TextPrimaryColor / C_TextPrimaryBrush.
+          - Tên mới luôn là tên ngữ nghĩa, không bao giờ là mã hex, nên không trùng với khoá hex cũ (Col_FFFFFF, C_000000, ...).
+        HighContrast: phần lớn khoá lấy từ SystemColors (bảng màu tương phản cao của Windows, đọc lúc nạp dictionary).
+        ThemeManager nạp lại dictionary khi Windows đổi bảng màu tương phản cao để cập nhật. Khoá Col_* ở đây thường là màu đặc
+        của hệ thống vì chế độ tương phản cao không dùng độ trong suốt; riêng Overlay/Transparent giữ alpha.
+        Màu tuỳ biến lúc chạy: ThemeManager.SetColor/SetAccentColor ghi đè các khoá này trong một dictionary riêng merge sau cùng.
+        Template phải dùng {DynamicResource ...} để đổi được chủ đề/màu lúc chạy.
     -->
 
-    <!-- Màu nhấn (accent) -->
-    <Color x:Key="AccentColor">#FFFFFF00</Color>
-    <SolidColorBrush x:Key="AccentBrush" Color="#FFFFFF00" />
-    <Color x:Key="AccentColorLight">#FFFFFF66</Color>
-    <SolidColorBrush x:Key="AccentBrushLight" Color="#FFFFFF66" />
-    <Color x:Key="AccentColorDark">#FFCCCC00</Color>
-    <SolidColorBrush x:Key="AccentBrushDark" Color="#FFCCCC00" />
-    <Color x:Key="AccentForegroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="AccentForeground" Color="#FF000000" />
+    <!-- ===== Nền / bề mặt ===== -->
+    <!-- C_WindowBackground: Nền cửa sổ / ứng dụng -->
+    <x:Static x:Key="C_WindowBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_WindowBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_SurfaceBackground: Nền control (TextBox, Button, ComboBox...) -->
+    <x:Static x:Key="C_SurfaceBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_SurfaceBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_SurfaceHover: Nền control khi rê chuột -->
+    <x:Static x:Key="C_SurfaceHoverColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_SurfaceHoverBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_SurfacePressed: Nền control khi nhấn -->
+    <x:Static x:Key="C_SurfacePressedColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_SurfacePressedBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_SurfaceAlt: Nền phụ (Snackbar, popup ComboBox, rãnh cuộn) -->
+    <x:Static x:Key="C_SurfaceAltColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_SurfaceAltBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_PopupBackground: Nền popup / menu / flyout -->
+    <x:Static x:Key="C_PopupBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_PopupBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_TitleBarBackground: Nền thanh tiêu đề -->
+    <x:Static x:Key="C_TitleBarBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_TitleBarBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_TitleBarAreaBackground: Nền vùng thanh tiêu đề mở rộng -->
+    <x:Static x:Key="C_TitleBarAreaBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_TitleBarAreaBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_DisabledBackground: Nền control bị vô hiệu -->
+    <x:Static x:Key="C_DisabledBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="C_DisabledBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- C_InverseBackground: Nền đảo màu (ToolTip, nút link khi rê) -->
+    <x:Static x:Key="C_InverseBackgroundColor" Member="SystemColors.InfoColor" />
+    <SolidColorBrush x:Key="C_InverseBackgroundBrush" Color="{x:Static SystemColors.InfoColor}" />
 
-    <!-- Chữ -->
-    <Color x:Key="ControlForegroundColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="ControlForeground" Color="#FFFFFFFF" />
-    <Color x:Key="ControlForegroundSecondaryColor">#FFE0E0E0</Color>
-    <SolidColorBrush x:Key="ControlForegroundSecondary" Color="#FFE0E0E0" />
-    <Color x:Key="ControlPlaceholderForegroundColor">#FFBFBFBF</Color>
-    <SolidColorBrush x:Key="ControlPlaceholderForeground" Color="#FFBFBFBF" />
+    <!-- ===== Chữ ===== -->
+    <!-- C_TextPrimary: Chữ chính -->
+    <x:Static x:Key="C_TextPrimaryColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_TextPrimaryBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_TextSecondary: Chữ phụ / mô tả / icon phụ -->
+    <x:Static x:Key="C_TextSecondaryColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_TextSecondaryBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_TextTertiary: Chữ gợi ý (placeholder, watermark) -->
+    <x:Static x:Key="C_TextTertiaryColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="C_TextTertiaryBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <!-- C_TextDisabled: Chữ khi bị vô hiệu -->
+    <x:Static x:Key="C_TextDisabledColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="C_TextDisabledBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <!-- C_TextOnAccent: Chữ/icon trên nền màu nhấn hoặc nền trạng thái -->
+    <x:Static x:Key="C_TextOnAccentColor" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="C_TextOnAccentBrush" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <!-- C_InverseText: Chữ trên nền đảo màu -->
+    <x:Static x:Key="C_InverseTextColor" Member="SystemColors.InfoTextColor" />
+    <SolidColorBrush x:Key="C_InverseTextBrush" Color="{x:Static SystemColors.InfoTextColor}" />
+    <!-- C_Link: Liên kết -->
+    <x:Static x:Key="C_LinkColor" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="C_LinkBrush" Color="{x:Static SystemColors.HotTrackColor}" />
 
-    <!-- Nền control -->
-    <Color x:Key="ControlBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="ControlBackground" Color="#FF000000" />
-    <Color x:Key="ControlBackgroundPointerOverColor">#FF1A1A1A</Color>
-    <SolidColorBrush x:Key="ControlBackgroundPointerOver" Color="#FF1A1A1A" />
-    <Color x:Key="ControlBackgroundPressedColor">#FF333333</Color>
-    <SolidColorBrush x:Key="ControlBackgroundPressed" Color="#FF333333" />
+    <!-- ===== Viền / đường kẻ ===== -->
+    <!-- C_Border: Viền control -->
+    <x:Static x:Key="C_BorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_BorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_BorderStrong: Viền đậm (CheckBox, RadioButton, rãnh Slider) -->
+    <x:Static x:Key="C_BorderStrongColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_BorderStrongBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_BorderDisabled: Viền khi bị vô hiệu -->
+    <x:Static x:Key="C_BorderDisabledColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="C_BorderDisabledBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <!-- C_Separator: Đường kẻ phân cách -->
+    <x:Static x:Key="C_SeparatorColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_SeparatorBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_WindowBorder: Viền cửa sổ -->
+    <x:Static x:Key="C_WindowBorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="C_WindowBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- C_FocusIndicator: Khung focus bàn phím -->
+    <x:Static x:Key="C_FocusIndicatorColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="C_FocusIndicatorBrush" Color="{x:Static SystemColors.HighlightColor}" />
 
-    <!-- Viền control -->
-    <Color x:Key="ControlBorderColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="ControlBorderBrush" Color="#FFFFFFFF" />
-    <Color x:Key="ControlBorderColorPointerOver">#FFFFFF00</Color>
-    <SolidColorBrush x:Key="ControlBorderBrushPointerOver" Color="#FFFFFF00" />
-    <Color x:Key="ControlBorderColorFocused">#FF00FFFF</Color>
-    <SolidColorBrush x:Key="ControlBorderBrushFocused" Color="#FF00FFFF" />
+    <!-- ===== Màu nhấn ===== -->
+    <!-- C_Accent: Màu nhấn -->
+    <x:Static x:Key="C_AccentColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="C_AccentBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- C_AccentHover: Màu nhấn khi rê chuột -->
+    <x:Static x:Key="C_AccentHoverColor" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="C_AccentHoverBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <!-- C_AccentPressed: Màu nhấn khi nhấn -->
+    <x:Static x:Key="C_AccentPressedColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="C_AccentPressedBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- C_AccentLight: Màu nhấn sáng -->
+    <x:Static x:Key="C_AccentLightColor" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="C_AccentLightBrush" Color="{x:Static SystemColors.HotTrackColor}" />
+    <!-- C_AccentDark: Màu nhấn tối -->
+    <x:Static x:Key="C_AccentDarkColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="C_AccentDarkBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- Col_AccentSubtle: Màu nhấn pha 15% (nền item được chọn nhẹ) -->
+    <x:Static x:Key="Col_AccentSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_AccentSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_AccentMedium: Màu nhấn pha 40% (dải chọn, hiệu ứng) -->
+    <x:Static x:Key="Col_AccentMediumColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_AccentMediumBrush" Color="{x:Static SystemColors.HighlightColor}" />
 
-    <!-- Trạng thái vô hiệu (disabled) -->
-    <Color x:Key="ControlDisabledBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="ControlDisabledBackground" Color="#FF000000" />
-    <Color x:Key="ControlDisabledForegroundColor">#FF3FF23F</Color>
-    <SolidColorBrush x:Key="ControlDisabledForeground" Color="#FF3FF23F" />
-    <Color x:Key="ControlDisabledBorderColor">#FF3FF23F</Color>
-    <SolidColorBrush x:Key="ControlDisabledBorderBrush" Color="#FF3FF23F" />
+    <!-- ===== Trạng thái ===== -->
+    <!-- C_Success: Thành công -->
+    <Color x:Key="C_SuccessColor">#FF3FF23F</Color>
+    <SolidColorBrush x:Key="C_SuccessBrush" Color="#FF3FF23F" />
+    <!-- C_Info: Thông tin -->
+    <Color x:Key="C_InfoColor">#FF1AEBFF</Color>
+    <SolidColorBrush x:Key="C_InfoBrush" Color="#FF1AEBFF" />
+    <!-- C_Warning: Cảnh báo (khoá cũ: Caution) -->
+    <Color x:Key="C_WarningColor">#FFFFFF00</Color>
+    <SolidColorBrush x:Key="C_WarningBrush" Color="#FFFFFF00" />
+    <!-- C_Error: Lỗi (khoá cũ: Danger) -->
+    <Color x:Key="C_ErrorColor">#FFFF4D4D</Color>
+    <SolidColorBrush x:Key="C_ErrorBrush" Color="#FFFF4D4D" />
+    <!-- Col_SuccessSubtle: Nền nhạt cho thông báo thành công -->
+    <x:Static x:Key="Col_SuccessSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_SuccessSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_InfoSubtle: Nền nhạt cho thông báo thông tin -->
+    <x:Static x:Key="Col_InfoSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_InfoSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_WarningSubtle: Nền nhạt cho cảnh báo -->
+    <x:Static x:Key="Col_WarningSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_WarningSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_ErrorSubtle: Nền nhạt cho lỗi -->
+    <x:Static x:Key="Col_ErrorSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_ErrorSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
 
-    <!-- Cửa sổ và thanh tiêu đề -->
-    <Color x:Key="WindowBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="WindowBackground" Color="#FF000000" />
-    <Color x:Key="WindowForegroundColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="WindowForeground" Color="#FFFFFFFF" />
-    <Color x:Key="WindowBorderColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="WindowBorderBrush" Color="#FFFFFFFF" />
-    <Color x:Key="TitleBarBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="TitleBarBackground" Color="#FF000000" />
-    <Color x:Key="TitleBarAreaBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="TitleBarAreaBackground" Color="#FF000000" />
+    <!-- ===== Vùng chọn ===== -->
+    <!-- C_SelectionBackground: Nền vùng chọn -->
+    <x:Static x:Key="C_SelectionBackgroundColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="C_SelectionBackgroundBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- C_SelectionText: Chữ trong vùng chọn -->
+    <x:Static x:Key="C_SelectionTextColor" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="C_SelectionTextBrush" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <!-- Col_SelectionHighlight: Vùng chọn pha 25% -->
+    <x:Static x:Key="Col_SelectionHighlightColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_SelectionHighlightBrush" Color="{x:Static SystemColors.HighlightColor}" />
 
-    <!-- Lớp phủ, popup, đường kẻ -->
-    <Color x:Key="OverlayColor">#CC000000</Color>
-    <SolidColorBrush x:Key="OverlayBrush" Color="#CC000000" />
-    <Color x:Key="PopupBackgroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="PopupBackground" Color="#FF000000" />
-    <Color x:Key="PopupBorderColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="PopupBorderBrush" Color="#FFFFFFFF" />
-    <Color x:Key="SeparatorColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="SeparatorBrush" Color="#FFFFFFFF" />
+    <!-- ===== Hiệu ứng ===== -->
+    <!-- C_Shadow: Màu bóng đổ (DropShadowEffect, độ mờ đặt bằng Opacity) -->
+    <Color x:Key="C_ShadowColor">#FF000000</Color>
+    <SolidColorBrush x:Key="C_ShadowBrush" Color="#FF000000" />
 
-    <!-- Màu trạng thái (dùng cho ControlAppearance) -->
-    <Color x:Key="InfoColor">#FF1AEBFF</Color>
-    <SolidColorBrush x:Key="InfoBrush" Color="#FF1AEBFF" />
+    <!-- ===== Cố định (không theo Light/Dark) ===== -->
+    <!-- C_StaticWhite: Trắng cố định (chữ của Appearance=Dark) -->
+    <x:Static x:Key="C_StaticWhiteColor" Member="SystemColors.ControlTextColor" />
+    <SolidColorBrush x:Key="C_StaticWhiteBrush" Color="{x:Static SystemColors.ControlTextColor}" />
+    <!-- C_StaticBlack: Đen cố định (chữ của Appearance=Light) -->
+    <x:Static x:Key="C_StaticBlackColor" Member="SystemColors.ControlTextColor" />
+    <SolidColorBrush x:Key="C_StaticBlackBrush" Color="{x:Static SystemColors.ControlTextColor}" />
+    <!-- Col_StaticDarkFill: Nền Button Appearance=Dark -->
+    <x:Static x:Key="Col_StaticDarkFillColor" Member="SystemColors.ControlColor" />
+    <SolidColorBrush x:Key="Col_StaticDarkFillBrush" Color="{x:Static SystemColors.ControlColor}" />
+    <!-- Col_StaticDarkFillHover: Nền Button Appearance=Dark khi rê -->
+    <x:Static x:Key="Col_StaticDarkFillHoverColor" Member="SystemColors.ControlColor" />
+    <SolidColorBrush x:Key="Col_StaticDarkFillHoverBrush" Color="{x:Static SystemColors.ControlColor}" />
+    <!-- Col_StaticDarkFillPressed: Nền Button Appearance=Dark khi nhấn -->
+    <x:Static x:Key="Col_StaticDarkFillPressedColor" Member="SystemColors.ControlColor" />
+    <SolidColorBrush x:Key="Col_StaticDarkFillPressedBrush" Color="{x:Static SystemColors.ControlColor}" />
+    <!-- Col_StaticDarkTextPressed: Chữ Button Appearance=Dark khi nhấn -->
+    <x:Static x:Key="Col_StaticDarkTextPressedColor" Member="SystemColors.ControlTextColor" />
+    <SolidColorBrush x:Key="Col_StaticDarkTextPressedBrush" Color="{x:Static SystemColors.ControlTextColor}" />
+    <!-- Col_StaticLightFill: Nền Button Appearance=Light -->
+    <x:Static x:Key="Col_StaticLightFillColor" Member="SystemColors.ControlColor" />
+    <SolidColorBrush x:Key="Col_StaticLightFillBrush" Color="{x:Static SystemColors.ControlColor}" />
+    <!-- Col_StaticLightFillHover: Nền Button Appearance=Light khi rê/nhấn -->
+    <x:Static x:Key="Col_StaticLightFillHoverColor" Member="SystemColors.ControlColor" />
+    <SolidColorBrush x:Key="Col_StaticLightFillHoverBrush" Color="{x:Static SystemColors.ControlColor}" />
+    <!-- Col_StaticLightTextPressed: Chữ Button Appearance=Light khi nhấn -->
+    <x:Static x:Key="Col_StaticLightTextPressedColor" Member="SystemColors.ControlTextColor" />
+    <SolidColorBrush x:Key="Col_StaticLightTextPressedBrush" Color="{x:Static SystemColors.ControlTextColor}" />
+
+    <!-- ===== Lớp phủ tô (pha alpha) ===== -->
+    <!-- Col_Transparent: Trong suốt nhưng vẫn nhận chuột (hit-test) -->
+    <Color x:Key="Col_TransparentColor">#00FFFFFF</Color>
+    <SolidColorBrush x:Key="Col_TransparentBrush" Color="#00FFFFFF" />
+    <!-- Col_Overlay: Lớp phủ che nội dung (dialog, loading) -->
+    <Color x:Key="Col_OverlayColor">#CC000000</Color>
+    <SolidColorBrush x:Key="Col_OverlayBrush" Color="#CC000000" />
+    <!-- Col_FillSubtle: Tô nhẹ (nền item trong suốt, nút trong suốt) -->
+    <x:Static x:Key="Col_FillSubtleColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_FillSubtleBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_FillHover: Tô khi rê chuột lên item trong suốt -->
+    <x:Static x:Key="Col_FillHoverColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_FillHoverBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_FillPressed: Tô khi nhấn item trong suốt -->
+    <x:Static x:Key="Col_FillPressedColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_FillPressedBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_FillStrong: Tô đậm (thanh cuộn, mũi tên cuộn) -->
+    <x:Static x:Key="Col_FillStrongColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_FillStrongBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+
+    <!-- ===== Lớp bề mặt bán trong suốt ===== -->
+    <!-- Col_Layer: Lớp bề mặt (Card, ToggleButton, ComboBox, StatusBar) -->
+    <x:Static x:Key="Col_LayerColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_LayerBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_LayerHover: Lớp bề mặt khi rê chuột -->
+    <x:Static x:Key="Col_LayerHoverColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_LayerHoverBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- Col_LayerPressed: Lớp bề mặt khi nhấn / bị vô hiệu -->
+    <x:Static x:Key="Col_LayerPressedColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_LayerPressedBrush" Color="{x:Static SystemColors.WindowColor}" />
+
+    <!-- ===== Viền pha alpha ===== -->
+    <!-- Col_StrokeSubtle: Viền mờ (Card, Snackbar, nút) -->
+    <x:Static x:Key="Col_StrokeSubtleColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_StrokeSubtleBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- Col_StrokeDefault: Viền thường (ToolTip, popup) -->
+    <x:Static x:Key="Col_StrokeDefaultColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_StrokeDefaultBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- Col_StrokeStrong: Viền đậm pha alpha -->
+    <x:Static x:Key="Col_StrokeStrongColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_StrokeStrongBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+
+    <!--
+        ===== Khoá cũ (OBSOLETE) - giữ để không vỡ XAML/code của ứng dụng đang dùng =====
+        Mỗi khoá cũ là bản sao giá trị của khoá mới tương ứng TRONG CHỦ ĐỀ NÀY nên vẫn đổi theo Light/Dark/HighContrast
+        (không dùng DynamicResource lồng trong Freezable của ResourceDictionary vì WPF không cập nhật ổn định kiểu đó).
+        ThemeManager.SetColor cập nhật luôn các khoá cũ trỏ tới khoá mới. Code mới KHÔNG dùng các khoá này.
+    -->
+    <!-- [Obsolete] → C_WindowBackgroundColor / C_WindowBackgroundBrush -->
+    <x:Static x:Key="WindowBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="WindowBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="SystemColorWindowColor" Member="SystemColors.WindowColor" />
+    <x:Static x:Key="ApplicationBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_SurfaceBackgroundColor / C_SurfaceBackgroundBrush -->
+    <x:Static x:Key="ControlBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="BackgroundBrushShare" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="C_F3FFFFFF" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_F3FFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="SystemColorButtonFaceColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ButtonBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_SurfaceHoverColor / C_SurfaceHoverBrush -->
+    <x:Static x:Key="ControlBackgroundPointerOverColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlBackgroundPointerOver" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="MouseOverBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_SurfacePressedColor / C_SurfacePressedBrush -->
+    <x:Static x:Key="ControlBackgroundPressedColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlBackgroundPressed" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_D0D0D0" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_SurfaceAltColor / C_SurfaceAltBrush -->
+    <SolidColorBrush x:Key="Col_F9F9F9" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_PopupBackgroundColor / C_PopupBackgroundBrush -->
+    <x:Static x:Key="PopupBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="PopupBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="ControlLightColor" Member="SystemColors.WindowColor" />
+    <!-- [Obsolete] → C_TitleBarBackgroundColor / C_TitleBarBackgroundBrush -->
+    <x:Static x:Key="TitleBarBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="TitleBarBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_TitleBarAreaBackgroundColor / C_TitleBarAreaBackgroundBrush -->
+    <x:Static x:Key="TitleBarAreaBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="TitleBarAreaBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_DisabledBackgroundColor / C_DisabledBackgroundBrush -->
+    <x:Static x:Key="ControlDisabledBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlDisabledBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → C_InverseBackgroundColor / C_InverseBackgroundBrush -->
+    <x:Static x:Key="C_2D3236" Member="SystemColors.InfoColor" />
+    <SolidColorBrush x:Key="Col_2D3236" Color="{x:Static SystemColors.InfoColor}" />
+    <SolidColorBrush x:Key="Col_2C2C2C" Color="{x:Static SystemColors.InfoColor}" />
+    <!-- [Obsolete] → C_TextPrimaryColor / C_TextPrimaryBrush -->
+    <x:Static x:Key="ControlForegroundColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ControlForeground" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="WindowForegroundColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="WindowForeground" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="MessageBoxForeground" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_2B2B2B" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_2B2B2B" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="Col_E4000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="TextFillColorLightInverse" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="TextFillColorLightInverseBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="TextFillColorDarkPrimary" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="TextFillColorDarkPrimaryBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="SystemColorWindowTextColor" Member="SystemColors.WindowTextColor" />
+    <x:Static x:Key="SystemColorButtonTextColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ButtonForeground" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_TextSecondaryColor / C_TextSecondaryBrush -->
+    <x:Static x:Key="ControlForegroundSecondaryColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ControlForegroundSecondary" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="GlyphColor" Member="SystemColors.WindowTextColor" />
+    <x:Static x:Key="C_A6A6A6" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_A6A6A6" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_BE000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_BE000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="Col_9E000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="TextFillColorDarkSecondary" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="TextFillColorDarkSecondaryBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_TextTertiaryColor / C_TextTertiaryBrush -->
+    <x:Static x:Key="ControlPlaceholderForegroundColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="ControlPlaceholderForeground" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="MaskedPromptBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <x:Static x:Key="TextFillColorDarkTertiary" Member="SystemColors.GrayTextColor" />
+    <!-- [Obsolete] → C_TextDisabledColor / C_TextDisabledBrush -->
+    <x:Static x:Key="ControlDisabledForegroundColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="ControlDisabledForeground" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="Col_5DFFFFFF" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="Col_5C000000" Color="{x:Static SystemColors.GrayTextColor}" />
+    <x:Static x:Key="TextFillColorLightDisabled" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="TextFillColorLightDisabledBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <x:Static x:Key="TextFillColorDarkDisabled" Member="SystemColors.GrayTextColor" />
+    <x:Static x:Key="SystemColorGrayTextColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="{x:Static SystemColors.GrayTextColor}" />
+    <!-- [Obsolete] → C_TextOnAccentColor / C_TextOnAccentBrush -->
+    <x:Static x:Key="AccentForegroundColor" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="AccentForeground" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <x:Static x:Key="C_FFFFFF" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="Col_FFFFFF" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <x:Static x:Key="TextFillColorDarkInverse" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <SolidColorBrush x:Key="AccentButtonForeground" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <!-- [Obsolete] → C_InverseTextColor / C_InverseTextBrush -->
+    <x:Static x:Key="TextFillColorLightPrimary" Member="SystemColors.InfoTextColor" />
+    <SolidColorBrush x:Key="TextFillColorLightPrimaryBrush" Color="{x:Static SystemColors.InfoTextColor}" />
+    <x:Static x:Key="TextFillColorLightSecondary" Member="SystemColors.InfoTextColor" />
+    <SolidColorBrush x:Key="TextFillColorLightSecondaryBrush" Color="{x:Static SystemColors.InfoTextColor}" />
+    <x:Static x:Key="TextFillColorLightTertiary" Member="SystemColors.InfoTextColor" />
+    <SolidColorBrush x:Key="TextFillColorLightTertiaryBrush" Color="{x:Static SystemColors.InfoTextColor}" />
+    <!-- [Obsolete] → C_LinkColor / C_LinkBrush -->
+    <x:Static x:Key="SystemColorHotlightColor" Member="SystemColors.HotTrackColor" />
+    <!-- [Obsolete] → C_BorderColor / C_BorderBrush -->
+    <x:Static x:Key="ControlBorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ControlBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="DefaultBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_BorderStrongColor / C_BorderStrongBrush -->
+    <x:Static x:Key="ControlBorderColorStrong" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ControlBorderBrushStrong" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="DataGridBorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="DataGridBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_808080" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_808080" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_BorderDisabledColor / C_BorderDisabledBrush -->
+    <x:Static x:Key="ControlDisabledBorderColor" Member="SystemColors.GrayTextColor" />
+    <SolidColorBrush x:Key="ControlDisabledBorderBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="DisabledBorderBrush" Color="{x:Static SystemColors.GrayTextColor}" />
+    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="{x:Static SystemColors.GrayTextColor}" />
+    <!-- [Obsolete] → C_SeparatorColor / C_SeparatorBrush -->
+    <x:Static x:Key="SeparatorColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="SeparatorBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="Col_E0E0E0" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_WindowBorderColor / C_WindowBorderBrush -->
+    <x:Static x:Key="WindowBorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → C_FocusIndicatorColor / C_FocusIndicatorBrush -->
+    <x:Static x:Key="ControlFocusIndicatorColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="ControlFocusIndicatorBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="C_87FFFFFF" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_87FFFFFF" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="KeyboardFocusBorderColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="KeyboardFocusBorderColorBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="C_ABCFF2" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_ABCFF2" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- [Obsolete] → C_AccentColor / C_AccentBrush -->
+    <x:Static x:Key="AccentColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="ControlBorderColorPointerOver" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="ControlBorderBrushPointerOver" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="ControlBorderColorFocused" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="ControlBorderBrushFocused" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="DataGridRowAccentColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="DataGridRowAccent" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="MouseOverBorderBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="SecondaryBorderBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="C_212D3B" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_212D3B" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="C_D6B4FD" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_D6B4FD" Color="{x:Static SystemColors.HighlightColor}" />
+    <SolidColorBrush x:Key="Col_B6F6F0" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="SystemAccentColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="AccentButtonBackground" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- [Obsolete] → C_AccentHoverColor / C_AccentHoverBrush -->
+    <x:Static x:Key="DataGridRowAccentHoverColor" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="DataGridRowAccentHover" Color="{x:Static SystemColors.HotTrackColor}" />
+    <x:Static x:Key="ControlMouseOverColor" Member="SystemColors.HotTrackColor" />
+    <x:Static x:Key="C_80b9ee" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="Col_80b9ee" Color="{x:Static SystemColors.HotTrackColor}" />
+    <x:Static x:Key="C_FFEE32" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="Col_FFEE32" Color="{x:Static SystemColors.HotTrackColor}" />
+    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="{x:Static SystemColors.HotTrackColor}" />
+    <!-- [Obsolete] → C_AccentPressedColor / C_AccentPressedBrush -->
+    <x:Static x:Key="DataGridRowAccentDarkColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="DataGridRowAccentDark" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="DataGridRowSelectedEndColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="DataGridRowSelectedEnd" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="ControlPressedColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- [Obsolete] → C_AccentLightColor / C_AccentLightBrush -->
+    <x:Static x:Key="AccentColorLight" Member="SystemColors.HotTrackColor" />
+    <SolidColorBrush x:Key="AccentBrushLight" Color="{x:Static SystemColors.HotTrackColor}" />
+    <x:Static x:Key="ControlMediumColor" Member="SystemColors.HotTrackColor" />
+    <x:Static x:Key="SystemAccentColorSecondary" Member="SystemColors.HotTrackColor" />
+    <!-- [Obsolete] → C_AccentDarkColor / C_AccentDarkBrush -->
+    <x:Static x:Key="AccentColorDark" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="AccentBrushDark" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="ControlDarkColor" Member="SystemColors.HighlightColor" />
+    <x:Static x:Key="SystemAccentColorTertiary" Member="SystemColors.HighlightColor" />
+    <!-- [Obsolete] → C_SuccessColor / C_SuccessBrush -->
     <Color x:Key="SuccessColor">#FF3FF23F</Color>
     <SolidColorBrush x:Key="SuccessBrush" Color="#FF3FF23F" />
+    <Color x:Key="C_4CAF50">#FF3FF23F</Color>
+    <SolidColorBrush x:Key="Col_4CAF50" Color="#FF3FF23F" />
+    <!-- [Obsolete] → C_InfoColor / C_InfoBrush -->
+    <Color x:Key="InfoColor">#FF1AEBFF</Color>
+    <SolidColorBrush x:Key="InfoBrush" Color="#FF1AEBFF" />
+    <Color x:Key="C_03A9F4">#FF1AEBFF</Color>
+    <SolidColorBrush x:Key="Col_03A9F4" Color="#FF1AEBFF" />
+    <!-- [Obsolete] → C_WarningColor / C_WarningBrush -->
     <Color x:Key="CautionColor">#FFFFFF00</Color>
     <SolidColorBrush x:Key="CautionBrush" Color="#FFFFFF00" />
+    <Color x:Key="C_FF9800">#FFFFFF00</Color>
+    <SolidColorBrush x:Key="Col_FF9800" Color="#FFFFFF00" />
+    <!-- [Obsolete] → C_ErrorColor / C_ErrorBrush -->
     <Color x:Key="DangerColor">#FFFF4D4D</Color>
     <SolidColorBrush x:Key="DangerBrush" Color="#FFFF4D4D" />
-
-    <!-- Khoá bổ sung cho Calendar, DatePicker, MessageBox, DataGrid, ô nhập liệu -->
-    <Color x:Key="ControlHighlightBackgroundColor">#33FFFFFF</Color>
-    <SolidColorBrush x:Key="ControlHighlightBackground" Color="#33FFFFFF" />
-    <Color x:Key="ControlSelectionColor">#FF1AEBFF</Color>
-    <SolidColorBrush x:Key="ControlSelectionBrush" Color="#FF1AEBFF" />
-    <Color x:Key="ControlSelectionForegroundColor">#FF000000</Color>
-    <SolidColorBrush x:Key="ControlSelectionForeground" Color="#FF000000" />
-    <Color x:Key="ControlBorderColorStrong">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="ControlBorderBrushStrong" Color="#FFFFFFFF" />
-    <Color x:Key="ControlFocusIndicatorColor">#FFFFFF00</Color>
-    <SolidColorBrush x:Key="ControlFocusIndicatorBrush" Color="#FFFFFF00" />
-    <Color x:Key="ControlSubtleBackgroundColor">#1AFFFFFF</Color>
-    <SolidColorBrush x:Key="ControlSubtleBackground" Color="#1AFFFFFF" />
-    <Color x:Key="DataGridBorderColor">#FFFFFFFF</Color>
-    <SolidColorBrush x:Key="DataGridBorderBrush" Color="#FFFFFFFF" />
-    <Color x:Key="DataGridRowAccentColor">#FF004C99</Color>
-    <SolidColorBrush x:Key="DataGridRowAccent" Color="#FF004C99" />
-    <Color x:Key="DataGridRowAccentDarkColor">#FF003366</Color>
-    <SolidColorBrush x:Key="DataGridRowAccentDark" Color="#FF003366" />
-    <Color x:Key="DataGridRowAccentHoverColor">#FF0066CC</Color>
-    <SolidColorBrush x:Key="DataGridRowAccentHover" Color="#FF0066CC" />
-    <Color x:Key="DataGridRowSelectedStartColor">#66FFFFFF</Color>
-    <SolidColorBrush x:Key="DataGridRowSelectedStart" Color="#66FFFFFF" />
-    <Color x:Key="DataGridRowSelectedEndColor">#FF404040</Color>
-    <SolidColorBrush x:Key="DataGridRowSelectedEnd" Color="#FF404040" />
-
-    <!-- Khoá cũ (alias) giữ lại để không phá vỡ template/ứng dụng đang dùng. Khoá mới: xem chú thích. -->
-    <SolidColorBrush x:Key="MouseOverBorderBrush" Color="#FFFFFF00" /> <!-- = ControlBorderBrushPointerOver -->
-    <SolidColorBrush x:Key="MouseOverBackgroundBrush" Color="#FF1A1A1A" /> <!-- = ControlBackgroundPointerOver -->
-    <SolidColorBrush x:Key="DisabledBackgroundBrush" Color="#FF000000" /> <!-- = ControlDisabledBackground -->
-    <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#FF3FF23F" /> <!-- = ControlDisabledForeground -->
-    <SolidColorBrush x:Key="DisabledBorderBrush" Color="#FF3FF23F" /> <!-- = ControlDisabledBorderBrush -->
-    <SolidColorBrush x:Key="DefaultBorderBrush" Color="#FFFFFFFF" /> <!-- = ControlBorderBrush -->
-    <SolidColorBrush x:Key="BackgroundBrushShare" Color="#FF000000" /> <!-- = ControlBackground -->
-    <SolidColorBrush x:Key="MaskedPromptBrush" Color="#FFBFBFBF" /> <!-- = ControlPlaceholderForeground -->
-    <SolidColorBrush x:Key="DarkOpacityBrush" Color="#CC000000" /> <!-- = OverlayBrush -->
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#FFFFFF00" /> <!-- = AccentBrush -->
-    <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#FFFFFF00" /> <!-- = ControlBorderBrushPointerOver -->
-    <SolidColorBrush x:Key="MessageBoxForeground" Color="#FFFFFFFF" /> <!-- = ControlForeground -->
+    <Color x:Key="C_F44336">#FFFF4D4D</Color>
+    <SolidColorBrush x:Key="Col_F44336" Color="#FFFF4D4D" />
+    <!-- [Obsolete] → C_SelectionBackgroundColor / C_SelectionBackgroundBrush -->
+    <x:Static x:Key="ControlSelectionColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="ControlSelectionBrush" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="C_559ce4" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="Col_559ce4" Color="{x:Static SystemColors.HighlightColor}" />
+    <x:Static x:Key="SystemColorHighlightColor" Member="SystemColors.HighlightColor" />
+    <!-- [Obsolete] → C_SelectionTextColor / C_SelectionTextBrush -->
+    <x:Static x:Key="ControlSelectionForegroundColor" Member="SystemColors.HighlightTextColor" />
+    <SolidColorBrush x:Key="ControlSelectionForeground" Color="{x:Static SystemColors.HighlightTextColor}" />
+    <x:Static x:Key="SystemColorHighlightTextColor" Member="SystemColors.HighlightTextColor" />
+    <!-- [Obsolete] → Col_TransparentColor / Col_TransparentBrush -->
+    <Color x:Key="C_00FFFFFF">#00FFFFFF</Color>
+    <SolidColorBrush x:Key="Col_00FFFFFF" Color="#00FFFFFF" />
+    <SolidColorBrush x:Key="ControlFillColorTransparentBrush" Color="#00FFFFFF" />
+    <!-- [Obsolete] → Col_OverlayColor / Col_OverlayBrush -->
+    <Color x:Key="OverlayColor">#CC000000</Color>
+    <SolidColorBrush x:Key="OverlayBrush" Color="#CC000000" />
+    <SolidColorBrush x:Key="DarkOpacityBrush" Color="#CC000000" />
+    <Color x:Key="C_B31E1E1E">#CC000000</Color>
+    <SolidColorBrush x:Key="Col_80000000" Color="#CC000000" />
+    <!-- [Obsolete] → Col_FillSubtleColor / Col_FillSubtleBrush -->
+    <x:Static x:Key="ControlSubtleBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlSubtleBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="C_0FFFFFFF" Member="SystemColors.WindowColor" />
+    <x:Static x:Key="ControlFillColorDefault" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_0BFFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_0DFFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_0FFFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_12FFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_06000000" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_09000000" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → Col_FillHoverColor / Col_FillHoverBrush -->
+    <x:Static x:Key="ControlHighlightBackgroundColor" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="ControlHighlightBackground" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="C_15FFFFFF" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_15FFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → Col_FillPressedColor / Col_FillPressedBrush -->
+    <SolidColorBrush x:Key="Col_19000000" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_28FFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <SolidColorBrush x:Key="Col_18000000" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → Col_FillStrongColor / Col_FillStrongBrush -->
+    <x:Static x:Key="C_77000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_77000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_8BFFFFFF" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_8BFFFFFF" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_62000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_62000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_52000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_52000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_72000000" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_72000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="ControlStrongFillColorDark" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="ScrollBarThumbFill" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → Col_LayerColor / Col_LayerBrush -->
+    <x:Static x:Key="C_B3FFFFFF" Member="SystemColors.WindowColor" />
+    <SolidColorBrush x:Key="Col_B3FFFFFF" Color="{x:Static SystemColors.WindowColor}" />
+    <x:Static x:Key="ControlStrongFillColorLight" Member="SystemColors.WindowColor" />
+    <!-- [Obsolete] → Col_LayerHoverColor / Col_LayerHoverBrush -->
+    <SolidColorBrush x:Key="Col_80F9F9F9" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → Col_LayerPressedColor / Col_LayerPressedBrush -->
+    <SolidColorBrush x:Key="Col_4DF9F9F9" Color="{x:Static SystemColors.WindowColor}" />
+    <!-- [Obsolete] → Col_StrokeSubtleColor / Col_StrokeSubtleBrush -->
+    <SolidColorBrush x:Key="Col_0F000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="ControlElevationBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="AccentControlElevationBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → Col_StrokeDefaultColor / Col_StrokeDefaultBrush -->
+    <x:Static x:Key="PopupBorderColor" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="PopupBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <x:Static x:Key="C_66757575" Member="SystemColors.WindowTextColor" />
+    <SolidColorBrush x:Key="Col_66757575" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="Col_33000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="Col_37000000" Color="{x:Static SystemColors.WindowTextColor}" />
+    <SolidColorBrush x:Key="CircleElevationBorderBrush" Color="{x:Static SystemColors.WindowTextColor}" />
+    <!-- [Obsolete] → Col_AccentMediumColor / Col_AccentMediumBrush -->
+    <x:Static x:Key="DataGridRowSelectedStartColor" Member="SystemColors.HighlightColor" />
+    <SolidColorBrush x:Key="DataGridRowSelectedStart" Color="{x:Static SystemColors.HighlightColor}" />
+    <!-- [Obsolete] → Col_StaticDarkTextPressedColor / Col_StaticDarkTextPressedBrush -->
+    <x:Static x:Key="C_C5FFFFFF" Member="SystemColors.ControlTextColor" />
+    <SolidColorBrush x:Key="Col_C5FFFFFF" Color="{x:Static SystemColors.ControlTextColor}" />
 
 </ResourceDictionary>

@@ -9,10 +9,16 @@
     <Import_RootNamespace>Contellation.Custom.Helpers</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\AnimationHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ValidateHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimeHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DesignerHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DpiHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\DataBindingHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\DependencyObjectHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TypeConverterHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MathHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ResourceHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)VisualHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)WindowHelper.cs" />
   </ItemGroup>

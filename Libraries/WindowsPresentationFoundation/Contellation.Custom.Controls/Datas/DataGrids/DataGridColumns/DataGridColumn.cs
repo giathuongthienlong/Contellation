@@ -124,8 +124,10 @@ namespace Contellation.Custom.Controls
                 var itemsSourceMembers = itemsSource.Cast<object>().Select(x =>
                 new ItemsSourceMembers
                 {
-                    SelectedValue = x.GetPropertyValue(SelectedValuePath).ToString() ?? string.Empty,
-                    DisplayMember = x.GetPropertyValue(DisplayMemberPath).ToString() ?? string.Empty
+                    // Sửa (rà soát controls): GetPropertyValue trả null khi thuộc tính null/không tồn tại → ".ToString()" ném NullReferenceException
+                    // trong async void (làm sập ứng dụng). Dùng "?." để ra chuỗi rỗng.
+                    SelectedValue = x.GetPropertyValue(SelectedValuePath)?.ToString() ?? string.Empty,
+                    DisplayMember = x.GetPropertyValue(DisplayMemberPath)?.ToString() ?? string.Empty
                 }).ToList();
 
                 ComboBoxItemsSource = itemsSourceMembers;
@@ -142,29 +144,31 @@ namespace Contellation.Custom.Controls
     public class DataGridNumericColumn : DataGridTextColumn
     {
         private const bool DebugMode = false;
-        private CultureInfo culture = null!;
-        private Type fieldType = null!;
-        private string originalValue = null!;
-        private Regex regex = null!;
-        private string stringFormat = null!;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): culture, originalValue, regex, stringFormat → _culture, _originalValue, _regex, _stringFormat. Chỉ là private nên không ảnh hưởng API.
+        private CultureInfo _culture = null!;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): fieldType → _fieldType. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _fieldType = null!;
+        private string _originalValue = null!;
+        private Regex _regex = null!;
+        private string _stringFormat = null!;
 
         /// <summary>
         /// Determines if the field type is numeric and sets the appropriate regex pattern.
         /// </summary>
         public void BuildRegex()
         {
-            Debug.WriteLineIf(DebugMode, $"BuildRegex : {fieldType}");
-            var nfi = culture.NumberFormat;
+            Debug.WriteLineIf(DebugMode, $"BuildRegex : {_fieldType}");
+            var nfi = _culture.NumberFormat;
 
             // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
-            switch (Type.GetTypeCode(fieldType))
+            switch (Type.GetTypeCode(_fieldType))
             {
                 // signed integer types
                 case TypeCode.Int16:
                 case TypeCode.Int32:
                 case TypeCode.Int64:
                 case TypeCode.SByte:
-                    regex = new Regex($@"^{nfi.NegativeSign}?\d+$");
+                    _regex = new Regex($@"^{nfi.NegativeSign}?\d+$");
                     break;
 
                 // unsigned integer types
@@ -172,21 +176,21 @@ namespace Contellation.Custom.Controls
                 case TypeCode.UInt16:
                 case TypeCode.UInt32:
                 case TypeCode.UInt64:
-                    regex = new Regex(@"^\d+$");
+                    _regex = new Regex(@"^\d+$");
                     break;
 
                 // floating point types
                 case TypeCode.Decimal:
                 case TypeCode.Double:
                 case TypeCode.Single:
-                    var decimalSeparator = stringFormat.Contains("c") ? Regex.Escape(nfi.CurrencyDecimalSeparator) : Regex.Escape(nfi.NumberDecimalSeparator);
-                    regex = new Regex($@"^{nfi.NegativeSign}?(\d+({decimalSeparator}\d*)?|{decimalSeparator}\d*)?$");
+                    var decimalSeparator = _stringFormat.Contains("c") ? Regex.Escape(nfi.CurrencyDecimalSeparator) : Regex.Escape(nfi.NumberDecimalSeparator);
+                    _regex = new Regex($@"^{nfi.NegativeSign}?(\d+({decimalSeparator}\d*)?|{decimalSeparator}\d*)?$");
                     break;
 
                 // non-numeric types
                 default:
                     Debug.WriteLineIf(DebugMode, "Unsupported fieldType");
-                    regex = new Regex(@"[^\t\r\n]+");
+                    _regex = new Regex(@"[^\t\r\n]+");
                     break;
             }
         }
@@ -212,7 +216,7 @@ namespace Contellation.Custom.Controls
             Debug.WriteLineIf(DebugMode, "CommitCellEdit");
             if (editingElement is TextBox tb)
             {
-                if (string.IsNullOrEmpty(tb.Text)) { tb.Text = originalValue; }
+                if (string.IsNullOrEmpty(tb.Text)) { tb.Text = _originalValue; }
             }
 
             return base.CommitCellEdit(editingElement);
@@ -231,18 +235,18 @@ namespace Contellation.Custom.Controls
             try
             {
                 // Determine the column type if not already determined
-                if (fieldType == null)
+                if (_fieldType == null)
                 {
                     var filterDataGrid = (DataGrid)DataGridOwner;
                     var dataContext = editingElement.DataContext;
-                    culture = filterDataGrid.Translate.Culture;
+                    _culture = filterDataGrid.Translate.Culture;
                     var propertyName = ((Binding)Binding).Path.Path;
-                    stringFormat = string.IsNullOrEmpty(((Binding)Binding).StringFormat) ? string.Empty : ((Binding)Binding).StringFormat.ToLower();
+                    _stringFormat = string.IsNullOrEmpty(((Binding)Binding).StringFormat) ? string.Empty : ((Binding)Binding).StringFormat.ToLower();
 
                     var fieldProperty = dataContext.GetType().GetProperty(propertyName);
                     if (fieldProperty != null)
                     {
-                        fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
+                        _fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
                         BuildRegex();
                     }
                     else
@@ -254,7 +258,7 @@ namespace Contellation.Custom.Controls
                 // Subscribe to keyboard and paste events
                 if (editingElement is TextBox edit)
                 {
-                    originalValue = edit.Text;
+                    _originalValue = edit.Text;
                     edit.PreviewTextInput += OnPreviewTextInput;
                     DataObject.AddPastingHandler(edit, OnPaste);
 
@@ -264,7 +268,7 @@ namespace Contellation.Custom.Controls
                         // removes formatting(symbol) for cell editing(TextBox)
                         // original formatting remains active for display(TextBlock)
                         StringFormat = string.Empty,
-                        ConverterCulture = culture
+                        ConverterCulture = _culture
                     };
 
                     edit.SetBinding(TextBox.TextProperty, newBinding);
@@ -291,7 +295,7 @@ namespace Contellation.Custom.Controls
             {
                 var newText = textBox.Text.Insert(textBox.SelectionStart, pasteText);
 
-                if (!regex.IsMatch(newText)) { e.CancelCommand(); }
+                if (!_regex.IsMatch(newText)) { e.CancelCommand(); }
             }
         }
 
@@ -307,9 +311,9 @@ namespace Contellation.Custom.Controls
             if (sender is TextBox textBox)
             {
                 var newText = textBox.Text.Insert(textBox.SelectionStart, e.Text);
-                var isNumeric = regex.IsMatch(newText);
+                var isNumeric = _regex.IsMatch(newText);
 
-                Debug.WriteLineIf(DebugMode, $"originalValue : {originalValue,-15}" +
+                Debug.WriteLineIf(DebugMode, $"originalValue : {_originalValue,-15}" +
                                              $"originalText : {textBox.Text,-15}" +
                                              $"newText : {newText,-15}" +
                                              $"IsTextNumeric : {isNumeric}");

@@ -1,6 +1,5 @@
 ﻿using Contellation.Custom.Controls;
 using System.Diagnostics.CodeAnalysis;
-using System.Windows;
 
 namespace Contellation.Custom.Events
 {

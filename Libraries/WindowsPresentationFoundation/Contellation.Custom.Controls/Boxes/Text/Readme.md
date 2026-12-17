@@ -1,79 +1,82 @@
-# TextBox - Contellation Custom Controls
+# TextBox — ô nhập văn bản
 
-**Contellation TextBox** là control TextBox được mở rộng mạnh mẽ, hỗ trợ Placeholder, Icon, Clear Button và Masked Input.
+**Contellation TextBox** (`ui:TextBox`) mở rộng ô nhập WPF: chữ gợi ý, biểu tượng, nút xóa và nhập theo mặt nạ.
 
----
+Trong XAML luôn dùng tiền tố `ui:` để không nhầm với `System.Windows.Controls.TextBox`.
 
-## Tính năng nổi bật
-
-- Placeholder linh hoạt (qua Attached Property)
-- Hỗ trợ Icon bên trái/phải
-- Nút Clear Button thông minh (chỉ hiện khi có nội dung và focus)
-- Masked Input (hỗ trợ format số điện thoại, CMND, ngày tháng, mã số thuế...)
-- Filter input (Number, Decimal...)
-- Format mask prompt đẹp (hiển thị `__/__/____`)
-- Đồng bộ giao diện với các control khác trong thư viện
-
-## Dependency Properties
-
-| Property             | Kiểu                      | Mặc định | Mô tả                              |
-|----------------------|---------------------------|----------|------------------------------------|
-| `ClearButtonEnabled` | `bool`                    | `true`   | Bật/tắt nút xóa                    |
-| `ShowClearButton`    | `bool (ReadOnly)`         | `false`  | Trạng thái hiển thị nút xóa        |
-| `Mask`               | `string`                  | `""`     | Chuỗi mask (ví dụ: (###) ###-####) |
-| `PromptChar`         | `char`                    | `' '`    | Ký tự tạm thời trong mask          |
-| `Filter`             | `TextBoxMaskedFilterType` | `Any`    | Bộ lọc ký tự đầu vào               |
-
-
-## Dependency Properties
-
-| Giá trị    | Mô tả                    |
-|------------|--------------------------|
-| `Any`      | `Cho phép tất cả`        |
-| `Number`   | `Số nguyên (có dấu trừ)` |
-| `UNumber`  | `Số nguyên dương`        |
-| `Decimal`  | `Số thập phân`           |
-| `UDecimal` | `Số thập phân dương`     |
-
----
-
-## Cách sử dụng
-
-### 1. Khai báo namespace
+## Khai báo namespace
 
 ```xml
 xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
 
-### 2. Ví dụ cơ bản
+## Tính năng
+
+- Chữ gợi ý và biểu tượng qua thuộc tính gắn `ui:Element.*` (xem [Element](../../Attachs/ReadMe.md))
+- Nút xóa (`fa:Xmark`) chỉ hiện khi ô đang có focus, có chữ, và `ClearButtonEnabled="True"`
+- Nhập theo mặt nạ (`Mask`, `PromptChar`, `Filter`)
+- `Text` kế thừa từ WPF, mặc định binding hai chiều
+
+## Bảng thuộc tính
+
+| Thuộc tính | Kiểu | Mặc định | Mô tả |
+|---|---|---|---|
+| `ClearButtonEnabled` | `bool` | `true` | Cho phép hiện nút xóa khi đủ điều kiện. |
+| `ShowClearButton` | `bool` (chỉ đọc từ ngoài) | `false` | Trạng thái hiện nút xóa; được cập nhật khi focus hoặc chữ đổi. |
+| `IsTextSelectionEnabled` | `bool` | `false` | Chế độ chọn/sao chép (template gọn, luôn chỉ đọc). |
+| `Mask` | `string` | `""` | Mặt nạ, ví dụ `(###) ### ####`. `#` là chỗ nhập. |
+| `PromptChar` | `char` | `' '` (khoảng trắng) | Ký tự hiện ở vị trí chưa nhập (thường dùng `'_'`). |
+| `Filter` | `TextBoxMaskedFilterType` | `Any` | Bộ lọc: `Any`, `Number`, `UNumber`, `Decimal`, `UDecimal`. |
+| `TemplateButtonCommand` | `IRelayCommand` | gán trong hàm tạo | Lệnh nút trong template; tham số `"clear"` để xóa. Không gán từ XAML. |
+| `ui:Element.Placeholder` | `string?` | `null` | Chữ gợi ý. |
+| `ui:Element.PlaceholderEnabled` | `bool` | `false` | **Cần `True`** thì chữ gợi ý mới hiện. |
+| `ui:Element.Icon` | `object?` | `null` | Kind, ví dụ `fa:User`. |
+| `ui:Element.IconPlacement` | `HorizontalPlacement` | `Left` | `Left` hoặc `Right`. |
+| `ui:Element.CornerRadius` | `CornerRadius` | style: `4` | Bo góc ô nhập. |
+
+`Text`, `IsReadOnly`, `IsEnabled`, ... kế thừa từ WPF.
+
+## Ví dụ
 
 ```xml
-<ui:TextBox 
-    Width="320" Height="42"
-    ui:Element.PlaceholderText="Nhập họ và tên..."
-    ui:Element.Icon="&#xE8BD;" 
-    ui:Element.IconPlacement="Left"
-    ClearButtonEnabled="True" />
-```
+<!-- Cơ bản: gợi ý, biểu tượng trái, nút xóa -->
+<ui:TextBox Width="320" Height="42"
+            ui:Element.Placeholder="Nhập họ và tên..."
+            ui:Element.PlaceholderEnabled="True"
+            ui:Element.Icon="fa:User"
+            ui:Element.IconPlacement="Left"
+            ClearButtonEnabled="True" />
 
-### 3. Ví dụ Masked Input
+<!-- Biểu tượng bên phải -->
+<ui:TextBox ui:Element.Placeholder="Tìm kiếm..."
+            ui:Element.PlaceholderEnabled="True"
+            ui:Element.Icon="fa:MagnifyingGlass"
+            ui:Element.IconPlacement="Right" />
 
-```xml
 <!-- Số điện thoại -->
-<ui:TextBox Mask="(###) ### ####" PromptChar="_" />
+<ui:TextBox Mask="(###) ### ####" PromptChar="_"
+            ui:Element.Placeholder="Số điện thoại"
+            ui:Element.PlaceholderEnabled="True" />
 
-<!-- CCCD / CMND -->
-<ui:TextBox Mask="### ### ###" />
+<!-- CCCD -->
+<ui:TextBox Mask="### ### ### ###" PromptChar="_" />
 
-<!-- Ngày tháng năm -->
-<ui:TextBox Mask="##/##/####" />
-
-<!-- Chỉ cho phép số nguyên dương -->
-<ui:TextBox Mask="" Filter="UNumber" />
+<!-- Ngày -->
+<ui:TextBox Mask="##/##/####" PromptChar="_" />
 ```
 
-### Best Practices
-1. Nên dùng Attached Property el:Element.PlaceholderText và el:Element.Icon để đồng bộ giao diện.
-2. Khi dùng Masked Input nên test kỹ chức năng xóa, paste, backspace.
-3. Kết hợp với ResponsiveGrid để tạo form responsive đẹp.
-4. Có thể tùy chỉnh MaskedPromptBrush để thay đổi màu prompt char.
+## Chủ đề (Light / Dark / HighContrast)
+
+Ô nhập dùng `DynamicResource` với khoá `C_TextPrimaryBrush`, `C_TextSecondaryBrush` (chữ gợi ý, nút xóa), `C_SurfaceBackgroundBrush`, `C_BorderStrongBrush`, `C_AccentBrush`, `C_AccentBrush` (khi focus), `C_DisabledBackgroundBrush` / `C_TextDisabledBrush`.
+
+```csharp
+ThemeManager.Apply(ApplicationTheme.Dark);
+```
+
+Màu prompt của mặt nạ theo khoá `C_TextTertiaryBrush` (alias của `C_TextTertiaryBrush`). Không còn thuộc tính `C_TextTertiaryBrush` trên chính TextBox.
+
+## Chuyển từ glyph + FontFamilyIcon
+
+Trước: `ui:Element.Icon="&#xE8BD;"` + `FontFamilyIcon`. Nay: `ui:Element.Icon="fa:User"`. Tên thuộc tính đúng là `Placeholder` (không phải `PlaceholderText`).
+
+Xem [Element](../../Attachs/ReadMe.md) và [`Libraries/Icons/ReadMe.md`](../../../../Icons/ReadMe.md).
