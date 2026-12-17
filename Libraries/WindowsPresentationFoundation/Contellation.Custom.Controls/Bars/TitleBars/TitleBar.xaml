@@ -7,7 +7,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <Style TargetType="{x:Type controls:TitleBar}">
+    <!--  Thêm khoá DefaultTitleBarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultTitleBarStyle" TargetType="{x:Type controls:TitleBar}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="VerticalAlignment" Value="Top" />
@@ -117,4 +118,6 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultTitleBarStyle}" TargetType="{x:Type controls:TitleBar}" />
 </ResourceDictionary>

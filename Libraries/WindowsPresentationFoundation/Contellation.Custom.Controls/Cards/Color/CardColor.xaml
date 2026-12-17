@@ -3,7 +3,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: CardBackground→ControlBackground; CardBorderBrush→ControlBorderBrush; CardForegroundPressed→ControlForegroundSecondary; CardForeground→ControlForeground  -->
 
-    <Style TargetType="{x:Type controls:CardColor}">
+    <!--  Thêm khoá DefaultCardColorStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultCardColorStyle" TargetType="{x:Type controls:CardColor}">
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
@@ -31,5 +32,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultCardColorStyle}" TargetType="{x:Type controls:CardColor}" />
 
 </ResourceDictionary>

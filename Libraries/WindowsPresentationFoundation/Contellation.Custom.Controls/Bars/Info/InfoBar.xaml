@@ -10,7 +10,8 @@
         Style mới: viền + nền nhạt theo Severity, icon Contellation.Icons, Title/Message, nút đóng gọi TemplateButtonCommand.
         Không đặt OverridesDefaultStyle (style ngầm định/theme). Màu dùng khoá chủ đề Info/Success/Caution/DangerBrush.
     -->
-    <Style TargetType="{x:Type controls:InfoBar}">
+    <!--  Thêm khoá DefaultInfoBarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultInfoBarStyle" TargetType="{x:Type controls:InfoBar}">
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="Background" Value="{DynamicResource ControlSubtleBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource InfoBrush}" />
@@ -78,5 +79,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultInfoBarStyle}" TargetType="{x:Type controls:InfoBar}" />
 
 </ResourceDictionary>

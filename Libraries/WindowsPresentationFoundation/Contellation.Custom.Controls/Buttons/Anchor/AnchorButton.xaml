@@ -9,6 +9,8 @@
 
     <Style x:Key="DefaultUiAnchorStyle" BasedOn="{StaticResource DefaultUiButtonStyle}" TargetType="{x:Type controls:AnchorButton}" />
 
-    <Style BasedOn="{StaticResource DefaultUiAnchorStyle}" TargetType="{x:Type controls:AnchorButton}" />
+    <!--  Thêm khoá DefaultAnchorButtonStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultAnchorButtonStyle" BasedOn="{StaticResource DefaultUiAnchorStyle}" TargetType="{x:Type controls:AnchorButton}" />
+    <Style BasedOn="{StaticResource DefaultAnchorButtonStyle}" TargetType="{x:Type controls:AnchorButton}"  />
 
 </ResourceDictionary>
