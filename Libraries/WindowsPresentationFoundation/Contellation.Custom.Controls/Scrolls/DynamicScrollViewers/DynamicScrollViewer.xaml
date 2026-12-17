@@ -40,6 +40,8 @@
         </Setter>
     </Style>
 
-    <Style BasedOn="{StaticResource UiDynamicScrollViewer}" TargetType="{x:Type controls:DynamicScrollViewer}" />
+    <!--  Thêm khoá DefaultDynamicScrollViewerStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultDynamicScrollViewerStyle" BasedOn="{StaticResource UiDynamicScrollViewer}" TargetType="{x:Type controls:DynamicScrollViewer}" />
+    <Style BasedOn="{StaticResource DefaultDynamicScrollViewerStyle}" TargetType="{x:Type controls:DynamicScrollViewer}"  />
 
 </ResourceDictionary>

@@ -35,7 +35,8 @@ namespace Contellation.Custom.Controls
             {
                 if (itemsControl.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
                 {
-                    ScrollViewer scrollViewer = itemsControl.FindVisualChild<ScrollViewer>();
+                    // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+                    System.Windows.Controls.ScrollViewer scrollViewer = itemsControl.FindVisualChild<System.Windows.Controls.ScrollViewer>();
                     scrollViewer.ScrollToTop();
                     itemsControl.ItemContainerGenerator.StatusChanged -= EventHandler;
                 }

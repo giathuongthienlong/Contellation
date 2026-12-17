@@ -107,7 +107,8 @@ namespace Contellation.Custom.Controls
         }
 
         /// <inheritdoc />
-        protected override ScrollViewer? GetLoadMoreScrollViewer() => _dataGrid is null ? null : FindDescendant<ScrollViewer>(_dataGrid);
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        protected override System.Windows.Controls.ScrollViewer? GetLoadMoreScrollViewer() => _dataGrid is null ? null : FindDescendant<System.Windows.Controls.ScrollViewer>(_dataGrid);
 
         /// <inheritdoc />
         protected override void OnDropDownOpened(EventArgs e)

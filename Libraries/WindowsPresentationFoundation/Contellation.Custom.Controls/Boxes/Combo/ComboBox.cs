@@ -25,7 +25,8 @@ namespace Contellation.Custom.Controls
     ///              IsLoadingMore="{Binding IsLoading}" LoadMoreCommand="{Binding LoadMoreCommand}" /&gt;
     /// </code>
     /// </example>
-    [TemplatePart(Name = PartDropDownScrollViewer, Type = typeof(ScrollViewer))]
+    // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+    [TemplatePart(Name = PartDropDownScrollViewer, Type = typeof(System.Windows.Controls.ScrollViewer))]
     [TemplatePart(Name = PartDropDownBorder, Type = typeof(FrameworkElement))]
     [TemplatePart(Name = PartSearchTextBox, Type = typeof(System.Windows.Controls.TextBox))]
     [TemplatePart(Name = PartClearButton, Type = typeof(ButtonBase))]
@@ -280,7 +281,8 @@ namespace Contellation.Custom.Controls
         /// <inheritdoc />
         public override void OnApplyTemplate()
         {
-            if (_dropDownBorder is not null) { _dropDownBorder.RemoveHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnDropDownScrollChanged)); }
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            if (_dropDownBorder is not null) { _dropDownBorder.RemoveHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnDropDownScrollChanged)); }
             if (_clearButton is not null) { _clearButton.Click -= OnClearButtonClick; }
 
             base.OnApplyTemplate();
@@ -289,7 +291,8 @@ namespace Contellation.Custom.Controls
             _searchTextBox = GetTemplateChild(PartSearchTextBox) as System.Windows.Controls.TextBox;
             _clearButton = GetTemplateChild(PartClearButton) as ButtonBase;
 
-            _dropDownBorder?.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnDropDownScrollChanged));
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            _dropDownBorder?.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnDropDownScrollChanged));
             if (_clearButton is not null) { _clearButton.Click += OnClearButtonClick; }
 
             UpdateHasSelection();
@@ -418,7 +421,8 @@ namespace Contellation.Custom.Controls
 
         private void OnDropDownScrollChanged(object sender, ScrollChangedEventArgs e)
         {
-            ScrollViewer? scrollViewer = LoadMoreHelper.GetListScrollViewer(e);
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            System.Windows.Controls.ScrollViewer? scrollViewer = LoadMoreHelper.GetListScrollViewer(e);
             if (scrollViewer is null) { return; }
             if (e.VerticalChange == 0 && e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) { return; }
 
@@ -426,7 +430,8 @@ namespace Contellation.Custom.Controls
         }
 
         /// <summary>ScrollViewer của danh sách để kiểm tra vị trí cuộn. Lớp con (GridComboBox) ghi đè.</summary>
-        protected virtual ScrollViewer? GetLoadMoreScrollViewer() => GetTemplateChild(PartDropDownScrollViewer) as ScrollViewer;
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        protected virtual System.Windows.Controls.ScrollViewer? GetLoadMoreScrollViewer() => GetTemplateChild(PartDropDownScrollViewer) as System.Windows.Controls.ScrollViewer;
 
         /// <summary>Kiểm tra lại sau khi bố cục xong (mở danh sách, tải xong một lượt).</summary>
         protected void ScheduleLoadMoreCheck()
@@ -435,13 +440,15 @@ namespace Contellation.Custom.Controls
 
             Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
-                ScrollViewer? scrollViewer = GetLoadMoreScrollViewer();
+                // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+                System.Windows.Controls.ScrollViewer? scrollViewer = GetLoadMoreScrollViewer();
                 if (scrollViewer is not null) { TryLoadMore(scrollViewer); }
                 else if (!HasItems) { RequestLoadMore(); }
             }));
         }
 
-        private void TryLoadMore(ScrollViewer scrollViewer)
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        private void TryLoadMore(System.Windows.Controls.ScrollViewer scrollViewer)
         {
             if (!IsDropDownOpen) { return; }
             if (!LoadMoreHelper.IsNearEnd(scrollViewer, LoadMoreThreshold)) { return; }
