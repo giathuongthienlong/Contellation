@@ -2,13 +2,14 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_72000000→Col_FillStrongBrush; Col_00FFFFFF→Col_TransparentBrush; Col_F9F9F9→C_SurfaceAltBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="UiScrollBarLineButton" TargetType="{x:Type RepeatButton}">
-        <Setter Property="Foreground" Value="{DynamicResource Col_72000000}" />
+        <Setter Property="Foreground" Value="{DynamicResource Col_FillStrongBrush}" />
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
         <Setter Property="FontSize" Value="11" />
@@ -20,7 +21,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
                     <Border x:Name="Border" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" 
-                            Margin="{TemplateBinding Margin}" Background="{DynamicResource Col_00FFFFFF}" CornerRadius="6">
+                            Margin="{TemplateBinding Margin}" Background="{DynamicResource Col_TransparentBrush}" CornerRadius="6">
                         <icons:Icon HorizontalAlignment="Center" VerticalAlignment="Center" Size="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
                                     Kind="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
                     </Border>
@@ -64,7 +65,8 @@
     </Style>
 
     <Style x:Key="UiScrollBarThumb" TargetType="{x:Type Thumb}">
-        <Setter Property="Background" Value="LightGray" />
+        <!-- Đổi (pt56u): LightGray cứng → Col_FillStrongBrush (màu pha của thanh cuộn trong bảng màu chuẩn) để theo Light/Dark/HighContrast. -->
+        <Setter Property="Background" Value="{DynamicResource Col_FillStrongBrush}" />
         <Setter Property="Border.CornerRadius" Value="4" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -87,7 +89,7 @@
                 <RowDefinition Height="0.00001*" />
                 <RowDefinition MaxHeight="14" />
             </Grid.RowDefinitions>
-            <Border x:Name="PART_Border" Grid.RowSpan="3" Width="12" HorizontalAlignment="Center" CornerRadius="6" Opacity="0" Background="{DynamicResource Col_F9F9F9}" />
+            <Border x:Name="PART_Border" Grid.RowSpan="3" Width="12" HorizontalAlignment="Center" CornerRadius="6" Opacity="0" Background="{DynamicResource C_SurfaceAltBrush}" />
             <RepeatButton x:Name="PART_ButtonScrollUp" Grid.Row="0" HorizontalContentAlignment="Left" Command="{x:Static ScrollBar.LineUpCommand}" Opacity="0"
                           Content="fa:CaretUp" Style="{StaticResource UiScrollBarLineButton}" />
             <Track x:Name="PART_Track" Grid.Row="1" Width="6" IsDirectionReversed="True">
@@ -149,7 +151,7 @@
                 <ColumnDefinition MaxWidth="18" />
             </Grid.ColumnDefinitions>
             <Border x:Name="PART_Border" Grid.ColumnSpan="3" Height="12" VerticalAlignment="Center" CornerRadius="6" Opacity="0" 
-                    Background="{DynamicResource Col_00FFFFFF}"/>
+                    Background="{DynamicResource Col_TransparentBrush}"/>
 
             <RepeatButton x:Name="PART_ButtonScrollLeft" Grid.Column="0" VerticalAlignment="Center" Opacity="0" Command="ScrollBar.LineLeftCommand"
                           Content="fa:CaretLeft" Style="{StaticResource UiScrollBarLineButton}" />

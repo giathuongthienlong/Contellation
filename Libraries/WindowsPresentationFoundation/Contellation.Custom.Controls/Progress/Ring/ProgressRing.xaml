@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:converters="clr-namespace:Contellation.Custom.Converters.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: AccentBrush→C_AccentBrush; ControlHighlightBackground→Col_FillHoverBrush.  -->
     <!--  Sửa xmlns: ProgressThicknessConverter (mới thêm) nằm ở Contellation.Custom.Converters.Controls  -->
 
     <converters:ProgressThicknessConverter x:Key="ProgressThicknessConverter" />
@@ -12,8 +13,8 @@
         <Setter Property="Width" Value="60" />
         <Setter Property="Focusable" Value="False" />
         <!--  Khoá màu WPF-UI không tồn tại → khoá chủ đề của thư viện; bỏ OverridesDefaultStyle (style mặc định/implicit)  -->
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
-        <Setter Property="CoverRingStroke" Value="{DynamicResource ControlHighlightBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_AccentBrush}" />
+        <Setter Property="CoverRingStroke" Value="{DynamicResource Col_FillHoverBrush}" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="Template">
             <Setter.Value>

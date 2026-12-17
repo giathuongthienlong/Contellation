@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_8BFFFFFF→Col_FillStrongBrush; Col_00FFFFFF→Col_TransparentBrush; ScrollBarThumbFill→Col_FillStrongBrush; Col_2C2C2C→C_InverseBackgroundBrush.  -->
 
     <Duration x:Key="DynamicScrollAnimationDuration">0:0:0.16</Duration>
     <Duration x:Key="DynamicButtonHoverAnimationDuration">0:0:0.16</Duration>
@@ -11,7 +12,7 @@
     <sys:Double x:Key="DynamicLineButtonWidth">12</sys:Double>
 
     <Style x:Key="DynamicScrollBarLineButton" TargetType="{x:Type RepeatButton}">
-        <Setter Property="Foreground" Value="{DynamicResource Col_8BFFFFFF}" />
+        <Setter Property="Foreground" Value="{DynamicResource Col_FillStrongBrush}" />
         <Setter Property="Width" Value="{StaticResource DynamicLineButtonWidth}" />
         <Setter Property="Height" Value="{StaticResource DynamicLineButtonHeight}" />
         <Setter Property="Margin" Value="0" />
@@ -24,7 +25,7 @@
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
                     <Border x:Name="Border" CornerRadius="6" 
                             Width="{TemplateBinding Width}" Height="{TemplateBinding Height}"
-                            Margin="{TemplateBinding Margin}" Background="{DynamicResource Col_00FFFFFF}">
+                            Margin="{TemplateBinding Margin}" Background="{DynamicResource Col_TransparentBrush}">
 
                         <icons:Icon HorizontalAlignment="Center" VerticalAlignment="Center" Size="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}"
                                     Kind="{Binding Path=Content, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
@@ -72,7 +73,7 @@
     </Style>
 
     <Style x:Key="DynamicScrollBarThumb" TargetType="{x:Type Thumb}">
-        <Setter Property="Background" Value="{DynamicResource ScrollBarThumbFill}" />
+        <Setter Property="Background" Value="{DynamicResource Col_FillStrongBrush}" />
         <Setter Property="Border.CornerRadius" Value="4" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
@@ -96,7 +97,7 @@
                 <RowDefinition MaxHeight="14" />
             </Grid.RowDefinitions>
             <Border x:Name="PART_Border" Grid.RowSpan="3" Width="12" CornerRadius="6" Opacity="0" HorizontalAlignment="Center" 
-                    Background="{DynamicResource Col_2C2C2C}" />
+                    Background="{DynamicResource C_InverseBackgroundBrush}" />
             <RepeatButton x:Name="PART_ButtonScrollUp" Grid.Row="0" Command="ScrollBar.LineUpCommand" Content="fa:CaretUp" Opacity="0"
                           Style="{StaticResource DynamicScrollBarLineButton}" />
             <Track x:Name="PART_Track" Grid.Row="1" Width="6" IsDirectionReversed="True" Opacity="0">
@@ -184,7 +185,7 @@
                 <ColumnDefinition MaxWidth="18" />
             </Grid.ColumnDefinitions>
             <Border x:Name="PART_Border" Grid.ColumnSpan="3" Height="12" CornerRadius="6" Opacity="0" VerticalAlignment="Center"
-                    Background="{DynamicResource Col_00FFFFFF}" />
+                    Background="{DynamicResource Col_TransparentBrush}" />
 
             <RepeatButton x:Name="PART_ButtonScrollLeft" Grid.Column="0" VerticalAlignment="Center" 
                           Command="ScrollBar.LineLeftCommand" Content="fa:CaretLeft" Opacity="0"
