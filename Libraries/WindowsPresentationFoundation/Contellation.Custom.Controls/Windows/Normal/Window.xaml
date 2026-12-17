@@ -119,6 +119,8 @@
         <Setter Property="Template" Value="{StaticResource WindowWin10Template}"/>
     </Style>
 
-    <Style BasedOn="{StaticResource DefaultCustomWindowStyle}" TargetType="{x:Type ui:Window}" />
+    <!--  Thêm khoá DefaultUiWindowStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultUiWindowStyle" BasedOn="{StaticResource DefaultCustomWindowStyle}" TargetType="{x:Type ui:Window}" />
+    <Style BasedOn="{StaticResource DefaultUiWindowStyle}" TargetType="{x:Type ui:Window}"  />
 
 </ResourceDictionary>
