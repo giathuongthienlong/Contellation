@@ -9,7 +9,7 @@ xmlns:icons="http://schemas.contellation.com/icons"
 
 ```xml
 <ui:Arc Width="48" Height="48" StartAngle="-180" EndAngle="90"
-        Stroke="{DynamicResource AccentBrush}" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+        Stroke="{DynamicResource C_AccentBrush}" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
 ```
 
 - **Thuộc tính:** `StartAngle`, `EndAngle`, cùng toàn bộ thuộc tính của `Shape` (`Stroke`, `StrokeThickness`, ...).

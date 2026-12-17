@@ -42,7 +42,7 @@ private void OnCrumbClicked(object sender, BreadcrumbBarItemClickedEventArgs e)
 | Thuộc tính | Ý nghĩa |
 |---|---|
 | `Title`, `Message` | Tiêu đề, nội dung. `Content` thêm phần tuỳ ý bên dưới. |
-| `Severity` | `Informational`, `Success`, `Warning`, `Error`. Icon và màu theo khoá `InfoBrush`, `SuccessBrush`, `CautionBrush`, `DangerBrush`. |
+| `Severity` | `Informational`, `Success`, `Warning`, `Error`. Icon và màu theo khoá `C_InfoBrush`, `C_SuccessBrush`, `C_WarningBrush`, `C_ErrorBrush`. |
 | `IsOpen` | Hiện/ẩn, binding hai chiều. Nút đóng đặt về `false`. |
 | `IsClosable` | Có nút đóng. |
 
@@ -85,4 +85,4 @@ bar.Show(immediately: true);
 ## 4. StatusBar, ToolBar gốc
 
 - `StatusBar`: gán `Style="{StaticResource DefaultStatusBarStyle}"`.
-- `ToolBar`: các nút, CheckBox, TextBox... **bên trong** một `ToolBar` tự nhận style của thư viện qua `ToolBar.ButtonStyleKey`, ... Grip dùng `ControlForegroundSecondary`.
+- `ToolBar`: các nút, CheckBox, TextBox... **bên trong** một `ToolBar` tự nhận style của thư viện qua `ToolBar.ButtonStyleKey`, ... Grip dùng `C_TextSecondaryBrush`.

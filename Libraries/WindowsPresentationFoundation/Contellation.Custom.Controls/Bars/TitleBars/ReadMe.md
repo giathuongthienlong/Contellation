@@ -180,7 +180,7 @@ Nút Help / Minimize / Maximize / Restore / Close dùng Kind `fa:CircleQuestion`
 
 ## Chủ đề (Light / Dark / HighContrast)
 
-Chữ tiêu đề dùng `ControlForeground`. Nền thanh trong template `ui:Window` dùng `TitleBarBackground` / `TitleBarAreaBackground`. Màu chữ nút khi rê chuột dùng `ControlForegroundSecondary` (không còn màu `Gray` cố định). Nút Đóng khi rê chuột dùng `DangerBrush`.
+Chữ tiêu đề dùng `C_TextPrimaryBrush`. Nền thanh trong template `ui:Window` dùng `C_TitleBarBackgroundBrush` / `C_TitleBarAreaBackgroundBrush`. Màu chữ nút khi rê chuột dùng `C_TextSecondaryBrush` (không còn màu `Gray` cố định). Nút Đóng khi rê chuột dùng `C_ErrorBrush`.
 
 ```csharp
 ThemeManager.Apply(ApplicationTheme.Dark); // hoặc HighContrast

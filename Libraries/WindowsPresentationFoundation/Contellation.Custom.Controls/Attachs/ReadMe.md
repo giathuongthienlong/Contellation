@@ -65,7 +65,7 @@ Cũng nhận `IconGlyph` từ mã. Template của **TextBox** và **Button** v�
 
 ## Chủ đề (Light / Dark / HighContrast)
 
-Màu chữ và biểu tượng đi theo control cha (`Foreground` dùng `DynamicResource` với khoá chủ đề, ví dụ `ControlForeground`, `ControlForegroundSecondary`). Đổi chủ đề:
+Màu chữ và biểu tượng đi theo control cha (`Foreground` dùng `DynamicResource` với khoá chủ đề, ví dụ `C_TextPrimaryBrush`, `C_TextSecondaryBrush`). Đổi chủ đề:
 
 ```csharp
 ThemeManager.Apply(ApplicationTheme.Dark); // hoặc HighContrast; ThemeManager.Toggle() đổi Light ↔ Dark
