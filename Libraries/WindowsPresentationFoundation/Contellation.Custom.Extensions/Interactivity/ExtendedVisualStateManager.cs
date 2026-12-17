@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interactivities;
+using Contellation.Custom.Interactivities;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
@@ -178,7 +178,8 @@ namespace Contellation.Custom.Extensions.Interactivity
         }
         #endregion
 
-        private bool changingState = false;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): changingState → _changingState. Chỉ là private nên không ảnh hưởng API.
+        private bool _changingState = false;
 
         #region VisualStateManager overrides
 
@@ -187,7 +188,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
             Storyboard layoutStoryboard;
 
-            if (this.changingState)
+            if (_changingState)
             {
                 return false;
             }
@@ -241,7 +242,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
             try
             {
-                this.changingState = true;
+                _changingState = true;
 
                 stateGroupsRoot.UpdateLayout();
 
@@ -298,7 +299,7 @@ namespace Contellation.Custom.Extensions.Interactivity
             }
             finally
             {
-                this.changingState = false;
+                _changingState = false;
             }
 
             return true;

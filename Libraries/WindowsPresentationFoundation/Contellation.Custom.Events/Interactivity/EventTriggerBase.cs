@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using Contellation.Custom.Interactivities;
 using Contellation.Custom.Interfaces;
 using System.ComponentModel;
@@ -10,7 +10,8 @@ namespace Contellation.Custom.Events.Interactivity
 {
     public abstract class EventTriggerBase : Interactivities.TriggerBase
     {
-        private MethodInfo eventHandlerMethodInfo;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): eventHandlerMethodInfo → _eventHandlerMethodInfo. Chỉ là private nên không ảnh hưởng API.
+        private MethodInfo _eventHandlerMethodInfo;
 
         public object SourceObject
         {
@@ -256,7 +257,7 @@ namespace Contellation.Custom.Events.Interactivity
 
         private void RegisterLoaded(FrameworkElement associatedElement)
         {
-            Debug.Assert(eventHandlerMethodInfo == null);
+            Debug.Assert(_eventHandlerMethodInfo == null);
             Debug.Assert(!IsLoadedRegistered, "Trying to register Loaded more than once.");
             if (!IsLoadedRegistered && associatedElement != null)
             {
@@ -267,7 +268,7 @@ namespace Contellation.Custom.Events.Interactivity
 
         protected void UnregisterLoaded(FrameworkElement associatedElement)
         {
-            Debug.Assert(eventHandlerMethodInfo == null);
+            Debug.Assert(_eventHandlerMethodInfo == null);
             if (IsLoadedRegistered && associatedElement != null)
             {
                 associatedElement.Loaded -= OnEventImpl;
@@ -277,7 +278,7 @@ namespace Contellation.Custom.Events.Interactivity
 
         private void RegisterEvent(object obj, string eventName)
         {
-            Debug.Assert(eventHandlerMethodInfo == null && string.Compare(eventName, "Loaded", StringComparison.Ordinal) != 0);
+            Debug.Assert(_eventHandlerMethodInfo == null && string.Compare(eventName, "Loaded", StringComparison.Ordinal) != 0);
             Type targetType = obj.GetType();
             EventInfo eventInfo = targetType.GetEvent(eventName);
             if (eventInfo == null)
@@ -305,8 +306,8 @@ namespace Contellation.Custom.Events.Interactivity
                     return;
                 }
             }
-            eventHandlerMethodInfo = typeof(EventTriggerBase).GetMethod("OnEventImpl", BindingFlags.NonPublic | BindingFlags.Instance);
-            eventInfo.AddEventHandler(obj, Delegate.CreateDelegate(eventInfo.EventHandlerType, this, eventHandlerMethodInfo));
+            _eventHandlerMethodInfo = typeof(EventTriggerBase).GetMethod("OnEventImpl", BindingFlags.NonPublic | BindingFlags.Instance);
+            eventInfo.AddEventHandler(obj, Delegate.CreateDelegate(eventInfo.EventHandlerType, this, _eventHandlerMethodInfo));
         }
 
         private static bool IsValidEvent(EventInfo eventInfo)
@@ -340,17 +341,17 @@ namespace Contellation.Custom.Events.Interactivity
         private void UnregisterEventImpl(object obj, string eventName)
         {
             Type targetType = obj.GetType();
-            Debug.Assert(eventHandlerMethodInfo != null || targetType.GetEvent(eventName) == null);
+            Debug.Assert(_eventHandlerMethodInfo != null || targetType.GetEvent(eventName) == null);
 
-            if (eventHandlerMethodInfo == null)
+            if (_eventHandlerMethodInfo == null)
             {
                 return;
             }
 
             EventInfo eventInfo = targetType.GetEvent(eventName);
             Debug.Assert(eventInfo != null, "Should not try to unregister an event that we successfully registered");
-            eventInfo.RemoveEventHandler(obj, Delegate.CreateDelegate(eventInfo.EventHandlerType, this, eventHandlerMethodInfo));
-            eventHandlerMethodInfo = null;
+            eventInfo.RemoveEventHandler(obj, Delegate.CreateDelegate(eventInfo.EventHandlerType, this, _eventHandlerMethodInfo));
+            _eventHandlerMethodInfo = null;
         }
 
         private void OnEventImpl(object sender, EventArgs eventArgs)

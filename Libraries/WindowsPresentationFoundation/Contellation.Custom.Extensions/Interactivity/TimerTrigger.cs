@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interfaces;
+using Contellation.Custom.Interfaces;
 using System.Windows.Threading;
 
 namespace Contellation.Custom.Extensions.Interactivity
@@ -23,7 +23,8 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         private In_TickTimer timer;
         private EventArgs eventArgs;
-        private int tickCount;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): tickCount, dispatcherTimer → _tickCount, _dispatcherTimer. Chỉ là private nên không ảnh hưởng API.
+        private int _tickCount;
 
         public TimerTrigger() : this(new DispatcherTickTimer()) { }
 
@@ -37,7 +38,7 @@ namespace Contellation.Custom.Extensions.Interactivity
             this.StopTimer();
 
             this.eventArgs = eventArgs;
-            this.tickCount = 0;
+            _tickCount = 0;
 
             this.StartTimer();
         }
@@ -70,7 +71,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         private void OnTimerTick(object sender, EventArgs e)
         {
-            if (this.TotalTicks > 0 && ++this.tickCount >= this.TotalTicks)
+            if (this.TotalTicks > 0 && ++_tickCount >= this.TotalTicks)
             {
                 this.StopTimer();
             }
@@ -80,33 +81,33 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         internal class DispatcherTickTimer : In_TickTimer
         {
-            private DispatcherTimer dispatcherTimer;
+            private DispatcherTimer _dispatcherTimer;
 
             public DispatcherTickTimer()
             {
-                this.dispatcherTimer = new DispatcherTimer();
+                _dispatcherTimer = new DispatcherTimer();
             }
 
             public event EventHandler Tick
             {
-                add { this.dispatcherTimer.Tick += value; }
-                remove { this.dispatcherTimer.Tick -= value; }
+                add { _dispatcherTimer.Tick += value; }
+                remove { _dispatcherTimer.Tick -= value; }
             }
 
             public TimeSpan Interval
             {
-                get { return this.dispatcherTimer.Interval; }
-                set { this.dispatcherTimer.Interval = value; }
+                get { return _dispatcherTimer.Interval; }
+                set { _dispatcherTimer.Interval = value; }
             }
 
             public void Start()
             {
-                this.dispatcherTimer.Start();
+                _dispatcherTimer.Start();
             }
 
             public void Stop()
             {
-                this.dispatcherTimer.Stop();
+                _dispatcherTimer.Stop();
             }
         }
     }

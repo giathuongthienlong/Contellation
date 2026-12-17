@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interactivities;
+using Contellation.Custom.Interactivities;
 using System.Globalization;
 using System.Reflection;
 
@@ -7,7 +7,8 @@ namespace Contellation.Custom.Extensions.Interactivity
 
     public class CallMethodAction : TriggerAction<DependencyObject>
     {
-        private List<MethodDescriptor> methodDescriptors;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): methodDescriptors → _methodDescriptors. Chỉ là private nên không ảnh hưởng API.
+        private List<MethodDescriptor> _methodDescriptors;
 
         /// <summary>
         /// The object that exposes the method of interest. This is a dependency property.
@@ -32,7 +33,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         public CallMethodAction()
         {
-            this.methodDescriptors = new List<MethodDescriptor>();
+            _methodDescriptors = new List<MethodDescriptor>();
         }
 
         private object Target
@@ -96,7 +97,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         /// <remarks>Override this to unhook functionality from the AssociatedObject.</remarks>
         protected override void OnDetaching()
         {
-            this.methodDescriptors.Clear();
+            _methodDescriptors.Clear();
             base.OnDetaching();
         }
 
@@ -104,7 +105,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             Type parameterType = (parameter == null) ? null : parameter.GetType();
 
-            return this.methodDescriptors.FirstOrDefault((methodDescriptor) =>
+            return _methodDescriptors.FirstOrDefault((methodDescriptor) =>
             {
                 // todo jekelly: Need spec clarification on if we want to call an (object, EventArgs) overload if there is no parameter or void() sig. Currently, no. (see above)
                 return !methodDescriptor.HasParameters ||
@@ -115,7 +116,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         private void UpdateMethodInfo()
         {
-            this.methodDescriptors.Clear();
+            _methodDescriptors.Clear();
 
             if (this.Target != null && !string.IsNullOrEmpty(this.MethodName))
             {
@@ -138,10 +139,10 @@ namespace Contellation.Custom.Extensions.Interactivity
                         continue;
                     }
 
-                    this.methodDescriptors.Add(new MethodDescriptor(method, methodParams));
+                    _methodDescriptors.Add(new MethodDescriptor(method, methodParams));
                 }
 
-                this.methodDescriptors = this.methodDescriptors.OrderByDescending((methodDescriptor) =>
+                _methodDescriptors = _methodDescriptors.OrderByDescending((methodDescriptor) =>
                 {
                     int distanceFromBaseClass = 0;
 
