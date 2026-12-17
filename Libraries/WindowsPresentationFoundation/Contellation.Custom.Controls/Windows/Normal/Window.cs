@@ -409,15 +409,16 @@ namespace Contellation.Custom.Controls
             windowSource.AddHook(HwndSourceHook);
         }
 
-        private IntPtr HwndSourceHook(IntPtr _hwnd, int _msg, IntPtr _wparam, IntPtr _lparam, ref bool _handled)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private IntPtr HwndSourceHook(IntPtr hwnd, int msg, IntPtr wparam, IntPtr lparam, ref bool handled)
         {
-            switch (_msg)
+            switch (msg)
             {
                 case User32.WM_WINDOWPOSCHANGED:
                     Padding = WindowState == WindowState.Maximized ? WindowHelper.WindowMaximizedPadding : _commonPadding;
                     break;
                 case User32.WM_GETMINMAXINFO:
-                    WmGetMinMaxInfo(_hwnd, _lparam);
+                    WmGetMinMaxInfo(hwnd, lparam);
                     Padding = WindowState == WindowState.Maximized ? WindowHelper.WindowMaximizedPadding : _commonPadding;
                     break;
                 case 0x0084:
@@ -425,11 +426,11 @@ namespace Contellation.Custom.Controls
                     // https://developercommunity.visualstudio.com/t/overflow-exception-in-windowchrome/167357
                     try
                     {
-                        _ = _lparam.ToInt32();
+                        _ = lparam.ToInt32();
                     }
                     catch (OverflowException)
                     {
-                        _handled = true;
+                        handled = true;
                     }
                     break;
             }
@@ -437,10 +438,11 @@ namespace Contellation.Custom.Controls
             return IntPtr.Zero;
         }
 
-        private void WmGetMinMaxInfo(IntPtr _hwnd, IntPtr _lParam)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private void WmGetMinMaxInfo(IntPtr hwnd, IntPtr lParam)
         {
-            var mmi = (MINMAXINFO)Marshal.PtrToStructure(_lParam, typeof(MINMAXINFO))!;
-            var monitor = InteropMethods.MonitorFromWindow(_hwnd, 0x00000002);
+            var mmi = (MINMAXINFO)Marshal.PtrToStructure(lParam, typeof(MINMAXINFO))!;
+            var monitor = InteropMethods.MonitorFromWindow(hwnd, 0x00000002);
 
             if (monitor != IntPtr.Zero && mmi != null)
             {
@@ -460,14 +462,15 @@ namespace Contellation.Custom.Controls
                 }
             }
 
-            Marshal.StructureToPtr(mmi!, _lParam, true);
+            Marshal.StructureToPtr(mmi!, lParam, true);
         }
 
-        private T GetTemplateChild<T>(string _name) where T : DependencyObject
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private T GetTemplateChild<T>(string name) where T : DependencyObject
         {
-            DependencyObject element = GetTemplateChild(_name);
+            DependencyObject element = GetTemplateChild(name);
 
-            if (element is not T tElement) { throw new InvalidOperationException($"Template part '{_name}' is not found or is not of type {typeof(T)}"); }
+            if (element is not T tElement) { throw new InvalidOperationException($"Template part '{name}' is not found or is not of type {typeof(T)}"); }
 
             return tElement;
         }

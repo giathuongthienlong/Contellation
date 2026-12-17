@@ -35,11 +35,12 @@ namespace Contellation.Custom.Controls
         private const int WM_RBUTTONUP = 0x0205;
         private const int WM_MBUTTONUP = 0x0208;
 
-        private static int s_nextId;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): s_nextId → _nextId, s_taskbarCreatedMessage → _taskbarCreatedMessage. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static int _nextId;
         /// <summary>Explorer khởi động lại sẽ phát "TaskbarCreated" → phải thêm lại biểu tượng.</summary>
-        private static readonly uint s_taskbarCreatedMessage = User32.RegisterWindowMessageW("TaskbarCreated");
+        private static readonly uint _taskbarCreatedMessage = User32.RegisterWindowMessageW("TaskbarCreated");
 
-        private readonly int _id = Interlocked.Increment(ref s_nextId);
+        private readonly int _id = Interlocked.Increment(ref _nextId);
         private HwndSource? _messageWindow;
         private IntPtr _hIcon;
         private bool _isAdded;
@@ -571,7 +572,7 @@ namespace Contellation.Custom.Controls
                 }
                 handled = true;
             }
-            else if (s_taskbarCreatedMessage != 0 && msg == (int)s_taskbarCreatedMessage)
+            else if (_taskbarCreatedMessage != 0 && msg == (int)_taskbarCreatedMessage)
             {
                 // Explorer khởi động lại: thêm lại biểu tượng nếu đang hiện.
                 _isAdded = false;

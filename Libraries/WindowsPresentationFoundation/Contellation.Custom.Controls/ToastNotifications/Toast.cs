@@ -52,7 +52,8 @@ namespace Contellation.Custom.Controls
         private const string ElementButtonAction = "PART_ButtonAction";
         private const int MinWaitTime = 2;
         // Thêm: nhịp đếm 100 ms (thay vì 1 s) để tạm dừng khi rê chuột chính xác hơn và thanh đếm ngược chạy mượt.
-        private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(100);
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): TickInterval → _tickInterval. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly TimeSpan _tickInterval = TimeSpan.FromMilliseconds(100);
 
         #region Cấu hình tĩnh
 
@@ -276,9 +277,10 @@ namespace Contellation.Custom.Controls
         /// <summary>Phát ra khi Toast đã đóng và bị gỡ khỏi host.</summary>
         public event EventHandler<bool>? Closed;
 
-        private static ToastWindow? s_toastWindow;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): s_toastWindow → _toastWindow, s_panels → _panels. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static ToastWindow? _toastWindow;
         // Đổi tên PanelDic → s_panels theo quy ước field tĩnh riêng (s_camelCase).
-        private static readonly Dictionary<string, Panel> s_panels = new();
+        private static readonly Dictionary<string, Panel> _panels = new();
 
         private Panel? _panelMore;
         private FrameworkElement? _gridMain;
@@ -315,16 +317,16 @@ namespace Contellation.Custom.Controls
         public static void Register(string token, Panel panel)
         {
             if (string.IsNullOrEmpty(token) || panel == null) return;
-            s_panels[token] = panel;
+            _panels[token] = panel;
             InitToastPanel(panel);
         }
 
         public static void Unregister(string token, Panel panel)
         {
             if (string.IsNullOrEmpty(token) || panel == null) return;
-            if (s_panels.TryGetValue(token, out var registered) && ReferenceEquals(registered, panel))
+            if (_panels.TryGetValue(token, out var registered) && ReferenceEquals(registered, panel))
             {
-                s_panels.Remove(token);
+                _panels.Remove(token);
                 ResetToastPanel(panel);
             }
         }
@@ -332,10 +334,10 @@ namespace Contellation.Custom.Controls
         public static void Unregister(Panel panel)
         {
             if (panel == null) return;
-            var first = s_panels.FirstOrDefault(item => ReferenceEquals(panel, item.Value));
+            var first = _panels.FirstOrDefault(item => ReferenceEquals(panel, item.Value));
             if (!string.IsNullOrEmpty(first.Key))
             {
-                s_panels.Remove(first.Key);
+                _panels.Remove(first.Key);
                 ResetToastPanel(panel);
             }
         }
@@ -343,9 +345,9 @@ namespace Contellation.Custom.Controls
         public static void Unregister(string token)
         {
             if (string.IsNullOrEmpty(token)) return;
-            if (s_panels.TryGetValue(token, out var panel))
+            if (_panels.TryGetValue(token, out var panel))
             {
-                s_panels.Remove(token);
+                _panels.Remove(token);
                 ResetToastPanel(panel);
             }
         }
@@ -479,13 +481,13 @@ namespace Contellation.Custom.Controls
             _timerClose?.Stop();
             _elapsed = TimeSpan.Zero;
             var duration = Duration <= TimeSpan.Zero ? TimeSpan.FromSeconds(MinWaitTime) : Duration;
-            _timerClose = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TickInterval };
+            _timerClose = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = _tickInterval };
             _timerClose.Tick += (_, _) =>
             {
                 // Sửa: rê chuột chỉ TẠM DỪNG đếm (trước đây đặt lại bộ đếm về 0).
                 if (IsMouseOver || IsKeyboardFocusWithin) return;
 
-                _elapsed += TickInterval;
+                _elapsed += _tickInterval;
                 SetValue(RemainingProgressPropertyKey, Math.Max(0, 1 - _elapsed.TotalMilliseconds / duration.TotalMilliseconds));
                 if (_elapsed >= duration) Close(true, force: true);
             };
@@ -527,12 +529,12 @@ namespace Contellation.Custom.Controls
             {
                 panel.Children.Remove(this);
 
-                if (s_toastWindow != null && ReferenceEquals(s_toastWindow.ToastPanel, panel))
+                if (_toastWindow != null && ReferenceEquals(_toastWindow.ToastPanel, panel))
                 {
                     if (panel.Children.Count == 0)
                     {
-                        s_toastWindow.Close();
-                        s_toastWindow = null;
+                        _toastWindow.Close();
+                        _toastWindow = null;
                     }
                 }
                 else if (panel.Children.Count == 0 && GetIsCreatedAutomatically(panel))
@@ -562,7 +564,7 @@ namespace Contellation.Custom.Controls
             {
                 var position = toastInfo.Position ?? DefaultPosition;
                 Panel? panel = null;
-                if (!string.IsNullOrEmpty(toastInfo.Token)) s_panels.TryGetValue(toastInfo.Token!, out panel);
+                if (!string.IsNullOrEmpty(toastInfo.Token)) _panels.TryGetValue(toastInfo.Token!, out panel);
                 // Sửa: token chưa đăng ký → rơi về host mặc định thay vì bỏ Toast im lặng.
                 panel ??= ToastPanel ?? GetOrCreateDefaultPanel(position);
                 if (panel == null) return null;
@@ -580,17 +582,17 @@ namespace Contellation.Custom.Controls
             return RunOnUi(toastInfo, () =>
             {
                 var position = toastInfo.Position ?? DefaultPosition;
-                if (s_toastWindow == null)
+                if (_toastWindow == null)
                 {
-                    s_toastWindow = new ToastWindow();
-                    InitToastPanel(s_toastWindow.ToastPanel);
+                    _toastWindow = new ToastWindow();
+                    InitToastPanel(_toastWindow.ToastPanel);
                 }
-                s_toastWindow.Init(position);
-                SetShowMode(s_toastWindow.ToastPanel, IsBottom(position) ? ToastShowMode.Append : ToastShowMode.Prepend);
-                if (!s_toastWindow.IsVisible) s_toastWindow.Show();
+                _toastWindow.Init(position);
+                SetShowMode(_toastWindow.ToastPanel, IsBottom(position) ? ToastShowMode.Append : ToastShowMode.Prepend);
+                if (!_toastWindow.IsVisible) _toastWindow.Show();
 
                 var ctl = CreateToast(toastInfo, position);
-                ShowInternal(s_toastWindow.ToastPanel, ctl);
+                ShowInternal(_toastWindow.ToastPanel, ctl);
                 return ctl;
             });
         }
@@ -828,7 +830,7 @@ namespace Contellation.Custom.Controls
         {
             if (!string.IsNullOrEmpty(token))
             {
-                if (s_panels.TryGetValue(token, out var panel)) Clear(panel);
+                if (_panels.TryGetValue(token, out var panel)) Clear(panel);
             }
             else
             {
@@ -847,10 +849,10 @@ namespace Contellation.Custom.Controls
 
         public static void ClearGlobal()
         {
-            if (s_toastWindow == null) return;
-            Clear(s_toastWindow.ToastPanel);
-            s_toastWindow.Close();
-            s_toastWindow = null;
+            if (_toastWindow == null) return;
+            Clear(_toastWindow.ToastPanel);
+            _toastWindow.Close();
+            _toastWindow = null;
         }
 
         #endregion
