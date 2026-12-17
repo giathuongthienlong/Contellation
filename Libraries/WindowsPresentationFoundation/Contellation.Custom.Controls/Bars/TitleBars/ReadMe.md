@@ -186,10 +186,15 @@ Chữ tiêu đề dùng `ControlForeground`. Nền thanh trong template `ui:Wind
 ThemeManager.Apply(ApplicationTheme.Dark); // hoặc HighContrast
 ```
 
+## Style
+
+- `TitleBar`: khoá `DefaultTitleBarStyle` (mới; style ngầm định giữ nguyên). Tuỳ biến bằng `<Style BasedOn="{StaticResource DefaultTitleBarStyle}" TargetType="{x:Type ui:TitleBar}">`.
+- `ui:Window`: khoá `DefaultUiWindowStyle` (mới, gốc là `DefaultCustomWindowStyle`).
+
 ## Chuyển từ cách cũ
 
 - `TitleBar.Icon` trước là `string` (hiện nguyên chữ). Nay là `object`: Kind, ảnh cửa sổ, hoặc phần tử giao diện.
 - `ui:Window` đã gắn `Icon="{TemplateBinding Icon}"`, nên icon cửa sổ hiện trên thanh tiêu đề.
 - Nút điều hướng không còn chữ `"O"` / `"X"`.
 
-Xem [Element](../../Attachs/ReadMe.md) và [`Libraries/Icons/ReadMe.md`](../../../../../Icons/ReadMe.md).
+Xem [Element](../../Attachs/ReadMe.md) và [`Libraries/Icons/ReadMe.md`](../../../../Icons/ReadMe.md).

@@ -79,4 +79,4 @@ Màu prompt của mặt nạ theo khoá `MaskedPromptBrush` (alias của `Contro
 
 Trước: `ui:Element.Icon="&#xE8BD;"` + `FontFamilyIcon`. Nay: `ui:Element.Icon="fa:User"`. Tên thuộc tính đúng là `Placeholder` (không phải `PlaceholderText`).
 
-Xem [Element](../../Attachs/ReadMe.md) và [`Libraries/Icons/ReadMe.md`](../../../../../Icons/ReadMe.md).
+Xem [Element](../../Attachs/ReadMe.md) và [`Libraries/Icons/ReadMe.md`](../../../../Icons/ReadMe.md).
