@@ -41,7 +41,7 @@ namespace Contellation.Custom.Extensions.Interactivity
             }
         }
 
-        public static bool IsRunningFluidLayoutTransition { get { return LayoutTransitionStoryboard != null; } }
+        public static bool IsRunningFluidLayoutTransition { get { return _layoutTransitionStoryboard != null; } }
 
         #region Data attached to VSM
 
@@ -94,13 +94,15 @@ namespace Contellation.Custom.Extensions.Interactivity
         #endregion
 
         #region Static data pertaining to the active layout transition
-        private static List<FrameworkElement> MovingElements;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): MovingElements → _movingElements, LayoutTransitionStoryboard → _layoutTransitionStoryboard. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static List<FrameworkElement> _movingElements;
 
-        private static Storyboard LayoutTransitionStoryboard;
+        private static Storyboard _layoutTransitionStoryboard;
         #endregion
 
         #region Definition of layout properties
-        private static List<DependencyProperty> LayoutProperties = new List<DependencyProperty>()
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): LayoutProperties → _layoutProperties. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static List<DependencyProperty> _layoutProperties = new List<DependencyProperty>()
         {
             Grid.ColumnProperty,
             Grid.ColumnSpanProperty,
@@ -121,7 +123,8 @@ namespace Contellation.Custom.Extensions.Interactivity
             StackPanel.OrientationProperty,
         };
 
-        private static List<DependencyProperty> ChildAffectingLayoutProperties = new List<DependencyProperty>()
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): ChildAffectingLayoutProperties → _childAffectingLayoutProperties. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static List<DependencyProperty> _childAffectingLayoutProperties = new List<DependencyProperty>()
         {
             StackPanel.OrientationProperty,
         };
@@ -146,29 +149,29 @@ namespace Contellation.Custom.Extensions.Interactivity
             {
                 if (property.Name == "RuntimeVisibility" && property.OwnerType.Name.EndsWith("DesignTimeProperties", StringComparison.Ordinal))
                 {
-                    if (!LayoutProperties.Contains(property))
+                    if (!_layoutProperties.Contains(property))
                     {
-                        LayoutProperties.Add(property);
+                        _layoutProperties.Add(property);
                     }
                     return forceRuntimeProperty ? property : UIElement.VisibilityProperty;
                 }
                 else if (property.Name == "RuntimeWidth" && property.OwnerType.Name.EndsWith("DesignTimeProperties", StringComparison.Ordinal))
                 {
-                    if (!LayoutProperties.Contains(property))
+                    if (!_layoutProperties.Contains(property))
                     {
-                        LayoutProperties.Add(property);
+                        _layoutProperties.Add(property);
                     }
                     return forceRuntimeProperty ? property : FrameworkElement.WidthProperty;
                 }
                 else if (property.Name == "RuntimeHeight" && property.OwnerType.Name.EndsWith("DesignTimeProperties", StringComparison.Ordinal))
                 {
-                    if (!LayoutProperties.Contains(property))
+                    if (!_layoutProperties.Contains(property))
                     {
-                        LayoutProperties.Add(property);
+                        _layoutProperties.Add(property);
                     }
                     return forceRuntimeProperty ? property : FrameworkElement.HeightProperty;
                 }
-                else if (LayoutProperties.Contains(property))
+                else if (_layoutProperties.Contains(property))
                 {
                     return property;
                 }
@@ -225,7 +228,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
             if (!useTransitions)
             {
-                if (LayoutTransitionStoryboard != null)
+                if (_layoutTransitionStoryboard != null)
                 {
                     StopAnimations();
                 }
@@ -246,12 +249,12 @@ namespace Contellation.Custom.Extensions.Interactivity
 
                 stateGroupsRoot.UpdateLayout();
 
-                List<FrameworkElement> targetElements = FindTargetElements(control, stateGroupsRoot, layoutStoryboard, originalValueRecords, MovingElements);
+                List<FrameworkElement> targetElements = FindTargetElements(control, stateGroupsRoot, layoutStoryboard, originalValueRecords, _movingElements);
 
-                Dictionary<FrameworkElement, Rect> oldRects = GetRectsOfTargets(targetElements, MovingElements);
-                Dictionary<FrameworkElement, double> oldOpacities = GetOldOpacities(control, stateGroupsRoot, layoutStoryboard, originalValueRecords, MovingElements);
+                Dictionary<FrameworkElement, Rect> oldRects = GetRectsOfTargets(targetElements, _movingElements);
+                Dictionary<FrameworkElement, double> oldOpacities = GetOldOpacities(control, stateGroupsRoot, layoutStoryboard, originalValueRecords, _movingElements);
 
-                if (LayoutTransitionStoryboard != null)
+                if (_layoutTransitionStoryboard != null)
                 {
                     stateGroupsRoot.LayoutUpdated -= new EventHandler(control_LayoutUpdated);
                     StopAnimations();
@@ -265,37 +268,37 @@ namespace Contellation.Custom.Extensions.Interactivity
 
                 Dictionary<FrameworkElement, Rect> newRects = GetRectsOfTargets(targetElements, null);
 
-                MovingElements = new List<FrameworkElement>();
+                _movingElements = new List<FrameworkElement>();
 
                 foreach (FrameworkElement target in targetElements)
                 {
                     if (oldRects[target] != newRects[target])
                     {
-                        MovingElements.Add(target);
+                        _movingElements.Add(target);
                     }
                 }
 
                 foreach (FrameworkElement visibilityElement in oldOpacities.Keys)
                 {
-                    if (!MovingElements.Contains(visibilityElement))
+                    if (!_movingElements.Contains(visibilityElement))
                     {
-                        MovingElements.Add(visibilityElement);
+                        _movingElements.Add(visibilityElement);
                     }
                 }
 
-                WrapMovingElementsInCanvases(MovingElements, oldRects, newRects);
+                WrapMovingElementsInCanvases(_movingElements, oldRects, newRects);
 
                 stateGroupsRoot.LayoutUpdated += new EventHandler(control_LayoutUpdated);
 
-                LayoutTransitionStoryboard = CreateLayoutTransitionStoryboard(transition, MovingElements, oldOpacities);
+                _layoutTransitionStoryboard = CreateLayoutTransitionStoryboard(transition, _movingElements, oldOpacities);
 
-                LayoutTransitionStoryboard.Completed += (EventHandler)delegate (object sender, EventArgs args)
+                _layoutTransitionStoryboard.Completed += (EventHandler)delegate (object sender, EventArgs args)
                 {
                     stateGroupsRoot.LayoutUpdated -= new EventHandler(control_LayoutUpdated);
                     StopAnimations();
                 };
 
-                LayoutTransitionStoryboard.Begin();
+                _layoutTransitionStoryboard.Begin();
             }
             finally
             {
@@ -309,9 +312,9 @@ namespace Contellation.Custom.Extensions.Interactivity
         #region Private static helpers
         private static void control_LayoutUpdated(object sender, EventArgs e)
         {
-            if (LayoutTransitionStoryboard != null)
+            if (_layoutTransitionStoryboard != null)
             {
-                foreach (FrameworkElement movingElement in MovingElements)
+                foreach (FrameworkElement movingElement in _movingElements)
                 {
                     WrapperCanvas parentCanvas = movingElement.Parent as WrapperCanvas;
                     if (parentCanvas != null)
@@ -343,16 +346,16 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         private static void StopAnimations()
         {
-            if (LayoutTransitionStoryboard != null)
+            if (_layoutTransitionStoryboard != null)
             {
-                LayoutTransitionStoryboard.Stop();
-                LayoutTransitionStoryboard = null;
+                _layoutTransitionStoryboard.Stop();
+                _layoutTransitionStoryboard = null;
             }
 
-            if (MovingElements != null)
+            if (_movingElements != null)
             {
-                UnwrapMovingElementsFromCanvases(MovingElements);
-                MovingElements = null;
+                UnwrapMovingElementsFromCanvases(_movingElements);
+                _movingElements = null;
             }
         }
 
@@ -636,7 +639,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                         targets.Add(target);
                     }
 
-                    if (ChildAffectingLayoutProperties.Contains(LayoutPropertyFromTimeline(timeline, false)))
+                    if (_childAffectingLayoutProperties.Contains(LayoutPropertyFromTimeline(timeline, false)))
                     {
                         Panel panel = target as Panel;
                         if (panel != null)
@@ -660,7 +663,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                     targets.Add(originalValueRecord.Element);
                 }
 
-                if (ChildAffectingLayoutProperties.Contains(originalValueRecord.Property))
+                if (_childAffectingLayoutProperties.Contains(originalValueRecord.Property))
                 {
                     Panel panel = originalValueRecord.Element as Panel;
                     if (panel != null)
@@ -1063,9 +1066,9 @@ namespace Contellation.Custom.Extensions.Interactivity
                 parentCanvas.LocalValueCache = new Dictionary<DependencyProperty, object>();
             }
 
-            foreach (DependencyProperty property in LayoutProperties)
+            foreach (DependencyProperty property in _layoutProperties)
             {
-                if (!ChildAffectingLayoutProperties.Contains(property))
+                if (!_childAffectingLayoutProperties.Contains(property))
                 {
                     if (restoring)
                     {

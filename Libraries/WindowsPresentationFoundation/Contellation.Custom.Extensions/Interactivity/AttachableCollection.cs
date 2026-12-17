@@ -11,15 +11,16 @@ namespace Contellation.Custom.Extensions.Interactivity
 {
     public abstract class AttachableCollection<T> : FreezableCollection<T>, In_Behavior where T : DependencyObject, In_Behavior
     {
-        private Collection<T> snapshot;
-        private DependencyObject associatedObject;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): snapshot → _snapshot, associatedObject → _associatedObject. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Collection<T> _snapshot;
+        private DependencyObject _associatedObject;
 
         protected DependencyObject AssociatedObject
         {
             get
             {
                 ReadPreamble();
-                return associatedObject;
+                return _associatedObject;
             }
         }
 
@@ -28,7 +29,7 @@ namespace Contellation.Custom.Extensions.Interactivity
             INotifyCollectionChanged notifyCollectionChanged = this;
             notifyCollectionChanged.CollectionChanged += new NotifyCollectionChangedEventHandler(OnCollectionChanged);
 
-            snapshot = new Collection<T>();
+            _snapshot = new Collection<T>();
         }
 
         DependencyObject In_Behavior.AssociatedObject
@@ -48,7 +49,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                 if (Interaction.ShouldRunInDesignMode || !(bool)GetValue(DesignerProperties.IsInDesignModeProperty))
                 {
                     WritePreamble();
-                    associatedObject = dependencyObject;
+                    _associatedObject = dependencyObject;
                     WritePostscript();
                 }
                 OnAttached();
@@ -60,7 +61,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             OnDetaching();
             WritePreamble();
-            associatedObject = null;
+            _associatedObject = null;
             WritePostscript();
         }
         protected abstract void OnDetaching();
@@ -72,12 +73,12 @@ namespace Contellation.Custom.Extensions.Interactivity
         [Conditional("DEBUG")]
         private void VerifySnapshotIntegrity()
         {
-            bool isValid = Count == snapshot.Count;
+            bool isValid = Count == _snapshot.Count;
             if (isValid)
             {
                 for (int i = 0; i < Count; i++)
                 {
-                    if (this[i] != snapshot[i])
+                    if (this[i] != _snapshot[i])
                     {
                         isValid = false;
                         break;
@@ -89,7 +90,7 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         private void VerifyAdd(T item)
         {
-            if (snapshot.Contains(item))
+            if (_snapshot.Contains(item))
             {
                 throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, ExceptionStringTable.DuplicateItemInCollectionExceptionMessage, typeof(T).Name, GetType().Name));
             }
@@ -109,7 +110,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                         }
                         finally
                         {
-                            snapshot.Insert(IndexOf(item), item);
+                            _snapshot.Insert(IndexOf(item), item);
                         }
                     }
                     break;
@@ -118,7 +119,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                     foreach (T item in e.OldItems)
                     {
                         ItemRemoved(item);
-                        snapshot.Remove(item);
+                        _snapshot.Remove(item);
                     }
                     foreach (T item in e.NewItems)
                     {
@@ -129,7 +130,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                         }
                         finally
                         {
-                            snapshot.Insert(IndexOf(item), item);
+                            _snapshot.Insert(IndexOf(item), item);
                         }
                     }
                     break;
@@ -138,16 +139,16 @@ namespace Contellation.Custom.Extensions.Interactivity
                     foreach (T item in e.OldItems)
                     {
                         ItemRemoved(item);
-                        snapshot.Remove(item);
+                        _snapshot.Remove(item);
                     }
                     break;
 
                 case NotifyCollectionChangedAction.Reset:
-                    foreach (T item in snapshot)
+                    foreach (T item in _snapshot)
                     {
                         ItemRemoved(item);
                     }
-                    snapshot = new Collection<T>();
+                    _snapshot = new Collection<T>();
                     foreach (T item in this)
                     {
                         VerifyAdd(item);

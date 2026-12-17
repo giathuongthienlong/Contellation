@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
 
@@ -6,9 +6,10 @@ namespace Contellation.Custom.Extensions.Interactivity
 {
     internal class ExceptionStringTable
     {
-        private static ResourceManager resourceMan;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): resourceMan → _resourceMan, resourceCulture → _resourceCulture. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static ResourceManager _resourceMan;
 
-        private static CultureInfo resourceCulture;
+        private static CultureInfo _resourceCulture;
 
         internal ExceptionStringTable() { }
 
@@ -17,11 +18,11 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                if (ReferenceEquals(resourceMan, null))
+                if (ReferenceEquals(_resourceMan, null))
                 {
-                    resourceMan ??= new ResourceManager(nameof(ExceptionStringTable), typeof(ExceptionStringTable).Assembly);
+                    _resourceMan ??= new ResourceManager(nameof(ExceptionStringTable), typeof(ExceptionStringTable).Assembly);
                 }
-                return resourceMan;
+                return _resourceMan;
             }
         }
         /// <summary>
@@ -31,8 +32,8 @@ namespace Contellation.Custom.Extensions.Interactivity
         [EditorBrowsable(EditorBrowsableState.Advanced)]
         internal static CultureInfo Culture
         {
-            get { return resourceCulture; }
-            set { resourceCulture = value; }
+            get { return _resourceCulture; }
+            set { _resourceCulture = value; }
         }
 
         /// <summary>
@@ -42,7 +43,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CallMethodActionValidMethodNotFoundExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CallMethodActionValidMethodNotFoundExceptionMessage), _resourceCulture);
             }
         }
 
@@ -53,7 +54,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CannotHostBehaviorCollectionMultipleTimesExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CannotHostBehaviorCollectionMultipleTimesExceptionMessage), _resourceCulture);
             }
         }
 
@@ -64,7 +65,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CannotHostBehaviorMultipleTimesExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CannotHostBehaviorMultipleTimesExceptionMessage), _resourceCulture);
             }
         }
 
@@ -75,7 +76,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CannotHostTriggerActionMultipleTimesExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CannotHostTriggerActionMultipleTimesExceptionMessage), _resourceCulture);
             }
         }
 
@@ -86,7 +87,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CannotHostTriggerCollectionMultipleTimesExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CannotHostTriggerCollectionMultipleTimesExceptionMessage), _resourceCulture);
             }
         }
 
@@ -97,7 +98,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CannotHostTriggerMultipleTimesExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CannotHostTriggerMultipleTimesExceptionMessage), _resourceCulture);
             }
         }
 
@@ -108,7 +109,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionAmbiguousAdditionOperationExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionAmbiguousAdditionOperationExceptionMessage), _resourceCulture);
             }
         }
 
@@ -119,7 +120,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionCannotAnimateTargetTypeExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionCannotAnimateTargetTypeExceptionMessage), _resourceCulture);
             }
         }
 
@@ -130,7 +131,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionCannotFindPropertyNameExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionCannotFindPropertyNameExceptionMessage), _resourceCulture);
             }
         }
 
@@ -141,7 +142,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionCannotIncrementAnimatedPropertyChangeExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionCannotIncrementAnimatedPropertyChangeExceptionMessage), _resourceCulture);
             }
         }
 
@@ -152,7 +153,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionCannotIncrementWriteOnlyPropertyExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionCannotIncrementWriteOnlyPropertyExceptionMessage), _resourceCulture);
             }
         }
 
@@ -163,7 +164,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionCannotSetValueExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionCannotSetValueExceptionMessage), _resourceCulture);
             }
         }
 
@@ -174,7 +175,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(ChangePropertyActionPropertyIsReadOnlyExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(ChangePropertyActionPropertyIsReadOnlyExceptionMessage), _resourceCulture);
             }
         }
 
@@ -185,7 +186,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(CommandDoesNotExistOnBehaviorWarningMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(CommandDoesNotExistOnBehaviorWarningMessage), _resourceCulture);
             }
         }
 
@@ -196,7 +197,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(DataStateBehaviorStateNameNotFoundExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(DataStateBehaviorStateNameNotFoundExceptionMessage), _resourceCulture);
             }
         }
 
@@ -207,7 +208,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(DefaultTriggerAttributeInvalidTriggerTypeSpecifiedExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(DefaultTriggerAttributeInvalidTriggerTypeSpecifiedExceptionMessage), _resourceCulture);
             }
         }
 
@@ -218,7 +219,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(DuplicateItemInCollectionExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(DuplicateItemInCollectionExceptionMessage), _resourceCulture);
             }
         }
 
@@ -229,7 +230,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(EventTriggerBaseInvalidEventExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(EventTriggerBaseInvalidEventExceptionMessage), _resourceCulture);
             }
         }
 
@@ -240,7 +241,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(EventTriggerCannotFindEventNameExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(EventTriggerCannotFindEventNameExceptionMessage), _resourceCulture);
             }
         }
 
@@ -251,7 +252,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(GoToStateActionTargetHasNoStateGroups), resourceCulture);
+                return ResourceManager.GetString(nameof(GoToStateActionTargetHasNoStateGroups), _resourceCulture);
             }
         }
 
@@ -262,7 +263,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(InvalidLeftOperand), resourceCulture);
+                return ResourceManager.GetString(nameof(InvalidLeftOperand), _resourceCulture);
             }
         }
 
@@ -273,7 +274,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(InvalidOperands), resourceCulture);
+                return ResourceManager.GetString(nameof(InvalidOperands), _resourceCulture);
             }
         }
 
@@ -284,7 +285,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(InvalidRightOperand), resourceCulture);
+                return ResourceManager.GetString(nameof(InvalidRightOperand), _resourceCulture);
             }
         }
 
@@ -295,7 +296,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(RetargetedTypeConstraintViolatedExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(RetargetedTypeConstraintViolatedExceptionMessage), _resourceCulture);
             }
         }
 
@@ -306,7 +307,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(TypeConstraintViolatedExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(TypeConstraintViolatedExceptionMessage), _resourceCulture);
             }
         }
 
@@ -317,7 +318,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(UnableToResolveTargetNameWarningMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(UnableToResolveTargetNameWarningMessage), _resourceCulture);
             }
         }
 
@@ -328,7 +329,7 @@ namespace Contellation.Custom.Extensions.Interactivity
         {
             get
             {
-                return ResourceManager.GetString(nameof(UnsupportedRemoveTargetExceptionMessage), resourceCulture);
+                return ResourceManager.GetString(nameof(UnsupportedRemoveTargetExceptionMessage), _resourceCulture);
             }
         }
     }
