@@ -177,7 +177,8 @@ namespace Contellation.Custom.Controls
         public static string FormatCount(double count, CultureInfo? culture = null)
             => Math.Round(count).ToString("N0", culture ?? CultureInfo.CurrentCulture);
 
-        private static readonly string[] ByteUnits = { "B", "KB", "MB", "GB", "TB", "PB" };
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): ByteUnits → _byteUnits. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly string[] _byteUnits = { "B", "KB", "MB", "GB", "TB", "PB" };
 
         /// <summary>Đổi số byte sang chuỗi dễ đọc (cơ số 1024), ví dụ 12.3 MB. Dùng được cả ngoài control (ViewModel, converter...).</summary>
         public static string FormatBytes(double bytes, CultureInfo? culture = null)
@@ -185,9 +186,9 @@ namespace Contellation.Custom.Controls
             culture ??= CultureInfo.CurrentCulture;
             int unit = 0;
             double size = Math.Max(0, bytes);
-            while (size >= 1024 && unit < ByteUnits.Length - 1) { size /= 1024; unit++; }
+            while (size >= 1024 && unit < _byteUnits.Length - 1) { size /= 1024; unit++; }
             // Byte lẻ hiện số nguyên; đơn vị lớn hơn hiện 1 chữ số thập phân (bỏ ".0").
-            return (unit == 0 ? Math.Round(size).ToString("0", culture) : size.ToString("0.#", culture)) + " " + ByteUnits[unit];
+            return (unit == 0 ? Math.Round(size).ToString("0", culture) : size.ToString("0.#", culture)) + " " + _byteUnits[unit];
         }
 
         /// <summary>

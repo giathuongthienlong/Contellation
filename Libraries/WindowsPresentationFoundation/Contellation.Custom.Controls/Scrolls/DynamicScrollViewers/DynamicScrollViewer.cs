@@ -59,16 +59,17 @@ namespace Contellation.Custom.Controls
 
             if (e.HorizontalChange > _minimalChange || e.HorizontalChange < -_minimalChange)
             {
-                UpdateHorizontalScrollingState();
+                _ = UpdateHorizontalScrollingState();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
             }
 
             if (e.VerticalChange > _minimalChange || e.VerticalChange < -_minimalChange)
             {
-                UpdateVerticalScrollingState();
+                _ = UpdateVerticalScrollingState();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
             }
         }
 
-        private async void UpdateVerticalScrollingState()
+        // Sửa (quét quy ước): CODING_CONVENTIONS không cho "async void" ngoài event handler (lỗi sẽ làm sập ứng dụng); hàm private này không phải handler nên đổi sang async Task.
+        private async Task UpdateVerticalScrollingState()
         {
             /* 
              * TODO: Optimize
@@ -86,7 +87,8 @@ namespace Contellation.Custom.Controls
             if (_verticalIdentifier.IsEqual(currentEvent) && _scrollingVertically) { SetCurrentValue(IsScrollingVerticallyProperty, false); }
         }
 
-        private async void UpdateHorizontalScrollingState()
+        // Sửa (quét quy ước): CODING_CONVENTIONS không cho "async void" ngoài event handler (lỗi sẽ làm sập ứng dụng); hàm private này không phải handler nên đổi sang async Task.
+        private async Task UpdateHorizontalScrollingState()
         {
             /* 
              * TODO: Optimize 

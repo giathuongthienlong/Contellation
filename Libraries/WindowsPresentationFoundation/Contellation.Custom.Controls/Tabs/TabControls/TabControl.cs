@@ -34,7 +34,8 @@ namespace Contellation.Custom.Controls
         public static readonly RoutedCommand AddTabCommand = new(nameof(AddTabCommand), typeof(TabControl));
 
         // Danh sách TabControl đang hiển thị (tham chiếu yếu) để tìm đích khi kéo thẻ sang control khác.
-        private static readonly List<WeakReference<TabControl>> LoadedInstances = new();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): LoadedInstances → _loadedInstances. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly List<WeakReference<TabControl>> _loadedInstances = new();
 
         private FrameworkElement? _headerStrip;
 
@@ -668,24 +669,24 @@ namespace Contellation.Custom.Controls
 
         private static void Register(TabControl tc)
         {
-            lock (LoadedInstances)
+            lock (_loadedInstances)
             {
-                LoadedInstances.RemoveAll(w => !w.TryGetTarget(out var t) || ReferenceEquals(t, tc));
-                LoadedInstances.Add(new WeakReference<TabControl>(tc));
+                _loadedInstances.RemoveAll(w => !w.TryGetTarget(out var t) || ReferenceEquals(t, tc));
+                _loadedInstances.Add(new WeakReference<TabControl>(tc));
             }
         }
 
         private static void Unregister(TabControl tc)
         {
-            lock (LoadedInstances) { LoadedInstances.RemoveAll(w => !w.TryGetTarget(out var t) || ReferenceEquals(t, tc)); }
+            lock (_loadedInstances) { _loadedInstances.RemoveAll(w => !w.TryGetTarget(out var t) || ReferenceEquals(t, tc)); }
         }
 
         private static List<TabControl> AliveInstances()
         {
-            lock (LoadedInstances)
+            lock (_loadedInstances)
             {
                 var list = new List<TabControl>();
-                foreach (var w in LoadedInstances) { if (w.TryGetTarget(out var t)) { list.Add(t); } }
+                foreach (var w in _loadedInstances) { if (w.TryGetTarget(out var t)) { list.Add(t); } }
                 return list;
             }
         }

@@ -32,14 +32,16 @@ namespace Contellation.Custom.Themes
         public static event EventHandler<ApplicationTheme>? ThemeChanged;
 
         /// <summary>
-        /// Đường dẫn pack của dictionary màu ứng với <paramref name="_theme"/>.
+        /// Đường dẫn pack của dictionary màu ứng với <paramref name="theme"/>.
         /// <see cref="ApplicationTheme.Unknown"/> → Light; <see cref="ApplicationTheme.HighContrast"/> → Theme.HighContrast.xaml.
         /// </summary>
-        public static Uri GetThemeUri(ApplicationTheme _theme)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        public static Uri GetThemeUri(ApplicationTheme theme)
         {
-            ApplicationTheme theme = Normalize(_theme);
-            string file = theme == ApplicationTheme.Dark ? DarkFileName
-                        : theme == ApplicationTheme.HighContrast ? HighContrastFileName
+            // Đổi tên: tham số _theme → theme (CODING_CONVENTIONS: tham số camelCase); biến cục bộ theme → normalized để không trùng tên tham số.
+            ApplicationTheme normalized = Normalize(theme);
+            string file = normalized == ApplicationTheme.Dark ? DarkFileName
+                        : normalized == ApplicationTheme.HighContrast ? HighContrastFileName
                         : LightFileName;
             return new Uri($"pack://application:,,,/Contellation.Custom;component/Themes/{file}", UriKind.Absolute);
         }
@@ -48,41 +50,44 @@ namespace Contellation.Custom.Themes
         /// Áp dụng chủ đề cho toàn ứng dụng (<see cref="Application.Current"/>).
         /// </summary>
         /// <exception cref="InvalidOperationException">Chưa có <see cref="Application.Current"/>.</exception>
-        public static void Apply(ApplicationTheme _theme)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        public static void Apply(ApplicationTheme theme)
         {
             Application application = Application.Current
                 ?? throw new InvalidOperationException("ThemeManager.Apply cần Application.Current (gọi sau khi App khởi tạo).");
 
             if (!application.Dispatcher.CheckAccess())
             {
-                application.Dispatcher.Invoke(() => Apply(_theme));
+                application.Dispatcher.Invoke(() => Apply(theme));
                 return;
             }
 
-            Apply(application.Resources, _theme);
+            Apply(application.Resources, theme);
         }
 
         /// <summary>
         /// Áp dụng chủ đề cho một <see cref="ResourceDictionary"/> cụ thể (ví dụ Resources của một cửa sổ).
         /// </summary>
-        public static void Apply(ResourceDictionary _resources, ApplicationTheme _theme)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        public static void Apply(ResourceDictionary resources, ApplicationTheme theme)
         {
-            if (_resources is null) { throw new ArgumentNullException(nameof(_resources)); }
+            if (resources is null) { throw new ArgumentNullException(nameof(resources)); }
 
-            ApplicationTheme theme = Normalize(_theme);
+            // Đổi tên: tham số _resources/_theme → resources/theme (CODING_CONVENTIONS: tham số camelCase); biến cục bộ theme → normalized để không trùng tên tham số.
+            ApplicationTheme normalized = Normalize(theme);
 
-            for (int i = _resources.MergedDictionaries.Count - 1; i >= 0; i--)
+            for (int i = resources.MergedDictionaries.Count - 1; i >= 0; i--)
             {
-                if (IsThemeDictionary(_resources.MergedDictionaries[i]))
+                if (IsThemeDictionary(resources.MergedDictionaries[i]))
                 {
-                    _resources.MergedDictionaries.RemoveAt(i);
+                    resources.MergedDictionaries.RemoveAt(i);
                 }
             }
 
-            _resources.MergedDictionaries.Add(new ResourceDictionary { Source = GetThemeUri(theme) });
+            resources.MergedDictionaries.Add(new ResourceDictionary { Source = GetThemeUri(normalized) });
 
-            CurrentTheme = theme;
-            ThemeChanged?.Invoke(null, theme);
+            CurrentTheme = normalized;
+            ThemeChanged?.Invoke(null, normalized);
         }
 
         /// <summary>
@@ -93,16 +98,18 @@ namespace Contellation.Custom.Themes
             Apply(CurrentTheme == ApplicationTheme.Light ? ApplicationTheme.Dark : ApplicationTheme.Light);
         }
 
-        private static ApplicationTheme Normalize(ApplicationTheme _theme)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private static ApplicationTheme Normalize(ApplicationTheme theme)
         {
-            return _theme is ApplicationTheme.Dark or ApplicationTheme.HighContrast
-                ? _theme
+            return theme is ApplicationTheme.Dark or ApplicationTheme.HighContrast
+                ? theme
                 : ApplicationTheme.Light;
         }
 
-        private static bool IsThemeDictionary(ResourceDictionary _dictionary)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private static bool IsThemeDictionary(ResourceDictionary dictionary)
         {
-            string? source = _dictionary.Source?.OriginalString;
+            string? source = dictionary.Source?.OriginalString;
             if (string.IsNullOrEmpty(source)) { return false; }
 
             return source.EndsWith(ThemeFolder + LightFileName, StringComparison.OrdinalIgnoreCase)
