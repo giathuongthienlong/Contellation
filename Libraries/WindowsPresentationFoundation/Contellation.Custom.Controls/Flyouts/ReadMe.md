@@ -26,4 +26,4 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 private void OnInfoClick(object sender, RoutedEventArgs e) => InfoFlyout.Show();
 ```
 
-Thay đổi: style tự áp qua `DefaultStyleKey`; bỏ `OverridesDefaultStyle` trong style mặc định (gây lỗi khởi tạo); màu nền/viền/chữ theo khoá chủ đề `PopupBackground`, `PopupBorderBrush`, `ControlForeground`; `ContentTemplate` được truyền vào nội dung.
+Thay đổi: style tự áp qua `DefaultStyleKey`; bỏ `OverridesDefaultStyle` trong style mặc định (gây lỗi khởi tạo); màu nền/viền/chữ theo khoá chủ đề `C_PopupBackgroundBrush`, `Col_StrokeDefaultBrush`, `C_TextPrimaryBrush`; `ContentTemplate` được truyền vào nội dung.

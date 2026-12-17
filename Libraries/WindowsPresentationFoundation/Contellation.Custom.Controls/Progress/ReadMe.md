@@ -17,5 +17,5 @@ xmlns:icons="http://schemas.contellation.com/icons"
 | `EngAngle`, `IndeterminateAngle` | Góc cung (đọc/ghi nội bộ, ít dùng). |
 | `CoverRingStroke` (gắn), `CoverRingVisibility` | Màu và hiện/ẩn vòng nền. |
 
-- **Style:** `DefaultProgressRingStyle` (khoá mới). Màu theo `AccentBrush`.
+- **Style:** `DefaultProgressRingStyle` (khoá mới). Màu theo `C_AccentBrush`.
 - Chỉ báo tải đa dạng hơn (9 kiểu, % theo số lượng/dung lượng): xem [`Loading`](../Loadings/ReadMe.md).

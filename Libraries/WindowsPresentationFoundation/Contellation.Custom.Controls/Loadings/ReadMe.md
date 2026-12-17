@@ -19,7 +19,7 @@ Merge `Generic/Contellation.xaml` như các control khác (đã gồm `Loading.x
 | `IsActive` | `bool` | `true` | Chạy / dừng (ẩn) hoạt ảnh. |
 | `Mode` | `LoadingMode` | `Wave` | Kiểu có sẵn: `Wave`, `Arc`, `Arcs`, `ArcsRing`, `DoubleBounce`, `FlipPlane`, `Pulse`, `Ring`, `ThreeDots`. |
 | `Size` | `double` | theo kiểu (16 / 20 / 25 / 40) | Cỡ chỉ báo. Kiểu tròn/vuông: Width = Height = Size; kiểu ngang (`Wave`, `ThreeDots`): Height = Size. |
-| `Foreground` | `Brush` | `AccentBrush` | Màu chỉ báo (theo chủ đề). |
+| `Foreground` | `Brush` | `C_AccentBrush` | Màu chỉ báo (theo chủ đề). |
 | `SpeedRatio` | `double` | `1` | Tốc độ hoạt ảnh. |
 
 ```xml
@@ -64,7 +64,7 @@ Style/Template của người dùng luôn được ưu tiên (đặt trực ti�
 ```xml
 <!-- Chỉ đổi màu/cỡ, giữ kiểu có sẵn -->
 <Style x:Key="BigRedRing" TargetType="ui:Loading" BasedOn="{StaticResource DefaultLoadingRingStyle}">
-    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource C_ErrorBrush}" />
     <Setter Property="Size" Value="64" />
 </Style>
 
@@ -172,10 +172,10 @@ Lưu ý: ở chế độ tiến độ, `Mode` không có tác dụng (mọi ki�
 | `Mode` | `LoadingMode` | `Ring` | Kiểu chỉ báo có sẵn. |
 | `Size` | `double` | `NaN` | Cỡ chỉ báo; `NaN` = cỡ mặc định của kiểu. |
 | `SpeedRatio` | `double` | `1` | Tốc độ hoạt ảnh. |
-| `IndicatorBrush` | `Brush` | `AccentBrush` | Màu chỉ báo. |
+| `IndicatorBrush` | `Brush` | `C_AccentBrush` | Màu chỉ báo. |
 | `IndicatorStyle` | `Style?` | `null` | Style cho chỉ báo bên trong: style riêng hoặc `DefaultLoading…Style`. |
-| `Background` | `Brush` | `OverlayBrush` | Màu lớp phủ. |
-| `Foreground` | `Brush` | `ControlForeground` | Màu chữ `Text`. |
+| `Background` | `Brush` | `Col_OverlayBrush` | Màu lớp phủ. |
+| `Foreground` | `Brush` | `C_TextPrimaryBrush` | Màu chữ `Text`. |
 
 ```xml
 <ui:LoadingScreen IsActive="{Binding IsBusy}" Text="Đang tải dữ liệu..." Mode="Ring" Size="48">
@@ -197,4 +197,4 @@ Style mặc định: `DefaultLoadingScreenStyle` (có thể `BasedOn` hoặc tha
 
 ## Chủ đề
 
-Chỉ báo dùng `AccentBrush`, lớp phủ `OverlayBrush`, chữ `ControlForeground` — đổi theo Light / Dark / HighContrast.
+Chỉ báo dùng `C_AccentBrush`, lớp phủ `Col_OverlayBrush`, chữ `C_TextPrimaryBrush` — đổi theo Light / Dark / HighContrast.

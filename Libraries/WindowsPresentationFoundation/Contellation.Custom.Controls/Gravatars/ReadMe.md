@@ -60,6 +60,6 @@ Thứ tự hiển thị: `Source` → ảnh gravatar.com (`Email`) → `Fallback
 
 - `GravatarCircle` / `GravatarCircleImg` vẫn dùng được (nay chỉ đặt `Shape="Circle"`, không còn OpacityMask).
 - Đặt `Source` **không còn ghi đè `Background`**: ảnh vẽ ở lớp riêng.
-- Nền mặc định theo chủ đề (`ControlSubtleBackground`) thay cho `#eeeeee`.
+- Nền mặc định theo chủ đề (`Col_FillSubtleBrush`) thay cho `#eeeeee`.
 - Identicon của `Id` có ký tự ngoài ASCII (ví dụ tiếng Việt) sẽ **khác trước**: trước đây mọi ký tự đó bị đổi thành `?` nên nhiều người trùng hình; id thuần ASCII giữ nguyên hình.
 - `Content` do bạn tự đặt không còn bị ghi đè khi đổi `Id`.
