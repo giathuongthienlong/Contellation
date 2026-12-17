@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops.Win32;
 using Contellation.Custom.Structs;
@@ -149,7 +149,8 @@ namespace Contellation.Custom.Interops.Unsafes
                 return GetHandle(window, out IntPtr windowHandle) && RemoveWindowTitlebarContents(windowHandle);
             }
 
-            window.Loaded += (sender, _1) =>
+            // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): tham số không dùng "_1" → "e" (không dùng "_" vì thân lambda có "_ = ..." sẽ gán vào tham số).
+            window.Loaded += (sender, e) =>
             {
                 _ = GetHandle(sender as Window, out IntPtr windowHandle);
                 _ = RemoveWindowTitlebarContents(windowHandle);
