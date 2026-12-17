@@ -30,12 +30,13 @@ namespace Contellation.Custom.Controls
         public List<Major> Majors { get; } = new List<Major>();
         public List<Minor> Minors { get; } = new List<Minor>();
 
-        private static readonly int[] StepSeconds = { 1, 2, 5, 10, 15, 30 };
-        private static readonly int[] StepMinutes = { 1, 2, 5, 10, 15, 30 };
-        private static readonly int[] StepHours = { 1, 2, 3, 6, 12 };
-        private static readonly int[] StepDays = { 1, 2, 5, 10, 15 };
-        private static readonly int[] StepMonths = { 1, 2, 3, 6 };
-        private static readonly int[] StepYears = { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 };
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): StepSeconds → _stepSeconds, StepMinutes → _stepMinutes, StepHours → _stepHours, StepDays → _stepDays, StepMonths → _stepMonths, StepYears → _stepYears. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly int[] _stepSeconds = { 1, 2, 5, 10, 15, 30 };
+        private static readonly int[] _stepMinutes = { 1, 2, 5, 10, 15, 30 };
+        private static readonly int[] _stepHours = { 1, 2, 3, 6, 12 };
+        private static readonly int[] _stepDays = { 1, 2, 5, 10, 15 };
+        private static readonly int[] _stepMonths = { 1, 2, 3, 6 };
+        private static readonly int[] _stepYears = { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000 };
 
         public static TimelineTicks Compute(Scheduletimeline owner, DateTime left, DateTime right, double width)
         {
@@ -113,12 +114,12 @@ namespace Contellation.Custom.Controls
         {
             var steps = m switch
             {
-                TimelineMode.Seconds => StepSeconds,
-                TimelineMode.Minute => StepMinutes,
-                TimelineMode.Hour => StepHours,
-                TimelineMode.Day => StepDays,
-                TimelineMode.Month => StepMonths,
-                _ => StepYears,
+                TimelineMode.Seconds => _stepSeconds,
+                TimelineMode.Minute => _stepMinutes,
+                TimelineMode.Hour => _stepHours,
+                TimelineMode.Day => _stepDays,
+                TimelineMode.Month => _stepMonths,
+                _ => _stepYears,
             };
             double unit = UnitPx(m, pxPerTick);
             foreach (var s in steps) if (unit * s >= minPx) return s;

@@ -17,9 +17,10 @@ namespace Contellation.Custom.Controls.Gravatars
     public static class GravatarImageCache
     {
         // Một HttpClient dùng chung cho cả ứng dụng (khuyến nghị của .NET: tạo mới mỗi lần sẽ cạn socket).
-        private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): Http → _http, Cache → _cache. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
 
-        private static readonly ConcurrentDictionary<string, Task<ImageSource?>> Cache = new ConcurrentDictionary<string, Task<ImageSource?>>();
+        private static readonly ConcurrentDictionary<string, Task<ImageSource?>> _cache = new ConcurrentDictionary<string, Task<ImageSource?>>();
 
         /// <summary>Số mục tối đa trong bộ nhớ đệm; vượt quá thì xoá hết (đơn giản, tránh đệm phình mãi trong ứng dụng chạy lâu).</summary>
         public static int MaxEntries { get; set; } = 512;
@@ -38,22 +39,22 @@ namespace Contellation.Custom.Controls.Gravatars
         /// <summary>Lấy ảnh (từ đệm hoặc tải mới). Trả về null nếu email không có Gravatar hoặc tải lỗi.</summary>
         public static Task<ImageSource?> GetAsync(string url, int decodePixelSize)
         {
-            if (Cache.Count > MaxEntries) Cache.Clear();
-            var task = Cache.GetOrAdd(url, u => Task.Run(() => DownloadAsync(u, decodePixelSize)));
+            if (_cache.Count > MaxEntries) _cache.Clear();
+            var task = _cache.GetOrAdd(url, u => Task.Run(() => DownloadAsync(u, decodePixelSize)));
             return task;
         }
 
         /// <summary>Xoá bộ nhớ đệm (ví dụ sau khi người dùng đổi ảnh Gravatar).</summary>
-        public static void Clear() => Cache.Clear();
+        public static void Clear() => _cache.Clear();
 
         private static async Task<ImageSource?> DownloadAsync(string url, int decodePixelSize)
         {
             try
             {
-                using var response = await Http.GetAsync(url).ConfigureAwait(false);
+                using var response = await _http.GetAsync(url).ConfigureAwait(false);
                 // 404 = email không có Gravatar → nhớ kết quả null (không hỏi lại).
                 if (response.StatusCode == HttpStatusCode.NotFound) return null;
-                if (!response.IsSuccessStatusCode) { Cache.TryRemove(url, out _); return null; }
+                if (!response.IsSuccessStatusCode) { _cache.TryRemove(url, out _); return null; }
 
                 var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
                 var bitmap = new BitmapImage();
@@ -69,7 +70,7 @@ namespace Contellation.Custom.Controls.Gravatars
             catch
             {
                 // Mất mạng/hết thời gian/ảnh hỏng: không nhớ lỗi để lần sau thử lại; control giữ nội dung thay thế.
-                Cache.TryRemove(url, out _);
+                _cache.TryRemove(url, out _);
                 return null;
             }
         }

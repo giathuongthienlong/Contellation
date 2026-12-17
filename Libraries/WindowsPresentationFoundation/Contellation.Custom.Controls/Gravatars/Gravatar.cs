@@ -24,7 +24,8 @@ namespace Contellation.Custom.Controls
         }
 
         // Một generator dùng chung làm giá trị mặc định (GravatarGenerator không có trạng thái) – như trước.
-        private static readonly In_Gravatar DefaultGenerator = new GravatarGenerator();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): DefaultGenerator → _defaultGenerator. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly In_Gravatar _defaultGenerator = new GravatarGenerator();
 
         // Nội dung identicon do control tự sinh: chỉ thay/xoá Content khi Content đang là thứ control tự đặt,
         // để Content người dùng tự đặt không bị ghi đè (trước đây đổi Id là ghi đè Content).
@@ -48,7 +49,7 @@ namespace Contellation.Custom.Controls
         }
         // Sửa: thêm callback – trước đây đổi Generator không vẽ lại.
         public static readonly DependencyProperty GeneratorProperty = DependencyProperty.Register(nameof(Generator), typeof(In_Gravatar),
-            typeof(Gravatar), new PropertyMetadata(DefaultGenerator, OnAnyChanged));
+            typeof(Gravatar), new PropertyMetadata(_defaultGenerator, OnAnyChanged));
 
         /// <summary>Chuỗi bất kỳ để sinh identicon (tên đăng nhập, mã người dùng...). Không có thì dùng Email.</summary>
         public string? Id

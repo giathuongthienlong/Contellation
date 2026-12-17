@@ -5,14 +5,15 @@ namespace Contellation.Custom.Controls
 {
     public class ComparerGenerator
     {
-        private static readonly Dictionary<Type, ComparerTypeCode> TypeCodeDic = new()
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): TypeCodeDic → _typeCodeDic. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly Dictionary<Type, ComparerTypeCode> _typeCodeDic = new()
         {
             [typeof(DateTimeRange)] = ComparerTypeCode.DateTimeRange,
         };
 
         public static IComparer<T> GetComparer<T>()
         {
-            if (TypeCodeDic.TryGetValue(typeof(T), out var comparerType))
+            if (_typeCodeDic.TryGetValue(typeof(T), out var comparerType))
             {
                 if (comparerType == ComparerTypeCode.DateTimeRange)
                 {
