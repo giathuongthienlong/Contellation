@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; AccentBrush→C_AccentBrush.  -->
 
     <!--  Thêm mới (yêu cầu tiến độ phần trăm theo số lượng/dung lượng): hai template có tiến độ dùng chung cho mọi kiểu.
           Đặt ở Base.xaml để trigger IsIndeterminate=False của DefaultLoadingBaseStyle (bên dưới) tham chiếu được bằng StaticResource.
@@ -17,11 +18,11 @@
                     <!--  Viewbox DownOnly: vòng nhỏ thì thu chữ phần trăm cho vừa, vòng lớn giữ đúng FontSize.  -->
                     <Viewbox x:Name="PART_PercentBox" Margin="6" StretchDirection="DownOnly">
                         <TextBlock Margin="4,0" Text="{TemplateBinding PercentageText}" FontSize="{TemplateBinding FontSize}"
-                                   Foreground="{DynamicResource ControlForeground}"/>
+                                   Foreground="{DynamicResource C_TextPrimaryBrush}"/>
                     </Viewbox>
                 </Grid>
                 <TextBlock x:Name="PART_DetailText" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
-                           Text="{TemplateBinding DetailText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource ControlForeground}"/>
+                           Text="{TemplateBinding DetailText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource C_TextPrimaryBrush}"/>
             </StackPanel>
         </Border>
         <ControlTemplate.Triggers>
@@ -46,7 +47,7 @@
                                                     Thickness="{TemplateBinding ProgressThickness}" Fill="{TemplateBinding Foreground}"/>
                 </Grid>
                 <TextBlock x:Name="PART_ProgressText" Margin="0,6,0,0" HorizontalAlignment="Center" TextAlignment="Center"
-                           Text="{TemplateBinding ProgressText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource ControlForeground}"/>
+                           Text="{TemplateBinding ProgressText}" FontSize="{TemplateBinding FontSize}" Foreground="{DynamicResource C_TextPrimaryBrush}"/>
             </StackPanel>
         </Border>
         <ControlTemplate.Triggers>
@@ -60,7 +61,7 @@
           → nay gom về một chỗ: màu theo theme (AccentBrush, đổi theme tự đổi), căn giữa, Width/Height bám theo thuộc tính Size.
           Người dùng muốn tự viết style riêng có thể BasedOn="{StaticResource DefaultLoadingBaseStyle}" rồi chỉ đặt Template.  -->
     <Style x:Key="DefaultLoadingBaseStyle" TargetType="{x:Type controls:Loading}">
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource C_AccentBrush}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
