@@ -2,6 +2,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_ABCFF2→ControlFocusIndicatorBrush, Col_A6A6A6→ControlForegroundSecondary  -->
 
     <Style x:Key="DefaultUiHyperlinkButtonStyle" TargetType="{x:Type controls:HyperlinkButton}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
@@ -57,8 +58,8 @@
                                 <Condition Property="IsPressed" Value="True" />
                             </MultiTrigger.Conditions>
                             <Setter Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_ABCFF2}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_ABCFF2}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlFocusIndicatorBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlFocusIndicatorBrush}" />
                         </MultiTrigger>
                         <Trigger Property="controls:Element.Icon" Value="{x:Null}">
                             <Setter TargetName="ControlIcon" Property="Margin" Value="0" />
@@ -66,8 +67,8 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource Col_A6A6A6}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_A6A6A6}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
