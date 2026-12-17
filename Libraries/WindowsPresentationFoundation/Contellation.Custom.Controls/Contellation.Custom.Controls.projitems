@@ -178,6 +178,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)Texts\Blocks\SpeTextBlock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Texts\Blocks\TextBlock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.SystemTheme.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.CustomColors.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ColorKeys.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Themes\ColorScheme.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\Toast.cs" />
