@@ -9,7 +9,7 @@ xmlns:icons="http://schemas.contellation.com/icons"
 
 ```xml
 <ui:TextBlock FontTypography="Title" Text="Báo cáo tháng" />
-<ui:TextBlock FontTypography="Caption" Text="Cập nhật 5 phút trước" Foreground="{DynamicResource ControlForegroundSecondary}" />
+<ui:TextBlock FontTypography="Caption" Text="Cập nhật 5 phút trước" Foreground="{DynamicResource C_TextSecondaryBrush}" />
 ```
 
 | `FontTypography` | Cỡ | Đậm |

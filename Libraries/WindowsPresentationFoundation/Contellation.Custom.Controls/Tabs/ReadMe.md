@@ -31,7 +31,7 @@ Style nằm ở `Tabs/TabControls/TabControl.xaml` (đã merge trong `Generic/Co
 | `NewItemFactory` | `Func<object>?` | `null` | Tạo phần tử cho thẻ mới. `null` + không dùng ItemsSource → thêm `ui:TabItem` trống. |
 | `TearOutWindowFactory` | `Func<TabControl, Window>?` | `null` | Tạo cửa sổ khi tách thẻ (nhận TabControl mới). `null` → `ui:Window` mặc định. |
 | `CloseWindowWhenEmpty` | `bool` | `false` | Đóng cửa sổ chứa control khi hết thẻ (hữu ích cho cửa sổ tách ra). |
-| `HeaderBackground` | `Brush?` | `ControlSubtleBackground` | Nền dải tiêu đề. |
+| `HeaderBackground` | `Brush?` | `Col_FillSubtleBrush` | Nền dải tiêu đề. |
 
 ## Thuộc tính `ui:TabItem`
 
@@ -111,5 +111,5 @@ theme MahApps/MaterialDesign) **đã bị xoá**. Chuyển sang `ui:TabControl`:
 
 ## Chủ đề
 
-Dải tiêu đề `ControlSubtleBackground`, thẻ chọn `ControlBackground` + gạch `AccentBrush`, hover `ControlBackgroundPointerOver`,
-chữ `ControlForeground` / `ControlForegroundSecondary`. Biểu tượng: `fa:Xmark` (đóng), `fa:Plus` (thêm).
+Dải tiêu đề `Col_FillSubtleBrush`, thẻ chọn `C_SurfaceBackgroundBrush` + gạch `C_AccentBrush`, hover `C_SurfaceHoverBrush`,
+chữ `C_TextPrimaryBrush` / `C_TextSecondaryBrush`. Biểu tượng: `fa:Xmark` (đóng), `fa:Plus` (thêm).
