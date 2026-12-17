@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interactivities;
+using Contellation.Custom.Interactivities;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
@@ -9,7 +9,8 @@ namespace Contellation.Custom.Extensions.Interactivity
 {
     public sealed class InvokeCommandAction : TriggerAction<DependencyObject>
     {
-        private string commandName;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): commandName → _commandName. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private string _commandName;
 
         public ICommand Command
         {
@@ -51,14 +52,14 @@ namespace Contellation.Custom.Extensions.Interactivity
             get
             {
                 ReadPreamble();
-                return commandName;
+                return _commandName;
             }
             set
             {
                 if (CommandName != value)
                 {
                     WritePreamble();
-                    commandName = value;
+                    _commandName = value;
                     WritePostscript();
                 }
             }

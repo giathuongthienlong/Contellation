@@ -21,8 +21,9 @@ namespace Contellation.Custom.Extensions.Interactivity
         public static readonly DependencyProperty TotalTicksProperty = DependencyProperty.Register(nameof(TotalTicks), typeof(int),
             typeof(TimerTrigger), new FrameworkPropertyMetadata(-1));
 
-        private In_TickTimer timer;
-        private EventArgs eventArgs;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): timer → _timer, eventArgs → _eventArgs. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private In_TickTimer _timer;
+        private EventArgs _eventArgs;
         // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): tickCount, dispatcherTimer → _tickCount, _dispatcherTimer. Chỉ là private nên không ảnh hưởng API.
         private int _tickCount;
 
@@ -30,14 +31,14 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         internal TimerTrigger(In_TickTimer timer)
         {
-            this.timer = timer;
+            _timer = timer;
         }
 
         protected override void OnEvent(EventArgs eventArgs)
         {
             this.StopTimer();
 
-            this.eventArgs = eventArgs;
+            _eventArgs = eventArgs;
             _tickCount = 0;
 
             this.StartTimer();
@@ -52,20 +53,20 @@ namespace Contellation.Custom.Extensions.Interactivity
 
         internal void StartTimer()
         {
-            if (this.timer != null)
+            if (_timer != null)
             {
-                this.timer.Interval = TimeSpan.FromMilliseconds(this.MillisecondsPerTick);
-                this.timer.Tick += this.OnTimerTick;
-                this.timer.Start();
+                _timer.Interval = TimeSpan.FromMilliseconds(this.MillisecondsPerTick);
+                _timer.Tick += this.OnTimerTick;
+                _timer.Start();
             }
         }
 
         internal void StopTimer()
         {
-            if (this.timer != null)
+            if (_timer != null)
             {
-                this.timer.Stop();
-                this.timer.Tick -= this.OnTimerTick;
+                _timer.Stop();
+                _timer.Tick -= this.OnTimerTick;
             }
         }
 
@@ -76,7 +77,7 @@ namespace Contellation.Custom.Extensions.Interactivity
                 this.StopTimer();
             }
 
-            this.InvokeActions(this.eventArgs);
+            this.InvokeActions(_eventArgs);
         }
 
         internal class DispatcherTickTimer : In_TickTimer

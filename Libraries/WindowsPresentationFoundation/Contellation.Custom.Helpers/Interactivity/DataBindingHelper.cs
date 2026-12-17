@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Interactivities;
+using Contellation.Custom.Interactivities;
 using System.Reflection;
 using System.Windows.Data;
 
@@ -6,13 +6,14 @@ namespace Contellation.Custom.Helpers.Interactivity
 {
     internal static class DataBindingHelper
     {
-        private static Dictionary<Type, IList<DependencyProperty>> DependenciesPropertyCache = new Dictionary<Type, IList<DependencyProperty>>();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): DependenciesPropertyCache → _dependenciesPropertyCache. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static Dictionary<Type, IList<DependencyProperty>> _dependenciesPropertyCache = new Dictionary<Type, IList<DependencyProperty>>();
 
         public static void EnsureDataBindingUpToDateOnMembers(DependencyObject dpObject)
         {
             IList<DependencyProperty> dpList = null;
 
-            if (!DependenciesPropertyCache.TryGetValue(dpObject.GetType(), out dpList))
+            if (!_dependenciesPropertyCache.TryGetValue(dpObject.GetType(), out dpList))
             {
                 dpList = new List<DependencyProperty>();
                 Type type = dpObject.GetType();
@@ -37,7 +38,7 @@ namespace Contellation.Custom.Helpers.Interactivity
                     type = type.BaseType;
                 }
                 // Cache the list of DP for performance gain
-                DependenciesPropertyCache[dpObject.GetType()] = dpList;
+                _dependenciesPropertyCache[dpObject.GetType()] = dpList;
             }
 
             if (dpList == null)
