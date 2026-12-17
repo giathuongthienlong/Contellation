@@ -18,3 +18,11 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 ```
 
 Thay đổi: style tự áp qua `DefaultStyleKey`; bỏ `OverridesDefaultStyle` khỏi style mặc định; sửa đường dẫn merge `Generics/Styles.xaml` → `Generic/Style.xaml`; màu chữ theo `ControlForeground`. Khoá style: `DefaultUiToggleSwitchStyle`.
+
+**Đợt rà soát controls:** toàn bộ màu đổi sang khoá chủ đề kiểu Fluent.
+
+- Bật: nền `AccentBrush`, núm `AccentForeground`.
+- Tắt: viền `ControlBorderBrushStrong`, nền `ControlSubtleBackground`.
+- Trạng thái rê chuột / nhấn dùng các khoá `*PointerOver` / `*Pressed`; trạng thái vô hiệu dùng `ControlDisabled*`.
+
+Trước đây màu cố định thiết kế cho nền tối, nên trên nền sáng gần như không thấy công tắc. **Giao diện thay đổi**: kiểm tra lại nếu ứng dụng đã tự chỉnh màu.
