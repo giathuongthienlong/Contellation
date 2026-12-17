@@ -28,6 +28,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\TaskBarProgressState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Texts\FontTypography.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\ThumbRate\ThumbRateState.cs" />
+    <!-- Thêm: vị trí hiển thị Toast cho host tự tạo. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastPosition.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastShowMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\ScrollDirection.cs" />

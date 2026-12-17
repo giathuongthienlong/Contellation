@@ -12,6 +12,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\DataGrid\ILanguageDictionary.cs" />
     <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Control\Gravatar\In_Gravatar.cs" />
+    <!-- Thêm: giao diện dịch vụ Toast cho MVVM (cài đặt: Contellation.Custom.Controls.ToastService). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\In_ToastService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIcon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\TrayIcon\INotifyIconService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Window\IDialogResultable.cs" />
