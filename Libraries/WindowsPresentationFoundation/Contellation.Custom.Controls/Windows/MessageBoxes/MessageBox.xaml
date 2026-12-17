@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:typeControl="clr-namespace:Contellation.Custom.Enums.Control">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: WindowBackground→C_WindowBackgroundBrush; MessageBoxForeground→C_TextPrimaryBrush; ControlSubtleBackground→Col_FillSubtleBrush; SeparatorBrush→C_SeparatorBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -11,9 +12,9 @@
     <Style x:Key="DefaultUiMessageBoxStyle" TargetType="{x:Type controls:MessageBox}">
         <Setter Property="MaxWidth" Value="450" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+        <Setter Property="Background" Value="{DynamicResource C_WindowBackgroundBrush}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="{DynamicResource MessageBoxForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="TextElement.FontWeight" Value="Regular" />
         <Setter Property="WindowStyle" Value="ToolWindow" />
         <Setter Property="ShowInTaskbar" Value="False" />
@@ -45,7 +46,7 @@
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <Border Grid.RowSpan="2" Background="{DynamicResource ControlSubtleBackground}" />
+                                <Border Grid.RowSpan="2" Background="{DynamicResource Col_FillSubtleBrush}" />
                                 <TextBlock x:Name="Title" Grid.Row="0" Margin="12,12,12,0" FontWeight="SemiBold"
                                            Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Title}" />
 
@@ -69,7 +70,7 @@
 
                                 <Border Grid.Row="2" Padding="12" BorderThickness="0,1,0,0" CornerRadius="0"
                                         HorizontalAlignment="Stretch" VerticalAlignment="Bottom"
-                                        BorderBrush="{DynamicResource SeparatorBrush}">
+                                        BorderBrush="{DynamicResource C_SeparatorBrush}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition x:Name="PrimaryColumn" Width="*" />
