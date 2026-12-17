@@ -67,13 +67,13 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 
 ## Chủ đề (Light / Dark / HighContrast)
 
-Ô nhập dùng `DynamicResource` với khoá `ControlForeground`, `ControlForegroundSecondary` (chữ gợi ý, nút xóa), `ControlBackground`, `ControlBorderBrushStrong`, `ControlBorderBrushPointerOver`, `AccentBrush` (khi focus), `ControlDisabledBackground` / `ControlDisabledForeground`.
+Ô nhập dùng `DynamicResource` với khoá `C_TextPrimaryBrush`, `C_TextSecondaryBrush` (chữ gợi ý, nút xóa), `C_SurfaceBackgroundBrush`, `C_BorderStrongBrush`, `C_AccentBrush`, `C_AccentBrush` (khi focus), `C_DisabledBackgroundBrush` / `C_TextDisabledBrush`.
 
 ```csharp
 ThemeManager.Apply(ApplicationTheme.Dark);
 ```
 
-Màu prompt của mặt nạ theo khoá `MaskedPromptBrush` (alias của `ControlPlaceholderForeground`). Không còn thuộc tính `MaskedPromptBrush` trên chính TextBox.
+Màu prompt của mặt nạ theo khoá `C_TextTertiaryBrush` (alias của `C_TextTertiaryBrush`). Không còn thuộc tính `C_TextTertiaryBrush` trên chính TextBox.
 
 ## Chuyển từ glyph + FontFamilyIcon
 

@@ -47,7 +47,7 @@ Biểu tượng là Kind của `Contellation.Icons` (`fa:...`, `mdi:...`, `fluen
 - Sửa lỗi: biểu tượng trạng thái `null` (dấu −) trước đây trùng màu nền nên không nhìn thấy.
 - Sửa đường dẫn merge `Generics/Styles.xaml` (không tồn tại) → `Generic/Style.xaml`.
 - Glyph FontAwesome dạng ký tự đã chuyển sang `icons:Icon`.
-- Rê chuột khi chưa chọn: nền đổi theo khoá chủ đề `ControlHighlightBackground` (trước là màu tối `#212D3B`, lệch với giao diện sáng).
+- Rê chuột khi chưa chọn: nền đổi theo khoá chủ đề `Col_FillHoverBrush` (trước là màu tối `#212D3B`, lệch với giao diện sáng).
 
 ## Style có khoá
 

@@ -24,14 +24,14 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 |---|---|---|---|
 | `Appearance` | `ControlAppearance` | DP: `Primary`; style ngầm định: `Secondary` | Kiểu màu. |
 | `MouseOverBackground` | `Brush?` | metadata nền Border | Nền khi rê chuột (style theo Appearance thường ghi đè). |
-| `MouseOverBorderBrush` | `Brush?` | metadata viền Border | Viền khi rê chuột. |
+| `C_AccentBrush` | `Brush?` | metadata viền Border | Viền khi rê chuột. |
 | `PressedBackground` | `Brush?` | metadata nền Border | Nền khi nhấn. |
 | `PressedBorderBrush` | `Brush?` | metadata viền Border | Viền khi nhấn. |
 | `PressedForeground` | `Brush?` | `SystemColors.ControlTextBrush` | Màu chữ khi nhấn. |
 | `CornerRadius` | `CornerRadius` | `0`; style thường gán khoá chủ đề | Bo góc. |
 | `ButtonsBackground` | `Brush` | `SystemColors.ControlBrush` | Nền nhóm nút (kế thừa, phục vụ TitleBar). |
 | `ButtonsForeground` | `Brush?` | `SystemColors.ControlTextBrush` | Màu chữ nút tiêu đề khi không rê chuột. |
-| `MouseOverButtonsForeground` | `Brush?` | `null`; template tiêu đề gán `ControlForegroundSecondary` | Màu chữ nút tiêu đề khi rê chuột. |
+| `MouseOverButtonsForeground` | `Brush?` | `null`; template tiêu đề gán `C_TextSecondaryBrush` | Màu chữ nút tiêu đề khi rê chuột. |
 | `RenderButtonsForeground` | `Brush?` | `SystemColors.ControlTextBrush` | Màu đang vẽ (chuyển khi rê chuột). |
 | `TypeAction` | `ButtonAction` | `Unknown` | Vai trò trên TitleBar. |
 | `IsHovered` | `bool` (chỉ đọc) | `false` | Đang rê chuột (hook HWND / `Hover()`). |
@@ -61,13 +61,13 @@ Không cần gán `Content` hay `Icon` thủ công. Gán `TypeAction` là đủ:
 | `Minimize` | `fa:WindowMinimize` |
 | `Maximize` | `fa:WindowMaximize` |
 | `Restore` | `fa:WindowRestore` |
-| `Close` | `fa:Xmark` (nền rê chuột dùng `DangerBrush`) |
+| `Close` | `fa:Xmark` (nền rê chuột dùng `C_ErrorBrush`) |
 
 Thường dùng trong template của [TitleBar](../../Bars/TitleBars/ReadMe.md), không tự đặt trong trang.
 
 ## Chủ đề (Light / Dark / HighContrast)
 
-Nền, chữ và viền của các kiểu Secondary / trạng thái chung đi theo khoá `ControlBackground`, `ControlForeground`, `ControlForegroundSecondary`. Nút xóa trong ô nhập cũng dùng các khoá này (hover đổi sang `AccentBrush`).
+Nền, chữ và viền của các kiểu Secondary / trạng thái chung đi theo khoá `C_SurfaceBackgroundBrush`, `C_TextPrimaryBrush`, `C_TextSecondaryBrush`. Nút xóa trong ô nhập cũng dùng các khoá này (hover đổi sang `C_AccentBrush`).
 
 Một số kiểu `Appearance` (Primary, một phần viền) vẫn dùng khoá palette cố định (`Col_*`) và **không** đổi theo chủ đề.
 

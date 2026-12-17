@@ -61,4 +61,4 @@ private void OnPinCompleted(object sender, RoutedEventArgs e) => Verify(((PinBox
 
 - **Thuộc tính:** `IsTextSelectionEnabled`.
 - **Style:** `DefaultUiRichTextBoxStyle` cho `ui:RichTextBox`, `DefaultRichTextBoxStyle` cho `RichTextBox` gốc.
-- **Thay đổi:** trước đây chữ màu trắng cố định (không đọc được trên nền sáng). Nay theo `ControlForeground` và `ControlBackground`.
+- **Thay đổi:** trước đây chữ màu trắng cố định (không đọc được trên nền sáng). Nay theo `C_TextPrimaryBrush` và `C_SurfaceBackgroundBrush`.
