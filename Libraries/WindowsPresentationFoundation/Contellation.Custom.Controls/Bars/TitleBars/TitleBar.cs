@@ -45,7 +45,8 @@ namespace Contellation.Custom.Controls
         private const string ElementMaximizeButton = "PART_MaximizeButton";
         private const string ElementCloseButton = "PART_CloseButton";
 
-        private static DpiScale? dpiScale;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): dpiScale → _dpiScale. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static DpiScale? _dpiScale;
 
         private DependencyObject? _parentWindow;
         private HwndSource? _hwndSource;
@@ -373,7 +374,7 @@ namespace Contellation.Custom.Controls
         {
             SetValue(TemplateButtonCommandProperty, new RelayCommand<ButtonAction>(OnTemplateButtonClick));
 
-            dpiScale ??= VisualTreeHelper.GetDpi(this);
+            _dpiScale ??= VisualTreeHelper.GetDpi(this);
 
             _titleBlock = new TextBlock();
             _titleBlock.VerticalAlignment = VerticalAlignment.Center;
@@ -456,10 +457,11 @@ namespace Contellation.Custom.Controls
             _hwndSource = null;
         }
 
-        private void AttachHwndHook(IntPtr _handle)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private void AttachHwndHook(IntPtr handle)
         {
             _hwndSource?.RemoveHook(HwndSourceHook);
-            _hwndSource = HwndSource.FromHwnd(_handle);
+            _hwndSource = HwndSource.FromHwnd(handle);
             _hwndSource?.AddHook(HwndSourceHook);
         }
 
@@ -491,9 +493,10 @@ namespace Contellation.Custom.Controls
             AddButtonPart(ElementHelpButton);
         }
 
-        private void AddButtonPart(string _partName)
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private void AddButtonPart(string partName)
         {
-            if (GetTemplatePart<Button>(_partName) is Button button)
+            if (GetTemplatePart<Button>(partName) is Button button)
             {
                 _buttons.Add(button);
             }
@@ -669,11 +672,11 @@ namespace Contellation.Custom.Controls
 
             if (_parentWindow is not System.Windows.Window window) { return; }
 
-            dpiScale ??= VisualTreeHelper.GetDpi(this);
+            _dpiScale ??= VisualTreeHelper.GetDpi(this);
 
             SystemCommands.ShowSystemMenu(
                 window,
-                new Point(point.X / dpiScale.Value.DpiScaleX, point.Y / dpiScale.Value.DpiScaleY)
+                new Point(point.X / _dpiScale.Value.DpiScaleX, point.Y / _dpiScale.Value.DpiScaleY)
             );
         }
 
@@ -707,11 +710,12 @@ namespace Contellation.Custom.Controls
         /// Lấy phần template theo tên; trả về <see langword="null"/> nếu template không có phần đó hoặc sai kiểu.
         /// </summary>
         /// <typeparam name="T">Kiểu phần cần lấy.</typeparam>
-        /// <param name="_name">Tên phần (ví dụ <c>PART_CloseButton</c>).</param>
+        /// <param name="name">Tên phần (ví dụ <c>PART_CloseButton</c>).</param>
         /// <returns>Phần đã tìm thấy, hoặc <see langword="null"/>.</returns>
-        private T? GetTemplatePart<T>(string _name) where T : DependencyObject
+        // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): bỏ tiền tố _ ở tham số; chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng.
+        private T? GetTemplatePart<T>(string name) where T : DependencyObject
         {
-            return GetTemplateChild(_name) as T;
+            return GetTemplateChild(name) as T;
         }
     }
 }

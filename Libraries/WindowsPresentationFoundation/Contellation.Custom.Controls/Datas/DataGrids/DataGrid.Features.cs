@@ -568,7 +568,8 @@ namespace Contellation.Custom.Controls
                 return Items.Cast<object>();
             }
 
-            return source.Cast<object>().Where(item => criteria.Values.All(predicate => predicate(item)));
+            // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): criteria → _criteria (khai báo ở DataGrid.cs); chỉ đổi tên nội bộ.
+            return source.Cast<object>().Where(item => _criteria.Values.All(predicate => predicate(item)));
         }
 
         #endregion

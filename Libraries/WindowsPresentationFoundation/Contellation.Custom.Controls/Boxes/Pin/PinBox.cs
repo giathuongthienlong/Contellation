@@ -15,7 +15,8 @@ namespace Contellation.Custom.Controls
     {
         private const string ElementPanel = "PART_Panel";
 
-        private static readonly object MinLength = 4;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): MinLength → _minLength. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly object _minLength = 4;
 
         private Panel _panel;
 
@@ -265,7 +266,7 @@ namespace Contellation.Custom.Controls
             set { SetValue(LengthProperty, value); }
         }
         public static readonly DependencyProperty LengthProperty = DependencyProperty.Register(nameof(Length), typeof(int),
-            typeof(PinBox), new PropertyMetadata(MinLength, OnLengthChanged, CoerceLength), IsPositiveInt);
+            typeof(PinBox), new PropertyMetadata(_minLength, OnLengthChanged, CoerceLength), IsPositiveInt);
 
         // Thay ValidateHelper.IsInRangeOfPosInt (lớp không có trong thư viện → không biên dịch) bằng kiểm tra tại chỗ.
         private static bool IsPositiveInt(object value) => value is int i && i > 0;
@@ -276,7 +277,7 @@ namespace Contellation.Custom.Controls
             ctl.UpdateItems();
         }
 
-        private static object CoerceLength(DependencyObject d, object basevalue) => (int)basevalue < 4 ? MinLength : basevalue;
+        private static object CoerceLength(DependencyObject d, object basevalue) => (int)basevalue < 4 ? _minLength : basevalue;
 
         public Thickness ItemMargin
         {

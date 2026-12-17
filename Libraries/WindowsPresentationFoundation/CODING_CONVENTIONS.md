@@ -47,6 +47,10 @@
 - **Đổi so với ghi chú cũ:** trước đây có ghi "tham số dùng tiền tố `_`". Thực tế gần như toàn bộ code dùng camelCase, và `_` đã dành cho trường private, dùng cho cả hai sẽ lẫn. Vì vậy chuẩn hoá về camelCase.
 - Đợt chuẩn hoá này đã đổi 35 trường private sang `_camelCase` (DataGrid, DataGridColumn, Filter, NotifyIcon, Scheduletimeline, Interactivity, ...).
   - Còn khoảng 50 trường trùng tên tham số hoặc biến cục bộ (kiểu `this.name = name`). Script không đổi tự động các trường này để tránh đổi nhầm; sửa tay khi chạm tới file.
+- Đợt hoàn tất: đổi nốt các trường còn lại bằng Roslyn (đổi theo symbol nên không nhầm với tham số/biến cục bộ trùng tên): 109 trường private sang `_camelCase`, gồm cả trường `static`/`static readonly` private và 5 trường tiền tố `s_` (`s_panels` → `_panels`, ...). `this.x = x` → `_x = x`.
+  - Không đổi: trường DP `XxxProperty` / `XxxPropertyKey` (theo quy tắc 3.2), hằng `private const` (PascalCase như hằng), thuộc tính private (PascalCase), trường `protected` (lớp con bên ngoài có thể dùng).
+  - Tham số còn tiền tố `_` (17 tham số ở ThemeManager, TitleBar, Window và 2 lambda `_1`) đã đổi sang camelCase.
+  - 5 hàm `private async void` không phải event handler (DataGrid, DynamicScrollViewer) đổi sang `async Task`; chỗ gọi ghi `_ =`.
 
 ### 3.2 Dependency property, routed event
 
