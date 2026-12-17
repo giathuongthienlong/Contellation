@@ -10,6 +10,27 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Attachs\ReadMe.md" />
+    <!-- Thêm (đợt viết lại ReadMe): hướng dẫn tiếng Việt cho từng nhóm control, hiện trong Solution Explorer như các ReadMe cũ. -->
+    <None Include="$(MSBuildThisFileDirectory)Arcs\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Bars\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Borders\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Boxes\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Buttons\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Cards\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Datas\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)DateTimes\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Frames\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Panels\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Progress\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Separators\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Sliders\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Texts\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Themes\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)ThumbRates\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)ToastNotifications\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)ToolTips\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Virtualizings\ReadMe.md" />
+    <None Include="$(MSBuildThisFileDirectory)Windows\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Bars\TitleBars\ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Boxes\Number\Readme.md" />
     <None Include="$(MSBuildThisFileDirectory)Boxes\Password\Readme.md" />
@@ -49,6 +70,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Number\NumberBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordHelper.cs" />
+    <!-- Thêm (rà soát controls): PinBox có file .cs/.xaml nhưng chưa đăng ký → không biên dịch, không dùng được. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Boxes\Pin\PinBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\RichText\RichTextBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Text\TextBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Boxes\Check\CheckBox.cs" />
@@ -73,6 +96,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGrid.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGridHeader.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGridItem.cs" />
+    <!-- Thêm: nút mở rộng/thụt lề cho cột đầu của TreeGrid. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeGrids\TreeGridExpander.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Datas\TreeViews\TreeViewItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\FlipClocks\FlipClock.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimes\FlipClocks\FlipNumber.cs" />
@@ -157,6 +182,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\Toast.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\ToastInfo.cs" />
+    <!-- Thêm: cài đặt IToastService cho MVVM/DI. -->
+    <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\ToastService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\ToastWindow.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
@@ -170,7 +197,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Normal\Window.Tray.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\GridView\VirtualizingGridView.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\ItemsControls\VirtualizingItemsControl.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\UniformGrid\VirtualizingUniformGrid.cs" />
+    <!-- Xoá (rà soát controls): Virtualizings\UniformGrid\VirtualizingUniformGrid.cs — lớp internal rỗng, đánh dấu [Obsolete], không nơi nào dùng. -->
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\WrapPanel\VirtualizingPanelBase.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Virtualizings\WrapPanel\VirtualizingWrapPanel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Windows\Dialogs\Dialog.cs" />
@@ -217,6 +244,11 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Boxes\Password\PasswordBox.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <!-- Thêm (rà soát controls): style/template của PinBox. -->
+    <Page Include="$(MSBuildThisFileDirectory)Boxes\Pin\PinBox.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

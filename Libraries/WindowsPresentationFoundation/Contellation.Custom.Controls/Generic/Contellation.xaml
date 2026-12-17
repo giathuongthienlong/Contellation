@@ -25,6 +25,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Combo/ComboBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Number/NumberBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Password/PasswordBox.xaml" />
+        <!-- Thêm (rà soát controls): PinBox (ô nhập mã PIN). -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Pin/PinBox.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Text/TextBox.xaml" />
         
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
@@ -81,6 +83,8 @@
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Texts/Labels/Label.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ThumbRates/ThumbRate.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ToolTips/ToolTip.xaml" />
+        <!-- Thêm: style Toast/ToastWindow (thông báo nổi) — trước chưa merge nên Toast không có template. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/ToastNotifications/Toast.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/GridView/VirtualizingGridView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/ItemsControls/VirtualizingItemsControl.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Virtualizings/WrapPanel/VirtualizingWrapPanel.xaml" />
