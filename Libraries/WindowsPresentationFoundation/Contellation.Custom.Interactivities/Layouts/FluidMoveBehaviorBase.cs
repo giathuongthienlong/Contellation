@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Interactivity;
+using Contellation.Custom.Enums.Interactivity;
 using Contellation.Custom.Extensions.Interactivity;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -56,9 +56,10 @@ namespace Contellation.Custom.Interactivities.Layouts
 
         internal static Dictionary<object, TagData> TagDictionary = new Dictionary<object, TagData>();
 
-        private static DateTime nextToLastPurgeTick = DateTime.MinValue;
-        private static DateTime lastPurgeTick = DateTime.MinValue;
-        private static TimeSpan minTickDelta = TimeSpan.FromSeconds(0.5);
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): nextToLastPurgeTick → _nextToLastPurgeTick, lastPurgeTick → _lastPurgeTick, minTickDelta → _minTickDelta. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static DateTime _nextToLastPurgeTick = DateTime.MinValue;
+        private static DateTime _lastPurgeTick = DateTime.MinValue;
+        private static TimeSpan _minTickDelta = TimeSpan.FromSeconds(0.5);
 
         protected override void OnAttached()
         {
@@ -79,13 +80,13 @@ namespace Contellation.Custom.Interactivities.Layouts
                 return;
             }
 
-            if (DateTime.Now - lastPurgeTick >= minTickDelta)
+            if (DateTime.Now - _lastPurgeTick >= _minTickDelta)
             {
                 List<object> deadTags = null;
 
                 foreach (KeyValuePair<object, TagData> pair in TagDictionary)
                 {
-                    if (pair.Value.Timestamp < nextToLastPurgeTick)
+                    if (pair.Value.Timestamp < _nextToLastPurgeTick)
                     {
                         if (deadTags == null)
                         {
@@ -103,8 +104,8 @@ namespace Contellation.Custom.Interactivities.Layouts
                     }
                 }
 
-                nextToLastPurgeTick = lastPurgeTick;
-                lastPurgeTick = DateTime.Now;
+                _nextToLastPurgeTick = _lastPurgeTick;
+                _lastPurgeTick = DateTime.Now;
             }
 
             if (this.AppliesTo == FluidMoveScope.Self)

@@ -11,7 +11,8 @@ namespace Contellation.Custom.Interactivities.Layouts
         // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): settingPosition, relativePosition → _settingPosition, _relativePosition. Chỉ là private nên không ảnh hưởng API.
         private bool _settingPosition;
         private Point _relativePosition;
-        private Transform cachedRenderTransform;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): cachedRenderTransform → _cachedRenderTransform. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Transform _cachedRenderTransform;
 
         #endregion
 
@@ -123,18 +124,18 @@ namespace Contellation.Custom.Interactivities.Layouts
         {
             get
             {
-                if (this.cachedRenderTransform == null || !object.ReferenceEquals(cachedRenderTransform, this.AssociatedObject.RenderTransform))
+                if (_cachedRenderTransform == null || !object.ReferenceEquals(_cachedRenderTransform, this.AssociatedObject.RenderTransform))
                 {
                     Transform clonedTransform = MouseDragElementBehavior.CloneTransform(this.AssociatedObject.RenderTransform);
                     this.RenderTransform = clonedTransform;
                 }
-                return cachedRenderTransform;
+                return _cachedRenderTransform;
             }
             set
             {
-                if (this.cachedRenderTransform != value)
+                if (_cachedRenderTransform != value)
                 {
-                    this.cachedRenderTransform = value;
+                    _cachedRenderTransform = value;
                     this.AssociatedObject.RenderTransform = value;
                 }
             }

@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Interactivity;
+using Contellation.Custom.Enums.Interactivity;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -79,7 +79,8 @@ namespace Contellation.Custom.Interactivities.Layouts
         private static bool GetHasTransformWrapper(DependencyObject obj) { return (bool)obj.GetValue(hasTransformWrapperProperty); }
         private static void SetHasTransformWrapper(DependencyObject obj, bool value) { obj.SetValue(hasTransformWrapperProperty, value); }
 
-        private static Dictionary<object, Storyboard> transitionStoryboardDictionary = new Dictionary<object, Storyboard>();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): transitionStoryboardDictionary → _transitionStoryboardDictionary. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static Dictionary<object, Storyboard> _transitionStoryboardDictionary = new Dictionary<object, Storyboard>();
 
         protected override bool ShouldSkipInitialLayout
         {
@@ -150,13 +151,13 @@ namespace Contellation.Custom.Interactivities.Layouts
             FrameworkElement originalChild = child;
 
             if ((!FluidMoveBehavior.IsEmptyRect(previousRect) && !FluidMoveBehavior.IsEmptyRect(newTagData.ParentRect)) && (!IsClose(previousRect.Left, newTagData.ParentRect.Left) || !IsClose(previousRect.Top, newTagData.ParentRect.Top)) ||
-                (child != tagData.Child && transitionStoryboardDictionary.ContainsKey(tag)))
+                (child != tagData.Child && _transitionStoryboardDictionary.ContainsKey(tag)))
             {
                 Rect currentRect = previousRect;
                 bool forceFloatAbove = false;
 
                 Storyboard oldTransitionStoryboard = null;
-                if (transitionStoryboardDictionary.TryGetValue(tag, out oldTransitionStoryboard))
+                if (_transitionStoryboardDictionary.TryGetValue(tag, out oldTransitionStoryboard))
                 {
                     object tagOverlay = GetOverlay(tagData.Child);
                     AdornerContainer adornerContainer = (AdornerContainer)tagOverlay;
@@ -179,7 +180,7 @@ namespace Contellation.Custom.Interactivities.Layouts
                         currentRect = transform.TransformBounds(currentRect);
                     }
 
-                    transitionStoryboardDictionary.Remove(tag);
+                    _transitionStoryboardDictionary.Remove(tag);
                     oldTransitionStoryboard.Stop();
                     oldTransitionStoryboard = null;
                     RemoveTransform(elementWithTransform);
@@ -219,14 +220,14 @@ namespace Contellation.Custom.Interactivities.Layouts
                 Rect parentRect = newTagData.ParentRect;
                 Storyboard transitionStoryboard = CreateTransitionStoryboard(child, usingBeforeLoaded, ref parentRect, ref currentRect);
 
-                transitionStoryboardDictionary.Add(tag, transitionStoryboard);
+                _transitionStoryboardDictionary.Add(tag, transitionStoryboard);
 
                 transitionStoryboard.Completed += delegate (object sender, EventArgs e)
                 {
                     Storyboard currentlyRunningStoryboard;
-                    if (transitionStoryboardDictionary.TryGetValue(tag, out currentlyRunningStoryboard) && currentlyRunningStoryboard == transitionStoryboard)
+                    if (_transitionStoryboardDictionary.TryGetValue(tag, out currentlyRunningStoryboard) && currentlyRunningStoryboard == transitionStoryboard)
                     {
-                        transitionStoryboardDictionary.Remove(tag);
+                        _transitionStoryboardDictionary.Remove(tag);
                         transitionStoryboard.Stop();
                         RemoveTransform(child);
                         child.InvalidateMeasure();

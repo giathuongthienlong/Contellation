@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Interactivity;
+using Contellation.Custom.Events.Interactivity;
 using Contellation.Custom.Extensions.Interactivity;
 using System.Diagnostics;
 using System.Globalization;
@@ -7,18 +7,19 @@ namespace Contellation.Custom.Interactivities
 {
     internal sealed class NameResolver
     {
-        private string name;
-        private FrameworkElement nameScopeReferenceElement;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): name → _name, nameScopeReferenceElement → _nameScopeReferenceElement. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private string _name;
+        private FrameworkElement _nameScopeReferenceElement;
 
         public event EventHandler<NameResolvedEventArgs> ResolvedElementChanged;
 
         public string Name
         {
-            get { return name; }
+            get { return _name; }
             set
             {
                 DependencyObject oldObject = Object;
-                name = value;
+                _name = value;
                 UpdateObjectFromName(oldObject);
             }
         }
@@ -37,11 +38,11 @@ namespace Contellation.Custom.Interactivities
 
         public FrameworkElement NameScopeReferenceElement
         {
-            get { return nameScopeReferenceElement; }
+            get { return _nameScopeReferenceElement; }
             set
             {
                 FrameworkElement oldHost = NameScopeReferenceElement;
-                nameScopeReferenceElement = value;
+                _nameScopeReferenceElement = value;
                 OnNameScopeReferenceElementChanged(oldHost);
             }
         }
