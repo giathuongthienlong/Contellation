@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrush→C_BorderBrush; ControlBorderColor→C_BorderColor; ControlFocusIndicatorColor→C_FocusIndicatorColor; ControlBackgroundColor→C_SurfaceBackgroundColor; ControlBackgroundPointerOverColor→C_SurfaceHoverColor; ControlDisabledBackground→C_DisabledBackgroundBrush; ControlDisabledBorderBrush→C_BorderDisabledBrush; ControlDisabledForeground→C_TextDisabledBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -14,8 +15,8 @@
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}"/>
-        <Setter Property="CaretBrush" Value="{DynamicResource ControlForeground}"/>
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}"/>
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Template">
@@ -33,9 +34,9 @@
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
         <Setter Property="CalendarStyle" Value="{DynamicResource DefaultCalendarStyle}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}"/>
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
         <Setter Property="BorderThickness" Value="1 1 1 1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -77,7 +78,7 @@
                                                      MinWidth="24" MinHeight="24" Margin="0,0,4,0" Padding="0,0,0,0"
                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
                                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                     Background="Transparent" BorderBrush="Transparent" Cursor="Arrow" Foreground="{DynamicResource ControlForeground}"
+                                                     Background="Transparent" BorderBrush="Transparent" Cursor="Arrow" Foreground="{DynamicResource C_TextPrimaryBrush}"
                                                      Command="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}">
                                         <icons:Icon Kind="fa:Xmark" />
                                     </controls:Button>
@@ -95,7 +96,7 @@
                             <Border x:Name="AccentBorder" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                     BorderThickness="0 0 0 1" CornerRadius="{TemplateBinding Border.CornerRadius}">
                                 <Border.BorderBrush>
-                                    <SolidColorBrush Color="{DynamicResource ControlBorderColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_BorderColor}" />
                                 </Border.BorderBrush>
                             </Border>
                         </Grid>
@@ -108,12 +109,12 @@
                             <Setter TargetName="AccentBorder" Property="BorderThickness" Value="0 0 0 2" />
                             <Setter TargetName="AccentBorder" Property="BorderBrush">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource ControlFocusIndicatorColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_FocusIndicatorColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter TargetName="ContentBorder" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource ControlBackgroundColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_SurfaceBackgroundColor}" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -125,7 +126,7 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ContentBorder" Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource ControlBackgroundPointerOverColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_SurfaceHoverColor}" />
                                 </Setter.Value>
                             </Setter>
                         </MultiTrigger>
@@ -133,10 +134,10 @@
                             <Setter Property="Cursor" Value="IBeam" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlDisabledBorderBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderDisabledBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
