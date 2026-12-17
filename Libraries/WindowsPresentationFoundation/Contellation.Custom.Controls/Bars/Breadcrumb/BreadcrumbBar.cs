@@ -74,8 +74,8 @@ namespace Contellation.Custom.Controls
 
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
-            Loaded -= OnLoaded;
-            Unloaded -= OnUnloaded;
+            // Sửa (rà soát controls): bỏ "Loaded -= / Unloaded -=" — gỡ ở đây thì BreadcrumbBar nạp lại (đổi tab/trang)
+            // không gắn lại ItemsChanged → mục cuối không còn được đánh dấu.
 
             ItemContainerGenerator.ItemsChanged -= ItemContainerGeneratorOnItemsChanged;
             ItemContainerGenerator.StatusChanged -= ItemContainerGeneratorOnStatusChanged;

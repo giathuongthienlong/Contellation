@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Controls;
+using Contellation.Custom.Extensions.Controls;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Windows;
@@ -31,6 +31,12 @@ namespace Contellation.Custom.Controls
 
         private RoutedEventHandler _passwordBoxsPasswordChangedEventHandler;
 
+        // Thêm (rà soát controls): DefaultStyleKey — thiếu thì WPF lấy style của Control → template PinBox.xaml không được dùng.
+        static PinBox()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(PinBox), new FrameworkPropertyMetadata(typeof(PinBox)));
+        }
+
         public PinBox()
         {
             Loaded += PinBox_Loaded;
@@ -41,13 +47,14 @@ namespace Contellation.Custom.Controls
         {
             RemoveHandler(System.Windows.Controls.PasswordBox.PasswordChangedEvent, _passwordBoxsPasswordChangedEventHandler);
             RemoveHandler(GotFocusEvent, _passwordBoxsGotFocusEventHandler);
-
-            Loaded -= PinBox_Loaded;
-            Unloaded -= PinBox_Unloaded;
+            // Sửa: bỏ "Loaded -= / Unloaded -=" — gỡ ở đây thì PinBox nạp lại (đổi tab, ẩn/hiện) không còn nhận sự kiện nhập.
         }
 
         private void PinBox_Loaded(object sender, RoutedEventArgs e)
         {
+            // Gỡ trước khi gắn: Loaded có thể chạy nhiều lần → tránh gắn trùng handler.
+            if (_passwordBoxsPasswordChangedEventHandler != null) RemoveHandler(System.Windows.Controls.PasswordBox.PasswordChangedEvent, _passwordBoxsPasswordChangedEventHandler);
+            if (_passwordBoxsGotFocusEventHandler != null) RemoveHandler(GotFocusEvent, _passwordBoxsGotFocusEventHandler);
             _passwordBoxsPasswordChangedEventHandler = PasswordBoxsPasswordChanged;
             AddHandler(System.Windows.Controls.PasswordBox.PasswordChangedEvent, _passwordBoxsPasswordChangedEventHandler);
 
@@ -64,7 +71,8 @@ namespace Contellation.Custom.Controls
                 return;
             }
 
-            if (_panel.Children.Count == 0)
+            // Sửa: _panel null khi chưa áp template → NullReferenceException.
+            if (_panel == null || _panel.Children.Count == 0)
             {
                 return;
             }
@@ -129,7 +137,9 @@ namespace Contellation.Custom.Controls
 
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            base.OnPreviewKeyUp(e);
+            // Sửa: trước gọi nhầm base.OnPreviewKeyUp(e) trong OnPreviewKeyDown.
+            base.OnPreviewKeyDown(e);
+            if (_panel == null) return;
 
             if (e.Key == Key.Left)
             {
@@ -162,6 +172,8 @@ namespace Contellation.Custom.Controls
         protected override void OnPreviewKeyUp(KeyEventArgs e)
         {
             base.OnPreviewKeyUp(e);
+            // Sửa: chưa có template thì không có ô nhập → bỏ qua (tránh NullReferenceException).
+            if (_panel == null) return;
 
             if (_changed)
             {
@@ -253,7 +265,10 @@ namespace Contellation.Custom.Controls
             set { SetValue(LengthProperty, value); }
         }
         public static readonly DependencyProperty LengthProperty = DependencyProperty.Register(nameof(Length), typeof(int),
-            typeof(PinBox), new PropertyMetadata(MinLength, OnLengthChanged, CoerceLength), ValidateHelper.IsInRangeOfPosInt);
+            typeof(PinBox), new PropertyMetadata(MinLength, OnLengthChanged, CoerceLength), IsPositiveInt);
+
+        // Thay ValidateHelper.IsInRangeOfPosInt (lớp không có trong thư viện → không biên dịch) bằng kiểm tra tại chỗ.
+        private static bool IsPositiveInt(object value) => value is int i && i > 0;
 
         private static void OnLengthChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -387,13 +402,14 @@ namespace Contellation.Custom.Controls
                 MaxLength = 1,
                 HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = ItemMargin,
-                Width = ItemWidth,
-                Height = ItemHeight,
                 Padding = default,
-                PasswordChar = PasswordChar,
-                Foreground = Foreground
+                PasswordChar = PasswordChar
             };
+            // Đổi gán một lần (Margin/Width/Height/Foreground = giá trị lúc tạo) → binding: đổi ItemWidth/Foreground/theme sau đó vẫn cập nhật.
+            passwordBox.SetBinding(MarginProperty, new Binding(ItemMarginProperty.Name) { Source = this });
+            passwordBox.SetBinding(WidthProperty, new Binding(ItemWidthProperty.Name) { Source = this });
+            passwordBox.SetBinding(HeightProperty, new Binding(ItemHeightProperty.Name) { Source = this });
+            passwordBox.SetBinding(ForegroundProperty, new Binding(ForegroundProperty.Name) { Source = this });
 
             passwordBox.SetBinding(SelectionBrushProperty, new Binding(SelectionBrushProperty.Name) { Source = this });
 #if !(NET40 || NET45 || NET451 || NET452 || NET46 || NET461 || NET462 || NET47 || NET471 || NET472)
