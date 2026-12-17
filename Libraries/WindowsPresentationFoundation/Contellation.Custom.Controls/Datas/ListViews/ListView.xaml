@@ -90,6 +90,7 @@
                 Orientation="Vertical"
                 Visibility="{TemplateBinding ScrollViewer.ComputedVerticalScrollBarVisibility}"
                 Value="{Binding Path=VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}" />
+            <!--  Đổi Fill="#FFFFFFFF" của 2 đường ở góc thanh cuộn → ControlBackground (nền sáng vẫn trắng; nền tối trước đây hiện vạch trắng).  -->
             <DockPanel
                 Grid.Row="1"
                 Grid.Column="1"
@@ -97,12 +98,12 @@
                 <Rectangle
                     Width="1"
                     DockPanel.Dock="Left"
-                    Fill="#FFFFFFFF"
+                    Fill="{DynamicResource ControlBackground}"
                     Visibility="{TemplateBinding ScrollViewer.ComputedVerticalScrollBarVisibility}" />
                 <Rectangle
                     Height="1"
                     DockPanel.Dock="Top"
-                    Fill="#FFFFFFFF"
+                    Fill="{DynamicResource ControlBackground}"
                     Visibility="{TemplateBinding ScrollViewer.ComputedHorizontalScrollBarVisibility}" />
             </DockPanel>
         </Grid>
@@ -156,6 +157,8 @@
         </Style.Triggers>
     </Style>
 
-    <Style BasedOn="{StaticResource ListViewStyle}" TargetType="{x:Type controls:ListView}" />
+    <!--  Thêm khoá DefaultUiListViewStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultUiListViewStyle" BasedOn="{StaticResource ListViewStyle}" TargetType="{x:Type controls:ListView}" />
+    <Style BasedOn="{StaticResource DefaultUiListViewStyle}" TargetType="{x:Type controls:ListView}"  />
 
 </ResourceDictionary>

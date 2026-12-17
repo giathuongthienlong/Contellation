@@ -122,4 +122,35 @@
     <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#FFFF6B6B" /> <!-- = ControlBorderBrushPointerOver -->
     <SolidColorBrush x:Key="MessageBoxForeground" Color="#FFF3F3F3" /> <!-- = ControlForeground -->
 
+    <!--
+        Bảng màu cũ Col_*/C_* theo chủ đề (rà soát controls): các template Button/CheckBox/ComboBox/Card/ScrollBar/...
+        còn dùng khoá bảng màu cố định (giá trị trong Generic/Color.xaml chỉ hợp nền sáng). ThemeManager merge file này
+        SAU Generic/Color.xaml nên các khoá dưới đây ghi đè khi chuyển chủ đề (DynamicResource cập nhật ngay).
+        Quy tắc: đen-trong-suốt (chữ/viền/lớp phủ) → trắng cùng độ trong suốt; nền trắng/xám nhạt → nền tối.
+        Màu nhấn (xanh/tím/vàng), trắng đặc (chữ trên nền nhấn) và trong suốt giữ nguyên. Code mới: dùng khoá ngữ nghĩa
+        (ControlForeground, ControlBorderBrush, ...) — xem CODING_CONVENTIONS.md.
+    -->
+    <Color x:Key="C_52000000">#52FFFFFF</Color>
+    <Color x:Key="C_62000000">#62FFFFFF</Color>
+    <Color x:Key="C_72000000">#72FFFFFF</Color>
+    <Color x:Key="C_B3FFFFFF">#0BFFFFFF</Color>
+    <Color x:Key="C_F3FFFFFF">#FF2B2B2B</Color>
+    <SolidColorBrush x:Key="Col_000000" Color="#FFF3F3F3" />
+    <SolidColorBrush x:Key="Col_06000000" Color="#06FFFFFF" />
+    <SolidColorBrush x:Key="Col_09000000" Color="#09FFFFFF" />
+    <SolidColorBrush x:Key="Col_0F000000" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="Col_18000000" Color="#18FFFFFF" />
+    <SolidColorBrush x:Key="Col_33000000" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="Col_37000000" Color="#37FFFFFF" />
+    <SolidColorBrush x:Key="Col_4DF9F9F9" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="Col_5C000000" Color="#5CFFFFFF" />
+    <SolidColorBrush x:Key="Col_72000000" Color="#72FFFFFF" />
+    <SolidColorBrush x:Key="Col_80F9F9F9" Color="#15FFFFFF" />
+    <SolidColorBrush x:Key="Col_9E000000" Color="#9EFFFFFF" />
+    <SolidColorBrush x:Key="Col_B3FFFFFF" Color="#0BFFFFFF" />
+    <SolidColorBrush x:Key="Col_BE000000" Color="#BEFFFFFF" />
+    <SolidColorBrush x:Key="Col_D0D0D0" Color="#FF3A3A3A" />
+    <SolidColorBrush x:Key="Col_E4000000" Color="#E4FFFFFF" />
+    <SolidColorBrush x:Key="Col_F9F9F9" Color="#FF2B2B2B" />
+
 </ResourceDictionary>
