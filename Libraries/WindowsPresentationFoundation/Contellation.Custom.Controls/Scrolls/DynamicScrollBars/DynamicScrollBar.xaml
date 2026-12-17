@@ -288,6 +288,8 @@
         </Style.Triggers>
     </Style>
 
-    <Style BasedOn="{StaticResource UiDynamicScrollBar}" TargetType="{x:Type controls:DynamicScrollBar}" />
+    <!--  Thêm khoá DefaultDynamicScrollBarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultDynamicScrollBarStyle" BasedOn="{StaticResource UiDynamicScrollBar}" TargetType="{x:Type controls:DynamicScrollBar}" />
+    <Style BasedOn="{StaticResource DefaultDynamicScrollBarStyle}" TargetType="{x:Type controls:DynamicScrollBar}"  />
 
 </ResourceDictionary>

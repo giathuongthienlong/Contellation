@@ -2,7 +2,8 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style TargetType="{x:Type controls:VirtualizingGridView}">
+    <!--  Thêm khoá DefaultVirtualizingGridViewStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultVirtualizingGridViewStyle" TargetType="{x:Type controls:VirtualizingGridView}">
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="true" />
@@ -56,5 +57,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultVirtualizingGridViewStyle}" TargetType="{x:Type controls:VirtualizingGridView}" />
 
 </ResourceDictionary>

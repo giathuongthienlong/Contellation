@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
 
     <!--  Đổi style ngầm định → style có khoá DefaultTextBlockStyle (quy tắc thư viện: không áp style ngầm định lên control WPF gốc). Dùng: Style="{StaticResource DefaultTextBlockStyle}"  -->
     <Style x:Key="DefaultTextBlockStyle" TargetType="{x:Type TextBlock}">
@@ -16,5 +17,44 @@
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
     </Style>
+
+    <!--  Thêm (rà soát controls): ui:TextBlock.FontTypography trước đây không có tác dụng gì. Style này ánh xạ bậc chữ
+          (Caption 12 · Body 14 · BodyStrong 14 đậm · Subtitle 20 · Title 28 · TitleLarge 40 · Display 68) theo thang chữ Fluent.
+          Đặt FontSize/FontWeight trực tiếp vẫn thắng style. Chỉ áp cho ui:TextBlock, không đụng TextBlock gốc của WPF.  -->
+    <!--  Không BasedOn DefaultTextBlockStyle: style đó có OverridesDefaultStyle=True, mà quy ước cấm ODS trong chuỗi style ngầm định → chép các setter còn lại.  -->
+    <Style x:Key="DefaultUiTextBlockStyle" TargetType="{x:Type controls:TextBlock}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Style.Triggers>
+            <Trigger Property="FontTypography" Value="Caption">
+                <Setter Property="FontSize" Value="12" />
+            </Trigger>
+            <Trigger Property="FontTypography" Value="BodyStrong">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="FontTypography" Value="Subtitle">
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="FontTypography" Value="Title">
+                <Setter Property="FontSize" Value="28" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="FontTypography" Value="TitleLarge">
+                <Setter Property="FontSize" Value="40" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="FontTypography" Value="Display">
+                <Setter Property="FontSize" Value="68" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultUiTextBlockStyle}" TargetType="{x:Type controls:TextBlock}" />
 
 </ResourceDictionary>
