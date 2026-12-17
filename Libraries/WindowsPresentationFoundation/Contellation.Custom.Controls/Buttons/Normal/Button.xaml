@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:enums="clr-namespace:Contellation.Custom.Enums"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlBackground→C_AccentPressedBrush/C_SurfaceBackgroundBrush; ControlForeground→C_StaticBlackBrush/C_TextOnAccentBrush/C_TextPrimaryBrush; ControlForegroundSecondary→C_TextSecondaryBrush; Col_FFFFFF→C_AccentBrush/C_StaticWhiteBrush/C_SurfacePressedBrush/Col_StrokeSubtleBrush; Col_D6B4FD→C_AccentBrush/C_AccentPressedBrush; Col_FFEE32→C_AccentHoverBrush; Col_000000→C_DisabledBackgroundBrush/C_TextOnAccentBrush; C_72000000→Col_StaticDarkFillColor; C_62000000→Col_StaticDarkFillHoverColor; C_52000000→Col_StaticDarkFillPressedColor; Col_C5FFFFFF→Col_StaticDarkTextPressedBrush; C_B3FFFFFF→Col_StaticLightFillColor; C_F3FFFFFF→Col_StaticLightFillHoverColor; Col_BE000000→Col_StaticLightTextPressedBrush; InfoColor→C_InfoColor; DangerColor→C_ErrorColor; SuccessColor→C_SuccessColor; CautionColor→C_WarningColor; DangerBrush→C_ErrorBrush; ControlBackgroundPressed→C_SurfacePressedBrush; AccentBrush→C_AccentBrush; Col_D0D0D0→C_SurfacePressedBrush. Ngoại lệ theo ngữ cảnh: Col_FFFFFF→C_SurfacePressedBrush (nền khi nhấn của nút thanh tiêu đề); Col_D6B4FD→C_AccentBrush (nút Primary = màu nhấn); Col_FFEE32→C_AccentHoverBrush (nút Primary rê chuột = màu nhấn hover); Col_D6B4FD→C_AccentPressedBrush (nút Primary nhấn = màu nhấn pressed); ControlForeground→C_TextOnAccentBrush (chữ trên nền màu nhấn); Col_000000→C_TextOnAccentBrush (chữ trên nền màu nhấn); Col_FFFFFF→C_AccentBrush (viền nút Primary cùng màu nền); ControlBackground→C_AccentPressedBrush (viền nút Primary khi nhấn); C_72000000→Col_StaticDarkFillColor (Appearance=Dark là màu cố định, không đổi theo chủ đề); C_62000000→Col_StaticDarkFillHoverColor (Appearance=Dark là màu cố định); C_52000000→Col_StaticDarkFillPressedColor (Appearance=Dark là màu cố định); Col_FFFFFF→C_StaticWhiteBrush (chữ/viền trắng cố định trên nền tối cố định); C_B3FFFFFF→Col_StaticLightFillColor (Appearance=Light là màu cố định); C_F3FFFFFF→Col_StaticLightFillHoverColor (Appearance=Light là màu cố định); ControlForeground→C_StaticBlackBrush (chữ đen cố định trên nền sáng cố định (trước dùng ControlForeground nên ở Dark bị chữ trắng trên nền trắng)); Col_BE000000→Col_StaticLightTextPressedBrush (Appearance=Light là màu cố định); Col_FFFFFF→Col_StrokeSubtleBrush (viền mờ thay viền trắng cứng trên nút trạng thái); Col_000000→C_DisabledBackgroundBrush (nền nút bị vô hiệu).  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -14,9 +15,9 @@
 
     <Style x:Key="DefaultRepeatButtonStyle" TargetType="{x:Type RepeatButton}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource DefaultThickness}" />
         <Setter Property="Padding" Value="{StaticResource DefaultPadding}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -48,22 +49,22 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfacePressedBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForeground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextPrimaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -76,9 +77,9 @@
 
     <Style x:Key="DefaultButtonStyle" TargetType="{x:Type Button}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource DefaultThickness}" />
         <Setter Property="Padding" Value="{StaticResource DefaultPadding}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -158,22 +159,22 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForeground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextPrimaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForeground}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlBackground}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextPrimaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -186,14 +187,14 @@
 
     <Style x:Key="DefaultUiButtonStyle" TargetType="{x:Type controls:Button}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="MouseOverBackground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="PressedBackground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="PressedForeground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="PressedBorderBrush" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="MouseOverBorderBrush" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="MouseOverBackground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="PressedBackground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="PressedForeground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="PressedBorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="MouseOverBorderBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="BorderThickness" Value="{StaticResource DefaultThickness}" />
         <Setter Property="Padding" Value="{StaticResource DefaultPadding}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -246,19 +247,19 @@
                     <ControlTemplate.Triggers>
                         <!--  TRANSPARENT  -->
                         <Trigger Property="Appearance" Value="Transparent">
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                         </Trigger>
 
                         <!--  PRIMARY  -->
                         <Trigger Property="Appearance" Value="Primary">
-                            <Setter Property="Background" Value="{DynamicResource Col_D6B4FD}" />
-                            <Setter Property="MouseOverBackground" Value="{DynamicResource Col_FFEE32}" />
-                            <Setter Property="PressedBackground" Value="{DynamicResource Col_D6B4FD}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-                            <Setter Property="PressedForeground" Value="{DynamicResource Col_000000}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="PressedBorderBrush" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_AccentBrush}" />
+                            <Setter Property="MouseOverBackground" Value="{DynamicResource C_AccentHoverBrush}" />
+                            <Setter Property="PressedBackground" Value="{DynamicResource C_AccentPressedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextOnAccentBrush}" />
+                            <Setter Property="PressedForeground" Value="{DynamicResource C_TextOnAccentBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource C_AccentBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource C_AccentBrush}" />
+                            <Setter Property="PressedBorderBrush" Value="{DynamicResource C_AccentPressedBrush}" />
                         </Trigger>
 
                         <!--  SECONDARY  -->
@@ -271,141 +272,141 @@
                         <Trigger Property="Appearance" Value="Dark">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_72000000}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticDarkFillColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_62000000}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticDarkFillHoverColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_52000000}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticDarkFillPressedColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="PressedForeground" Value="{DynamicResource Col_C5FFFFFF}" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_StaticWhiteBrush}" />
+                            <Setter Property="PressedForeground" Value="{DynamicResource Col_StaticDarkTextPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource C_StaticWhiteBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource C_StaticWhiteBrush}" />
                         </Trigger>
 
                         <!--  LIGHT  -->
                         <Trigger Property="Appearance" Value="Light">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_B3FFFFFF}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticLightFillColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_F3FFFFFF}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticLightFillHoverColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource C_F3FFFFFF}" />
+                                    <SolidColorBrush Color="{DynamicResource Col_StaticLightFillHoverColor}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-                            <Setter Property="PressedForeground" Value="{DynamicResource Col_BE000000}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_StaticBlackBrush}" />
+                            <Setter Property="PressedForeground" Value="{DynamicResource Col_StaticLightTextPressedBrush}" />
                         </Trigger>
 
                         <!--  INFO  -->
                         <Trigger Property="Appearance" Value="Info">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource InfoColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_InfoColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource InfoColor}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_InfoColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource InfoColor}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_InfoColor}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
                         </Trigger>
 
                         <!--  DANGER  -->
                         <Trigger Property="Appearance" Value="Danger">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource DangerColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_ErrorColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource DangerColor}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_ErrorColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource DangerColor}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_ErrorColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
                         </Trigger>
 
                         <!--  SUCCESS  -->
                         <Trigger Property="Appearance" Value="Success">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource SuccessColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource SuccessColor}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource SuccessColor}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_SuccessColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
                         </Trigger>
 
                         <!--  CAUTION  -->
                         <Trigger Property="Appearance" Value="Caution">
                             <Setter Property="Background">
                                 <Setter.Value>
-                                    <SolidColorBrush Color="{DynamicResource CautionColor}" />
+                                    <SolidColorBrush Color="{DynamicResource C_WarningColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="MouseOverBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource CautionColor}" />
+                                    <SolidColorBrush Opacity="0.9" Color="{DynamicResource C_WarningColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBackground">
                                 <Setter.Value>
-                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource CautionColor}" />
+                                    <SolidColorBrush Opacity="0.7" Color="{DynamicResource C_WarningColor}" />
                                 </Setter.Value>
                             </Setter>
                             <Setter Property="PressedBorderBrush" Value="Transparent" />
-                            <Setter Property="BorderBrush" Value="{DynamicResource Col_FFFFFF}" />
-                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter Property="MouseOverBorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Help}">
                             <Setter Property="controls:Element.Icon" Value="fa:CircleQuestion" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                             <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
                             <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Help}" />
                             <Setter Property="BorderThickness" Value="0" />
@@ -413,14 +414,14 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Help" />
-                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Minimize}">
                             <Setter Property="controls:Element.Icon" Value="fa:WindowMinimize" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                             <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
                             <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Minimize}" />
                             <Setter Property="BorderThickness" Value="0" />
@@ -428,14 +429,14 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Minimize" />
-                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Restore}">
                             <Setter Property="controls:Element.Icon" Value="fa:WindowRestore" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                             <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
                             <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Restore}" />
                             <Setter Property="BorderThickness" Value="0" />
@@ -443,14 +444,14 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Restore" />
-                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                         
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Maximize}">
                             <Setter Property="controls:Element.Icon" Value="fa:WindowMaximize" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                             <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
                             <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Maximize}" />
                             <Setter Property="BorderThickness" Value="0" />
@@ -458,14 +459,14 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Maximize" />
-                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
 
                         <Trigger Property="TypeAction" Value="{x:Static enums:ButtonAction.Close}">
                             <Setter Property="controls:Element.Icon" Value="fa:Xmark" />
                             <Setter Property="Width" Value="44" />
                             <Setter Property="Height" Value="30" />
-                            <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                             <Setter Property="Command" Value="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:TitleBar}}}" />
                             <Setter Property="CommandParameter" Value="{x:Static enums:ButtonAction.Close}" />
                             <Setter Property="BorderThickness" Value="0" />
@@ -473,8 +474,8 @@
                             <Setter Property="Margin" Value="0" />
                             <Setter Property="Width" Value="48" />
                             <Setter Property="ToolTip" Value="Close" />
-                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter Property="MouseOverBackground" Value="{DynamicResource DangerBrush}" />
+                            <Setter Property="MouseOverButtonsForeground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter Property="MouseOverBackground" Value="{DynamicResource C_ErrorBrush}" />
                         </Trigger>
 
                         <!--  SHARED TRIGGERS  -->
@@ -509,9 +510,9 @@
                         </Trigger>
 
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_000000}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlBackground}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                         
                         
@@ -530,7 +531,7 @@
         <Setter Property="Height" Value="20" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
@@ -548,13 +549,13 @@
                     <ControlTemplate.Triggers>
                         <!-- Hover -->
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource ControlBackgroundPressed}" />
-                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource C_SurfacePressedBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_AccentBrush}" />
                         </Trigger>
 
                         <!-- Pressed -->
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{DynamicResource Col_D0D0D0}" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource C_SurfacePressedBrush}" />
                         </Trigger>
 
                         <!-- Disabled -->

@@ -3,6 +3,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:conv="clr-namespace:Contellation.Custom.Converters"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlBorderBrushStrong→C_BorderStrongBrush; ControlHighlightBackground→Col_FillHoverBrush; ControlFocusIndicatorBrush→C_FocusIndicatorBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlForegroundSecondary→C_TextSecondaryBrush; AccentBrush→C_AccentBrush; ControlBorderBrushPointerOver→C_AccentBrush; ControlDisabledBackground→C_DisabledBackgroundBrush; ControlDisabledForeground→C_TextDisabledBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -12,10 +13,10 @@
     <Style x:Key="DefaultTextBoxBaseStyle" TargetType="{x:Type TextBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1 1 1 1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
@@ -51,13 +52,13 @@
                         </Border>
                         <!--  The Accent Border is a separate element so that changes to the border thickness do not affect the position of the element  -->
                         <Border x:Name="AccentBorder" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                                BorderBrush="{DynamicResource ControlHighlightBackground}" BorderThickness="0,0,0,1" CornerRadius="{TemplateBinding Border.CornerRadius}" />
+                                BorderBrush="{DynamicResource Col_FillHoverBrush}" BorderThickness="0,0,0,1" CornerRadius="{TemplateBinding Border.CornerRadius}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="AccentBorder" Property="BorderThickness" Value="0,0,0,2" />
-                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlFocusIndicatorBrush}" />
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlBackground}" />
+                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_FocusIndicatorBrush}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
@@ -66,16 +67,16 @@
                                 <Condition Property="IsFocused" Value="False" />
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ContentBorder" Property="Background" 
-                                    Value="{DynamicResource ControlFocusIndicatorBrush}" />
+                                    Value="{DynamicResource C_FocusIndicatorBrush}" />
                         </MultiTrigger>
                         <Trigger Property="IsEnabled" Value="True">
                             <Setter Property="Cursor" Value="IBeam" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -120,7 +121,7 @@
 
                         <!-- Chữ gợi ý: mặc định ẩn; chỉ hiện khi PlaceholderEnabled và ô còn trống. -->
                         <TextBlock x:Name="PlaceholderTextBox" Margin="0" Padding="1,0" VerticalAlignment="Center" Visibility="Collapsed"
-                                   Foreground="{DynamicResource ControlForegroundSecondary}"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}"
                                    FontSize="{TemplateBinding FontSize}" Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
 
                     </Grid>
@@ -140,7 +141,7 @@
             </Border>
             <!--  The Accent Border is a separate element so that changes to the border thickness do not affect the position of the element  -->
             <Border x:Name="AccentBorder" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    BorderBrush="{DynamicResource ControlBorderBrushStrong}" BorderThickness="0 0 0 1" CornerRadius="4" />
+                    BorderBrush="{DynamicResource C_BorderStrongBrush}" BorderThickness="0 0 0 1" CornerRadius="4" />
         </Grid>
         <ControlTemplate.Triggers>
             <!-- Hiện chữ gợi ý chỉ khi đã bật và Text còn rỗng; có chữ thì ẩn để không đè lên giá trị. -->
@@ -175,9 +176,9 @@
             </Trigger>
             <Trigger Property="IsFocused" Value="True">
                 <Setter TargetName="AccentBorder" Property="BorderThickness" Value="0,0,0,2" />
-                <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+                <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
                 <Setter TargetName="ContentBorder" Property="Background" Value="Transparent" />
-                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_AccentBrush}" />
                 <Setter TargetName="ContentBorder" Property="BorderThickness" Value="2" />
             </Trigger>
             <MultiTrigger>
@@ -197,18 +198,18 @@
             </Trigger>
             <!-- Hover -->
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlBorderBrushPointerOver}" />
+                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_AccentBrush}" />
             </Trigger>
 
             <!-- Disabled -->
             <Trigger Property="IsEnabled" Value="False">
-                <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource ControlDisabledBackground}" />
-                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource ControlForegroundSecondary}" />
-                <Setter TargetName="ControlIconLeft" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                <Setter TargetName="ControlIconRight" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                <Setter TargetName="PlaceholderTextBox" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                <Setter TargetName="ContentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                <Setter TargetName="AccentBorder" Property="BorderBrush" Value="{DynamicResource C_TextSecondaryBrush}" />
+                <Setter TargetName="ControlIconLeft" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                <Setter TargetName="ControlIconRight" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                <Setter TargetName="PlaceholderTextBox" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                 <Setter Property="ClearButtonEnabled" Value="False" />
             </Trigger>
         </ControlTemplate.Triggers>
@@ -239,10 +240,10 @@
     <Style x:Key="DefaultUiTextBoxStyle" TargetType="{x:Type controls:TextBox}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="ContextMenu" Value="{DynamicResource DefaultControlContextMenu}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="CaretBrush" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1,1,1,1" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="False" />

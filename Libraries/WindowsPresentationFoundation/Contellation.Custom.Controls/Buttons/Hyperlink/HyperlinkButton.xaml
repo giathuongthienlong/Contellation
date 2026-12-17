@@ -2,13 +2,14 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: AccentBrush→C_AccentBrush; Col_2D3236→C_InverseBackgroundBrush; Col_FFFFFF→C_InverseTextBrush; ControlFocusIndicatorBrush→C_FocusIndicatorBrush; ControlForegroundSecondary→C_TextSecondaryBrush. Ngoại lệ theo ngữ cảnh: Col_FFFFFF→C_InverseTextBrush (chữ trên nền đảo màu khi rê chuột).  -->
     <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_ABCFF2→ControlFocusIndicatorBrush, Col_A6A6A6→ControlForegroundSecondary  -->
 
     <Style x:Key="DefaultUiHyperlinkButtonStyle" TargetType="{x:Type controls:HyperlinkButton}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
         <Setter Property="Background" Value="Transparent" />
         <!--  Col_70EBDE không tồn tại (màu chữ rỗng) → dùng khoá chủ đề AccentBrush  -->
-        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_AccentBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="Padding" Value="11 5 11 6" />
@@ -49,26 +50,26 @@
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource Col_FFFFFF}" />
+                            <Setter TargetName="ContentBorder" Property="Background" Value="{DynamicResource C_InverseBackgroundBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_InverseTextBrush}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsMouseOver" Value="True" />
                                 <Condition Property="IsPressed" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlFocusIndicatorBrush}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlFocusIndicatorBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource C_InverseBackgroundBrush}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource C_FocusIndicatorBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_FocusIndicatorBrush}" />
                         </MultiTrigger>
                         <Trigger Property="controls:Element.Icon" Value="{x:Null}">
                             <Setter TargetName="ControlIcon" Property="Margin" Value="0" />
                             <Setter TargetName="ControlIcon" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Background" Value="{DynamicResource Col_2D3236}" />
-                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
-                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+                            <Setter Property="Background" Value="{DynamicResource C_InverseBackgroundBrush}" />
+                            <Setter TargetName="ControlIcon" Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
