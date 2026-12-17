@@ -10,7 +10,7 @@ Không cần tạo sẵn một đối tượng `Element`. Trong XAML hãy viết
 xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
 ```
 
-`Contellation.Custom` đã tham chiếu `Contellation.Icons.Wpf`, nên dùng được chuỗi Kind (`fa:User`, `mdi:Account`, ...) ngay. Chi tiết các bộ biểu tượng: [`Libraries/Icons/ReadMe.md`](../../../../Icons/ReadMe.md).
+`Contellation.Custom` đã tham chiếu `Contellation.Icons.Wpf`, nên dùng được chuỗi Kind (`fa:User`, `mdi:Account`, ...) ngay. Chi tiết các bộ biểu tượng: [`Libraries/Icons/ReadMe.md`](../../../Icons/ReadMe.md).
 
 ## Bảng thuộc tính
 
