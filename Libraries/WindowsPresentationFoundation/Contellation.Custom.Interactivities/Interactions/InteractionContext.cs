@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
@@ -10,23 +10,24 @@ namespace Contellation.Custom.Interactivities
     {
         #region private fields
 
-        private static Assembly runtimeAssembly;
-        private static object playerContextInstance;
-        private static object activeNavigationViewModelObject;
-        private static PropertyInfo libraryNamePropertyInfo;
-        private static PropertyInfo activeNavigationViewModelPropertyInfo;
-        private static PropertyInfo canGoBackPropertyInfo;
-        private static PropertyInfo canGoForwardPropertyInfo;
-        private static PropertyInfo sketchFlowAnimationPlayerPropertyInfo;
-        private static MethodInfo goBackMethodInfo;
-        private static MethodInfo goForwardMethodInfo;
-        private static MethodInfo navigateToScreenMethodInfo;
-        private static MethodInfo invokeStateChangeMethodInfo;
-        private static MethodInfo playSketchFlowAnimationMethodInfo;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): runtimeAssembly → _runtimeAssembly, playerContextInstance → _playerContextInstance, activeNavigationViewModelObject → _activeNavigationViewModelObject, libraryNamePropertyInfo → _libraryNamePropertyInfo, activeNavigationViewModelPropertyInfo → _activeNavigationViewModelPropertyInfo, canGoBackPropertyInfo → _canGoBackPropertyInfo, canGoForwardPropertyInfo → _canGoForwardPropertyInfo, sketchFlowAnimationPlayerPropertyInfo → _sketchFlowAnimationPlayerPropertyInfo, goBackMethodInfo → _goBackMethodInfo, goForwardMethodInfo → _goForwardMethodInfo, navigateToScreenMethodInfo → _navigateToScreenMethodInfo, invokeStateChangeMethodInfo → _invokeStateChangeMethodInfo, playSketchFlowAnimationMethodInfo → _playSketchFlowAnimationMethodInfo, navigationService → _navigationService, LibraryName → _libraryName, NavigationData → _navigationData. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static Assembly _runtimeAssembly;
+        private static object _playerContextInstance;
+        private static object _activeNavigationViewModelObject;
+        private static PropertyInfo _libraryNamePropertyInfo;
+        private static PropertyInfo _activeNavigationViewModelPropertyInfo;
+        private static PropertyInfo _canGoBackPropertyInfo;
+        private static PropertyInfo _canGoForwardPropertyInfo;
+        private static PropertyInfo _sketchFlowAnimationPlayerPropertyInfo;
+        private static MethodInfo _goBackMethodInfo;
+        private static MethodInfo _goForwardMethodInfo;
+        private static MethodInfo _navigateToScreenMethodInfo;
+        private static MethodInfo _invokeStateChangeMethodInfo;
+        private static MethodInfo _playSketchFlowAnimationMethodInfo;
 
-        private static NavigationService navigationService;
-        private static readonly string LibraryName;
-        private static readonly Dictionary<string, Serializer.Data> NavigationData =
+        private static NavigationService _navigationService;
+        private static readonly string _libraryName;
+        private static readonly Dictionary<string, Serializer.Data> _navigationData =
             new Dictionary<string, Serializer.Data>(StringComparer.OrdinalIgnoreCase);
 
 
@@ -34,14 +35,14 @@ namespace Contellation.Custom.Interactivities
 
         static InteractionContext()
         {
-            runtimeAssembly = FindPlatformRuntimeAssembly();
+            _runtimeAssembly = FindPlatformRuntimeAssembly();
 
-            if (runtimeAssembly != null)
+            if (_runtimeAssembly != null)
             {
                 InitializeRuntimeNavigation();
-                LibraryName = (string)libraryNamePropertyInfo.GetValue(playerContextInstance, null);
+                _libraryName = (string)_libraryNamePropertyInfo.GetValue(_playerContextInstance, null);
 
-                LoadNavigationData(LibraryName);
+                LoadNavigationData(_libraryName);
             }
             else
             {
@@ -55,28 +56,28 @@ namespace Contellation.Custom.Interactivities
         {
             get
             {
-                return activeNavigationViewModelObject ?? activeNavigationViewModelPropertyInfo.GetValue(playerContextInstance, null);
+                return _activeNavigationViewModelObject ?? _activeNavigationViewModelPropertyInfo.GetValue(_playerContextInstance, null);
             }
 
             internal set // for unit test
             {
-                activeNavigationViewModelObject = value;
+                _activeNavigationViewModelObject = value;
             }
         }
 
         private static bool IsPrototypingRuntimeLoaded
         {
-            get { return runtimeAssembly != null; }
+            get { return _runtimeAssembly != null; }
         }
 
         private static bool CanGoBack
         {
-            get { return (bool)canGoBackPropertyInfo.GetValue(ActiveNavigationViewModelObject, null); }
+            get { return (bool)_canGoBackPropertyInfo.GetValue(ActiveNavigationViewModelObject, null); }
         }
 
         private static bool CanGoForward
         {
-            get { return (bool)canGoForwardPropertyInfo.GetValue(ActiveNavigationViewModelObject, null); }
+            get { return (bool)_canGoForwardPropertyInfo.GetValue(ActiveNavigationViewModelObject, null); }
         }
 
         #endregion properties
@@ -89,7 +90,7 @@ namespace Contellation.Custom.Interactivities
             {
                 if (CanGoBack)
                 {
-                    goBackMethodInfo.Invoke(ActiveNavigationViewModelObject, null);
+                    _goBackMethodInfo.Invoke(ActiveNavigationViewModelObject, null);
                 }
             }
             else
@@ -104,7 +105,7 @@ namespace Contellation.Custom.Interactivities
             {
                 if (CanGoForward)
                 {
-                    goForwardMethodInfo.Invoke(ActiveNavigationViewModelObject, null);
+                    _goForwardMethodInfo.Invoke(ActiveNavigationViewModelObject, null);
                 }
             }
             else
@@ -136,7 +137,7 @@ namespace Contellation.Custom.Interactivities
 
                 object[] paramArrary = new object[] { screenClassName, true };
 
-                navigateToScreenMethodInfo.Invoke(ActiveNavigationViewModelObject, paramArrary);
+                _navigateToScreenMethodInfo.Invoke(ActiveNavigationViewModelObject, paramArrary);
             }
             else
             {
@@ -165,7 +166,7 @@ namespace Contellation.Custom.Interactivities
             {
                 object[] paramArrary = new object[] { screen, state, false };
 
-                invokeStateChangeMethodInfo.Invoke(ActiveNavigationViewModelObject, paramArrary);
+                _invokeStateChangeMethodInfo.Invoke(ActiveNavigationViewModelObject, paramArrary);
             }
             else
             {
@@ -182,7 +183,7 @@ namespace Contellation.Custom.Interactivities
 
             if (IsPrototypingRuntimeLoaded)
             {
-                object activeNavigationViewModel = activeNavigationViewModelPropertyInfo.GetValue(playerContextInstance, null);
+                object activeNavigationViewModel = _activeNavigationViewModelPropertyInfo.GetValue(_playerContextInstance, null);
 
                 object[] paramArrary = new object[]
                 {
@@ -190,7 +191,7 @@ namespace Contellation.Custom.Interactivities
                     owningScreen
                 };
 
-                playSketchFlowAnimationMethodInfo.Invoke(activeNavigationViewModel, paramArrary);
+                _playSketchFlowAnimationMethodInfo.Invoke(activeNavigationViewModel, paramArrary);
             }
             else
             {
@@ -203,28 +204,28 @@ namespace Contellation.Custom.Interactivities
 
         private static void InitializeRuntimeNavigation()
         {
-            Type playerContextType = runtimeAssembly.GetType("Microsoft.Expression.Prototyping.Services.PlayerContext");
+            Type playerContextType = _runtimeAssembly.GetType("Microsoft.Expression.Prototyping.Services.PlayerContext");
             PropertyInfo instancePropertyInfo = playerContextType.GetProperty("Instance");
 
-            activeNavigationViewModelPropertyInfo = playerContextType.GetProperty("ActiveNavigationViewModel");
-            libraryNamePropertyInfo = playerContextType.GetProperty("LibraryName");
-            playerContextInstance = instancePropertyInfo.GetValue(null, null);
+            _activeNavigationViewModelPropertyInfo = playerContextType.GetProperty("ActiveNavigationViewModel");
+            _libraryNamePropertyInfo = playerContextType.GetProperty("LibraryName");
+            _playerContextInstance = instancePropertyInfo.GetValue(null, null);
 
-            Type navigationViewModelType = runtimeAssembly.GetType("Microsoft.Expression.Prototyping.Navigation.NavigationViewModel");
-            canGoBackPropertyInfo = navigationViewModelType.GetProperty("CanGoBack");
-            canGoForwardPropertyInfo = navigationViewModelType.GetProperty("CanGoForward");
-            goBackMethodInfo = navigationViewModelType.GetMethod("GoBack");
-            goForwardMethodInfo = navigationViewModelType.GetMethod("GoForward");
-            navigateToScreenMethodInfo = navigationViewModelType.GetMethod("NavigateToScreen");
-            invokeStateChangeMethodInfo = navigationViewModelType.GetMethod("InvokeStateChange");
-            playSketchFlowAnimationMethodInfo = navigationViewModelType.GetMethod("PlaySketchFlowAnimation");
-            sketchFlowAnimationPlayerPropertyInfo = navigationViewModelType.GetProperty("SketchFlowAnimationPlayer");
+            Type navigationViewModelType = _runtimeAssembly.GetType("Microsoft.Expression.Prototyping.Navigation.NavigationViewModel");
+            _canGoBackPropertyInfo = navigationViewModelType.GetProperty("CanGoBack");
+            _canGoForwardPropertyInfo = navigationViewModelType.GetProperty("CanGoForward");
+            _goBackMethodInfo = navigationViewModelType.GetMethod("GoBack");
+            _goForwardMethodInfo = navigationViewModelType.GetMethod("GoForward");
+            _navigateToScreenMethodInfo = navigationViewModelType.GetMethod("NavigateToScreen");
+            _invokeStateChangeMethodInfo = navigationViewModelType.GetMethod("InvokeStateChange");
+            _playSketchFlowAnimationMethodInfo = navigationViewModelType.GetMethod("PlaySketchFlowAnimation");
+            _sketchFlowAnimationPlayerPropertyInfo = navigationViewModelType.GetProperty("SketchFlowAnimationPlayer");
         }
 
         private static Serializer.Data LoadNavigationData(string assemblyName)
         {
             Serializer.Data data = null;
-            if (NavigationData.TryGetValue(assemblyName, out data))
+            if (_navigationData.TryGetValue(assemblyName, out data))
             {
                 return data;
             }
@@ -237,7 +238,7 @@ namespace Contellation.Custom.Interactivities
                 if (info != null)
                 {
                     data = Serializer.Deserialize(info.Stream);
-                    NavigationData[assemblyName] = data;
+                    _navigationData[assemblyName] = data;
                 }
             }
             catch (IOException) { }
@@ -249,7 +250,7 @@ namespace Contellation.Custom.Interactivities
         private static string GetScreenClassName(string screenName)
         {
             Serializer.Data data = null;
-            NavigationData.TryGetValue(LibraryName, out data);
+            _navigationData.TryGetValue(_libraryName, out data);
             if (data == null || data.Screens == null)
             {
                 return null;
@@ -268,7 +269,7 @@ namespace Contellation.Custom.Interactivities
             NavigationWindow navigationWindow = Application.Current.MainWindow as NavigationWindow;
             if (navigationWindow != null)
             {
-                navigationService = navigationWindow.NavigationService;
+                _navigationService = navigationWindow.NavigationService;
             }
         }
 
@@ -286,33 +287,33 @@ namespace Contellation.Custom.Interactivities
 
         public static void PlatformGoBack()
         {
-            if (navigationService != null && PlatformCanGoBack)
+            if (_navigationService != null && PlatformCanGoBack)
             {
-                navigationService.GoBack();
+                _navigationService.GoBack();
             }
         }
 
         public static void PlatformGoForward()
         {
-            if (navigationService != null && PlatformCanGoForward)
+            if (_navigationService != null && PlatformCanGoForward)
             {
-                navigationService.GoForward();
+                _navigationService.GoForward();
             }
         }
 
         public static void PlatformGoToScreen(string assemblyName, string screen)
         {
             System.Runtime.Remoting.ObjectHandle handle = Activator.CreateInstance(assemblyName, screen);
-            navigationService.Navigate(handle.Unwrap());
+            _navigationService.Navigate(handle.Unwrap());
         }
 
         private static bool PlatformCanGoBack
         {
             get
             {
-                if (navigationService != null)
+                if (_navigationService != null)
                 {
-                    return navigationService.CanGoBack;
+                    return _navigationService.CanGoBack;
                 }
                 return false;
             }
@@ -322,9 +323,9 @@ namespace Contellation.Custom.Interactivities
         {
             get
             {
-                if (navigationService != null)
+                if (_navigationService != null)
                 {
-                    return navigationService.CanGoForward;
+                    return _navigationService.CanGoForward;
                 }
                 return false;
             }

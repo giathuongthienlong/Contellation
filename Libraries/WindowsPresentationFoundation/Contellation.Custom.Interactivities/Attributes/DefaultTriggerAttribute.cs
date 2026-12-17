@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using System.Collections;
 using System.Globalization;
 
@@ -8,22 +8,25 @@ namespace Contellation.Custom.Interactivities
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Property, AllowMultiple = true)]
     public sealed class DefaultTriggerAttribute : Attribute
     {
-        private Type targetType;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): targetType → _targetType. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _targetType;
         public Type TargetType
         {
-            get { return targetType; }
+            get { return _targetType; }
         }
 
-        private Type triggerType;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): triggerType → _triggerType. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _triggerType;
         public Type TriggerType
         {
-            get { return triggerType; }
+            get { return _triggerType; }
         }
 
-        private object[] parameters;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): parameters → _parameters. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private object[] _parameters;
         public IEnumerable Parameters
         {
-            get { return parameters; }
+            get { return _parameters; }
         }
 
         public DefaultTriggerAttribute(Type targetType, Type triggerType, object parameter) : this(targetType, triggerType, new object[] { parameter })
@@ -39,9 +42,9 @@ namespace Contellation.Custom.Interactivities
             }
 
 
-            this.targetType = targetType;
-            this.triggerType = triggerType;
-            this.parameters = parameters;
+            _targetType = targetType;
+            _triggerType = triggerType;
+            _parameters = parameters;
         }
 
         public TriggerBase Instantiate()
@@ -49,7 +52,7 @@ namespace Contellation.Custom.Interactivities
             object trigger = null;
             try
             {
-                trigger = Activator.CreateInstance(TriggerType, parameters);
+                trigger = Activator.CreateInstance(TriggerType, _parameters);
             }
             catch
             {

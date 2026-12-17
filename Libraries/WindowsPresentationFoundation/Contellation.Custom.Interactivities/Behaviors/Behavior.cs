@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using Contellation.Custom.Interfaces;
 using System.Globalization;
 using System.Windows.Media.Animation;
@@ -10,29 +10,31 @@ namespace Contellation.Custom.Interactivities
 
         internal event EventHandler AssociatedObjectChanged;
 
-        private Type associatedType;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): associatedType → _associatedType. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _associatedType;
         protected Type AssociatedType
         {
             get
             {
                 ReadPreamble();
-                return associatedType;
+                return _associatedType;
             }
         }
 
-        private DependencyObject associatedObject;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): associatedObject → _associatedObject. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private DependencyObject _associatedObject;
         protected DependencyObject AssociatedObject
         {
             get
             {
                 ReadPreamble();
-                return associatedObject;
+                return _associatedObject;
             }
         }
 
         internal Behavior(Type associatedType)
         {
-            this.associatedType = associatedType;
+            _associatedType = associatedType;
         }
 
         DependencyObject In_Behavior.AssociatedObject { get { return AssociatedObject; } }
@@ -54,7 +56,7 @@ namespace Contellation.Custom.Interactivities
                 }
 
                 WritePreamble();
-                associatedObject = dependencyObject;
+                _associatedObject = dependencyObject;
                 WritePostscript();
                 OnAssociatedObjectChanged();
 
@@ -67,7 +69,7 @@ namespace Contellation.Custom.Interactivities
         {
             OnDetaching();
             WritePreamble();
-            associatedObject = null;
+            _associatedObject = null;
             WritePostscript();
             OnAssociatedObjectChanged();
         }
