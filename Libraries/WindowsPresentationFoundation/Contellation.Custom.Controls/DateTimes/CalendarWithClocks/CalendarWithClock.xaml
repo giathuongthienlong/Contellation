@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrush→C_BorderBrush.  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
@@ -8,10 +9,10 @@
 
     <Style x:Key="CalendarWithClockBaseStyle" TargetType="{x:Type controls:CalendarWithClock}">
         <Setter Property="Focusable" Value="False"/>
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}"/>
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}"/>
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}"/>
         <Setter Property="BorderThickness" Value="0.5"/>
         <Setter Property="Margin" Value="8 0"/>
         <Setter Property="Template">

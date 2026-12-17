@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForegroundSecondary→C_TextSecondaryBrush; ControlForeground→C_TextPrimaryBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; ControlSelectionBrush→C_SelectionBackgroundBrush; ControlSelectionForeground→C_SelectionTextBrush; ControlDisabledForeground→C_TextDisabledBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrush→C_BorderBrush; SeparatorBrush→C_SeparatorBrush.  -->
 
     <!--
         Viết mới (rà soát controls): file cũ trống → TreeGrid không có template.
@@ -15,7 +16,7 @@
         <Setter Property="Height" Value="16" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:TreeGridExpander}">
@@ -28,7 +29,7 @@
                             <Setter TargetName="Chevron" Property="Kind" Value="fa:ChevronDown" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                            <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -38,7 +39,7 @@
     <Style BasedOn="{StaticResource DefaultTreeGridExpanderStyle}" TargetType="{x:Type controls:TreeGridExpander}" />
 
     <Style x:Key="DefaultTreeGridItemStyle" TargetType="{x:Type controls:TreeGridItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="0,4" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -57,14 +58,14 @@
                             <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlSelectionBrush}" />
-                            <Setter Property="Foreground" Value="{DynamicResource ControlSelectionForeground}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource C_SelectionBackgroundBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_SelectionTextBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -74,9 +75,9 @@
     <Style BasedOn="{StaticResource DefaultTreeGridItemStyle}" TargetType="{x:Type controls:TreeGridItem}" />
 
     <Style x:Key="DefaultTreeGridStyle" TargetType="{x:Type controls:TreeGrid}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="2" />
         <Setter Property="Template">
@@ -89,7 +90,7 @@
                             <DockPanel>
                                 <GridViewHeaderRowPresenter DockPanel.Dock="Top" Margin="{TemplateBinding Padding}"
                                                             Columns="{Binding Columns, RelativeSource={RelativeSource TemplatedParent}}" />
-                                <Separator DockPanel.Dock="Top" Margin="0" Background="{DynamicResource SeparatorBrush}" />
+                                <Separator DockPanel.Dock="Top" Margin="0" Background="{DynamicResource C_SeparatorBrush}" />
                                 <ScrollViewer x:Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
                                               CanContentScroll="False" Focusable="False" Padding="{TemplateBinding Padding}">
                                     <ItemsPresenter />

@@ -2,6 +2,7 @@
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForeground→C_TextPrimaryBrush; AccentBrush→C_AccentBrush; ControlBackgroundPointerOver→C_SurfaceHoverBrush; ControlSelectionBrush→C_SelectionBackgroundBrush; SystemAccentColor→C_AccentColor.  -->
     <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: TreeViewItemBackgroundPointerOver→ControlBackgroundPointerOver; TreeViewItemBackgroundSelected→ControlSelectionBrush; TreeViewItemBackground→"Transparent"; TreeViewItemForeground→ControlForeground; TreeViewItemSelectionIndicatorForeground→AccentBrush  -->
 
     <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
@@ -51,7 +52,7 @@
 
     <Style x:Key="DefaultTreeViewItemStyle" TargetType="{x:Type TreeViewItem}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="4" />
         <Setter Property="FontSize" Value="14" />
@@ -79,7 +80,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Rectangle x:Name="ActiveRectangle" Grid.Column="0" Width="3" Height="16" Margin="0,0,0,0" RadiusX="2" RadiusY="2" 
                                            Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                           Fill="{DynamicResource AccentBrush}" />
+                                           Fill="{DynamicResource C_AccentBrush}" />
                                 <ToggleButton x:Name="Expander" Grid.Column="0" Margin="8,0" ClickMode="Press"
                                               IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
                                               Style="{StaticResource ExpandCollapseToggleButtonStyle}" />
@@ -104,10 +105,10 @@
                             <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SurfaceHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource ControlSelectionBrush}" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource C_SelectionBackgroundBrush}" />
                             <Setter TargetName="ActiveRectangle" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <MultiTrigger>
@@ -144,7 +145,7 @@
     <!--  Bỏ style ngầm định cho control gốc TreeViewItem (quy tắc thư viện: không áp style ngầm định lên control WPF gốc vì sẽ đổi giao diện toàn ứng dụng khi merge Contellation.xaml). Dùng: Style="{StaticResource DefaultTreeViewItemStyle}"  -->
 
     <Style x:Key="DefaultUiTreeViewItemStyle" TargetType="{x:Type controls:TreeViewItem}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Padding" Value="4" />
         <!--  Sửa: khoá TreeViewItemFocusVisual không tồn tại (lỗi StaticResource) → dùng style focus chung của thư viện  -->
@@ -170,7 +171,7 @@
                         <Border x:Name="Bd" Grid.Row="0" Grid.Column="1" Padding="{TemplateBinding Padding}" 
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
                             <Border.Background>
-                                <SolidColorBrush Opacity="0.0" Color="{DynamicResource SystemAccentColor}" />
+                                <SolidColorBrush Opacity="0.0" Color="{DynamicResource C_AccentColor}" />
                             </Border.Background>
                             <Grid>
                                 <Grid.ColumnDefinitions>
