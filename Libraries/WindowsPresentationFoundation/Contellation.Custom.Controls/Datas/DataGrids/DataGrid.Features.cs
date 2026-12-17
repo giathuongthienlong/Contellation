@@ -48,7 +48,8 @@ namespace Contellation.Custom.Controls
         private bool _isUpdatingPaging;
         private bool _loadMoreCheckScheduled;
         private GroupStyle? _autoGroupStyle;
-        private ScrollViewer? _rowsScrollViewer;
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        private System.Windows.Controls.ScrollViewer? _rowsScrollViewer;
 
         #endregion
 
@@ -360,7 +361,8 @@ namespace Contellation.Custom.Controls
             CommandBindings.Add(new CommandBinding(ExpandAllGroupsCommand, (_, _) => ExpandAllGroups()));
             CommandBindings.Add(new CommandBinding(CollapseAllGroupsCommand, (_, _) => CollapseAllGroups()));
 
-            AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnRowsScrollChanged));
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnRowsScrollChanged));
             Loaded += (_, _) => ScheduleLoadMoreCheck();
 
             UpdatePageInfoText();
@@ -575,7 +577,8 @@ namespace Contellation.Custom.Controls
 
         private void OnRowsScrollChanged(object sender, ScrollChangedEventArgs e)
         {
-            _rowsScrollViewer ??= GetTemplateChild("DG_ScrollViewer") as ScrollViewer;
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            _rowsScrollViewer ??= GetTemplateChild("DG_ScrollViewer") as System.Windows.Controls.ScrollViewer;
             if (!ReferenceEquals(e.OriginalSource, _rowsScrollViewer)) { return; }
             if (e.VerticalChange == 0 && e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0) { return; }
 
@@ -598,7 +601,8 @@ namespace Contellation.Custom.Controls
         {
             if (!IsLoadMoreEnabled || !HasMoreItems || IsLoadingMore || !IsLoaded) { return; }
 
-            _rowsScrollViewer ??= GetTemplateChild("DG_ScrollViewer") as ScrollViewer;
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            _rowsScrollViewer ??= GetTemplateChild("DG_ScrollViewer") as System.Windows.Controls.ScrollViewer;
             if (_rowsScrollViewer is null) { return; }
 
             // Cuộn theo dòng (ảo hóa) thì đơn vị là dòng; cuộn theo pixel thì đổi ra px theo chiều cao dòng.

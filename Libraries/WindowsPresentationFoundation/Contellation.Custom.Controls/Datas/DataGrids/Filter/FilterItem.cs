@@ -1,4 +1,4 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class FilterItem : FilterBase
     {
@@ -12,12 +12,13 @@
             set
             {
                 isChecked = value;
-                IsChanged = value != initialState;
+                IsChanged = value != _initialState;
                 OnPropertyChanged(nameof(IsChecked));
             }
         }
 
-        private bool initialState;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): initialState → _initialState. Chỉ là private nên không ảnh hưởng API.
+        private bool _initialState;
         /// <summary>
         /// Initial state
         /// </summary>
@@ -25,7 +26,7 @@
         {
             set
             {
-                initialState = value;
+                _initialState = value;
                 isChecked = value;
             }
         }

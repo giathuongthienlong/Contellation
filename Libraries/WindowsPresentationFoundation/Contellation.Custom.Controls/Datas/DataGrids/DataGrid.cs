@@ -273,8 +273,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public List<FilterItemDate> TreeViewItems
         {
-            get { return treeView ?? new List<FilterItemDate>(); }
-            set { treeView = value; OnPropertyChanged(); }
+            get { return _treeView ?? new List<FilterItemDate>(); }
+            set { _treeView = value; OnPropertyChanged(); }
         }
 
         /// <summary>
@@ -282,8 +282,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public List<FilterItem> ListBoxItems
         {
-            get { return listBoxItems ?? new List<FilterItem>(); }
-            set { listBoxItems = value; OnPropertyChanged(); }
+            get { return _listBoxItems ?? new List<FilterItem>(); }
+            set { _listBoxItems = value; OnPropertyChanged(); }
         }
 
         /// <summary>
@@ -310,23 +310,24 @@ namespace Contellation.Custom.Controls
 
         private string fileName = "persistentFilter.json";
         private Stopwatch stopWatchFilter = new Stopwatch();
-        private DataGridColumnHeadersPresenter columnHeadersPresenter = null!;
-        private bool currentlyFiltering;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): columnHeadersPresenter, currentlyFiltering, cursor, searchLength, minHeight, minWidth, sizableContentWidth, excludedFields, excludedColumns, treeView, listBoxItems → _columnHeadersPresenter, _currentlyFiltering, _cursor, _searchLength, _minHeight, _minWidth, _sizableContentWidth, _excludedFields, _excludedColumns, _treeView, _listBoxItems. Chỉ là private nên không ảnh hưởng API.
+        private DataGridColumnHeadersPresenter _columnHeadersPresenter = null!;
+        private bool _currentlyFiltering;
         private bool search;
         private Button button = null!;
 
-        private Cursor cursor = null!;
-        private int searchLength;
-        private double minHeight;
-        private double minWidth;
+        private Cursor _cursor = null!;
+        private int _searchLength;
+        private double _minHeight;
+        private double _minWidth;
         private double sizableContentHeight;
-        private double sizableContentWidth;
+        private double _sizableContentWidth;
         private Grid sizableContentGrid = null!;
 
-        private List<string> excludedFields = null!;
-        private List<string> excludedColumns = null!;
-        private List<FilterItemDate> treeView = null!;
-        private List<FilterItem> listBoxItems = null!;
+        private List<string> _excludedFields = null!;
+        private List<string> _excludedColumns = null!;
+        private List<FilterItemDate> _treeView = null!;
+        private List<FilterItem> _listBoxItems = null!;
 
         private Point popUpSize;
         private Popup popup = null!;
@@ -398,8 +399,8 @@ namespace Contellation.Custom.Controls
                 // fill excluded Fields list with values
                 if (AutoGenerateColumns)
                 {
-                    excludedFields = ExcludeFields.Split(',').Select(p => p.Trim()).ToList();
-                    excludedColumns = ExcludeColumns.Split(',').Select(p => p.Trim()).ToList();
+                    _excludedFields = ExcludeFields.Split(',').Select(p => p.Trim()).ToList();
+                    _excludedColumns = ExcludeColumns.Split(',').Select(p => p.Trim()).ToList();
                 }
                 // generating custom columns
                 else if (CollectionType != null) GeneratingCustomsColumn();
@@ -427,7 +428,7 @@ namespace Contellation.Custom.Controls
             try
             {
                 // ignore excluded columns
-                if (excludedColumns.Any(
+                if (_excludedColumns.Any(
                         x => string.Equals(x, e.PropertyName, StringComparison.CurrentCultureIgnoreCase)))
                 {
                     e.Cancel = true;
@@ -438,7 +439,7 @@ namespace Contellation.Custom.Controls
                 e.Column.CanUserSort = CanUserSortColumns;
 
                 // return if the field is excluded
-                if (excludedFields.Any(c =>
+                if (_excludedFields.Any(c =>
                         string.Equals(c, e.PropertyName, StringComparison.CurrentCultureIgnoreCase))) return;
 
                 // template
@@ -566,7 +567,8 @@ namespace Contellation.Custom.Controls
                     CollectionViewSource = System.Windows.Data.CollectionViewSource.GetDefaultView(new object());
 
                     // scroll to top on reload collection
-                    var scrollViewer = GetTemplateChild("DG_ScrollViewer") as ScrollViewer;
+                    // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+                    var scrollViewer = GetTemplateChild("DG_ScrollViewer") as System.Windows.Controls.ScrollViewer;
                     scrollViewer?.ScrollToTop();
                 }
 
@@ -646,7 +648,7 @@ namespace Contellation.Custom.Controls
         /// <param name="eventArgs"></param>
         protected override void OnSorting(DataGridSortingEventArgs eventArgs)
         {
-            if (currentlyFiltering || (popup?.IsOpen ?? false)) return;
+            if (_currentlyFiltering || (popup?.IsOpen ?? false)) return;
 
             Mouse.OverrideCursor = Cursors.Wait;
             base.OnSorting(eventArgs);
@@ -1301,7 +1303,7 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void CanShowFilter(object sender, CanExecuteRoutedEventArgs e)
         {
-            e.CanExecute = CollectionViewSource?.CanFilter == true && (!popup?.IsOpen ?? true) && !currentlyFiltering;
+            e.CanExecute = CollectionViewSource?.CanFilter == true && (!popup?.IsOpen ?? true) && !_currentlyFiltering;
         }
 
         /// <summary>
@@ -1369,7 +1371,7 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void OnResizeThumbDragCompleted(object sender, DragCompletedEventArgs e)
         {
-            Cursor = cursor;
+            Cursor = _cursor;
         }
 
         /// <summary>
@@ -1383,18 +1385,18 @@ namespace Contellation.Custom.Controls
             if (sizableContentHeight <= 0)
             {
                 sizableContentHeight = sizableContentGrid.ActualHeight;
-                sizableContentWidth = sizableContentGrid.ActualWidth;
+                _sizableContentWidth = sizableContentGrid.ActualWidth;
             }
 
             var yAdjust = sizableContentGrid.Height + e.VerticalChange;
             var xAdjust = sizableContentGrid.Width + e.HorizontalChange;
 
             //make sure not to resize to negative width or height
-            xAdjust = sizableContentGrid.ActualWidth + xAdjust > minWidth ? xAdjust : minWidth;
-            yAdjust = sizableContentGrid.ActualHeight + yAdjust > minHeight ? yAdjust : minHeight;
+            xAdjust = sizableContentGrid.ActualWidth + xAdjust > _minWidth ? xAdjust : _minWidth;
+            yAdjust = sizableContentGrid.ActualHeight + yAdjust > _minHeight ? yAdjust : _minHeight;
 
-            xAdjust = xAdjust < minWidth ? minWidth : xAdjust;
-            yAdjust = yAdjust < minHeight ? minHeight : yAdjust;
+            xAdjust = xAdjust < _minWidth ? _minWidth : xAdjust;
+            yAdjust = yAdjust < _minHeight ? _minHeight : yAdjust;
 
             // set size of grid
             sizableContentGrid.Width = xAdjust;
@@ -1408,7 +1410,7 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void OnResizeThumbDragStarted(object sender, DragStartedEventArgs e)
         {
-            cursor = Cursor;
+            _cursor = Cursor;
             Cursor = Cursors.SizeNWSE;
         }
 
@@ -1424,7 +1426,7 @@ namespace Contellation.Custom.Controls
             var pop = (Popup)sender;
 
             // free the resources if the popup is closed without filtering
-            if (!currentlyFiltering)
+            if (!_currentlyFiltering)
             {
                 CurrentFilter = null;
                 ItemCollectionView = System.Windows.Data.CollectionViewSource.GetDefaultView(new object());
@@ -1439,17 +1441,17 @@ namespace Contellation.Custom.Controls
             thumb.DragDelta -= OnResizeThumbDragDelta;
             thumb.DragStarted -= OnResizeThumbDragStarted;
 
-            sizableContentGrid.Width = sizableContentWidth;
+            sizableContentGrid.Width = _sizableContentWidth;
             sizableContentGrid.Height = sizableContentHeight;
-            Cursor = cursor;
+            Cursor = _cursor;
 
             // once the popup is closed, this is no longer necessary
             ListBoxItems = new List<FilterItem>();
             TreeViewItems = new List<FilterItemDate>();
 
             // re-enable columnHeadersPresenter
-            if (columnHeadersPresenter != null)
-                columnHeadersPresenter.IsEnabled = true;
+            if (_columnHeadersPresenter != null)
+                _columnHeadersPresenter.IsEnabled = true;
         }
 
         /// <summary>
@@ -1529,9 +1531,9 @@ namespace Contellation.Custom.Controls
                     CompareOptions.OrdinalIgnoreCase) >= 0;
 
             // StartsWith preserve RangeOverflow
-            if (searchLength > item.ContentLength) return false;
+            if (_searchLength > item.ContentLength) return false;
 
-            return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, searchText, 0, searchLength,
+            return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, searchText, 0, _searchLength,
                 CompareOptions.OrdinalIgnoreCase) >= 0;
         }
 
@@ -1550,14 +1552,14 @@ namespace Contellation.Custom.Controls
 
             searchText = textBox.Text;
 
-            searchLength = searchText.Length;
+            _searchLength = searchText.Length;
 
             search = !string.IsNullOrEmpty(searchText);
 
             // apply filter (call the SearchFilter method)
             ItemCollectionView.Refresh();
 
-            if (CurrentFilter.FieldType != typeof(DateTime) || treeView == null) return;
+            if (CurrentFilter.FieldType != typeof(DateTime) || _treeView == null) return;
 
             // rebuild treeView
             if (string.IsNullOrEmpty(searchText))
@@ -1610,13 +1612,13 @@ namespace Contellation.Custom.Controls
 
                 // then down to the current popup
                 popup = VisualTreeHelpers.FindChild<Popup>(header, "FilterPopup");
-                columnHeadersPresenter = VisualTreeHelpers.FindAncestor<DataGridColumnHeadersPresenter>(header);
+                _columnHeadersPresenter = VisualTreeHelpers.FindAncestor<DataGridColumnHeadersPresenter>(header);
 
-                if (popup == null || columnHeadersPresenter == null) return;
+                if (popup == null || _columnHeadersPresenter == null) return;
 
                 // disable columnHeadersPresenter while popup is open
-                if (columnHeadersPresenter != null)
-                    columnHeadersPresenter.IsEnabled = false;
+                if (_columnHeadersPresenter != null)
+                    _columnHeadersPresenter.IsEnabled = false;
 
                 // popup handle event
                 popup.Closed += PopupClosed;
@@ -1638,13 +1640,13 @@ namespace Contellation.Custom.Controls
 
                 // minimum size of Grid
                 sizableContentHeight = 0;
-                sizableContentWidth = 0;
+                _sizableContentWidth = 0;
 
                 sizableContentGrid.Height = popUpSize.Y;
                 sizableContentGrid.MinHeight = popUpSize.Y;
 
-                minHeight = sizableContentGrid.MinHeight;
-                minWidth = sizableContentGrid.MinWidth;
+                _minHeight = sizableContentGrid.MinHeight;
+                _minWidth = sizableContentGrid.MinWidth;
 
                 // thumb handle event
                 thumb.DragCompleted += OnResizeThumbDragCompleted;
@@ -1846,7 +1848,7 @@ namespace Contellation.Custom.Controls
 
             stopWatchFilter.Start();
 
-            currentlyFiltering = true;
+            _currentlyFiltering = true;
             popup.IsOpen = false; // raise PopupClosed event
 
             // set cursor wait
@@ -1951,7 +1953,7 @@ namespace Contellation.Custom.Controls
                  * Tài nguyên miễn phí (việc hủy đăng ký sự kiện và kích hoạt lại "columnHeadersPresenter" được thực hiện trong phương thức PopupClosed) 
                  */
 
-                currentlyFiltering = false;
+                _currentlyFiltering = false;
                 CurrentFilter = null;
                 ItemCollectionView = System.Windows.Data.CollectionViewSource.GetDefaultView(new object());
                 ResetCursor();
