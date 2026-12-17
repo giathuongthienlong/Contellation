@@ -2,16 +2,17 @@ namespace Contellation.Custom.Controls
 {
     public class FilterItem : FilterBase
     {
-        private bool isChecked;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isChecked → _isChecked. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _isChecked;
         /// <summary>
         /// State of checkbox
         /// </summary>
         public bool IsChecked
         {
-            get { return isChecked; }
+            get { return _isChecked; }
             set
             {
-                isChecked = value;
+                _isChecked = value;
                 IsChanged = value != _initialState;
                 OnPropertyChanged(nameof(IsChecked));
             }
@@ -27,7 +28,7 @@ namespace Contellation.Custom.Controls
             set
             {
                 _initialState = value;
-                isChecked = value;
+                _isChecked = value;
             }
         }
     }

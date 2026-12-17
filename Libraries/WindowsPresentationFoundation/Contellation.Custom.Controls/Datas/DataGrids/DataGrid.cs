@@ -38,7 +38,7 @@ namespace Contellation.Custom.Controls
             DefaultStyleKey = typeof(DataGrid);
 
             // initial popup size
-            popUpSize = new Point
+            _popUpSize = new Point
             {
                 X = (double)TryFindResource("PopupWidth"),
                 Y = (double)TryFindResource("PopupHeight")
@@ -239,13 +239,13 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public bool StartsWith
         {
-            get { return startsWith; }
+            get { return _startsWith; }
             set
             {
-                startsWith = value; OnPropertyChanged();
+                _startsWith = value; OnPropertyChanged();
 
                 // refresh filter
-                if (!string.IsNullOrEmpty(searchText)) ItemCollectionView.Refresh();
+                if (!string.IsNullOrEmpty(_searchText)) ItemCollectionView.Refresh();
             }
         }
 
@@ -254,8 +254,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public TimeSpan ElapsedTime
         {
-            get { return elapsed; }
-            set { elapsed = value; OnPropertyChanged(); }
+            get { return _elapsed; }
+            set { _elapsed = value; OnPropertyChanged(); }
         }
 
         /// <summary>
@@ -291,8 +291,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public Type FieldType
         {
-            get { return fieldType; }
-            set { fieldType = value; OnPropertyChanged(); }
+            get { return _fieldType; }
+            set { _fieldType = value; OnPropertyChanged(); }
         }
 
 
@@ -308,42 +308,47 @@ namespace Contellation.Custom.Controls
 
         private const bool DebugMode = true;
 
-        private string fileName = "persistentFilter.json";
-        private Stopwatch stopWatchFilter = new Stopwatch();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): fileName → _fileName, stopWatchFilter → _stopWatchFilter. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private string _fileName = "persistentFilter.json";
+        private Stopwatch _stopWatchFilter = new Stopwatch();
         // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): columnHeadersPresenter, currentlyFiltering, cursor, searchLength, minHeight, minWidth, sizableContentWidth, excludedFields, excludedColumns, treeView, listBoxItems → _columnHeadersPresenter, _currentlyFiltering, _cursor, _searchLength, _minHeight, _minWidth, _sizableContentWidth, _excludedFields, _excludedColumns, _treeView, _listBoxItems. Chỉ là private nên không ảnh hưởng API.
         private DataGridColumnHeadersPresenter _columnHeadersPresenter = null!;
         private bool _currentlyFiltering;
-        private bool search;
-        private Button button = null!;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): search → _search, button → _button. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _search;
+        private Button _button = null!;
 
         private Cursor _cursor = null!;
         private int _searchLength;
         private double _minHeight;
         private double _minWidth;
-        private double sizableContentHeight;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): sizableContentHeight → _sizableContentHeight. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private double _sizableContentHeight;
         private double _sizableContentWidth;
-        private Grid sizableContentGrid = null!;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): sizableContentGrid → _sizableContentGrid. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Grid _sizableContentGrid = null!;
 
         private List<string> _excludedFields = null!;
         private List<string> _excludedColumns = null!;
         private List<FilterItemDate> _treeView = null!;
         private List<FilterItem> _listBoxItems = null!;
 
-        private Point popUpSize;
-        private Popup popup = null!;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): popUpSize → _popUpSize, popup → _popup, fieldName → _fieldName, lastFilter → _lastFilter, searchText → _searchText, searchTextBox → _searchTextBox, thumb → _thumb, elapsed → _elapsed, fieldType → _fieldType, startsWith → _startsWith, criteria → _criteria. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Point _popUpSize;
+        private Popup _popup = null!;
 
-        private string fieldName = null!;
-        private string lastFilter = null!;
-        private string searchText = null!;
-        private TextBox searchTextBox = null!;
-        private Thumb thumb = null!;
+        private string _fieldName = null!;
+        private string _lastFilter = null!;
+        private string _searchText = null!;
+        private TextBox _searchTextBox = null!;
+        private Thumb _thumb = null!;
 
-        private TimeSpan elapsed;
-        private Type fieldType = null!;
+        private TimeSpan _elapsed;
+        private Type _fieldType = null!;
 
-        private bool startsWith;
+        private bool _startsWith;
 
-        private readonly Dictionary<string, Predicate<object>> criteria = new Dictionary<string, Predicate<object>>();
+        private readonly Dictionary<string, Predicate<object>> _criteria = new Dictionary<string, Predicate<object>>();
 
         #endregion Private Fields
 
@@ -446,12 +451,12 @@ namespace Contellation.Custom.Controls
                 var template = (DataTemplate)TryFindResource("DataGridHeaderTemplate");
 
                 // get type
-                fieldType = Nullable.GetUnderlyingType(e.PropertyType) ?? e.PropertyType;
+                _fieldType = Nullable.GetUnderlyingType(e.PropertyType) ?? e.PropertyType;
 
                 // get type code
-                var typeCode = Type.GetTypeCode(fieldType);
+                var typeCode = Type.GetTypeCode(_fieldType);
 
-                if (fieldType.IsEnum)
+                if (_fieldType.IsEnum)
                 {
                     var column = new DataGridComboBoxColumn
                     {
@@ -508,12 +513,12 @@ namespace Contellation.Custom.Controls
                         column.Binding.StringFormat = DateFormatString;
 
                     // if the type does not belong to the "System" namespace, disable sorting
-                    if (!fieldType.IsSystemType())
+                    if (!_fieldType.IsSystemType())
                     {
                         column.CanUserSort = false;
 
                         // if the type is a nested object (class), disable cell editing
-                        column.IsReadOnly = fieldType.IsClass;
+                        column.IsReadOnly = _fieldType.IsClass;
                     }
                     else
                     {
@@ -619,7 +624,7 @@ namespace Contellation.Custom.Controls
                 // the name of the file is defined by the "Name" property of the FilterDatGrid, otherwise
                 // the name of the source collection type is used
                 if (CollectionType != null)
-                    fileName = !string.IsNullOrEmpty(Name) ? $"{Name}.json" : $"{CollectionType?.Name}.json";
+                    _fileName = !string.IsNullOrEmpty(Name) ? $"{Name}.json" : $"{CollectionType?.Name}.json";
 
                 // generating custom columns
                 // Will allow both autogenerated columns and columns added through xaml.
@@ -648,7 +653,7 @@ namespace Contellation.Custom.Controls
         /// <param name="eventArgs"></param>
         protected override void OnSorting(DataGridSortingEventArgs eventArgs)
         {
-            if (_currentlyFiltering || (popup?.IsOpen ?? false)) return;
+            if (_currentlyFiltering || (_popup?.IsOpen ?? false)) return;
 
             Mouse.OverrideCursor = Cursors.Wait;
             base.OnSorting(eventArgs);
@@ -675,7 +680,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public void LoadPreset()
         {
-            DeSerialize();
+            _ = DeSerialize();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
         }
 
         /// <summary>
@@ -683,7 +688,7 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public void SavePreset()
         {
-            Serialize();
+            _ = Serialize();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
         }
 
         /// <summary>
@@ -704,7 +709,7 @@ namespace Contellation.Custom.Controls
 
                 // reset current filter
                 CurrentFilter = null;
-                criteria.Clear();
+                _criteria.Clear();
                 GlobalFilterList.Clear();
                 CollectionViewSource?.Refresh();
                 OnColumnFilterChanged();
@@ -768,7 +773,7 @@ namespace Contellation.Custom.Controls
 
             // Reset previous elapsed time
             ElapsedTime = new TimeSpan(0, 0, 0);
-            stopWatchFilter = Stopwatch.StartNew();
+            _stopWatchFilter = Stopwatch.StartNew();
 
             try
             {
@@ -820,14 +825,14 @@ namespace Contellation.Custom.Controls
 
                         FilterState.SetIsFiltered(filterButton, true);
 
-                        preset.AddFilter(criteria);
+                        preset.AddFilter(_criteria);
 
                         // Add current filter to GlobalFilterList
                         if (GlobalFilterList.All(f => f.FieldName != preset.FieldName))
                             GlobalFilterList.Add(preset);
 
                         // Set the current field name as the last filter name
-                        lastFilter = preset.FieldName;
+                        _lastFilter = preset.FieldName;
                     }
                 }
 
@@ -849,13 +854,13 @@ namespace Contellation.Custom.Controls
                 CollectionViewSource.Refresh();
                 OnColumnFilterChanged();
 
-                stopWatchFilter.Stop();
+                _stopWatchFilter.Stop();
 
                 // Show elapsed time in UI
-                ElapsedTime = stopWatchFilter.Elapsed;
+                ElapsedTime = _stopWatchFilter.Elapsed;
 
                 // Reset cursor
-                ResetCursor();
+                _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
 
                 Debug.WriteLineIf(DebugMode, $"OnFilterPresetChanged Elapsed time : {ElapsedTime:mm\\:ss\\.ff}");
             }
@@ -891,11 +896,12 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Serialize filters list
         /// </summary>
-        private async void Serialize()
+        // Sửa (quét quy ước): CODING_CONVENTIONS không cho "async void" ngoài event handler (lỗi sẽ làm sập ứng dụng); hàm private này không phải handler nên đổi sang async Task.
+        private async Task Serialize()
         {
             await Task.Run(() =>
             {
-                var result = JsonConvert.Serialize(fileName, GlobalFilterList);
+                var result = JsonConvert.Serialize(_fileName, GlobalFilterList);
                 Debug.WriteLineIf(DebugMode, $"Serialize : {result}");
             });
         }
@@ -903,11 +909,12 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Deserialize json file
         /// </summary>
-        private async void DeSerialize()
+        // Sửa (quét quy ước): CODING_CONVENTIONS không cho "async void" ngoài event handler (lỗi sẽ làm sập ứng dụng); hàm private này không phải handler nên đổi sang async Task.
+        private async Task DeSerialize()
         {
             await Task.Run(() =>
             {
-                var result = JsonConvert.Deserialize<List<FilterCommon>>(fileName);
+                var result = JsonConvert.Deserialize<List<FilterCommon>>(_fileName);
 
                 if (result == null) return;
                 Dispatcher.BeginInvoke((Action)(() => { OnFilterPresetChanged(result); }),
@@ -928,7 +935,7 @@ namespace Contellation.Custom.Controls
             {
                 new FilterItemDate
                 {
-                    Label = Translate.All, Level = 0, Initialize = true, FieldType = fieldType
+                    Label = Translate.All, Level = 0, Initialize = true, FieldType = _fieldType
                 }
             };
 
@@ -946,7 +953,7 @@ namespace Contellation.Custom.Controls
                         Content = key,
                         Label = key.ToString(Translate.Culture),
                         Initialize = true,
-                        FieldType = fieldType,
+                        FieldType = _fieldType,
                         Children = group.GroupBy(
                             x => ((DateTime)x.Content).Month,
                             (monthKey, monthGroup) => new FilterItemDate
@@ -955,14 +962,14 @@ namespace Contellation.Custom.Controls
                                 Content = monthKey,
                                 Label = new DateTime(key, monthKey, 1).ToString("MMMM", Translate.Culture),
                                 Initialize = true,
-                                FieldType = fieldType,
+                                FieldType = _fieldType,
                                 Children = monthGroup.Select(x => new FilterItemDate
                                 {
                                     Level = 3,
                                     Content = ((DateTime)x.Content).Day,
                                     Label = ((DateTime)x.Content).ToString("dd", Translate.Culture),
                                     Initialize = true,
-                                    FieldType = fieldType,
+                                    FieldType = _fieldType,
                                     Item = x
                                 }).ToList()
                             }).ToList()
@@ -1002,7 +1009,7 @@ namespace Contellation.Custom.Controls
                         Label = Translate.Empty,
                         Content = null,
                         Level = -1,
-                        FieldType = fieldType,
+                        FieldType = _fieldType,
                         Initialize = emptyItem.IsChecked,
                         Item = emptyItem,
                         Children = new List<FilterItemDate>()
@@ -1022,7 +1029,7 @@ namespace Contellation.Custom.Controls
         /// <summary>
         ///     Handle Mousedown, contribution : WORDIBOI
         /// </summary>
-        private readonly MouseButtonEventHandler onMousedown = (_, eArgs) => { eArgs.Handled = true; };
+        private readonly MouseButtonEventHandler _onMousedown = (_, eArgs) => { eArgs.Handled = true; };
 
         /// <summary>
         ///     Generate custom columns that can be filtered
@@ -1076,7 +1083,7 @@ namespace Contellation.Custom.Controls
                     {
                         // Debug.WriteLineIf(DebugMode, "\tGenerate Columns");
 
-                        fieldType = null;
+                        _fieldType = null;
                         var template = (DataTemplate)TryFindResource("DataGridHeaderTemplate");
 
                         // Convert to switch, only one case should ever get used, so checking for each type should be uneessary.
@@ -1118,16 +1125,16 @@ namespace Contellation.Custom.Controls
                                 // get type or underlying type if nullable
                                 if (fieldProperty != null)
                                 {
-                                    fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
+                                    _fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
                                 }
 
                                 // apply DateFormatString when StringFormat for column is not provided or empty
-                                if (fieldType == typeof(DateTime) && !string.IsNullOrEmpty(DateFormatString))
+                                if (_fieldType == typeof(DateTime) && !string.IsNullOrEmpty(DateFormatString))
                                 {
                                     if (string.IsNullOrEmpty(textColumn.Binding.StringFormat)) textColumn.Binding.StringFormat = DateFormatString;
                                 }
 
-                                FieldType = fieldType;
+                                FieldType = _fieldType;
 
                                 // culture
                                 if (((Binding)textColumn.Binding).ConverterCulture == null)
@@ -1167,11 +1174,11 @@ namespace Contellation.Custom.Controls
 
                                     // get type or underlying type if nullable
                                     if (fieldProperty != null)
-                                        fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ??
+                                        _fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ??
                                                     fieldProperty.PropertyType;
 
                                     // check if it is a unique id type and not nested object
-                                    comboBoxColumn.IsSingle = fieldType.IsSystemType();
+                                    comboBoxColumn.IsSingle = _fieldType.IsSystemType();
 
                                     // culture
                                     if (binding.ConverterCulture == null)
@@ -1196,15 +1203,15 @@ namespace Contellation.Custom.Controls
 
                                     // get type or underlying type if nullable
                                     if (fieldProperty != null)
-                                        fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ??
+                                        _fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ??
                                                     fieldProperty.PropertyType;
 
                                     // apply DateFormatString when StringFormat for column is not provided or empty
-                                    if (fieldType == typeof(DateTime) && !string.IsNullOrEmpty(DateFormatString))
+                                    if (_fieldType == typeof(DateTime) && !string.IsNullOrEmpty(DateFormatString))
                                         if (string.IsNullOrEmpty(boundColumn.Binding.StringFormat))
                                             boundColumn.Binding.StringFormat = DateFormatString;
 
-                                    FieldType = fieldType;
+                                    FieldType = _fieldType;
 
                                     // culture
                                     if (((Binding)boundColumn.Binding).ConverterCulture == null)
@@ -1229,13 +1236,14 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void OnSorted(object? sender, EventArgs e)
         {
-            ResetCursor();
+            _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
         }
 
         /// <summary>
         ///     Reset cursor
         /// </summary>
-        private async void ResetCursor()
+        // Sửa (quét quy ước): CODING_CONVENTIONS không cho "async void" ngoài event handler (lỗi sẽ làm sập ứng dụng); hàm private này không phải handler nên đổi sang async Task.
+        private async Task ResetCursor()
         {
             // reset cursor
             // Cast Action : compatibility Net4.8
@@ -1251,13 +1259,13 @@ namespace Contellation.Custom.Controls
         private void CanApplyFilter(object sender, CanExecuteRoutedEventArgs e)
         {
             // CanExecute only when the popup is open
-            if ((popup?.IsOpen ?? false) == false)
+            if ((_popup?.IsOpen ?? false) == false)
             {
                 e.CanExecute = false;
             }
             else
             {
-                if (search)
+                if (_search)
                     e.CanExecute = PopupViewItems.Any(f => f?.IsChecked == true);
                 else
                     e.CanExecute = PopupViewItems.Any(f => f.IsChanged) &&
@@ -1272,8 +1280,8 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void CancelFilterCommand(object sender, ExecutedRoutedEventArgs e)
         {
-            if (popup == null) return;
-            popup.IsOpen = false; // raise EventArgs PopupClosed
+            if (_popup == null) return;
+            _popup.IsOpen = false; // raise EventArgs PopupClosed
         }
 
         /// <summary>
@@ -1303,7 +1311,7 @@ namespace Contellation.Custom.Controls
         /// <param name="e"></param>
         private void CanShowFilter(object sender, CanExecuteRoutedEventArgs e)
         {
-            e.CanExecute = CollectionViewSource?.CanFilter == true && (!popup?.IsOpen ?? true) && !_currentlyFiltering;
+            e.CanExecute = CollectionViewSource?.CanFilter == true && (!_popup?.IsOpen ?? true) && !_currentlyFiltering;
         }
 
         /// <summary>
@@ -1340,8 +1348,8 @@ namespace Contellation.Custom.Controls
         /// <param name="routedEventArgs"></param>
         private void ClearSearchBoxClick(object sender, RoutedEventArgs routedEventArgs)
         {
-            search = false;
-            searchTextBox.Text = string.Empty; // raises TextChangedEventArgs
+            _search = false;
+            _searchTextBox.Text = string.Empty; // raises TextChangedEventArgs
         }
 
         /// <summary>
@@ -1351,7 +1359,7 @@ namespace Contellation.Custom.Controls
         /// <returns></returns>
         private bool Filter(object o)
         {
-            return PassesPage(o) && criteria.Values
+            return PassesPage(o) && _criteria.Values
                 .Aggregate(true, (prevValue, predicate) => prevValue && predicate(o));
         }
 
@@ -1382,25 +1390,25 @@ namespace Contellation.Custom.Controls
         private void OnResizeThumbDragDelta(object sender, DragDeltaEventArgs e)
         {
             // initialize the first Actual size Width/Height
-            if (sizableContentHeight <= 0)
+            if (_sizableContentHeight <= 0)
             {
-                sizableContentHeight = sizableContentGrid.ActualHeight;
-                _sizableContentWidth = sizableContentGrid.ActualWidth;
+                _sizableContentHeight = _sizableContentGrid.ActualHeight;
+                _sizableContentWidth = _sizableContentGrid.ActualWidth;
             }
 
-            var yAdjust = sizableContentGrid.Height + e.VerticalChange;
-            var xAdjust = sizableContentGrid.Width + e.HorizontalChange;
+            var yAdjust = _sizableContentGrid.Height + e.VerticalChange;
+            var xAdjust = _sizableContentGrid.Width + e.HorizontalChange;
 
             //make sure not to resize to negative width or height
-            xAdjust = sizableContentGrid.ActualWidth + xAdjust > _minWidth ? xAdjust : _minWidth;
-            yAdjust = sizableContentGrid.ActualHeight + yAdjust > _minHeight ? yAdjust : _minHeight;
+            xAdjust = _sizableContentGrid.ActualWidth + xAdjust > _minWidth ? xAdjust : _minWidth;
+            yAdjust = _sizableContentGrid.ActualHeight + yAdjust > _minHeight ? yAdjust : _minHeight;
 
             xAdjust = xAdjust < _minWidth ? _minWidth : xAdjust;
             yAdjust = yAdjust < _minHeight ? _minHeight : yAdjust;
 
             // set size of grid
-            sizableContentGrid.Width = xAdjust;
-            sizableContentGrid.Height = yAdjust;
+            _sizableContentGrid.Width = xAdjust;
+            _sizableContentGrid.Height = yAdjust;
         }
 
         /// <summary>
@@ -1430,19 +1438,19 @@ namespace Contellation.Custom.Controls
             {
                 CurrentFilter = null;
                 ItemCollectionView = System.Windows.Data.CollectionViewSource.GetDefaultView(new object());
-                ResetCursor();
+                _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
             }
 
             // free the resources, unsubscribe from event and re-enable columnHeadersPresenter
             pop.Closed -= PopupClosed;
-            pop.MouseDown -= onMousedown;
-            searchTextBox.TextChanged -= SearchTextBoxOnTextChanged;
-            thumb.DragCompleted -= OnResizeThumbDragCompleted;
-            thumb.DragDelta -= OnResizeThumbDragDelta;
-            thumb.DragStarted -= OnResizeThumbDragStarted;
+            pop.MouseDown -= _onMousedown;
+            _searchTextBox.TextChanged -= SearchTextBoxOnTextChanged;
+            _thumb.DragCompleted -= OnResizeThumbDragCompleted;
+            _thumb.DragDelta -= OnResizeThumbDragDelta;
+            _thumb.DragStarted -= OnResizeThumbDragStarted;
 
-            sizableContentGrid.Width = _sizableContentWidth;
-            sizableContentGrid.Height = sizableContentHeight;
+            _sizableContentGrid.Width = _sizableContentWidth;
+            _sizableContentGrid.Height = _sizableContentHeight;
             Cursor = _cursor;
 
             // once the popup is closed, this is no longer necessary
@@ -1473,17 +1481,17 @@ namespace Contellation.Custom.Controls
 
             if (CurrentFilter == null) return;
 
-            popup.IsOpen = false; // raise PopupClosed event
+            _popup.IsOpen = false; // raise PopupClosed event
 
             // reset button icon
             FilterState.SetIsFiltered(CurrentFilter.FilterButton, false);
 
             ElapsedTime = new TimeSpan(0, 0, 0);
-            stopWatchFilter = Stopwatch.StartNew();
+            _stopWatchFilter = Stopwatch.StartNew();
 
             Mouse.OverrideCursor = Cursors.Wait;
 
-            if (CurrentFilter.IsFiltered && criteria.Remove(CurrentFilter.FieldName))
+            if (CurrentFilter.IsFiltered && _criteria.Remove(CurrentFilter.FieldName))
                 CollectionViewSource.Refresh();
                 OnColumnFilterChanged();
 
@@ -1491,16 +1499,16 @@ namespace Contellation.Custom.Controls
                 GlobalFilterList.Remove(CurrentFilter);
 
             // set the last filter applied
-            lastFilter = GlobalFilterList.LastOrDefault()?.FieldName;
+            _lastFilter = GlobalFilterList.LastOrDefault()?.FieldName;
 
             CurrentFilter = null;
-            ResetCursor();
+            _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
 
             if (PersistentFilter)
                 SavePreset();
 
-            stopWatchFilter.Stop();
-            ElapsedTime = stopWatchFilter.Elapsed;
+            _stopWatchFilter.Stop();
+            ElapsedTime = _stopWatchFilter.Elapsed;
         }
 
         /// <summary>
@@ -1521,19 +1529,19 @@ namespace Contellation.Custom.Controls
         private bool SearchFilter(object obj)
         {
             var item = (FilterItem)obj;
-            if (string.IsNullOrEmpty(searchText) || item == null || item.Level == 0) return true;
+            if (string.IsNullOrEmpty(_searchText) || item == null || item.Level == 0) return true;
 
             var content = Convert.ToString(item.Content, Translate.Culture);
 
             // Contains
             if (!StartsWith)
-                return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, searchText,
+                return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, _searchText,
                     CompareOptions.OrdinalIgnoreCase) >= 0;
 
             // StartsWith preserve RangeOverflow
             if (_searchLength > item.ContentLength) return false;
 
-            return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, searchText, 0, _searchLength,
+            return Translate.Culture.CompareInfo.IndexOf(content ?? string.Empty, _searchText, 0, _searchLength,
                 CompareOptions.OrdinalIgnoreCase) >= 0;
         }
 
@@ -1548,13 +1556,13 @@ namespace Contellation.Custom.Controls
             var textBox = (TextBox)sender;
 
             // fix TextChanged event fires twice I did not find another solution
-            if (textBox == null || textBox.Text == searchText || ItemCollectionView == null) return;
+            if (textBox == null || textBox.Text == _searchText || ItemCollectionView == null) return;
 
-            searchText = textBox.Text;
+            _searchText = textBox.Text;
 
-            _searchLength = searchText.Length;
+            _searchLength = _searchText.Length;
 
-            search = !string.IsNullOrEmpty(searchText);
+            _search = !string.IsNullOrEmpty(_searchText);
 
             // apply filter (call the SearchFilter method)
             ItemCollectionView.Refresh();
@@ -1562,7 +1570,7 @@ namespace Contellation.Custom.Controls
             if (CurrentFilter.FieldType != typeof(DateTime) || _treeView == null) return;
 
             // rebuild treeView
-            if (string.IsNullOrEmpty(searchText))
+            if (string.IsNullOrEmpty(_searchText))
             {
                 // populate the tree with items from the source list
                 TreeViewItems = await BuildTreeAsync(SourcePopupViewItems);
@@ -1589,98 +1597,98 @@ namespace Contellation.Custom.Controls
 
             // reset previous elapsed time
             ElapsedTime = new TimeSpan(0, 0, 0);
-            stopWatchFilter = Stopwatch.StartNew();
+            _stopWatchFilter = Stopwatch.StartNew();
 
             // clear search text (!important)
-            searchText = string.Empty;
-            search = false;
+            _searchText = string.Empty;
+            _search = false;
 
             try
             {
                 // filter button
-                button = (Button)e.OriginalSource;
+                _button = (Button)e.OriginalSource;
 
-                if (!FilteredSourceItems().Any() || button == null) return;
+                if (!FilteredSourceItems().Any() || _button == null) return;
 
                 // contribution : OTTOSSON
                 // for the moment this functionality is not tested, I do not know if it can cause unexpected effects
                 _ = CommitEdit(DataGridEditingUnit.Row, true);
 
                 // navigate up to the current header and get column type
-                var header = VisualTreeHelpers.FindAncestor<DataGridColumnHeader>(button);
+                var header = VisualTreeHelpers.FindAncestor<DataGridColumnHeader>(_button);
                 var headerColumn = header.Column;
 
                 // then down to the current popup
-                popup = VisualTreeHelpers.FindChild<Popup>(header, "FilterPopup");
+                _popup = VisualTreeHelpers.FindChild<Popup>(header, "FilterPopup");
                 _columnHeadersPresenter = VisualTreeHelpers.FindAncestor<DataGridColumnHeadersPresenter>(header);
 
-                if (popup == null || _columnHeadersPresenter == null) return;
+                if (_popup == null || _columnHeadersPresenter == null) return;
 
                 // disable columnHeadersPresenter while popup is open
                 if (_columnHeadersPresenter != null)
                     _columnHeadersPresenter.IsEnabled = false;
 
                 // popup handle event
-                popup.Closed += PopupClosed;
+                _popup.Closed += PopupClosed;
 
                 // disable popup background click-through, contribution : WORDIBOI
-                popup.MouseDown += onMousedown;
+                _popup.MouseDown += _onMousedown;
 
                 // resizable grid
-                sizableContentGrid = VisualTreeHelpers.FindChild<Grid>(popup.Child, "SizableContentGrid");
+                _sizableContentGrid = VisualTreeHelpers.FindChild<Grid>(_popup.Child, "SizableContentGrid");
 
                 // search textbox
-                searchTextBox = VisualTreeHelpers.FindChild<TextBox>(popup.Child, "SearchBox");
-                searchTextBox.Text = string.Empty;
-                searchTextBox.TextChanged += SearchTextBoxOnTextChanged;
-                searchTextBox.Focusable = true;
+                _searchTextBox = VisualTreeHelpers.FindChild<TextBox>(_popup.Child, "SearchBox");
+                _searchTextBox.Text = string.Empty;
+                _searchTextBox.TextChanged += SearchTextBoxOnTextChanged;
+                _searchTextBox.Focusable = true;
 
                 // thumb resize grip
-                thumb = VisualTreeHelpers.FindChild<Thumb>(sizableContentGrid, "PopupThumb");
+                _thumb = VisualTreeHelpers.FindChild<Thumb>(_sizableContentGrid, "PopupThumb");
 
                 // minimum size of Grid
-                sizableContentHeight = 0;
+                _sizableContentHeight = 0;
                 _sizableContentWidth = 0;
 
-                sizableContentGrid.Height = popUpSize.Y;
-                sizableContentGrid.MinHeight = popUpSize.Y;
+                _sizableContentGrid.Height = _popUpSize.Y;
+                _sizableContentGrid.MinHeight = _popUpSize.Y;
 
-                _minHeight = sizableContentGrid.MinHeight;
-                _minWidth = sizableContentGrid.MinWidth;
+                _minHeight = _sizableContentGrid.MinHeight;
+                _minWidth = _sizableContentGrid.MinWidth;
 
                 // thumb handle event
-                thumb.DragCompleted += OnResizeThumbDragCompleted;
-                thumb.DragDelta += OnResizeThumbDragDelta;
-                thumb.DragStarted += OnResizeThumbDragStarted;
+                _thumb.DragCompleted += OnResizeThumbDragCompleted;
+                _thumb.DragDelta += OnResizeThumbDragDelta;
+                _thumb.DragStarted += OnResizeThumbDragStarted;
 
                 List<FilterItem> filterItemList = null;
 
                 // get field name from binding Path
                 // ReSharper disable once ConvertIfStatementToSwitchStatement
                 if (headerColumn is IDataGridColumn col)//Use new interface to set fieldName
-                    fieldName = col.FieldName;
+                    _fieldName = col.FieldName;
 
                 // invalid fieldName
-                if (string.IsNullOrEmpty(fieldName)) return;
+                if (string.IsNullOrEmpty(_fieldName)) return;
 
                 DataGridComboBoxColumn comboxColumn = null;
                 if (headerColumn is DataGridComboBoxColumn comboBoxColumn)
                     comboxColumn = comboBoxColumn;
                 // see Extensions helper for GetPropertyInfo
-                var fieldProperty = CollectionType.GetPropertyInfo(fieldName);
+                var fieldProperty = CollectionType.GetPropertyInfo(_fieldName);
 
                 // get type or underlying type if nullable
                 if (fieldProperty != null)
                     FieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
 
                 // If no filter, add filter to GlobalFilterList list
-                CurrentFilter = GlobalFilterList.FirstOrDefault(f => f.FieldName == fieldName) ??
+                CurrentFilter = GlobalFilterList.FirstOrDefault(f => f.FieldName == _fieldName) ??
                     new FilterCommon
                     {
-                        FieldName = fieldName,
-                        FieldType = fieldType,
+                        FieldName = _fieldName,
+                        FieldType = _fieldType,
                         Translate = Translate,
-                        FilterButton = button
+                        FilterButton = _button
                     };
 
                 // set cursor
@@ -1697,12 +1705,12 @@ namespace Contellation.Custom.Controls
                     // Testing on DataGridRow is an additional safety feature, but the most important thing is to exclude the NewItemPlaceholder.
 
                     // get the list of raw values of the current column
-                    if (fieldType == typeof(DateTime))
+                    if (_fieldType == typeof(DateTime))
                     {
                         // possible distinct values because time part is removed
                         sourceObjectList = FilteredSourceItems()
                             .Where(x => !(x is DataGridRow) && !CollectionView.NewItemPlaceholder.Equals(x))
-                            .Select(x => (object)((DateTime?)x.GetPropertyValue(fieldName))?.Date)
+                            .Select(x => (object)((DateTime?)x.GetPropertyValue(_fieldName))?.Date)
                             .Distinct()
                             .ToList();
                     }
@@ -1710,13 +1718,13 @@ namespace Contellation.Custom.Controls
                     {
                         sourceObjectList = FilteredSourceItems()
                             .Where(x => !(x is DataGridRow) && !CollectionView.NewItemPlaceholder.Equals(x))
-                            .Select(x => x.GetPropertyValue(fieldName))
+                            .Select(x => x.GetPropertyValue(_fieldName))
                             .Distinct()
                             .ToList();
                     }
 
                     // adds the previous filtered items to the list of new items (CurrentFilter.PreviouslyFilteredItems)
-                    if (lastFilter == CurrentFilter.FieldName)
+                    if (_lastFilter == CurrentFilter.FieldName)
                     {
                         sourceObjectList.AddRange(CurrentFilter?.PreviouslyFilteredItems ?? new HashSet<object>());
                     }
@@ -1731,7 +1739,7 @@ namespace Contellation.Custom.Controls
                     // sorting is a very slow operation, using ParallelQuery
                     sourceObjectList = sourceObjectList.AsParallel().OrderBy(x => x).ToList();
 
-                    if (fieldType == typeof(bool))
+                    if (_fieldType == typeof(bool))
                     {
                         filterItemList = new List<FilterItem>(sourceObjectList.Count + 1);
                     }
@@ -1751,8 +1759,8 @@ namespace Contellation.Custom.Controls
                     {
                         Content = item,
                         ContentLength = item?.ToString().Length ?? 0,
-                        FieldType = fieldType,
-                        Label = GetLabel(item, fieldType),
+                        FieldType = _fieldType,
+                        Label = GetLabel(item, _fieldType),
                         Level = 1,
                         Initialize = CurrentFilter.PreviouslyFilteredItems?.Contains(item) == false
                     }));
@@ -1764,9 +1772,9 @@ namespace Contellation.Custom.Controls
 
                         filterItemList.Add(new FilterItem
                         {
-                            FieldType = fieldType,
+                            FieldType = _fieldType,
                             Content = null,
-                            Label = fieldType == typeof(bool) ? Translate.Indeterminate : Translate.Empty,
+                            Label = _fieldType == typeof(bool) ? Translate.Indeterminate : Translate.Empty,
                             Level = -1,
                             Initialize = CurrentFilter?.PreviouslyFilteredItems?.Contains(null) == false
                         });
@@ -1789,7 +1797,7 @@ namespace Contellation.Custom.Controls
                 }); // Dispatcher
 
                 // ItemsSource (ListBow/TreeView)
-                if (fieldType == typeof(DateTime))
+                if (_fieldType == typeof(DateTime))
                 {
                     TreeViewItems = await BuildTreeAsync(filterItemList);
                 }
@@ -1806,16 +1814,16 @@ namespace Contellation.Custom.Controls
 
                 // set the placement and offset of the PopUp in relation to the header and the main window of the application
                 // i.e (placement : bottom left or bottom right)
-                PopupPlacement(sizableContentGrid, header);
+                PopupPlacement(_sizableContentGrid, header);
 
-                popup.UpdateLayout();
+                _popup.UpdateLayout();
 
                 // open popup
-                popup.IsOpen = true;
+                _popup.IsOpen = true;
 
                 // set focus on searchTextBox
-                searchTextBox.Focus();
-                Keyboard.Focus(searchTextBox);
+                _searchTextBox.Focus();
+                Keyboard.Focus(_searchTextBox);
             }
             catch (Exception ex)
             {
@@ -1825,12 +1833,12 @@ namespace Contellation.Custom.Controls
             finally
             {
                 // reset cursor
-                ResetCursor();
+                _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
 
-                stopWatchFilter.Stop();
+                _stopWatchFilter.Stop();
 
                 // show open popup elapsed time in UI
-                ElapsedTime = stopWatchFilter.Elapsed;
+                ElapsedTime = _stopWatchFilter.Elapsed;
 
                 Debug.WriteLineIf(DebugMode,
                     $"ShowFilterCommand Elapsed time : {ElapsedTime:mm\\:ss\\.ff}");
@@ -1846,10 +1854,10 @@ namespace Contellation.Custom.Controls
         {
             Debug.WriteLineIf(DebugMode, "\r\nApplyFilterCommand");
 
-            stopWatchFilter.Start();
+            _stopWatchFilter.Start();
 
             _currentlyFiltering = true;
-            popup.IsOpen = false; // raise PopupClosed event
+            _popup.IsOpen = false; // raise PopupClosed event
 
             // set cursor wait
             Mouse.OverrideCursor = Cursors.Wait;
@@ -1861,7 +1869,7 @@ namespace Contellation.Custom.Controls
                     var previousFiltered = CurrentFilter.PreviouslyFilteredItems;
                     var blankIsChanged = new FilterItem();
 
-                    if (search)
+                    if (_search)
                     {
                         // in the search, the item (blank) is always unchecked
                         blankIsChanged.IsChecked = false;
@@ -1915,14 +1923,14 @@ namespace Contellation.Custom.Controls
                     }
 
                     // add a filter if it is not already added previously
-                    if (!CurrentFilter.IsFiltered) CurrentFilter.AddFilter(criteria);
+                    if (!CurrentFilter.IsFiltered) CurrentFilter.AddFilter(_criteria);
 
                     // add current filter to GlobalFilterList
                     if (GlobalFilterList.All(f => f.FieldName != CurrentFilter.FieldName))
                         GlobalFilterList.Add(CurrentFilter);
 
                     // set the current field name as the last filter name
-                    lastFilter = CurrentFilter.FieldName;
+                    _lastFilter = CurrentFilter.FieldName;
                 });
 
                 // apply filter
@@ -1939,7 +1947,7 @@ namespace Contellation.Custom.Controls
                 }
                 else if (PersistentFilter) // call serialize (if persistent filter)
                 {
-                    Serialize();
+                    _ = Serialize();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
                 }
             }
             catch (Exception ex)
@@ -1956,10 +1964,10 @@ namespace Contellation.Custom.Controls
                 _currentlyFiltering = false;
                 CurrentFilter = null;
                 ItemCollectionView = System.Windows.Data.CollectionViewSource.GetDefaultView(new object());
-                ResetCursor();
+                _ = ResetCursor();   // Sửa (quét quy ước): gọi không chờ (fire-and-forget) có chủ ý, ghi "_ =" để rõ ý và bỏ cảnh báo CS4014.
 
-                stopWatchFilter.Stop();
-                ElapsedTime = stopWatchFilter.Elapsed;
+                _stopWatchFilter.Stop();
+                ElapsedTime = _stopWatchFilter.Elapsed;
 
                 Debug.WriteLineIf(DebugMode, $@"ApplyFilterCommand Elapsed time : {ElapsedTime:mm\:ss\.ff}");
             }
@@ -1974,10 +1982,10 @@ namespace Contellation.Custom.Controls
         {
             try
             {
-                popup.PlacementTarget = header;
-                popup.HorizontalOffset = 0d;
-                popup.VerticalOffset = -1d;
-                popup.Placement = PlacementMode.Bottom;
+                _popup.PlacementTarget = header;
+                _popup.HorizontalOffset = 0d;
+                _popup.VerticalOffset = -1d;
+                _popup.Placement = PlacementMode.Bottom;
 
                 // get the host window of the datagrid, contribution : STEFAN HEIMEL
                 var hostingWindow = Window.GetWindow(this);
@@ -2000,30 +2008,30 @@ namespace Contellation.Custom.Controls
                 var headerDataGridOrigin = header.TransformToVisual(this).Transform(new Point(0, 0));
 
                 var headerSize = new Point { X = header.ActualWidth, Y = header.ActualHeight };
-                var offset = popUpSize.X - headerSize.X + border;
+                var offset = _popUpSize.X - headerSize.X + border;
 
                 // the popup must stay in the DataGrid, move it to the left of the header, because it overflows on the right.
-                if (headerDataGridOrigin.X + headerSize.X > popUpSize.X) { popup.HorizontalOffset -= offset; }
+                if (headerDataGridOrigin.X + headerSize.X > _popUpSize.X) { _popup.HorizontalOffset -= offset; }
 
                 // delta for max size popup
                 var delta = new Point
                 {
                     X = hostSize.X - (headerContentOrigin.X + headerSize.X),
-                    Y = hostSize.Y - (headerContentOrigin.Y + headerSize.Y + popUpSize.Y)
+                    Y = hostSize.Y - (headerContentOrigin.Y + headerSize.Y + _popUpSize.Y)
                 };
 
                 // max size
-                grid.MaxWidth = MaxSize(popUpSize.X + delta.X - border);
-                grid.MaxHeight = MaxSize(popUpSize.Y + delta.Y - border);
+                grid.MaxWidth = MaxSize(_popUpSize.X + delta.X - border);
+                grid.MaxHeight = MaxSize(_popUpSize.Y + delta.Y - border);
 
                 // remove offset
                 // contributing to the fix : VASHBALDEUS
-                if (popup.HorizontalOffset == 0) { grid.MaxWidth = MaxSize(Math.Abs(grid.MaxWidth - offset)); }
+                if (_popup.HorizontalOffset == 0) { grid.MaxWidth = MaxSize(Math.Abs(grid.MaxWidth - offset)); }
 
                 if (!(delta.Y <= 0d)) { return; }
 
                 // the height of popup is too large, reduce it, because it overflows down.
-                grid.MaxHeight = MaxSize(popUpSize.Y - Math.Abs(delta.Y) - border);
+                grid.MaxHeight = MaxSize(_popUpSize.Y - Math.Abs(delta.Y) - border);
                 grid.Height = grid.MaxHeight;
 
                 // contributing to the fix : VASHBALDEUS

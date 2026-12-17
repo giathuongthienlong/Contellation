@@ -146,7 +146,8 @@ namespace Contellation.Custom.Controls
         private const bool DebugMode = false;
         // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): culture, originalValue, regex, stringFormat → _culture, _originalValue, _regex, _stringFormat. Chỉ là private nên không ảnh hưởng API.
         private CultureInfo _culture = null!;
-        private Type fieldType = null!;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): fieldType → _fieldType. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _fieldType = null!;
         private string _originalValue = null!;
         private Regex _regex = null!;
         private string _stringFormat = null!;
@@ -156,11 +157,11 @@ namespace Contellation.Custom.Controls
         /// </summary>
         public void BuildRegex()
         {
-            Debug.WriteLineIf(DebugMode, $"BuildRegex : {fieldType}");
+            Debug.WriteLineIf(DebugMode, $"BuildRegex : {_fieldType}");
             var nfi = _culture.NumberFormat;
 
             // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
-            switch (Type.GetTypeCode(fieldType))
+            switch (Type.GetTypeCode(_fieldType))
             {
                 // signed integer types
                 case TypeCode.Int16:
@@ -234,7 +235,7 @@ namespace Contellation.Custom.Controls
             try
             {
                 // Determine the column type if not already determined
-                if (fieldType == null)
+                if (_fieldType == null)
                 {
                     var filterDataGrid = (DataGrid)DataGridOwner;
                     var dataContext = editingElement.DataContext;
@@ -245,7 +246,7 @@ namespace Contellation.Custom.Controls
                     var fieldProperty = dataContext.GetType().GetProperty(propertyName);
                     if (fieldProperty != null)
                     {
-                        fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
+                        _fieldType = Nullable.GetUnderlyingType(fieldProperty.PropertyType) ?? fieldProperty.PropertyType;
                         BuildRegex();
                     }
                     else
