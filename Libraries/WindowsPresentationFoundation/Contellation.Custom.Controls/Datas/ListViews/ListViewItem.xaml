@@ -86,6 +86,8 @@
         </Style.Triggers>
     </Style>
 
-    <Style BasedOn="{StaticResource ListViewItemStyle}" TargetType="{x:Type controls:ListViewItem}" />
+    <!--  Thêm khoá DefaultUiListViewItemStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultUiListViewItemStyle" BasedOn="{StaticResource ListViewItemStyle}" TargetType="{x:Type controls:ListViewItem}" />
+    <Style BasedOn="{StaticResource DefaultUiListViewItemStyle}" TargetType="{x:Type controls:ListViewItem}"  />
 
 </ResourceDictionary>

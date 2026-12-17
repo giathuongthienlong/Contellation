@@ -6,7 +6,8 @@
     <Thickness x:Key="CardPadding">14,16,14,16</Thickness>
     <Thickness x:Key="CardBorderThemeThickness">1</Thickness>
 
-    <Style TargetType="{x:Type controls:Card}">
+    <!--  Thêm khoá DefaultCardStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultCardStyle" TargetType="{x:Type controls:Card}">
         <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
@@ -58,5 +59,7 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style BasedOn="{StaticResource DefaultCardStyle}" TargetType="{x:Type controls:Card}" />
 
 </ResourceDictionary>

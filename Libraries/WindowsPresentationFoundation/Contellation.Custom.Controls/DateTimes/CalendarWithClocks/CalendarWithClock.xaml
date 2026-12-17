@@ -45,7 +45,9 @@
         </Setter>
     </Style>
 
-    <Style TargetType="{x:Type controls:CalendarWithClock}" BasedOn="{StaticResource CalendarWithClockBaseStyle}"/>
+    <!--  Thêm khoá DefaultCalendarWithClockStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultCalendarWithClockStyle" BasedOn="{StaticResource CalendarWithClockBaseStyle}" TargetType="{x:Type controls:CalendarWithClock}" />
+    <Style TargetType="{x:Type controls:CalendarWithClock}" BasedOn="{StaticResource DefaultCalendarWithClockStyle}" />
 
 
 </ResourceDictionary>

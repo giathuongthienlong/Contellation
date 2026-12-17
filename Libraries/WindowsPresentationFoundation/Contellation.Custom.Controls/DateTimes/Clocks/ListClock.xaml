@@ -66,6 +66,8 @@
         </Setter>
     </Style>
 
-    <Style TargetType="{x:Type controls:ListClock}" BasedOn="{StaticResource ListClockBaseStyle}"/>
+    <!--  Thêm khoá DefaultListClockStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultListClockStyle" BasedOn="{StaticResource ListClockBaseStyle}" TargetType="{x:Type controls:ListClock}" />
+    <Style TargetType="{x:Type controls:ListClock}" BasedOn="{StaticResource DefaultListClockStyle}" />
 
 </ResourceDictionary>
