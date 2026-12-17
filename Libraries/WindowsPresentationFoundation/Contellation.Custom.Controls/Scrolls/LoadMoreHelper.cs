@@ -16,7 +16,8 @@ namespace Contellation.Custom.Controls
         /// </summary>
         /// <param name="scrollViewer">ScrollViewer của danh sách.</param>
         /// <param name="threshold">Khoảng cách còn lại tới cuối (đơn vị cuộn: px, hoặc số dòng khi cuộn theo dòng).</param>
-        public static bool IsNearEnd(ScrollViewer scrollViewer, double threshold)
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        public static bool IsNearEnd(System.Windows.Controls.ScrollViewer scrollViewer, double threshold)
         {
             if (scrollViewer.ExtentHeight <= 0) { return true; }
 
@@ -27,9 +28,11 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Lấy <see cref="ScrollViewer"/> nguồn của sự kiện ScrollChanged, bỏ qua ScrollViewer bên trong TextBox (ô tìm kiếm).
         /// </summary>
-        public static ScrollViewer? GetListScrollViewer(ScrollChangedEventArgs e)
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        public static System.Windows.Controls.ScrollViewer? GetListScrollViewer(ScrollChangedEventArgs e)
         {
-            if (e.OriginalSource is not ScrollViewer scrollViewer) { return null; }
+            // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+            if (e.OriginalSource is not System.Windows.Controls.ScrollViewer scrollViewer) { return null; }
             if (scrollViewer.TemplatedParent is TextBoxBase) { return null; }
 
             return scrollViewer;

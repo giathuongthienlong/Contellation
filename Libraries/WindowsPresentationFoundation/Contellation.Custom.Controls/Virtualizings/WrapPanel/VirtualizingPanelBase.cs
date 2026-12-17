@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Structs.Control;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -168,7 +168,8 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Gets or sets the scroll owner.
         /// </summary>
-        public ScrollViewer? ScrollOwner { get; set; }
+        // Ghi rõ System.Windows.Controls.ScrollViewer: từ khi có lớp Contellation.Custom.Controls.ScrollViewer (cuộn quán tính), tên ngắn 'ScrollViewer' trong namespace này trỏ sang lớp mới → ép kiểu ScrollViewer gốc của template sẽ ra null / sai kiểu interface.
+        public System.Windows.Controls.ScrollViewer? ScrollOwner { get; set; }
 
         /// <summary>
         /// Gets or sets a value indicating whether the content can be vertically scrolled.

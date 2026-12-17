@@ -42,6 +42,13 @@
 
     <!-- Không còn style ngầm định cho ScrollViewer gốc (chỉ ui:* mới tự áp style).
          ScrollViewer gốc muốn dùng: Style="{StaticResource UiScrollViewer}". -->
-    <Style BasedOn="{StaticResource UiScrollViewer}" TargetType="{x:Type controls:PassiveScrollViewer}" />
+    <!--  Thêm (rà soát controls): ui:ScrollViewer (lớp mới của bạn) trước không có style nào → rơi về giao diện ScrollViewer mặc định
+          của Windows thay vì UiScrollViewer. Style ngầm định theo đúng kiểu ui:ScrollViewer nên không ảnh hưởng ScrollViewer gốc.  -->
+    <Style x:Key="DefaultUiScrollViewerStyle" BasedOn="{StaticResource UiScrollViewer}" TargetType="{x:Type controls:ScrollViewer}" />
+    <Style BasedOn="{StaticResource DefaultUiScrollViewerStyle}" TargetType="{x:Type controls:ScrollViewer}" />
+
+    <!--  Thêm khoá DefaultPassiveScrollViewerStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultPassiveScrollViewerStyle" BasedOn="{StaticResource UiScrollViewer}" TargetType="{x:Type controls:PassiveScrollViewer}" />
+    <Style BasedOn="{StaticResource DefaultPassiveScrollViewerStyle}" TargetType="{x:Type controls:PassiveScrollViewer}"  />
 
 </ResourceDictionary>
