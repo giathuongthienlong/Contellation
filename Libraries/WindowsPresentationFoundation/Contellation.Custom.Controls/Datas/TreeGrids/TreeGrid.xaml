@@ -1,5 +1,106 @@
-﻿<ResourceDictionary
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls"
+                    xmlns:icons="http://schemas.contellation.com/icons">
+
+    <!--
+        Viết mới (rà soát controls): file cũ trống → TreeGrid không có template.
+        TreeGrid: tiêu đề cột (GridViewHeaderRowPresenter) + vùng cuộn chứa các hàng.
+        TreeGridItem: một hàng = GridViewRowPresenter theo TreeGrid.Columns, rồi các hàng con (ẩn khi thu gọn).
+        Màu dùng khoá chủ đề; không OverridesDefaultStyle (quy ước thư viện).
+    -->
+
+    <Style x:Key="DefaultTreeGridExpanderStyle" TargetType="{x:Type controls:TreeGridExpander}">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource ControlForegroundSecondary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TreeGridExpander}">
+                    <Border Background="Transparent">
+                        <icons:Icon x:Name="Chevron" FontSize="10" Kind="fa:ChevronRight" Foreground="{TemplateBinding Foreground}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Chevron" Property="Kind" Value="fa:ChevronDown" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chevron" Property="Foreground" Value="{DynamicResource ControlForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultTreeGridExpanderStyle}" TargetType="{x:Type controls:TreeGridExpander}" />
+
+    <Style x:Key="DefaultTreeGridItemStyle" TargetType="{x:Type controls:TreeGridItem}">
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0,4" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TreeGridItem}">
+                    <StackPanel>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <GridViewRowPresenter Content="{TemplateBinding Header}"
+                                                  Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType={x:Type controls:TreeGrid}}}" />
+                        </Border>
+                        <ItemsPresenter x:Name="ItemsHost" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="False">
+                            <Setter TargetName="ItemsHost" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger SourceName="Bd" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlSelectionBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlSelectionForeground}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultTreeGridItemStyle}" TargetType="{x:Type controls:TreeGridItem}" />
+
+    <Style x:Key="DefaultTreeGridStyle" TargetType="{x:Type controls:TreeGrid}">
+        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
+        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:TreeGrid}">
+                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                        <!-- Cuộn ngang bao cả tiêu đề + hàng (tiêu đề luôn thẳng cột); cuộn dọc chỉ phần hàng. -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                            <DockPanel>
+                                <GridViewHeaderRowPresenter DockPanel.Dock="Top" Margin="{TemplateBinding Padding}"
+                                                            Columns="{Binding Columns, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Separator DockPanel.Dock="Top" Margin="0" Background="{DynamicResource SeparatorBrush}" />
+                                <ScrollViewer x:Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                              CanContentScroll="False" Focusable="False" Padding="{TemplateBinding Padding}">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </DockPanel>
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource DefaultTreeGridStyle}" TargetType="{x:Type controls:TreeGrid}" />
+
 </ResourceDictionary>
