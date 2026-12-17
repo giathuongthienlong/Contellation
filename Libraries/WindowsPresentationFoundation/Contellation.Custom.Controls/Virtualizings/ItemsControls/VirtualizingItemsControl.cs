@@ -10,9 +10,6 @@ namespace Contellation.Custom.Controls
             DefaultStyleKeyProperty.OverrideMetadata(typeof(VirtualizingItemsControl), new FrameworkPropertyMetadata(typeof(VirtualizingItemsControl)));
         }
 
-        /// <summary>
-        /// Gets or sets the cache length unit.
-        /// </summary>
         public VirtualizationCacheLengthUnit CacheLengthUnit
         {
             get => VirtualizingPanel.GetCacheLengthUnit(this);
@@ -22,13 +19,9 @@ namespace Contellation.Custom.Controls
                 VirtualizingPanel.SetCacheLengthUnit(this, value);
             }
         }
-        /// <summary>Identifies the <see cref="CacheLengthUnit"/> dependency property.</summary>
         public static readonly DependencyProperty CacheLengthUnitProperty = DependencyProperty.Register(nameof(CacheLengthUnit),
             typeof(VirtualizationCacheLengthUnit), typeof(VirtualizingItemsControl), new FrameworkPropertyMetadata(VirtualizationCacheLengthUnit.Page));
 
-        /// <summary>
-        /// Initializes a new instance of the <see cref="VirtualizingItemsControl"/> class.
-        /// </summary>
         public VirtualizingItemsControl()
         {
             VirtualizingPanel.SetCacheLengthUnit(this, CacheLengthUnit);

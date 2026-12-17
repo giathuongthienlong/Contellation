@@ -28,6 +28,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Control\TaskBarProgressState.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Texts\FontTypography.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\ThumbRate\ThumbRateState.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastShowMode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\ToastType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\ScrollDirection.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\Virtualizing\SpacingMode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\WindowBackdropType.cs" />

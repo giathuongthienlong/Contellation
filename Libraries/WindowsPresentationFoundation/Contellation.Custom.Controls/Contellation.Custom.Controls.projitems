@@ -38,6 +38,7 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Arcs\Arc.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Attachs\Element.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Attachs\PanelElement.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\Breadcrumb\BreadcrumbBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\Breadcrumb\BreadcrumbBarItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\Info\InfoBar.cs" />
@@ -142,6 +143,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\PassiveScrollViewer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Scrolls\DynamicScrollViewers\DynamicScrollViewer.cs" />
     <!-- Thêm (mục 4): TabControl/TabItem kéo-thả viết trong thư viện (thay thế Dragablz, đã gỡ). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Scrolls\ScrollViewers\ScrollViewer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Scrolls\ScrollViewers\ScrollViewerAttach.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControl.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tabs\TabControls\TabControlEventArgs.cs" />
@@ -152,6 +155,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Themes\ThemeManager.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Bars\TitleBars\TitleBar.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\Toast.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\ToastInfo.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ToastNotifications\ToastWindow.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Toggles\ToggleSwitchs\ToggleSwitch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Hicon.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TrayIcon\Internal\InternalNotifyIconManager.cs" />
@@ -489,6 +495,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)ThumbRates\ThumbRate.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)ToastNotifications\Toast.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

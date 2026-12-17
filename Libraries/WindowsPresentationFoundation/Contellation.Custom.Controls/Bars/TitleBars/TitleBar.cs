@@ -6,13 +6,9 @@ using Contellation.Custom.Helpers;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Structs;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
-using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media;
 using static Contellation.Custom.Interops.User32;
 
 namespace Contellation.Custom.Controls

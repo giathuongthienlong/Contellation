@@ -1,8 +1,6 @@
-﻿using Contellation.Custom.Controls;
-using Contellation.Custom.Interops;
+﻿using Contellation.Custom.Interops;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Interfaces.Control
 {

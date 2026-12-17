@@ -10,42 +10,20 @@ namespace Contellation.Custom.Controls
 {
     public abstract class VirtualizingPanelBase : VirtualizingPanel, IScrollInfo
     {
-        /// <summary>
-        /// Owner of the displayed items.
-        /// </summary>
         private DependencyObject? _itemsOwner;
 
-        /// <summary>
-        /// Items generator.
-        /// </summary>
         private IRecyclingItemContainerGenerator? _itemContainerGenerator;
 
-        /// <summary>
-        /// Previously set visibility of the vertical scroll bar.
-        /// </summary>
         private Visibility _previousVerticalScrollBarVisibility = Visibility.Collapsed;
 
-        /// <summary>
-        /// Previously set visibility of the horizontal scroll bar.
-        /// </summary>
         private Visibility _previousHorizontalScrollBarVisibility = Visibility.Collapsed;
 
-        /// <inheritdoc />
         protected override bool CanHierarchicallyScrollAndVirtualizeCore => true;
 
-        /// <summary>
-        /// Gets the scroll unit.
-        /// </summary>
         protected ScrollUnit ScrollUnit => GetScrollUnit(ItemsControl);
 
-        /// <summary>
-        /// Gets or sets the direction in which the panel scrolls when user turns the mouse wheel.
-        /// </summary>
         protected ScrollDirection MouseWheelScrollDirection { get; set; } = ScrollDirection.Vertical;
 
-        /// <summary>
-        /// Gets a value indicating whether the virtualizing is enabled.
-        /// </summary>
         protected bool IsVirtualizing => GetIsVirtualizing(ItemsControl);
 
         /// <summary>

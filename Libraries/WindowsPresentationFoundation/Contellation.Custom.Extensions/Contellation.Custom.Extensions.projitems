@@ -12,7 +12,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DialogExtension.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\EnumerableExtension.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\MultiStyle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\ToastNotification\StringExtension.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\UIElementExtension.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimeExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Inputs\Commands\ControlCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\IRelayCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Inputs\RelayCommand.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\ActionCommand.cs" />
@@ -39,6 +42,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\SetDataStoreValueAction.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\TimerTrigger.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Interactivity\VisualStateUtilities.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)StringExtension.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UiElement.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ValueExtension.cs" />
   </ItemGroup>

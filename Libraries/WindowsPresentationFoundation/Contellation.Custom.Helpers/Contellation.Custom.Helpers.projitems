@@ -9,6 +9,7 @@
     <Import_RootNamespace>Contellation.Custom.Helpers</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Control\ToastNotification\AnimationHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Control\ValidateHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DateTimeHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DesignerHelper.cs" />
@@ -20,8 +21,5 @@
     <Compile Include="$(MSBuildThisFileDirectory)ResourceHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)VisualHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)WindowHelper.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="$(MSBuildThisFileDirectory)Control\" />
   </ItemGroup>
 </Project>

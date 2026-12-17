@@ -135,57 +135,6 @@ namespace Contellation.Custom.Controls
         public static readonly DependencyProperty TemplateButtonCommandProperty = DependencyProperty.Register(nameof(TemplateButtonCommand),
             typeof(IRelayCommand), typeof(MessageBox), new PropertyMetadata(null));
 
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the primary button
-        ///// </summary>
-        //public SymbolRegular PrimaryButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(PrimaryButtonIconProperty);
-        //    set => SetValue(PrimaryButtonIconProperty, value);
-        //}
-
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the secondary button
-        ///// </summary>
-        //public SymbolRegular SecondaryButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(SecondaryButtonIconProperty);
-        //    set => SetValue(SecondaryButtonIconProperty, value);
-        //}
-
-        ///// <summary>
-        ///// Gets or sets the <see cref="SymbolRegular"/> on the close button
-        ///// </summary>
-        //public SymbolRegular CloseButtonIcon
-        //{
-        //    get => (SymbolRegular)GetValue(CloseButtonIconProperty);
-        //    set => SetValue(CloseButtonIconProperty, value);
-        //}
-
-        ///// <summary>Identifies the <see cref="PrimaryButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty PrimaryButtonIconProperty = DependencyProperty.Register(
-        //    nameof(PrimaryButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
-        ///// <summary>Identifies the <see cref="SecondaryButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty SecondaryButtonIconProperty = DependencyProperty.Register(
-        //    nameof(SecondaryButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
-        ///// <summary>Identifies the <see cref="CloseButtonIcon"/> dependency property.</summary>
-        //public static readonly DependencyProperty CloseButtonIconProperty = DependencyProperty.Register(
-        //    nameof(CloseButtonIcon),
-        //    typeof(SymbolRegular),
-        //    typeof(MessageBox),
-        //    new PropertyMetadata(SymbolRegular.Empty)
-        //);
-
         /// <summary>
         /// Initializes a new instance of the <see cref="MessageBox"/> class.
         /// </summary>

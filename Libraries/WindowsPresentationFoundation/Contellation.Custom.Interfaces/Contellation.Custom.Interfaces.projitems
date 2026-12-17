@@ -21,6 +21,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)IValueRange.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="$(MSBuildThisFileDirectory)Control\ToastNotification\" />
     <Folder Include="$(MSBuildThisFileDirectory)Control\TrayIcon\" />
   </ItemGroup>
 </Project>

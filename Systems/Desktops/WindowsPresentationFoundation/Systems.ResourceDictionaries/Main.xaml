@@ -14,7 +14,6 @@
                 </MenuItem>
             </Menu>
             <Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <ui:ComboBox  Width="200" Margin="5" ItemsSource="{Binding Path=DataList}" DisplayMemberPath="Value"/>
             </Grid>
         </DockPanel>
     </DataTemplate>

@@ -149,6 +149,8 @@ namespace Contellation.Custom.Helpers
             return Application.Current.Windows.OfType<Contellation.Custom.Controls.Window>().FirstOrDefault(x => x.GetHandle() == activeWindow);
         }
 
+        public static HwndSource GetHwndSource(this Window window) => HwndSource.FromHwnd(window.GetHandle());
+
         public static IntPtr GetHandle(this Contellation.Custom.Controls.Window window) => new WindowInteropHelper(window).EnsureHandle();
     }
 }
