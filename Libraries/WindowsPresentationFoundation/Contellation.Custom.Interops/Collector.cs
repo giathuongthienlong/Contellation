@@ -1,65 +1,66 @@
-﻿namespace Contellation.Custom.Interops
+namespace Contellation.Custom.Interops
 {
     public static class Collector
     {
-        private static HandleType[] HandleTypes;
-        private static int HandleTypeCount;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): HandleTypes → _handleTypes, HandleTypeCount → _handleTypeCount, HandleMutex → _handleMutex. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static HandleType[] _handleTypes;
+        private static int _handleTypeCount;
 
-        private static readonly object HandleMutex = new();
+        private static readonly object _handleMutex = new();
 
         public static IntPtr Add(IntPtr handle, int type)
         {
-            HandleTypes[type - 1].Add();
+            _handleTypes[type - 1].Add();
             return handle;
         }
 
         [System.Security.SecuritySafeCritical]
         public static SafeHandle Add(SafeHandle handle, int type)
         {
-            HandleTypes[type - 1].Add();
+            _handleTypes[type - 1].Add();
             return handle;
         }
 
         public static void Add(int type)
         {
-            HandleTypes[type - 1].Add();
+            _handleTypes[type - 1].Add();
         }
 
         public static int RegisterType(string typeName, int expense, int initialThreshold)
         {
-            lock (HandleMutex)
+            lock (_handleMutex)
             {
-                if (HandleTypeCount == 0 || HandleTypeCount == HandleTypes.Length)
+                if (_handleTypeCount == 0 || _handleTypeCount == _handleTypes.Length)
                 {
-                    HandleType[] newTypes = new HandleType[HandleTypeCount + 10];
-                    if (HandleTypes != null)
+                    HandleType[] newTypes = new HandleType[_handleTypeCount + 10];
+                    if (_handleTypes != null)
                     {
-                        Array.Copy(HandleTypes, 0, newTypes, 0, HandleTypeCount);
+                        Array.Copy(_handleTypes, 0, newTypes, 0, _handleTypeCount);
                     }
-                    HandleTypes = newTypes;
+                    _handleTypes = newTypes;
                 }
 
-                HandleTypes[HandleTypeCount++] = new HandleType(expense, initialThreshold);
-                return HandleTypeCount;
+                _handleTypes[_handleTypeCount++] = new HandleType(expense, initialThreshold);
+                return _handleTypeCount;
             }
         }
 
         public static IntPtr Remove(IntPtr handle, int type)
         {
-            HandleTypes[type - 1].Remove();
+            _handleTypes[type - 1].Remove();
             return handle;
         }
 
         [System.Security.SecuritySafeCritical]
         public static SafeHandle Remove(SafeHandle handle, int type)
         {
-            HandleTypes[type - 1].Remove();
+            _handleTypes[type - 1].Remove();
             return handle;
         }
 
         public static void Remove(int type)
         {
-            HandleTypes[type - 1].Remove();
+            _handleTypes[type - 1].Remove();
         }
 
         public class HandleType

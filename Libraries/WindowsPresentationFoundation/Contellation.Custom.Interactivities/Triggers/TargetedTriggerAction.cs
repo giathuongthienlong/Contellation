@@ -9,9 +9,10 @@ namespace Contellation.Custom.Interactivities
 {
     public abstract class TargetedTriggerAction : TriggerAction
     {
-        private Type targetTypeConstraint;
-        private bool isTargetChangedRegistered;
-        private NameResolver targetResolver;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): targetTypeConstraint → _targetTypeConstraint, isTargetChangedRegistered → _isTargetChangedRegistered, targetResolver → _targetResolver. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _targetTypeConstraint;
+        private bool _isTargetChangedRegistered;
+        private NameResolver _targetResolver;
 
         public object TargetObject
         {
@@ -73,7 +74,7 @@ namespace Contellation.Custom.Interactivities
             get
             {
                 ReadPreamble();
-                return targetTypeConstraint;
+                return _targetTypeConstraint;
             }
         }
 
@@ -87,19 +88,19 @@ namespace Contellation.Custom.Interactivities
 
         private NameResolver TargetResolver
         {
-            get { return targetResolver; }
+            get { return _targetResolver; }
         }
 
         private bool IsTargetChangedRegistered
         {
-            get { return isTargetChangedRegistered; }
-            set { isTargetChangedRegistered = value; }
+            get { return _isTargetChangedRegistered; }
+            set { _isTargetChangedRegistered = value; }
         }
 
         internal TargetedTriggerAction(Type targetTypeConstraint) : base(typeof(DependencyObject))
         {
-            this.targetTypeConstraint = targetTypeConstraint;
-            targetResolver = new NameResolver();
+            _targetTypeConstraint = targetTypeConstraint;
+            _targetResolver = new NameResolver();
             RegisterTargetChanged();
         }
 

@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Extensions.Interactivity;
+using Contellation.Custom.Extensions.Interactivity;
 using Contellation.Custom.Interfaces;
 using System.Globalization;
 using System.Windows.Controls.Primitives;
@@ -19,38 +19,41 @@ namespace Contellation.Custom.Interactivities
         public static readonly DependencyProperty IsEnabledProperty = DependencyProperty.Register(nameof(IsEnabled), typeof(bool),
             typeof(TriggerAction), new FrameworkPropertyMetadata(true));
 
-        private DependencyObject associatedObject;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): associatedObject → _associatedObject. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private DependencyObject _associatedObject;
         protected DependencyObject AssociatedObject
         {
             get
             {
                 ReadPreamble();
-                return associatedObject;
+                return _associatedObject;
             }
         }
 
-        private Type associatedObjectTypeConstraint;
-        protected virtual Type AssociatedObjectTypeConstraint { get { ReadPreamble(); return associatedObjectTypeConstraint; } }
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): associatedObjectTypeConstraint → _associatedObjectTypeConstraint. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _associatedObjectTypeConstraint;
+        protected virtual Type AssociatedObjectTypeConstraint { get { ReadPreamble(); return _associatedObjectTypeConstraint; } }
 
-        private bool isHosted;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isHosted → _isHosted. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _isHosted;
         internal bool IsHosted
         {
             get
             {
                 ReadPreamble();
-                return isHosted;
+                return _isHosted;
             }
             set
             {
                 WritePreamble();
-                isHosted = value;
+                _isHosted = value;
                 WritePostscript();
             }
         }
 
         internal TriggerAction(Type associatedObjectTypeConstraint)
         {
-            this.associatedObjectTypeConstraint = associatedObjectTypeConstraint;
+            _associatedObjectTypeConstraint = associatedObjectTypeConstraint;
         }
 
         internal void CallInvoke(object parameter)
@@ -80,7 +83,7 @@ namespace Contellation.Custom.Interactivities
                 }
 
                 WritePreamble();
-                associatedObject = dependencyObject;
+                _associatedObject = dependencyObject;
                 WritePostscript();
 
                 OnAttached();
@@ -92,7 +95,7 @@ namespace Contellation.Custom.Interactivities
         {
             OnDetaching();
             WritePreamble();
-            associatedObject = null;
+            _associatedObject = null;
             WritePostscript();
         }
         protected virtual void OnDetaching() { }

@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Events.Interactivity;
+using Contellation.Custom.Events.Interactivity;
 using Contellation.Custom.Extensions.Interactivity;
 using Contellation.Custom.Interfaces;
 using System.Globalization;
@@ -9,8 +9,9 @@ namespace Contellation.Custom.Interactivities
     [ContentProperty(nameof(Actions))]
     public abstract class TriggerBase : Animatable, In_Behavior
     {
-        private DependencyObject associatedObject;
-        private Type associatedObjectTypeConstraint;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): associatedObject → _associatedObject, associatedObjectTypeConstraint → _associatedObjectTypeConstraint. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private DependencyObject _associatedObject;
+        private Type _associatedObjectTypeConstraint;
 
         public TriggerActionCollection Actions
         {
@@ -26,7 +27,7 @@ namespace Contellation.Custom.Interactivities
 
         internal TriggerBase(Type associatedObjectTypeConstraint)
         {
-            this.associatedObjectTypeConstraint = associatedObjectTypeConstraint;
+            _associatedObjectTypeConstraint = associatedObjectTypeConstraint;
             TriggerActionCollection newCollection = new TriggerActionCollection();
             SetValue(ActionsPropertyKey, newCollection);
         }
@@ -36,7 +37,7 @@ namespace Contellation.Custom.Interactivities
             get
             {
                 ReadPreamble();
-                return associatedObject;
+                return _associatedObject;
             }
         }
 
@@ -45,7 +46,7 @@ namespace Contellation.Custom.Interactivities
             get
             {
                 ReadPreamble();
-                return associatedObjectTypeConstraint;
+                return _associatedObjectTypeConstraint;
             }
         }
 
@@ -94,7 +95,7 @@ namespace Contellation.Custom.Interactivities
                 }
 
                 WritePreamble();
-                associatedObject = dependencyObject;
+                _associatedObject = dependencyObject;
                 WritePostscript();
 
                 Actions.Attach(dependencyObject);
@@ -107,7 +108,7 @@ namespace Contellation.Custom.Interactivities
         {
             OnDetaching();
             WritePreamble();
-            associatedObject = null;
+            _associatedObject = null;
             WritePostscript();
             Actions.Detach();
         }
