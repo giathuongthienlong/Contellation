@@ -44,8 +44,9 @@ namespace Contellation.Custom.Events.Interactivity
             }
         }
 
-        private Type sourceTypeConstraint;
-        protected Type SourceTypeConstraint { get { return sourceTypeConstraint; } }
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): sourceTypeConstraint → _sourceTypeConstraint, sourceTypeConstraint → _sourceTypeConstraint. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private Type _sourceTypeConstraint;
+        protected Type SourceTypeConstraint { get { return _sourceTypeConstraint; } }
 
         public object Source
         {
@@ -71,17 +72,19 @@ namespace Contellation.Custom.Events.Interactivity
             }
         }
 
-        private NameResolver sourceNameResolver;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): sourceNameResolver → _sourceNameResolver. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private NameResolver _sourceNameResolver;
         private NameResolver SourceNameResolver
         {
-            get { return sourceNameResolver; }
+            get { return _sourceNameResolver; }
         }
 
-        private bool isSourceChangedRegistered;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isSourceChangedRegistered → _isSourceChangedRegistered. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _isSourceChangedRegistered;
         private bool IsSourceChangedRegistered
         {
-            get { return isSourceChangedRegistered; }
-            set { isSourceChangedRegistered = value; }
+            get { return _isSourceChangedRegistered; }
+            set { _isSourceChangedRegistered = value; }
         }
 
         private bool IsSourceNameSet
@@ -96,8 +99,8 @@ namespace Contellation.Custom.Events.Interactivity
 
         internal EventTriggerBase(Type sourceTypeConstraint) : base(typeof(DependencyObject))
         {
-            this.sourceTypeConstraint = sourceTypeConstraint;
-            sourceNameResolver = new NameResolver();
+            _sourceTypeConstraint = sourceTypeConstraint;
+            _sourceNameResolver = new NameResolver();
             RegisterSourceChanged();
         }
 

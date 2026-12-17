@@ -1,12 +1,13 @@
-﻿using System.Reflection;
+using System.Reflection;
 
 namespace Contellation.Custom.Events.Interactivity
 {
     public sealed class EventObserver : IDisposable
     {
-        private EventInfo eventInfo;
-        private object target;
-        private Delegate handler;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): eventInfo → _eventInfo, target → _target, handler → _handler. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private EventInfo _eventInfo;
+        private object _target;
+        private Delegate _handler;
 
         public EventObserver(EventInfo eventInfo, object target, Delegate handler)
         {
@@ -20,15 +21,15 @@ namespace Contellation.Custom.Events.Interactivity
                 throw new ArgumentNullException(nameof(handler));
             }
 
-            this.eventInfo = eventInfo;
-            this.target = target;
-            this.handler = handler;
-            this.eventInfo.AddEventHandler(this.target, handler);
+            _eventInfo = eventInfo;
+            _target = target;
+            _handler = handler;
+            _eventInfo.AddEventHandler(_target, handler);
         }
 
         public void Dispose()
         {
-            eventInfo.RemoveEventHandler(target, handler);
+            _eventInfo.RemoveEventHandler(_target, _handler);
         }
     }
 }

@@ -1,17 +1,19 @@
-﻿namespace Contellation.Custom.Events.Interactivity
+namespace Contellation.Custom.Events.Interactivity
 {
     internal sealed class NameResolvedEventArgs : EventArgs
     {
-        private object oldObject;
-        public object OldObject { get { return oldObject; } }
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): oldObject → _oldObject. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private object _oldObject;
+        public object OldObject { get { return _oldObject; } }
 
-        private object newObject;
-        public object NewObject { get { return newObject; } }
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): newObject → _newObject. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private object _newObject;
+        public object NewObject { get { return _newObject; } }
 
         public NameResolvedEventArgs(object oldObject, object newObject)
         {
-            this.oldObject = oldObject;
-            this.newObject = newObject;
+            _oldObject = oldObject;
+            _newObject = newObject;
         }
     }
 }

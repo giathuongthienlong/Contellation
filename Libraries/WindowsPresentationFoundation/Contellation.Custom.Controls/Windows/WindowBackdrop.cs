@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Interops.Win32;
@@ -53,7 +53,8 @@ namespace Contellation.Custom.Controls.Windows
                 return ApplyBackdrop(windowHandle, backdropType);
             }
 
-            window.Loaded += (sender, _1) =>
+            // Đổi tên (CODING_CONVENTIONS: tham số dùng camelCase, không tiền tố _): tham số không dùng "_1" → "e" (không dùng "_" vì thân lambda có "_ = ..." sẽ gán vào tham số).
+            window.Loaded += (sender, e) =>
             {
                 IntPtr windowHandle =
                     new WindowInteropHelper(sender as System.Windows.Window ?? null)?.Handle ?? IntPtr.Zero;
