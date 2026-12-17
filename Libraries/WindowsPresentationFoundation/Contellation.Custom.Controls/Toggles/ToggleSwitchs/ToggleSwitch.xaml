@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Contellation.Custom.Controls"
                     xmlns:system="clr-namespace:System;assembly=System.Runtime">
+    <!--  Màu theo chủ đề (rà soát controls): ToggleSwitch tô lại kiểu Fluent — bật: rãnh AccentBrush + núm AccentForeground; tắt: viền/núm ControlBorderBrushStrong; vô hiệu: ControlDisabled*. Bản cũ chuyển từ thiết kế nền tối (núm đen trên rãnh đen mờ → nền sáng gần như không thấy). Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_77000000→AccentBrush, Col_000000→ControlBorderBrushStrong, Col_19000000→ControlSubtleBackground, Col_C5FFFFFF→ControlBorderBrushStrong, Col_000000→AccentForeground, Col_8BFFFFFF→ControlBackgroundPointerOver, Col_80000000→ControlForeground, Col_8BFFFFFF→ControlBackgroundPressed, Col_80000000→AccentBrushLight, Col_80000000→AccentBrushDark, Col_80000000→ControlDisabledBorderBrush, Col_80000000→ControlDisabledBackground, Col_000000→ControlDisabledForeground, Col_5DFFFFFF→ControlDisabledForeground, Col_28FFFFFF→ControlDisabledBorderBrush, Col_77000000→ControlDisabledBackground  -->
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
@@ -16,9 +17,9 @@
 
     <Style x:Key="DefaultUiToggleSwitchStyle" TargetType="{x:Type controls:ToggleSwitch}">
         <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
-        <Setter Property="Background" Value="{DynamicResource Col_77000000}" />
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource Col_000000}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrushStrong}" />
         <Setter Property="BorderThickness" Value="{StaticResource ToggleSwitchBorderThemeThickness}" />
         <Setter Property="Padding" Value="{StaticResource ToggleSwitchPadding}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
@@ -48,10 +49,10 @@
                                 Height="{StaticResource ToggleButtonHeight}"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource Col_19000000}"
+                                Fill="{DynamicResource ControlSubtleBackground}"
                                 RadiusX="10"
                                 RadiusY="10"
-                                Stroke="{DynamicResource Col_000000}"
+                                Stroke="{DynamicResource ControlBorderBrushStrong}"
                                 StrokeThickness="1" />
                             <Rectangle
                                 x:Name="ActiveToggleRectangle"
@@ -70,7 +71,7 @@
                                 Height="12"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource Col_C5FFFFFF}"
+                                Fill="{DynamicResource ControlBorderBrushStrong}"
                                 RadiusX="7"
                                 RadiusY="7"
                                 StrokeThickness="0">
@@ -84,7 +85,7 @@
                                 Height="12"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Fill="{DynamicResource Col_000000}"
+                                Fill="{DynamicResource AccentForeground}"
                                 Opacity="0.0"
                                 RadiusX="7"
                                 RadiusY="7"
@@ -298,9 +299,9 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource Col_8BFFFFFF}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource Col_000000}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource Col_80000000}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlBackgroundPointerOver}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlForeground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -310,9 +311,9 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource Col_8BFFFFFF}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource Col_000000}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource Col_80000000}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlBackgroundPressed}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlBorderBrushStrong}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlForeground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -322,9 +323,9 @@
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource Col_000000}" />
+                            <Setter Property="Background" Value="{DynamicResource AccentBrushLight}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource AccentBrushLight}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource AccentForeground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -334,9 +335,9 @@
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="True" />
                             </MultiTrigger.Conditions>
-                            <Setter Property="Background" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource Col_000000}" />
+                            <Setter Property="Background" Value="{DynamicResource AccentBrushDark}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource AccentBrushDark}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource AccentForeground}" />
                         </MultiTrigger>
 
                         <MultiTrigger>
@@ -344,19 +345,19 @@
                                 <Condition Property="IsChecked" Value="False" />
                                 <Condition Property="IsEnabled" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource Col_80000000}" />
-                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource Col_000000}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_5DFFFFFF}" />
+                            <Setter TargetName="ToggleRectangle" Property="Stroke" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter TargetName="ToggleRectangle" Property="Fill" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter TargetName="ToggleEllipse" Property="Fill" Value="{DynamicResource ControlDisabledForeground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
                         </MultiTrigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsChecked" Value="True" />
                                 <Condition Property="IsEnabled" Value="False" />
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="ActiveToggleRectangle" Property="Fill" Value="{DynamicResource Col_28FFFFFF}" />
-                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource Col_77000000}" />
-                            <Setter Property="Foreground" Value="{DynamicResource Col_5DFFFFFF}" />
+                            <Setter TargetName="ActiveToggleRectangle" Property="Fill" Value="{DynamicResource ControlDisabledBorderBrush}" />
+                            <Setter TargetName="ActiveToggleEllipse" Property="Fill" Value="{DynamicResource ControlDisabledBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource ControlDisabledForeground}" />
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
