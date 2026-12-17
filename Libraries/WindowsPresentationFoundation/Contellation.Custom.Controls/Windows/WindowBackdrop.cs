@@ -279,15 +279,11 @@ namespace Contellation.Custom.Controls.Windows
 
             if (windowSource?.RootVisual is System.Windows.Window window)
             {
-                var backgroundBrush = window.Resources["ApplicationBackgroundBrush"];
-
-                // Manual fallback
-                //if (backgroundBrush is not SolidColorBrush)
-                //{
-                //    backgroundBrush = GetFallbackBackgroundBrush();
-                //}
-
-                window.Background = (SolidColorBrush)backgroundBrush;
+                // Đổi (pt56u - bảng màu chuẩn): trước đây đọc window.Resources["ApplicationBackgroundBrush"] - indexer chỉ tìm trong
+                // Resources của chính cửa sổ và khoá này không tồn tại, nên Background bị gán null. Nay gắn tham chiếu động tới khoá chuẩn
+                // C_WindowBackgroundBrush: tìm được ở cấp Application và tự đổi khi đổi chủ đề/màu tuỳ biến.
+                window.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty,
+                    Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.WindowBackground));
             }
 
             return true;

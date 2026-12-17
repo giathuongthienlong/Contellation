@@ -152,7 +152,8 @@ namespace Contellation.Custom.Controls
                 BorderThickness = new Thickness(0),
                 BorderBrush = Brushes.Transparent
             };
-            bar.SetResourceReference(BackgroundProperty, "TitleBarBackground");
+            // Đổi (pt56u - bảng màu chuẩn): khoá cũ TitleBarBackground → C_TitleBarBackgroundBrush (khoá cũ vẫn còn làm alias).
+            bar.SetResourceReference(BackgroundProperty, Contellation.Custom.Themes.ColorKeys.BrushKey(Contellation.Custom.Themes.ColorKeys.TitleBarBackground));
             BindTitleAndIcon(bar);
             return bar;
         }

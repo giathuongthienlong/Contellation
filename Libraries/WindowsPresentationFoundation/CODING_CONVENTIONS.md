@@ -68,7 +68,7 @@
 | Style cơ sở để style khác kế thừa (nếu cần) | `XBaseStyle` | `ToastBaseStyle`, `PinBoxBaseStyle` |
 | Style có khoá cho control **WPF gốc** | `DefaultXStyle` | `DefaultButtonStyle` (cho `Button`) |
 | Biến thể | `XyzStyle` mô tả công dụng | `ToastIconButtonStyle`, `LoadingRingStyle` |
-| Màu, brush chủ đề | tên ngữ nghĩa | `ControlForeground`, `AccentBrush`, `DangerBrush` (xem mục 4 của `C/ReadMe.md`) |
+| Màu, brush | `C_` (màu đặc) / `Col_` (màu pha) + tên ngữ nghĩa + hậu tố `Color`/`Brush` | `C_TextPrimaryBrush`, `C_AccentColor`, `Col_OverlayBrush` (xem mục 3.5) |
 
 - Khoá cũ không đúng mẫu (`UiScrollViewer`, `ListViewStyle`, `SchedulesTimeLineStyle`, `DialogBaseStyle`, ...) **vẫn giữ**. Đợt này chỉ *thêm* khoá chuẩn trỏ tới chúng, nên style của ứng dụng đang `BasedOn` khoá cũ không hỏng.
 
@@ -82,6 +82,25 @@ public static readonly DependencyProperty GrowlParentProperty = IsDefaultHostPro
 
 - Giữ alias ít nhất một phiên bản và ghi vào mục "Breaking changes / Thay đổi" của ReadMe.
 - Không đổi namespace hay di chuyển kiểu public chỉ để khớp tên thư mục: sẽ phải sửa `xmlns` ở mọi ứng dụng. Nếu thật sự cần, dùng `TypeForwardedTo` như `Contellation.Custom/Properties/TypeForwards.cs`.
+
+### 3.5 Khoá màu (bảng màu chuẩn)
+
+Thêm ở pt56u, khi gộp mọi màu về một bảng màu chuẩn. Bảng đầy đủ: [`C/Themes/ReadMe.md`](Contellation.Custom.Controls/Themes/ReadMe.md).
+
+| Quy tắc | Ví dụ |
+|---|---|
+| `C_` = màu **đặc**: alpha = FF, phủ kín nền bên dưới | `C_SurfaceBackgroundBrush`, `C_TextPrimaryBrush` |
+| `Col_` = màu **pha**: alpha < FF hoặc lớp phủ, trộn với nền bên dưới | `Col_OverlayBrush`, `Col_FillHoverBrush`, `Col_StrokeSubtleBrush` |
+| Mỗi màu có **hai khoá**: hậu tố `Color` (`System.Windows.Media.Color`) và `Brush` (`SolidColorBrush`) | `C_AccentColor` cho `GradientStop`/`ColorAnimation`/`DropShadowEffect`; `C_AccentBrush` cho `Background`/`Foreground` |
+| Tên là **công dụng**, không bao giờ là mã hex | `C_TextSecondary`, không phải `C_6E6E6E` |
+| C# dùng hằng `ColorKeys` + `ColorKeys.BrushKey(...)`/`ColorKeys.ColorKey(...)` | `SetResourceReference(BackgroundProperty, ColorKeys.BrushKey(ColorKeys.PopupBackground))` |
+| Màu biến thể theo trạng thái dùng hậu tố `Hover`/`Pressed`/`Subtle`/`Strong`/`Disabled` | `C_AccentHover`, `C_SurfacePressed`, `Col_ErrorSubtle` |
+
+- **Phân biệt với bảng cũ:** khoá hex cũ (`Col_FFFFFF`, `C_000000`, ...) dùng tiền tố để nói **kiểu** (`Col_` = Brush, `C_` = Color). Bảng mới dùng tiền tố để nói **đặc hay pha**, và hậu tố để nói kiểu. Tên mới luôn có chữ (tên ngữ nghĩa) nên không trùng khoá hex cũ.
+- Khoá cũ (khoá hex và khoá ngữ nghĩa cũ như `ControlForeground`, `AccentBrush`) **vẫn giữ** làm alias [Obsolete] trong `Themes/Theme.*.xaml`, có giá trị theo từng chủ đề. Code mới **không** dùng chúng.
+- Ba file `Themes/Theme.Light/Dark/HighContrast.xaml` phải có **cùng tập khoá** (cùng thứ tự cho dễ so), khớp danh sách trong `Themes/ColorKeys.cs`. Thêm/bớt màu thì sửa cả bốn file trong cùng một commit; thiếu khoá ở một bản thì khi đổi sang bản đó control sẽ giữ màu của bản trước.
+- HighContrast lấy màu từ `SystemColors` (`<x:Static Member="SystemColors.WindowTextColor" />`).
+- Thêm màu riêng của ứng dụng: theo cùng quy tắc `C_`/`Col_`. Đổi màu lúc chạy bằng `ThemeManager.SetColor`, không ghi đè thẳng vào dictionary chủ đề.
 
 ## 4. Namespace
 
@@ -170,8 +189,8 @@ Quy tắc đi kèm:
                     xmlns:icons="http://schemas.contellation.com/icons">
 
     <Style x:Key="DefaultMyControlStyle" TargetType="{x:Type controls:MyControl}">
-        <Setter Property="Foreground" Value="{DynamicResource ControlForeground}" />
-        <Setter Property="Background" Value="{DynamicResource ControlBackground}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
         <Setter Property="Template"> ... </Setter>
     </Style>
 
@@ -183,10 +202,10 @@ Quy tắc đi kèm:
 1. Mỗi control có cặp **style có khoá `DefaultXStyle`** và **style ngầm định `BasedOn` nó**. Muốn tuỳ biến thì `BasedOn="{StaticResource DefaultXStyle}"`.
 2. **Không đặt `OverridesDefaultStyle=True`** trong style ngầm định, hay trong bất kỳ style nào nằm trong chuỗi `BasedOn` của nó: control sẽ mất template khi khởi tạo.
 3. **Không tự áp style ngầm định cho control WPF gốc** (`Button`, `TextBox`, `ScrollViewer`, ...). Thư viện chỉ cung cấp style có khoá, ví dụ `DefaultButtonStyle`.
-4. **Màu:** luôn dùng `{DynamicResource KhoáChủĐề}` để đổi được Light/Dark/HighContrast.
-   - Không viết mã hex trong template.
-   - Không dùng khoá `Col_*` / `C_*` cho code mới: đó là bảng màu cũ, chỉ có giá trị Light. Bản Dark và HighContrast chỉ ghi đè một phần, để giữ tương thích.
-   - Ngoại lệ: `Transparent`, và màu trung tính trong suốt dùng làm lớp phủ.
+4. **Màu:** luôn dùng `{DynamicResource C_…Brush}` / `{DynamicResource Col_…Brush}` (bảng màu chuẩn, mục 3.5) để đổi được Light/Dark/HighContrast/Theo Windows và màu tuỳ biến.
+   - Không viết mã hex hay tên màu (`White`, `Gray`, ...) trong template; cả màu bóng đổ cũng dùng `C_ShadowColor`.
+   - Không dùng khoá cũ (khoá hex `Col_FFFFFF`/`C_000000`, khoá `ControlForeground`/`AccentBrush`, ...) cho code mới: chúng chỉ còn là alias để ứng dụng cũ không vỡ.
+   - Ngoại lệ: `Transparent`; màu chỉ dùng làm mặt nạ `OpacityMask` (WPF chỉ đọc alpha) như `Fill="Black"` của Gravatar.
 5. **Icon:** dùng `<icons:Icon Kind="fa:CircleCheck" />` hoặc `ui:Element.Icon="fa:User"`, với Kind là chuỗi `bộ:Tên`. Không dùng glyph font hay `Geometry` hard-code cho icon mới.
 6. Mọi khoá dùng trong XAML phải tồn tại sau khi merge `Generic/Contellation.xaml`.
 7. Comment XAML (`<!-- ... -->`) giải thích vì sao khi thêm, sửa hay xoá, giống code C#.
