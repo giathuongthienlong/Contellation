@@ -234,8 +234,9 @@ namespace Contellation.Custom.Controls
             _dropDownButton = GetTemplateChild(ElementButton) as Button;
             _textBox = GetTemplateChild(ElementTextBox) as TextBox;
 
+            // Sửa (rà soát controls): template thiếu part → bỏ qua thay vì ném Exception làm sập ứng dụng (quy ước OnApplyTemplate).
             if (_popup == null || _dropDownButton == null || _textBox == null)
-                throw new Exception("Some template parts are missing.");
+                return;
 
             SetupTemplateParts();
         }
