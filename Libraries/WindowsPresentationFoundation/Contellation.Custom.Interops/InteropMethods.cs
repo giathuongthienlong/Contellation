@@ -1,11 +1,8 @@
 ﻿using Contellation.Custom.Properties;
 using Contellation.Custom.Structs;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using System.Security;
-using System.Text;
 using static Contellation.Custom.Interops.User32;
 
 namespace Contellation.Custom.Interops
@@ -110,5 +107,9 @@ namespace Contellation.Custom.Interops
 
         internal static int SetWindowLong(IntPtr hWnd, User32.GWL nIndex, int dwNewLong) => SetWindowLong(hWnd, (int)nIndex, dwNewLong);
 
+
+        [DllImport(LibrariesDLL.User32, ExactSpelling = true, EntryPoint = "DestroyMenu", CharSet = CharSet.Auto)]
+        [ResourceExposure(ResourceScope.None)]
+        internal static extern bool IntDestroyMenu(HandleRef hMenu);
     }
 }

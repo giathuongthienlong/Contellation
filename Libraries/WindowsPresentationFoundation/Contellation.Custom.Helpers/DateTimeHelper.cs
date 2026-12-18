@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows.Controls;
 
@@ -6,23 +6,24 @@ namespace Contellation.Custom.Helpers
 {
     internal static class DateTimeHelper
     {
-        private static readonly System.Globalization.Calendar Cal = new GregorianCalendar();
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): Cal → _cal. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private static readonly System.Globalization.Calendar _cal = new GregorianCalendar();
 
         public static DateTime? AddDays(DateTime time, int days)
         {
-            try { return Cal.AddDays(time, days); }
+            try { return _cal.AddDays(time, days); }
             catch (System.ArgumentException) { return null; }
         }
 
         public static DateTime? AddMonths(DateTime time, int months)
         {
-            try { return Cal.AddMonths(time, months); }
+            try { return _cal.AddMonths(time, months); }
             catch (System.ArgumentException) { return null; }
         }
 
         public static DateTime? AddYears(DateTime time, int years)
         {
-            try { return Cal.AddYears(time, years); }
+            try { return _cal.AddYears(time, years); }
             catch (System.ArgumentException) { return null; }
         }
 

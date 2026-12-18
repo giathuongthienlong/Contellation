@@ -1,0 +1,332 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Nạp style nền chung (DefaultLoadingBaseStyle: màu theme, căn giữa, Width/Height theo Size) để các style có khoá bên dưới BasedOn được.  -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Loadings/Normal/Styles/Base.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: Col_CC119EDA→AccentBrush  -->
+
+    <!--  Tách template ra tài nguyên có khoá (LoadingArcTemplate): style mặc định đổi theo Mode và style có khoá dùng chung một template; người dùng cũng có thể lấy template này cho style riêng của mình.  -->
+    <ControlTemplate x:Key="LoadingArcTemplate" TargetType="{x:Type controls:Loading}">
+        <Border x:Name="PART_Border" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="SizeStates">
+                    <VisualState x:Name="Large" />
+                    <VisualState x:Name="Small" />
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="ActiveStates">
+                    <VisualState x:Name="Inactive" />
+                    <VisualState x:Name="Active">
+                        <Storyboard SpeedRatio="{TemplateBinding SpeedRatio}">
+                            <DoubleAnimationUsingKeyFrames RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas0"
+                                                           Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.000" Value="0" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:3.000" Value="360" />
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Border.Resources>
+                <Style TargetType="{x:Type Canvas}">
+                    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <RotateTransform />
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Border.Resources>
+
+            <Grid Background="Transparent">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform ScaleX="0.5" ScaleY="0.5" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+                <Canvas x:Name="PART_Canvas0" Opacity="0.7">
+                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="5">
+                        <Path.Data>
+                            <PathGeometry>
+                                <PathGeometry.Transform>
+                                    <TranslateTransform X="8" Y="-8" />
+                                </PathGeometry.Transform>
+                                <PathGeometry.Figures>
+                                    <PathFigureCollection>
+                                        <PathFigure StartPoint="0,0">
+                                            <PathFigure.Segments>
+                                                <PathSegmentCollection>
+                                                    <ArcSegment Size="16,16" IsLargeArc="True" SweepDirection="CounterClockwise" Point="16,16" />
+                                                </PathSegmentCollection>
+                                            </PathFigure.Segments>
+                                        </PathFigure>
+                                    </PathFigureCollection>
+                                </PathGeometry.Figures>
+                            </PathGeometry>
+                        </Path.Data>
+                    </Path>
+                </Canvas>
+
+            </Grid>
+        </Border>
+    </ControlTemplate>
+
+    <!--  Style có khoá dùng độc lập: Style="{StaticResource DefaultLoadingArcStyle}" luôn hiện kiểu Arc (style cũ chỉ đặt Template trong Trigger Mode=Arc → dùng riêng mà không đặt Mode thì không hiện gì).  -->
+    <Style x:Key="DefaultLoadingArcStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingBaseStyle}">
+        <Setter Property="Mode" Value="Arc"/>
+        <Setter Property="Size" Value="16"/>
+        <Setter Property="Template" Value="{StaticResource LoadingArcTemplate}"/>
+    </Style>
+
+    <!--  Giữ khoá cũ LoadingArcStyle để tương thích ngược → trỏ về style mặc định mới.  -->
+    <Style x:Key="LoadingArcStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingArcStyle}"/>
+
+    <!--  Tách template ra tài nguyên có khoá (LoadingArcsTemplate): style mặc định đổi theo Mode và style có khoá dùng chung một template; người dùng cũng có thể lấy template này cho style riêng của mình.  -->
+    <ControlTemplate x:Key="LoadingArcsTemplate" TargetType="{x:Type controls:Loading}">
+        <Border x:Name="PART_Border" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="SizeStates">
+                    <VisualState x:Name="Large" />
+                    <VisualState x:Name="Small" />
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="ActiveStates">
+                    <VisualState x:Name="Inactive" />
+                    <VisualState x:Name="Active">
+                        <Storyboard SpeedRatio="{TemplateBinding SpeedRatio}">
+                            <DoubleAnimationUsingKeyFrames RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas0"
+                                                           Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.000" Value="0" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:3.000" Value="360" />
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas1"
+                                                           Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)">
+                                <LinearDoubleKeyFrame KeyTime="0:0:0.000" Value="0" />
+                                <LinearDoubleKeyFrame KeyTime="0:0:2.000" Value="-360" />
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Border.Resources>
+                <Style TargetType="{x:Type Canvas}">
+                    <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                    <Setter Property="RenderTransform">
+                        <Setter.Value>
+                            <RotateTransform />
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Border.Resources>
+
+            <Grid Background="Transparent">
+                <Grid.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform ScaleX="0.5" ScaleY="0.5" />
+                        <TranslateTransform X="10" Y="10" />
+                    </TransformGroup>
+                </Grid.RenderTransform>
+                <Canvas x:Name="PART_Canvas0" Opacity="1.0">
+                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="10">
+                        <Path.Data>
+                            <PathGeometry>
+                                <PathGeometry.Transform>
+                                    <TranslateTransform X="20" Y="-20" />
+                                </PathGeometry.Transform>
+                                <PathGeometry.Figures>
+                                    <PathFigureCollection>
+                                        <PathFigure StartPoint="0,0">
+                                            <PathFigure.Segments>
+                                                <PathSegmentCollection>
+                                                    <ArcSegment Size="40,40" IsLargeArc="True" SweepDirection="CounterClockwise" Point="40,40" />
+                                                </PathSegmentCollection>
+                                            </PathFigure.Segments>
+                                        </PathFigure>
+                                    </PathFigureCollection>
+                                </PathGeometry.Figures>
+                            </PathGeometry>
+                        </Path.Data>
+                    </Path>
+                </Canvas>
+
+                <Canvas x:Name="PART_Canvas1" Opacity="0.3">
+                    <Path Stroke="{TemplateBinding Foreground}" StrokeThickness="10">
+                        <Path.Data>
+                            <PathGeometry>
+                                <PathGeometry.Transform>
+                                    <TranslateTransform X="-7" Y="7" />
+                                </PathGeometry.Transform>
+                                <PathGeometry.Figures>
+                                    <PathFigureCollection>
+                                        <PathFigure StartPoint="0,0">
+                                            <PathFigure.Segments>
+                                                <PathSegmentCollection>
+                                                    <ArcSegment Size="30,30" IsLargeArc="True" SweepDirection="Clockwise" Point="40,40" />
+                                                </PathSegmentCollection>
+                                            </PathFigure.Segments>
+                                        </PathFigure>
+                                    </PathFigureCollection>
+                                </PathGeometry.Figures>
+                            </PathGeometry>
+                        </Path.Data>
+                    </Path>
+                </Canvas>
+            </Grid>
+        </Border>
+    </ControlTemplate>
+
+    <!--  Style có khoá dùng độc lập: Style="{StaticResource DefaultLoadingArcsStyle}" luôn hiện kiểu Arcs (style cũ chỉ đặt Template trong Trigger Mode=Arcs → dùng riêng mà không đặt Mode thì không hiện gì).  -->
+    <Style x:Key="DefaultLoadingArcsStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingBaseStyle}">
+        <Setter Property="Mode" Value="Arcs"/>
+        <Setter Property="Size" Value="40"/>
+        <Setter Property="Template" Value="{StaticResource LoadingArcsTemplate}"/>
+    </Style>
+
+    <!--  Giữ khoá cũ LoadingArcsStyle để tương thích ngược → trỏ về style mặc định mới.  -->
+    <Style x:Key="LoadingArcsStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingArcsStyle}"/>
+
+    <!--  Tách template ra tài nguyên có khoá (LoadingArcsRingTemplate): style mặc định đổi theo Mode và style có khoá dùng chung một template; người dùng cũng có thể lấy template này cho style riêng của mình.  -->
+    <ControlTemplate x:Key="LoadingArcsRingTemplate" TargetType="{x:Type controls:Loading}">
+        <Border x:Name="PART_Border" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="SizeStates">
+                    <VisualState x:Name="Large" />
+                    <VisualState x:Name="Small" />
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="ActiveStates">
+                    <VisualState x:Name="Inactive"/>
+                    <VisualState x:Name="Active">
+                        <Storyboard>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.000" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas0" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.100" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas1" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.200" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas2" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.300" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas3" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.400" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas4" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.500" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas5" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.600" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas6" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                            <DoubleAnimationUsingKeyFrames BeginTime="0:0:0.700" RepeatBehavior="Forever" Storyboard.TargetName="PART_Canvas7" Storyboard.TargetProperty="(UIElement.Opacity)">
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.000" Value="1"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.100" Value="0.3"/>
+                                <DiscreteDoubleKeyFrame KeyTime="0:0:0.800" Value="0.3"/>
+                            </DoubleAnimationUsingKeyFrames>
+                        </Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <Border.Resources>
+                <Style TargetType="{x:Type Canvas}">
+                    <Setter Property="Opacity" Value="0.3"/>
+                </Style>
+
+                <Style TargetType="{x:Type Path}">
+                    <Setter Property="StrokeThickness" Value="10"/>
+                </Style>
+            </Border.Resources>
+            <!--  Thêm Viewbox: hình gốc có Width/Height cố định → bọc Viewbox để thuộc tính Size (Width/Height của control) co giãn được hình.  -->
+            <Viewbox Stretch="Uniform">
+
+                <Grid Background="Transparent" Width="40" Height="40" VerticalAlignment="Center" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
+                    </Grid.RenderTransform>
+
+                    <Canvas x:Name="PART_Canvas0">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="0" Y="-14"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 10,0 A 40,40 0 0 1 30,0"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas1">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="12" Y="-12"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 40,14 A 40,40 0 0 0 24,0"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas2">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="14" Y="0"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 40,10 A 40,40 0 0 1 40,30"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas3">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="12" Y="12"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 40,24 A 40,40 0 0 1 24,40"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas4">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="0" Y="14"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 10,40 A 40,40 0 0 0 30,40"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas5">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="-12" Y="12"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 0,24 A 40,40 0 0 0 14,40"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas6">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="-14" Y="0"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 0,10 A 40,40 0 0 0 0,30"/>
+                    </Canvas>
+                    <Canvas x:Name="PART_Canvas7">
+                        <Canvas.RenderTransform>
+                            <TranslateTransform X="-12" Y="-12"/>
+                        </Canvas.RenderTransform>
+                        <Path Stroke="{TemplateBinding Foreground}" Data="M 0,14 A 40,40 0 0 1 14,0"/>
+                    </Canvas>
+                </Grid>
+            </Viewbox>
+        </Border>
+    </ControlTemplate>
+
+    <!--  Style có khoá dùng độc lập: Style="{StaticResource DefaultLoadingArcsRingStyle}" luôn hiện kiểu ArcsRing (style cũ chỉ đặt Template trong Trigger Mode=ArcsRing → dùng riêng mà không đặt Mode thì không hiện gì).  -->
+    <Style x:Key="DefaultLoadingArcsRingStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingBaseStyle}">
+        <Setter Property="Mode" Value="ArcsRing"/>
+        <Setter Property="Size" Value="40"/>
+        <Setter Property="Template" Value="{StaticResource LoadingArcsRingTemplate}"/>
+    </Style>
+
+    <!--  Giữ khoá cũ LoadingArcsRingStyle để tương thích ngược → trỏ về style mặc định mới.  -->
+    <Style x:Key="LoadingArcsRingStyle" TargetType="{x:Type controls:Loading}" BasedOn="{StaticResource DefaultLoadingArcsRingStyle}"/>
+
+</ResourceDictionary>

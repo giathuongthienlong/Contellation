@@ -1,9 +1,7 @@
-﻿using Contellation.Custom.Controls.TrayIcon.Internal;
+using Contellation.Custom.Controls.Trays.Internal; // Đổi namespace: Contellation.Custom.Controls.TrayIcon.Internal → ...Trays.Internal vì namespace "TrayIcon" trùng tên với lớp mới ui:TrayIcon (CS0101).
 using Contellation.Custom.Events;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Controls
 {
@@ -26,19 +24,20 @@ namespace Contellation.Custom.Controls
     /// </example>
     public class NotifyIcon : System.Windows.FrameworkElement, IDisposable
     {
-        private readonly InternalNotifyIconManager internalNotifyIconManager;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): internalNotifyIconManager → _internalNotifyIconManager. Chỉ là private nên không ảnh hưởng API.
+        private readonly InternalNotifyIconManager _internalNotifyIconManager;
 
         /// <summary>
         /// Gets or sets a value indicating whether the control is disposed.
         /// </summary>
         protected bool Disposed { get; set; } = false;
 
-        public int Id => internalNotifyIconManager.Id;
+        public int Id => _internalNotifyIconManager.Id;
 
         /// <summary>
         /// Gets a value indicating whether the icon is registered in the tray menu.
         /// </summary>
-        public bool IsRegistered => internalNotifyIconManager.IsRegistered;
+        public bool IsRegistered => _internalNotifyIconManager.IsRegistered;
 
         public HwndSource? HookWindow { get; set; }
 
@@ -241,12 +240,12 @@ namespace Contellation.Custom.Controls
 
         public NotifyIcon()
         {
-            internalNotifyIconManager = new InternalNotifyIconManager();
+            _internalNotifyIconManager = new InternalNotifyIconManager();
 
             RegisterHandlers();
 
             Loaded += OnLoaded;
-
+            Unloaded += OnUnloaded;
         }
 
         /// <summary>
@@ -257,12 +256,12 @@ namespace Contellation.Custom.Controls
         /// <summary>
         /// Tries to register the <see cref="NotifyIcon"/> in the shell.
         /// </summary>
-        public void Register() => internalNotifyIconManager.Register();
+        public void Register() => _internalNotifyIconManager.Register();
 
         /// <summary>
         /// Tries to unregister the <see cref="NotifyIcon"/> from the shell.
         /// </summary>
-        public void Unregister() => internalNotifyIconManager.Unregister();
+        public void Unregister() => _internalNotifyIconManager.Unregister();
 
         public void Dispose()
         {
@@ -274,7 +273,20 @@ namespace Contellation.Custom.Controls
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             InitializeIcon();
-            Register();
+
+            if (!_internalNotifyIconManager.IsRegistered)
+            {
+                Register();
+            }
+        }
+
+        /// <summary>
+        /// Gỡ biểu tượng khỏi khay hệ thống khi control rời cây hiển thị (ví dụ cửa sổ chứa nó bị đóng).
+        /// Nếu control được nạp lại, <see cref="OnLoaded"/> sẽ đăng ký lại.
+        /// </summary>
+        private void OnUnloaded(object sender, RoutedEventArgs e)
+        {
+            Unregister();
         }
 
         /// <inheritdoc />
@@ -282,7 +294,7 @@ namespace Contellation.Custom.Controls
         {
             base.OnRender(drawingContext);
 
-            if (internalNotifyIconManager.IsRegistered)
+            if (_internalNotifyIconManager.IsRegistered)
             {
                 return;
             }
@@ -366,9 +378,19 @@ namespace Contellation.Custom.Controls
 
             System.Diagnostics.Debug.WriteLine($"INFO | {typeof(NotifyIcon)} disposed.", "Wpf.Ui.NotifyIcon");
 
+            Loaded -= OnLoaded;
+            Unloaded -= OnUnloaded;
+
+            _internalNotifyIconManager.LeftClick -= OnLeftClick;
+            _internalNotifyIconManager.LeftDoubleClick -= OnLeftDoubleClick;
+            _internalNotifyIconManager.RightClick -= OnRightClick;
+            _internalNotifyIconManager.RightDoubleClick -= OnRightDoubleClick;
+            _internalNotifyIconManager.MiddleClick -= OnMiddleClick;
+            _internalNotifyIconManager.MiddleDoubleClick -= OnMiddleDoubleClick;
+
             Unregister();
 
-            internalNotifyIconManager.Dispose();
+            _internalNotifyIconManager.Dispose();
         }
 
         /// <summary>
@@ -377,8 +399,8 @@ namespace Contellation.Custom.Controls
         /// <param name="contextMenu">New context menu object.</param>
         protected virtual void OnMenuChanged(ContextMenu contextMenu)
         {
-            internalNotifyIconManager.ContextMenu = contextMenu;
-            internalNotifyIconManager.ContextMenu.SetCurrentValue(Control.FontSizeProperty, MenuFontSize);
+            _internalNotifyIconManager.ContextMenu = contextMenu;
+            _internalNotifyIconManager.ContextMenu.SetCurrentValue(Control.FontSizeProperty, MenuFontSize);
         }
 
         private static void OnTooltipTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -398,8 +420,8 @@ namespace Contellation.Custom.Controls
                 return;
             }
 
-            notifyIcon.internalNotifyIconManager.Icon = e.NewValue as ImageSource;
-            _ = notifyIcon.internalNotifyIconManager.ModifyIcon();
+            notifyIcon._internalNotifyIconManager.Icon = e.NewValue as ImageSource;
+            _ = notifyIcon._internalNotifyIconManager.ModifyIcon();
         }
 
         private static void OnFocusOnLeftClickChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -453,20 +475,20 @@ namespace Contellation.Custom.Controls
 
         private void InitializeIcon()
         {
-            internalNotifyIconManager.TooltipText = TooltipText;
-            internalNotifyIconManager.Icon = Icon;
-            internalNotifyIconManager.MenuOnRightClick = MenuOnRightClick;
-            internalNotifyIconManager.FocusOnLeftClick = FocusOnLeftClick;
+            _internalNotifyIconManager.TooltipText = TooltipText;
+            _internalNotifyIconManager.Icon = Icon;
+            _internalNotifyIconManager.MenuOnRightClick = MenuOnRightClick;
+            _internalNotifyIconManager.FocusOnLeftClick = FocusOnLeftClick;
         }
 
         private void RegisterHandlers()
         {
-            internalNotifyIconManager.LeftClick += OnLeftClick;
-            internalNotifyIconManager.LeftDoubleClick += OnLeftDoubleClick;
-            internalNotifyIconManager.RightClick += OnRightClick;
-            internalNotifyIconManager.RightDoubleClick += OnRightDoubleClick;
-            internalNotifyIconManager.MiddleClick += OnMiddleClick;
-            internalNotifyIconManager.MiddleDoubleClick += OnMiddleDoubleClick;
+            _internalNotifyIconManager.LeftClick += OnLeftClick;
+            _internalNotifyIconManager.LeftDoubleClick += OnLeftDoubleClick;
+            _internalNotifyIconManager.RightClick += OnRightClick;
+            _internalNotifyIconManager.RightDoubleClick += OnRightDoubleClick;
+            _internalNotifyIconManager.MiddleClick += OnMiddleClick;
+            _internalNotifyIconManager.MiddleDoubleClick += OnMiddleDoubleClick;
         }
     }
 }

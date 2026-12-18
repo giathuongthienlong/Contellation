@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Biểu tượng cho WPF: control Icon, markup extension {icons:Icon ...}, vẽ ra ImageSource / Geometry. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Contellation.Icons</RootNamespace>
+    <AssemblyName>Contellation.Icons.Wpf</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contellation.Icons.Core\Contellation.Icons.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\Contellation.Icons.Fonts.targets" />
+
+  <ItemGroup>
+    <!-- Font nhúng vào assembly, đường dẫn pack: .../Contellation.Icons.Wpf;component/Fonts/ -->
+    <Resource Include="@(ContellationIconFontFile)" Link="Fonts\%(Filename)%(Extension)" />
+    <None Include="..\ReadMe.md" Link="ReadMe.md" />
+  </ItemGroup>
+
+</Project>

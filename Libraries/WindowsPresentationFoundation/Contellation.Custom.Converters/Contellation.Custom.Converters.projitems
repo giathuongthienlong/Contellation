@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -12,19 +12,22 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controls\BreakPointsTypeConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DataGrid\SolidBrushToColorConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\DataGrid\StringFormatConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\BooleanAndToVisibilityConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\BrushToRadialGradientBrushConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\EqualityToBooleanConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\EqualityToVisibilityConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\ShowDefaultCloseButtonConverter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Controls\Dockablz\TabablzHeaderSizeConverter.cs" />
+    <!-- Xoá (yêu cầu bỏ Dragablz): toàn bộ mã Dragablz/Dockablz đã gỡ; ui:TabControl (Tabs/TabControls) thay thế. -->
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\BooleanToVisibilityConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\EmptyStringToCollapsedConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\InverseBooleanConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\IconContentConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\NullOrEmptyToCollapsedConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Generic\NullToCollapsedConverter.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\Passwordbox\PasswordBox.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\ResponsiveVisibilityConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Progress\ProgressThicknessConverter.cs" />
+    <!-- Thêm: converter cho animation mở/đóng của CardExpander (khoá StaticResource bị thiếu). -->
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Cards\AnimationFactorToValueConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\LeftSplitCornerRadius.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\LeftSplitThickness.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\RightSplitCornerRadius.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controls\Split\RightSplitThickness.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controls\TextBox\MaskToPromptConverter.cs" />
   </ItemGroup>
 </Project>

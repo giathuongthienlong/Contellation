@@ -1,24 +1,20 @@
-﻿using System.Windows;
 using System.Windows.Input;
 
 namespace Contellation.Custom.Controls
 {
-    /// <summary>
-    /// A custom ScrollViewer that allows certain mouse events to bubble through when it's inactive.
-    /// </summary>
     public class PassiveScrollViewer : System.Windows.Controls.ScrollViewer
     {
-        /// <summary>
-        /// Gets or sets a value indicating whether blocked inner scrolling should be propagated forward.
-        /// </summary>
+        // Thêm DefaultStyleKey: thiếu dòng này WPF dùng style của lớp cha → style/template trong file .xaml cùng tên không được áp dụng.
+        static PassiveScrollViewer()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(PassiveScrollViewer), new FrameworkPropertyMetadata(typeof(PassiveScrollViewer)));
+        }
+
         public bool IsScrollSpillEnabled
         {
             get { return (bool)GetValue(IsScrollSpillEnabledProperty); }
             set { SetValue(IsScrollSpillEnabledProperty, value); }
         }
-        /// <summary>
-        /// Identifies the <see cref="IsScrollSpillEnabled"/> dependency property.
-        /// </summary>
         public static readonly DependencyProperty IsScrollSpillEnabledProperty = DependencyProperty.Register(nameof(IsScrollSpillEnabled),
             typeof(bool), typeof(PassiveScrollViewer), new PropertyMetadata(true));
 

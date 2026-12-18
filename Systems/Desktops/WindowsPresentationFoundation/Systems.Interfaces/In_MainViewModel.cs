@@ -8,6 +8,7 @@ namespace Systems.Interfaces
         string Header { get; set; }
 
         int TypeGeneral { get; set; }
+        Dictionary<int, string> DataList { get; set; }
 
         IRelayCommand LoginCommand { get; }
 

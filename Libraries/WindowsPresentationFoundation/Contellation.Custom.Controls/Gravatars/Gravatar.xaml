@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlSubtleBackground→Col_FillSubtleBrush.  -->
+
+    <!--  Sửa đường dẫn merge: assembly "Libraries.Custom"/thư mục "Generics/Styles.xaml"/"Loadings/Styles" không tồn tại → Contellation.Custom/Generic/Style.xaml, Loadings/Normal/Styles (sai đường dẫn sẽ lỗi khi nạp dictionary)  -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--  Thêm: style BorderCircularClip (GravatarCircle dùng nhưng thư viện không có → lỗi StaticResource). Cắt nội dung thành hình tròn bằng OpacityMask hình elip (co giãn theo mọi kích thước).
+          Giữ lại để tương thích (người dùng có thể đã dùng khoá này); Gravatar mới không cần nữa vì bo tròn bằng Shape/ActualCornerRadius.  -->
+    <Style x:Key="BorderCircularClip" TargetType="{x:Type Border}">
+        <Setter Property="OpacityMask">
+            <Setter.Value>
+                <VisualBrush Stretch="Fill">
+                    <VisualBrush.Visual>
+                        <!-- Giữ (pt56u): Fill="Black" ở đây chỉ làm mặt nạ OpacityMask (WPF chỉ đọc kênh alpha), không phải màu hiển thị, nên không đưa vào bảng màu: nếu người dùng đổi màu có alpha thì mặt nạ sẽ hỏng. -->
+                        <Ellipse Width="1" Height="1" Fill="Black" />
+                    </VisualBrush.Visual>
+                </VisualBrush>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Viết lại (yêu cầu Gravatars dễ dùng hơn):
+          - Width/Height bám theo Size (giống ui:Loading) → chỉ cần Size="40"; đặt Width/Height trực tiếp vẫn thắng.
+          - Nền theo chủ đề (ControlSubtleBackground) thay cho #eeeeee cố định (Dark theme bị chói).
+          - Template 4 lớp: nền (bo theo ActualCornerRadius) → Content (identicon/nội dung riêng) → chữ viết tắt → ảnh (Source/Gravatar).
+            Ảnh vẽ bằng Background=ImageBrush của Border nên tự bo góc/tròn theo CornerRadius (không cần OpacityMask tốn GPU).
+          - Có ảnh thì ẩn identicon/chữ viết tắt; IsLoading không đổi giao diện (Fallback hiện trong lúc chờ).  -->
+    <Style x:Key="GravatarBaseStyle" TargetType="{x:Type controls:Gravatar}">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Width" Value="{Binding Size, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Height" Value="{Binding Size, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="Background" Value="{DynamicResource Col_FillSubtleBrush}"/>
+        <!-- Thêm (pt56u): màu chữ viết tắt lấy từ bảng màu (trắng cố định vì nền chữ viết tắt là màu sinh tự động, không theo chủ đề) thay mặc định Brushes.White trong code, để người dùng đổi được qua ThemeManager.SetColor. -->
+        <Setter Property="InitialsForeground" Value="{DynamicResource C_StaticWhiteBrush}"/>
+        <Setter Property="Padding" Value="6"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:Gravatar}">
+                    <Grid>
+                        <Border x:Name="PART_Background" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding ActualCornerRadius}"/>
+                        <!--  Nền chữ viết tắt: ActualInitialsBackground = null khi không hiện chữ → Border không vẽ gì, khỏi cần trigger.  -->
+                        <Border x:Name="PART_InitialsBackground" Background="{TemplateBinding ActualInitialsBackground}"
+                                CornerRadius="{TemplateBinding ActualCornerRadius}"/>
+                        <ContentPresenter x:Name="PART_Content" Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="PART_Initials" Text="{TemplateBinding ActualInitials}" Foreground="{TemplateBinding InitialsForeground}"
+                                   FontSize="{TemplateBinding ActualInitialsFontSize}" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="PART_Image" Background="{TemplateBinding ActualImageBrush}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding ActualCornerRadius}" Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <!--  Có ảnh: hiện lớp ảnh, ẩn identicon/chữ viết tắt bên dưới (không vẽ thừa).  -->
+                        <Trigger Property="HasImage" Value="True">
+                            <Setter TargetName="PART_Image" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="PART_Content" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_Initials" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="PART_InitialsBackground" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Thêm khoá DefaultGravatarStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultGravatarStyle" BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}" />
+    <Style BasedOn="{StaticResource DefaultGravatarStyle}" TargetType="{x:Type controls:Gravatar}" />
+
+    <!--  Đổi: GravatarCircle trước đây thay cả template và cắt bằng OpacityMask; nay chỉ đặt Shape=Circle (cùng template chung).  -->
+    <Style x:Key="GravatarCircle" BasedOn="{StaticResource GravatarBaseStyle}" TargetType="{x:Type controls:Gravatar}">
+        <Setter Property="Padding" Value="16"/>
+        <Setter Property="Shape" Value="Circle"/>
+    </Style>
+
+    <Style x:Key="GravatarCircleImg" BasedOn="{StaticResource GravatarCircle}" TargetType="{x:Type controls:Gravatar}">
+        <Setter Property="Padding" Value="0"/>
+    </Style>
+
+</ResourceDictionary>

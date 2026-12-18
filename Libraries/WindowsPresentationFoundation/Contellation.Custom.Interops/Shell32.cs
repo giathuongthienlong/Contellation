@@ -1,5 +1,4 @@
-﻿using Contellation.Custom.Properties;
-using System.Runtime.InteropServices;
+using Contellation.Custom.Properties;
 using System.Runtime.InteropServices.ComTypes;
 
 namespace Contellation.Custom.Interops
@@ -171,6 +170,64 @@ namespace Contellation.Custom.Interops
         public static extern int GetCurrentProcessExplicitAppUserModelID(
             [Out, MarshalAs(UnmanagedType.LPWStr)] out string AppID
         );
+
+        // ===================================================================================================
+        // Thêm (TrayIcon): bản Unicode của NOTIFYICONDATA/Shell_NotifyIcon.
+        // Bản cũ ở trên không khai báo CharSet → dùng Shell_NotifyIconA (ANSI) nên tooltip/balloon tiếng Việt bị lỗi dấu.
+        // ui:TrayIcon dùng bản W dưới đây; bản cũ giữ nguyên để NotifyIcon hiện có không đổi hành vi.
+        // ===================================================================================================
+
+        /// <summary>Cờ biểu tượng của balloon (NIIF_*).</summary>
+        [Flags]
+        public enum NIIF : uint
+        {
+            NONE = 0x0,
+            INFO = 0x1,
+            WARNING = 0x2,
+            ERROR = 0x3,
+            USER = 0x4,
+            NOSOUND = 0x10,
+            LARGE_ICON = 0x20,
+            RESPECT_QUIET_TIME = 0x80,
+        }
+
+        /// <summary>Thông điệp balloon gửi về cửa sổ callback (NIN_*), nằm trong LOWORD của lParam.</summary>
+        public const int NIN_BALLOONSHOW = 0x0402;
+        public const int NIN_BALLOONHIDE = 0x0403;
+        public const int NIN_BALLOONTIMEOUT = 0x0404;
+        public const int NIN_BALLOONUSERCLICK = 0x0405;
+
+        /// <summary>NOTIFYICONDATAW (Unicode). Kích thước cố định theo bản Vista+.</summary>
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct NOTIFYICONDATAW
+        {
+            public int cbSize;
+            public IntPtr hWnd;
+            public int uID;
+            public NIF uFlags;
+            public int uCallbackMessage;
+            public IntPtr hIcon;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+            public string szTip;
+            public uint dwState;
+            public uint dwStateMask;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
+            public string szInfo;
+            public uint uVersion;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)]
+            public string szInfoTitle;
+            public NIIF dwInfoFlags;
+            public Guid guidItem;
+            public IntPtr hBalloonIcon;
+        }
+
+        [DllImport(LibrariesDLL.Shell32, CharSet = CharSet.Unicode, EntryPoint = "Shell_NotifyIconW")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool Shell_NotifyIconW([In] NIM dwMessage, [In] ref NOTIFYICONDATAW lpdata);
+
+        /// <summary>Lấy biểu tượng nhỏ/lớn từ file exe/dll (dùng làm biểu tượng khay mặc định = biểu tượng ứng dụng).</summary>
+        [DllImport(LibrariesDLL.Shell32, CharSet = CharSet.Unicode, EntryPoint = "ExtractIconExW")]
+        public static extern uint ExtractIconExW(string lpszFile, int nIconIndex, IntPtr[]? phiconLarge, IntPtr[]? phiconSmall, uint nIcons);
     }
 
 #pragma warning restore SA1307 // Accessible fields should begin with upper-case letter

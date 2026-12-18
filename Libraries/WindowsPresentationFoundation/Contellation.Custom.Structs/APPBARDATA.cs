@@ -1,5 +1,4 @@
 ﻿using Contellation.Custom.Structs.Rects;
-using System.Runtime.InteropServices;
 
 namespace Contellation.Custom.Structs
 {

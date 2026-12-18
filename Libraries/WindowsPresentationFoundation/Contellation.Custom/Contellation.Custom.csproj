@@ -1,31 +1,25 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0-windows</TargetFramework>
-    <Nullable>enable</Nullable>
-    <UseWPF>true</UseWPF>
-    <ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+	<UseWPF>true</UseWPF>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+	<LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
-	<ItemGroup>
-		<Resource Include="Fonts\*.ttf" />
-	</ItemGroup>
-	
   <ItemGroup>
-    <Compile Remove="Interfaces\**" />
-    <EmbeddedResource Remove="Interfaces\**" />
-    <None Remove="Interfaces\**" />
-    <Page Remove="Interfaces\**" />
+    <!-- Lõi dùng chung không phụ thuộc UI (enum, định dạng số, ThemeKeys) - dùng chung với MAUI -->
+    <ProjectReference Include="..\..\Core\Contellation.Custom.Core\Contellation.Custom.Core.csproj" />
+    <!-- Thư viện biểu tượng hợp nhất (Font Awesome / Material Design / Fluent) - xem Libraries/Icons/ReadMe.md -->
+    <ProjectReference Include="..\..\Icons\Contellation.Icons.Wpf\Contellation.Icons.Wpf.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
     <PackageReference Include="System.Runtime.InteropServices" Version="4.3.0" />
   </ItemGroup>
-
-	<ItemGroup>
-		<Folder Include="Fonts\" />
-	</ItemGroup>
 
   <Import Project="..\Contellation.Custom.Controls\Contellation.Custom.Controls.projitems" Label="Shared" />
 

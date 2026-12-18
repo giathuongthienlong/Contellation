@@ -1,14 +1,13 @@
-﻿using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Handlers.Control;
 using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Interops;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
-using System.Windows.Media;
 
-namespace Contellation.Custom.Controls.TrayIcon.Internal
+// Đổi namespace: Contellation.Custom.Controls.TrayIcon.Internal → ...Trays.Internal vì namespace "TrayIcon" trùng tên với lớp mới ui:TrayIcon (CS0101).
+namespace Contellation.Custom.Controls.Trays.Internal
 {
     /// <summary>
     /// Internal service for Notify Icon management.
@@ -88,7 +87,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
         }
 
         /// <inheritdoc />
-        public virtual bool Register(Window parentWindow)
+        public virtual bool Register(System.Windows.Window parentWindow)
         {
             IsRegistered = TrayManager.Register(this, parentWindow);
 
@@ -123,9 +122,9 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
         {
             System.Diagnostics.Debug.WriteLine(
                 $"INFO | {typeof(TrayHandler)} invoked {nameof(FocusApp)} method.",
-                "Wpf.Ui.NotifyIcon"
+                "Contellation.Custom.Controls.NotifyIcon"
             );
-            Window mainWindow = (Window)Application.Current.MainWindow;
+            System.Windows.Window mainWindow = (System.Windows.Window)Application.Current.MainWindow;
 
             if (mainWindow == null)
             {
@@ -160,7 +159,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
         {
             System.Diagnostics.Debug.WriteLine(
                 $"INFO | {typeof(TrayHandler)} invoked {nameof(OpenMenu)} method.",
-                "Wpf.Ui.NotifyIcon"
+                "Contellation.Custom.Controls.NotifyIcon"
             );
 
             if (ContextMenu is null)
@@ -248,7 +247,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
 
             System.Diagnostics.Debug.WriteLine(
                 $"INFO | {typeof(NotifyIconService)} disposed.",
-                "Wpf.Ui.NotifyIcon"
+                "Contellation.Custom.Controls.NotifyIcon"
             );
 
             Unregister();
@@ -264,7 +263,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
                 case User32.WM.DESTROY:
                     System.Diagnostics.Debug.WriteLine(
                         $"INFO | {typeof(TrayHandler)} received {uMsg} message.",
-                        "Wpf.Ui.NotifyIcon"
+                        "Contellation.Custom.Controls.NotifyIcon"
                     );
                     Dispose();
 
@@ -275,7 +274,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
                 case User32.WM.NCDESTROY:
                     System.Diagnostics.Debug.WriteLine(
                         $"INFO | {typeof(TrayHandler)} received {uMsg} message.",
-                        "Wpf.Ui.NotifyIcon"
+                        "Contellation.Custom.Controls.NotifyIcon"
                     );
                     handled = false;
 
@@ -284,7 +283,7 @@ namespace Contellation.Custom.Controls.TrayIcon.Internal
                 case User32.WM.CLOSE:
                     System.Diagnostics.Debug.WriteLine(
                         $"INFO | {typeof(TrayHandler)} received {uMsg} message.",
-                        "Wpf.Ui.NotifyIcon"
+                        "Contellation.Custom.Controls.NotifyIcon"
                     );
                     handled = true;
 

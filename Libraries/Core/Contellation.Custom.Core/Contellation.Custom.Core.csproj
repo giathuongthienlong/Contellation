@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Lõi dùng chung, không phụ thuộc UI (WPF / MAUI).
+    netstandard2.0: WPF (net6.0-windows) và MAUI (net8.0-*) đều tham chiếu được,
+    không phát sinh cảnh báo net6.0 hết hỗ trợ và giữ khả năng dùng lại rộng nhất.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Contellation.Custom.Core</RootNamespace>
+    <AssemblyName>Contellation.Custom.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="ReadMe.md" />
+  </ItemGroup>
+
+</Project>

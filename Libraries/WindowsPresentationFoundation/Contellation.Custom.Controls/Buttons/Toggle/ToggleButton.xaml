@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: Col_B3FFFFFF→C_TextOnAccentBrush/Col_LayerBrush; Col_80b9ee→C_AccentHoverBrush/C_TextPrimaryBrush; ControlElevationBorderBrush→Col_StrokeSubtleBrush; Col_4DF9F9F9→Col_LayerPressedBrush; Col_0F000000→Col_StrokeSubtleBrush; Col_5C000000→C_TextDisabledBrush; ControlDisabledBackground→C_DisabledBackgroundBrush/C_TextDisabledBrush; Col_00FFFFFF→Col_TransparentBrush; ControlSelectionBrush→C_AccentBrush; AccentControlElevationBorderBrush→Col_StrokeSubtleBrush; Col_FFFFFF→C_TextOnAccentBrush; Col_80F9F9F9→Col_LayerHoverBrush; Col_9E000000→C_TextSecondaryBrush; AccentBrushDark→C_AccentPressedBrush. Ngoại lệ theo ngữ cảnh: Col_80b9ee→C_TextPrimaryBrush (chữ mặc định của ToggleButton (trước là xanh nhạt khó đọc)); ControlDisabledBackground→C_TextDisabledBrush (trước dùng màu NỀN làm màu chữ nên chữ biến mất); ControlSelectionBrush→C_AccentBrush (ToggleButton đang bật dùng màu nhấn như các control chọn khác); Col_FFFFFF→C_TextOnAccentBrush (chữ trên nền màu nhấn); AccentBrushDark→C_AccentPressedBrush (ToggleButton đang bật khi nhấn); Col_B3FFFFFF→C_TextOnAccentBrush (chữ trên nền màu nhấn).  -->
+    <!--  Màu theo chủ đề (rà soát controls): khoá chủ đề có giá trị nền sáng TRÙNG màu cũ nên giao diện Light giữ nguyên. Đổi khoá bảng màu cố định Col_* (chỉ đúng nền sáng, không đổi khi chuyển Dark/HighContrast) sang khoá chủ đề: Col_559ce4→ControlSelectionBrush  -->
+    <!--  Đổi khoá tài nguyên không tồn tại trong thư viện (khoá WPF-UI/bảng màu cũ → màu rỗng/khi đổi theme không đổi) sang khoá chủ đề: Col_A3FFFFFF→ControlDisabledBackground; Col_add8ff→AccentBrushDark  -->
+
+    <Style x:Key="DefaultToggleButtonStyle" TargetType="{x:Type ToggleButton}">
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <Setter Property="Background" Value="{DynamicResource Col_LayerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="11 5 11 6" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Border.CornerRadius" Value="4" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ToggleButton}">
+                    <Border x:Name="ContentBorder" MinWidth="{TemplateBinding MinWidth}" Width="{TemplateBinding Width}" Height="{TemplateBinding Height}" MinHeight="{TemplateBinding MinHeight}"
+                            Padding="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalAlignment}" VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding Border.CornerRadius}">
+                        <ContentPresenter x:Name="ContentPresenter" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          Content="{TemplateBinding Content}" TextElement.FontSize="{TemplateBinding FontSize}" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="False" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource C_DisabledBackgroundBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_TransparentBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsEnabled" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource C_AccentBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextOnAccentBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerHoverBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsMouseOver" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource C_AccentHoverBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsPressed" Value="True" />
+                                <Condition Property="IsChecked" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource Col_LayerPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_StrokeSubtleBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsPressed" Value="True" />
+                                <Condition Property="IsChecked" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter Property="Background" Value="{DynamicResource C_AccentPressedBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Col_TransparentBrush}" />
+                            <Setter TargetName="ContentPresenter" Property="TextElement.Foreground" Value="{DynamicResource C_TextOnAccentBrush}" />
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!--  Bỏ style ngầm định cho control gốc ToggleButton (quy tắc thư viện: không áp style ngầm định lên control WPF gốc vì sẽ đổi giao diện toàn ứng dụng khi merge Contellation.xaml). Dùng: Style="{StaticResource DefaultToggleButtonStyle}"  -->
+
+</ResourceDictionary>

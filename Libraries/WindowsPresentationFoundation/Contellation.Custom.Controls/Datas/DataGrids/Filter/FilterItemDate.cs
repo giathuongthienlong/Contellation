@@ -1,20 +1,22 @@
-﻿namespace Contellation.Custom.Controls
+namespace Contellation.Custom.Controls
 {
     public class FilterItemDate : FilterBase
     {
-        public List<FilterItemDate> Children { get; set; }
+        public List<FilterItemDate> Children { get; set; } = null!;
 
-        private bool? isChecked;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isChecked → _isChecked. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool? _isChecked;
         /// <summary>
         /// State of checkbox
         /// </summary>
         public bool? IsChecked
         {
-            get { return isChecked; }
+            get { return _isChecked; }
             set { SetIsChecked(value, true, true); }
         }
 
-        private bool? initialState;
+        // Đổi tên trường private theo quy ước _camelCase (CODING_CONVENTIONS.md): initialState → _initialState. Chỉ là private nên không ảnh hưởng API.
+        private bool? _initialState;
         /// <summary>
         /// Initial state
         /// </summary>
@@ -22,22 +24,22 @@
         {
             set
             {
-                initialState = value;
-                isChecked = value;
+                _initialState = value;
+                _isChecked = value;
             }
         }
 
-        public FilterItem Item { get; set; }
-        public FilterItemDate Parent { get; set; }
-        public List<FilterItemDate> Tree { get; set; }
+        public FilterItem Item { get; set; } = null!;
+        public FilterItemDate Parent { get; set; } = null!;
+        public List<FilterItemDate> Tree { get; set; } = null!;
 
         private void SetIsChecked(bool? value, bool updateChildren, bool updateParent)
         {
-            if (value == isChecked) return;
+            if (value == _isChecked) return;
 
-            isChecked = value;
+            _isChecked = value;
 
-            IsChanged = initialState != isChecked;
+            IsChanged = _initialState != _isChecked;
 
             // filter Item linked to the day, it propagates the states changes.
             // Only the days have a reference to an item in the list used to generate the tree.
@@ -51,7 +53,7 @@
             if (Level == 0) { Tree?.Skip(1).ToList().ForEach(c => { c.SetIsChecked(value, true, true); }); }
 
             // state.HasValue : !null
-            if (updateChildren && isChecked.HasValue && Level > 0) { Children?.ForEach(c => { c.SetIsChecked(value, true, false); }); }
+            if (updateChildren && _isChecked.HasValue && Level > 0) { Children?.ForEach(c => { c.SetIsChecked(value, true, false); }); }
 
             if (updateParent) { Parent?.VerifyCheckedState(); }
 

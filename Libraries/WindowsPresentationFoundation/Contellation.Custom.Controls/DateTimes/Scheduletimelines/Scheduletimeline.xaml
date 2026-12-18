@@ -1,0 +1,124 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Contellation.Custom.Controls">
+    <!--  Đổi (pt56u - bảng màu chuẩn): khoá màu cũ → khoá chuẩn C_* (màu đặc) / Col_* (màu pha) qua DynamicResource, để mọi control dùng chung một bảng màu, đổi theo Light/Dark/HighContrast/FollowWindows và nhận màu tuỳ biến của ThemeManager.SetColor. Khoá cũ vẫn tồn tại (alias obsolete) cho ứng dụng. Ánh xạ: ControlForegroundSecondary→C_TextSecondaryBrush; ControlSubtleBackground→Col_FillSubtleBrush; SeparatorBrush→C_SeparatorBrush; ControlHighlightBackground→Col_FillHoverBrush; PopupBackground→C_PopupBackgroundBrush; PopupBorderBrush→Col_StrokeDefaultBrush; ControlForeground→C_TextPrimaryBrush; ControlBackground→C_SurfaceBackgroundBrush; ControlBorderBrush→C_BorderBrush; DangerBrush→C_ErrorBrush; AccentBrush→C_AccentBrush.  -->
+
+    <!--
+        Cập nhật (mục 5 + rà soát mục 1):
+        - (Đã thay ở bản viết lại bên dưới) TimeBar không còn là control riêng PART_TimeBar mà tích hợp vào thước PART_Ruler.
+        - Màu SystemColors/"Black"/"White"/"LightGray" cố định → khoá chủ đề (ControlBackground, ControlSubtleBackground, SeparatorBrush,
+          PopupBackground, PopupBorderBrush, ControlForeground) để Light/Dark/HighContrast đều đọc được.
+        - Thêm template popup mặc định ScheduletimelineJobPopupTemplate (code cũ tìm khoá "defaultTemplate" không tồn tại → popup trống).
+        - Tên part cũ (grid_Timeline, grid_MainGrid, ...) giữ nguyên để không phá template tùy chỉnh của người dùng.
+    -->
+
+    <DataTemplate x:Key="ScheduletimelineJobPopupTemplate" DataType="{x:Type controls:TimelinerJob}">
+        <StackPanel Margin="6,4" MaxWidth="320">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock Margin="0,2,0,0" Foreground="{DynamicResource C_TextSecondaryBrush}">
+                <Run Text="{Binding Begin, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}', Mode=OneWay}" />
+                <Run Text=" → " />
+                <Run Text="{Binding End, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}', Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Margin="0,2,0,0" Text="{Binding TextUp}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding TextDown}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding TextRight}" TextWrapping="Wrap" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!--  Viết lại template (yêu cầu "mượt hơn" + "tích hợp TimeBar vào time line"):
+          - Bỏ grid_Timeline/grid_MainGrid/stackPanel_*/scrollViewer_MainData (tạo lại hàng nghìn phần tử mỗi lần kéo) và PART_TimeBar
+            (control TimeBar riêng xếp dưới lịch). Thay bằng 3 phần tử tự vẽ: PART_Ruler (thước + TimeBar tích hợp: vạch thời điểm
+            chọn, dải tổng quan có khung vùng nhìn), PART_Surface (lưới + công việc, ảo hoá), PART_RowHeaders (tên dòng).
+          - PART_VerticalScrollBar: cuộn dọc dùng chung cho tên dòng và dữ liệu (bản cũ hai ScrollViewer không đồng bộ).
+          - Ô góc trái trên hiện SelectedTime (thay ô hiển thị giờ của TimeBar cũ).
+          - Giữ popup_info/cc_info như cũ.  -->
+    <ControlTemplate x:Key="SchedulesTimeLine_Style" TargetType="{x:Type controls:Scheduletimeline}">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition>
+                        <ColumnDefinition.Style>
+                            <Style TargetType="ColumnDefinition">
+                                <Setter Property="Width" Value="auto" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type controls:Scheduletimeline}}, Path=IsNeedSidePanel, Mode=OneWay}" Value="false">
+                                        <Setter Property="Width" Value="0" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ColumnDefinition.Style>
+                    </ColumnDefinition>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="auto" />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <!--  Ô góc: thời điểm đang chọn (giữa vùng nhìn).  -->
+                <Border Background="{DynamicResource Col_FillSubtleBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,1,1">
+                    <TextBlock Margin="6,2" VerticalAlignment="Center" Foreground="{DynamicResource C_TextSecondaryBrush}"
+                               Text="{Binding SelectedTime, RelativeSource={RelativeSource TemplatedParent}, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}" />
+                </Border>
+
+                <!--  Thước thời gian + TimeBar tích hợp. Nền đổi khi đang kéo (IsOnManipulate) như bản cũ.  -->
+                <!--  Ô trên thanh cuộn dọc: chỉ để liền nền; thước KHÔNG trải sang cột này để độ rộng thước = độ rộng vùng dữ liệu (vạch thẳng hàng lưới).  -->
+                <Border Grid.Column="2" Background="{DynamicResource Col_FillSubtleBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,0,1" />
+
+                <Border Grid.Column="1" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,0,1"
+                        TextElement.Foreground="{TemplateBinding Foreground}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource Col_FillSubtleBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type controls:Scheduletimeline}}, Path=IsOnManipulate, Mode=OneWay}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Col_FillHoverBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <controls:ScheduletimelineRuler x:Name="PART_Ruler" ClipToBounds="True" />
+                </Border>
+
+                <Border Grid.Row="1" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,1,0">
+                    <controls:ScheduletimelineRowHeaders x:Name="PART_RowHeaders" ClipToBounds="True" />
+                </Border>
+
+                <controls:ScheduletimelineSurface x:Name="PART_Surface" Grid.Row="1" Grid.Column="1" ClipToBounds="True" />
+
+                <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Row="1" Grid.Column="2" Orientation="Vertical" Visibility="Collapsed" />
+
+                <Popup x:Name="popup_info" AllowsTransparency="True" Placement="Mouse" PopupAnimation="Slide" StaysOpen="False">
+                    <Border Background="{DynamicResource C_PopupBackgroundBrush}" BorderBrush="{DynamicResource Col_StrokeDefaultBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource PopupCornerRadius}" SnapsToDevicePixels="True"
+                            TextElement.Foreground="{DynamicResource C_TextPrimaryBrush}">
+                        <ContentControl x:Name="cc_info" Margin="2" />
+                    </Border>
+                </Popup>
+            </Grid>
+        </Border>
+    </ControlTemplate>
+
+    <Style x:Key="SchedulesTimeLineStyle" TargetType="{x:Type controls:Scheduletimeline}">
+        <!--  Thêm màu theo chủ đề (trước dùng SystemColors/Black cố định trong template)  -->
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <!--  Thêm: màu vẽ của thước/lưới/vạch (các phần tử tự vẽ không dùng DynamicResource được nên đi qua thuộc tính của control).  -->
+        <Setter Property="GridLineBrush" Value="{DynamicResource C_SeparatorBrush}" />
+        <Setter Property="NowLineBrush" Value="{DynamicResource C_ErrorBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource C_AccentBrush}" />
+        <!--  Thêm: nhận bàn phím (←/→ cuộn, +/- zoom, Home về Now) sau khi bấm vào lịch.  -->
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template" Value="{StaticResource SchedulesTimeLine_Style}" />
+    </Style>
+
+    <!--  Thêm khoá DefaultScheduletimelineStyle theo quy ước đặt tên style (CODING_CONVENTIONS.md): style tuỳ biến BasedOn khoá này; style ngầm định vẫn áp dụng như cũ.  -->
+    <Style x:Key="DefaultScheduletimelineStyle" BasedOn="{StaticResource SchedulesTimeLineStyle}" TargetType="{x:Type controls:Scheduletimeline}" />
+    <Style BasedOn="{StaticResource DefaultScheduletimelineStyle}" TargetType="{x:Type controls:Scheduletimeline}"  />
+
+</ResourceDictionary>

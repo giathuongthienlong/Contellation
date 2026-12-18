@@ -1,6 +1,4 @@
-﻿using System.Windows;
-
-namespace Contellation.Custom.Events
+﻿namespace Contellation.Custom.Events
 {
     public class FunctionEventArgs<T> : RoutedEventArgs
     {

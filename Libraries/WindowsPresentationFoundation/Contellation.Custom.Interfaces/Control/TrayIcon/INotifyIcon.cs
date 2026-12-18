@@ -1,8 +1,6 @@
-﻿using Contellation.Custom.Controls;
-using Contellation.Custom.Interops;
+﻿using Contellation.Custom.Interops;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Interfaces.Control
 {
@@ -70,7 +68,7 @@ namespace Contellation.Custom.Interfaces.Control
         /// <summary>
         /// Tries to register the <see cref="INotifyIcon"/> in the shell.
         /// </summary>
-        bool Register(Window parentWindow);
+        bool Register(System.Windows.Window parentWindow);
 
         /// <summary>
         /// Tries to modify the icon of the <see cref="INotifyIcon"/> in the shell.

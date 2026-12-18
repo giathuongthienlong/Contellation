@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 
 namespace Contellation.Custom.Controls.Datas.DataGrids.Generic
@@ -14,7 +14,7 @@ namespace Contellation.Custom.Controls.Datas.DataGrids.Generic
         ///     Raised when a property on this object has a new value.
         /// </summary>
         [field: NonSerialized]
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         /// <summary>
         ///     Warns the developer if this object does not have a public property with

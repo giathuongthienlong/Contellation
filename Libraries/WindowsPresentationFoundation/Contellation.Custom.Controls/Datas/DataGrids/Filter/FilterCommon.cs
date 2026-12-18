@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.Serialization;
 using Contellation.Custom.Controls.Datas.DataGrids;
 using Contellation.Custom.Controls.Datas.DataGrids.Generic;
@@ -8,7 +8,8 @@ namespace Contellation.Custom.Controls
     [DataContract]
     public sealed class FilterCommon : NotifyProperty
     {
-        private bool isFiltered;
+        // Đổi tên (CODING_CONVENTIONS: trường private dùng _camelCase): isFiltered → _isFiltered. Chỉ đổi tên nội bộ, cập nhật mọi chỗ dùng; API công khai không đổi.
+        private bool _isFiltered;
 
         public HashSet<object> PreviouslyFilteredItems { get; set; } = new HashSet<object>(EqualityComparer<object>.Default);
 
@@ -24,10 +25,10 @@ namespace Contellation.Custom.Controls
         }
 
         [DataMember(Name = nameof(FieldName))]
-        public string FieldName { get; set; }
+        public string FieldName { get; set; } = null!;
 
-        public Button FilterButton { get; set; }
-        public Loc Translate { get; set; }
+        public Button FilterButton { get; set; } = null!;
+        public Loc Translate { get; set; } = null!;
 
         // Use a string to store the type name for serialization
         [DataMember(Name = nameof(FieldType))]
@@ -53,10 +54,10 @@ namespace Contellation.Custom.Controls
         }
         public bool IsFiltered
         {
-            get { return isFiltered; }
+            get { return _isFiltered; }
             set
             {
-                isFiltered = value;
+                _isFiltered = value;
                 OnPropertyChanged(nameof(IsFiltered));
             }
         }

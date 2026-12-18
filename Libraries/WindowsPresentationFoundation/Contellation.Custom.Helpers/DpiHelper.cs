@@ -1,9 +1,7 @@
 ﻿using Contellation.Custom.Interops;
 using Contellation.Custom.Interops.Unsafes;
 using Contellation.Custom.Structs;
-using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace Contellation.Custom.Helpers
 {

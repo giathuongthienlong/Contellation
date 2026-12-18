@@ -1,4 +1,4 @@
-﻿using Contellation.Custom.Controls.Datas.DataGrids.Generic;
+using Contellation.Custom.Controls.Datas.DataGrids.Generic;
 
 namespace Contellation.Custom.Controls
 {
@@ -7,7 +7,7 @@ namespace Contellation.Custom.Controls
         /// <summary>
         ///     Raw value of the item (not displayed, see Label property)
         /// </summary>
-        public object Content { get; set; }
+        public object Content { get; set; } = null!;
 
         /// <summary>
         ///     Content length
@@ -18,7 +18,7 @@ namespace Contellation.Custom.Controls
         ///     Field type
         /// </summary>
         // ReSharper disable once UnusedAutoPropertyAccessor.Global
-        public Type FieldType { get; set; }
+        public Type FieldType { get; set; } = null!;
 
         /// <summary>
         ///     State change flag
@@ -28,7 +28,7 @@ namespace Contellation.Custom.Controls
         /// <summary>
         ///     Content displayed
         /// </summary>
-        public object Label { get; set; }
+        public object Label { get; set; } = null!;
 
         /// <summary>
         ///     Hierarchical level
