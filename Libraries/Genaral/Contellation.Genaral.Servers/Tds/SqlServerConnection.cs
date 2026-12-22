@@ -1,0 +1,346 @@
+// Thêm mới: Lớp kết nối SQL Server thuần .NET (MS-TDS 7.4 over TCP + TLS 1.2/1.3),
+// hỗ trợ truy vấn batch, truy vấn tham số hóa RPC sp_executesql, giao dịch và hủy lệnh an toàn.
+using System.Data;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Text;
+
+namespace Contellation.Genaral.Servers.Tds
+{
+    /// <summary>
+    /// Kết nối trực tiếp tới SQL Server bằng giao thức MS-TDS 7.4 thuần C# (không phụ thuộc thư viện ngoài).
+    /// </summary>
+    public sealed class SqlServerConnection : IAsyncDisposable, IDisposable
+    {
+        private readonly SqlServerOptions _options;
+        private readonly SemaphoreSlim _ioLock = new(1, 1);
+
+        private TcpClient? _tcp;
+        private NetworkStream? _networkStream;
+        private SslStream? _sslStream;
+        private TdsPacketIO? _packetIo;
+
+        private ulong _transactionDescriptor;
+        private bool _needsResetOnNextCommand;
+        private bool _isOpen;
+        private bool _isBroken;
+        private bool _disposed;
+        private DateTime _lastUsedUtc = DateTime.UtcNow;
+
+        /// <summary>Cấu hình kết nối hiện tại (đã phân tích).</summary>
+        public SqlServerOptions Options => _options;
+
+        /// <summary>Cho biết kết nối đang mở và ở trạng thái lành mạnh.</summary>
+        public bool IsOpen => _isOpen && !_isBroken && !_disposed && _tcp?.Connected == true;
+
+        /// <summary>Cho biết kết nối đang ở trong một giao dịch chưa Commit/Rollback.</summary>
+        public bool HasActiveTransaction => _transactionDescriptor != 0;
+
+        /// <summary>Thời điểm sử dụng gần nhất (UTC), dùng cho cơ chế thu hồi kết nối rảnh của pool.</summary>
+        internal DateTime LastUsedUtc => _lastUsedUtc;
+
+        /// <summary>Đánh dấu yêu cầu gửi cờ RESETCONNECTION ở lệnh tiếp theo khi lấy lại kết nối từ pool.</summary>
+        internal void MarkForReset() => _needsResetOnNextCommand = true;
+
+        /// <summary>Tạo kết nối mới từ chuỗi kết nối SQL Server.</summary>
+        public SqlServerConnection(string connectionString)
+            : this(SqlServerOptions.Parse(connectionString))
+        {
+        }
+
+        /// <summary>Tạo kết nối mới từ đối tượng cấu hình <see cref="SqlServerOptions"/>.</summary>
+        public SqlServerConnection(SqlServerOptions options)
+        {
+            _options = options ?? throw new ArgumentNullException(nameof(options));
+        }
+
+        /// <summary>
+        /// Mở kết nối TCP, thương lượng PRELOGIN, thiết lập TLS 1.2/1.3 (khi cần) và đăng nhập LOGIN7 (TDS 7.4).
+        /// </summary>
+        public async Task OpenAsync(CancellationToken ct = default)
+        {
+            ThrowIfDisposed();
+            if (_isOpen)
+                return;
+
+            _options.Validate();
+
+            using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            connectCts.CancelAfter(TimeSpan.FromSeconds(_options.ConnectTimeoutSeconds));
+            CancellationToken token = connectCts.Token;
+
+            int port = _options.Port;
+            if (!string.IsNullOrEmpty(_options.InstanceName) && !_options.HasExplicitPort)
+                port = await TdsProtocol.ResolveInstancePortAsync(_options.Host, _options.InstanceName, token).ConfigureAwait(false);
+
+            try
+            {
+                _tcp = new TcpClient { NoDelay = true };
+                await _tcp.ConnectAsync(_options.Host, port, token).ConfigureAwait(false);
+                _networkStream = _tcp.GetStream();
+                _packetIo = new TdsPacketIO(_networkStream, _options.PacketSize, _options.MaxResponseBytes);
+
+                // Bước 1: PRELOGIN
+                byte[] preLoginReq = TdsProtocol.BuildPreLoginPayload(_options);
+                await _packetIo.WriteMessageAsync(TdsProtocol.PacketPreLogin, preLoginReq, resetConnection: false, token).ConfigureAwait(false);
+                byte[] preLoginResp = await _packetIo.ReadMessageAsync(token).ConfigureAwait(false);
+                byte serverEncrypt = TdsProtocol.ParsePreLoginEncryption(preLoginResp);
+
+                // Kiểm tra chính sách bảo mật: không bao giờ âm thầm hạ cấp mã hóa khi người dùng bật Encrypt=Mandatory
+                bool useTlsForLogin = false;
+                bool keepTlsAfterLogin = false;
+
+                if (serverEncrypt == TdsProtocol.EncryptNotSup)
+                {
+                    if (_options.Encrypt == SqlEncryptMode.Mandatory)
+                        throw new SqlServerException("SQL Server không hỗ trợ mã hóa TLS, nhưng cấu hình kết nối yêu cầu Encrypt=Mandatory.");
+                }
+                else if (serverEncrypt == TdsProtocol.EncryptOff)
+                {
+                    if (_options.Encrypt == SqlEncryptMode.Mandatory)
+                        throw new SqlServerException("SQL Server từ chối mã hóa toàn phiên (ENCRYPT_OFF), nhưng cấu hình kết nối yêu cầu Encrypt=Mandatory.");
+                    // Theo đặc tả MS-TDS: mã hóa riêng gói LOGIN7 rồi quay lại luồng thường
+                    useTlsForLogin = true;
+                    keepTlsAfterLogin = false;
+                }
+                else if (serverEncrypt is TdsProtocol.EncryptOn or TdsProtocol.EncryptReq)
+                {
+                    useTlsForLogin = true;
+                    keepTlsAfterLogin = true;
+                }
+
+                // Bước 2: Bắt tay TLS 1.2/1.3 bọc trong khung TDS PRELOGIN (0x12)
+                TdsTlsHandshakeStream? tlsBridge = null;
+                if (useTlsForLogin)
+                {
+                    tlsBridge = new TdsTlsHandshakeStream(_networkStream);
+                    _sslStream = new SslStream(
+                        tlsBridge,
+                        leaveInnerStreamOpen: true,
+                        userCertificateValidationCallback: TdsProtocol.BuildCertificateValidator(_options));
+
+                    var sslAuthOptions = new SslClientAuthenticationOptions
+                    {
+                        TargetHost = _options.Host,
+                        EnabledSslProtocols = TdsProtocol.AllowedTlsProtocols,
+                        CertificateRevocationCheckMode = _options.TrustServerCertificate || !string.IsNullOrEmpty(_options.CertificateThumbprint)
+                            ? System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
+                            : System.Security.Cryptography.X509Certificates.X509RevocationMode.Online
+                    };
+
+                    await _sslStream.AuthenticateAsClientAsync(sslAuthOptions, token).ConfigureAwait(false);
+                    tlsBridge.IsHandshaking = false;
+                    _packetIo.SetStream(_sslStream);
+                }
+
+                // Bước 3: Gửi gói LOGIN7 (TDS 7.4)
+                byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options);
+                await _packetIo.WriteMessageAsync(TdsProtocol.PacketLogin7, loginPayload, resetConnection: false, token).ConfigureAwait(false);
+
+                // Nếu chỉ mã hóa gói LOGIN7 (Encrypt=Optional + Server ENCRYPT_OFF), chuyển về NetworkStream trước khi đọc phản hồi
+                if (useTlsForLogin && !keepTlsAfterLogin)
+                {
+                    _packetIo.SetStream(_networkStream);
+                }
+
+                byte[] loginResp = await _packetIo.ReadMessageAsync(token).ConfigureAwait(false);
+                TdsExecutionResult loginResult = TdsTokenParser.Parse(loginResp);
+
+                if (loginResult.NegotiatedPacketSize.HasValue)
+                    _packetIo.SetPacketSize(loginResult.NegotiatedPacketSize.Value);
+
+                if (loginResult.Errors.Count > 0)
+                    throw new SqlServerException(loginResult.Errors);
+
+                if (!loginResult.LoginSucceeded)
+                    throw new SqlServerException("Đăng nhập SQL Server thất bại (không nhận được token LOGINACK).");
+
+                _isOpen = true;
+                _lastUsedUtc = DateTime.UtcNow;
+            }
+            catch
+            {
+                _isBroken = true;
+                CloseUnderlying();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Thực thi một câu lệnh SQL dạng Batch (0x01) không có tham số.
+        /// </summary>
+        internal async Task<TdsExecutionResult> ExecuteBatchAsync(string sql, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(sql))
+                throw new ArgumentException("Câu lệnh SQL không được để trống.", nameof(sql));
+
+            using var ms = new MemoryStream();
+            TdsProtocol.WriteAllHeaders(ms, _transactionDescriptor);
+            byte[] sqlBytes = Encoding.Unicode.GetBytes(sql);
+            ms.Write(sqlBytes, 0, sqlBytes.Length);
+
+            return await SendAndReceiveAsync(TdsProtocol.PacketSqlBatch, ms.ToArray(), ct).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Thực thi câu lệnh SQL có tham số qua RPC <c>sp_executesql</c> (0x03) — chống SQL Injection tuyệt đối.
+        /// Nếu danh sách tham số rỗng sẽ tự động gửi dạng SQL Batch nhẹ hơn.
+        /// </summary>
+        internal async Task<TdsExecutionResult> ExecuteParameterizedAsync(
+            string sql,
+            IReadOnlyList<SqlServerParameter>? parameters,
+            CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(sql))
+                throw new ArgumentException("Câu lệnh SQL không được để trống.", nameof(sql));
+
+            if (parameters is null || parameters.Count == 0)
+                return await ExecuteBatchAsync(sql, ct).ConfigureAwait(false);
+
+            byte[] rpcPayload = TdsTypeSystem.BuildRpcExecuteSqlPayload(sql, parameters, _transactionDescriptor);
+            return await SendAndReceiveAsync(TdsProtocol.PacketRpcRequest, rpcPayload, ct).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Bắt đầu một giao dịch SQL Server trên kết nối hiện tại.
+        /// </summary>
+        public async Task<SqlServerTransaction> BeginTransactionAsync(
+            IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+            CancellationToken ct = default)
+        {
+            if (!IsOpen)
+                await OpenAsync(ct).ConfigureAwait(false);
+
+            string isoSql = isolationLevel switch
+            {
+                IsolationLevel.ReadUncommitted => "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; BEGIN TRANSACTION;",
+                IsolationLevel.ReadCommitted => "SET TRANSACTION ISOLATION LEVEL READ COMMITTED; BEGIN TRANSACTION;",
+                IsolationLevel.RepeatableRead => "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; BEGIN TRANSACTION;",
+                IsolationLevel.Serializable => "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; BEGIN TRANSACTION;",
+                IsolationLevel.Snapshot => "SET TRANSACTION ISOLATION LEVEL SNAPSHOT; BEGIN TRANSACTION;",
+                _ => "BEGIN TRANSACTION;"
+            };
+
+            await ExecuteBatchAsync(isoSql, ct).ConfigureAwait(false);
+            return new SqlServerTransaction(this);
+        }
+
+        /// <summary>Kiểm tra kết nối còn sống hay không bằng truy vấn nhẹ <c>SELECT 1</c>.</summary>
+        public async Task<bool> PingAsync(CancellationToken ct = default)
+        {
+            try
+            {
+                if (!IsOpen) await OpenAsync(ct).ConfigureAwait(false);
+                TdsExecutionResult res = await ExecuteBatchAsync("SELECT 1", ct).ConfigureAwait(false);
+                return res.Errors.Count == 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private async Task<TdsExecutionResult> SendAndReceiveAsync(byte packetType, byte[] payload, CancellationToken ct)
+        {
+            ThrowIfDisposed();
+            if (!IsOpen || _packetIo is null)
+                throw new InvalidOperationException("Kết nối SQL Server chưa mở hoặc đã bị ngắt.");
+
+            await _ioLock.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                using var cmdCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                if (_options.CommandTimeoutSeconds > 0)
+                    cmdCts.CancelAfter(TimeSpan.FromSeconds(_options.CommandTimeoutSeconds));
+
+                bool reset = _needsResetOnNextCommand;
+                _needsResetOnNextCommand = false;
+
+                try
+                {
+                    await _packetIo.WriteMessageAsync(packetType, payload, reset, cmdCts.Token).ConfigureAwait(false);
+                    byte[] respBytes = await _packetIo.ReadMessageAsync(cmdCts.Token).ConfigureAwait(false);
+                    _lastUsedUtc = DateTime.UtcNow;
+
+                    TdsExecutionResult result = TdsTokenParser.Parse(respBytes);
+                    if (result.TransactionDescriptorChanged)
+                        _transactionDescriptor = result.NewTransactionDescriptor;
+                    if (result.NegotiatedPacketSize.HasValue)
+                        _packetIo.SetPacketSize(result.NegotiatedPacketSize.Value);
+
+                    if (result.Errors.Count > 0)
+                        throw new SqlServerException(result.Errors);
+
+                    return result;
+                }
+                catch (OperationCanceledException)
+                {
+                    // Khi hết CommandTimeout hoặc bị hủy: gửi gói Attention (0x06) để SQL Server dừng lệnh đang chạy
+                    try
+                    {
+                        await _packetIo.SendAttentionAsync().ConfigureAwait(false);
+                    }
+                    catch
+                    {
+                        // Bỏ qua lỗi khi gửi Attention vì kết nối sẽ được đánh dấu hỏng
+                    }
+
+                    _isBroken = true;
+                    if (!ct.IsCancellationRequested)
+                        throw new TimeoutException($"Thực thi câu lệnh SQL vượt quá thời gian chờ ({_options.CommandTimeoutSeconds} giây).");
+                    throw;
+                }
+                catch (SqlServerException)
+                {
+                    // Lỗi logic SQL (ví dụ vi phạm ràng buộc, sai cú pháp) không làm hỏng kết nối TCP
+                    throw;
+                }
+                catch
+                {
+                    // Lỗi mạng / giải mã làm lệch luồng byte -> đánh dấu hỏng để không tái sử dụng trong pool
+                    _isBroken = true;
+                    throw;
+                }
+            }
+            finally
+            {
+                _ioLock.Release();
+            }
+        }
+
+        private void CloseUnderlying()
+        {
+            _isOpen = false;
+            _transactionDescriptor = 0;
+            try { _sslStream?.Dispose(); } catch { }
+            try { _networkStream?.Dispose(); } catch { }
+            try { _tcp?.Dispose(); } catch { }
+            _sslStream = null;
+            _networkStream = null;
+            _tcp = null;
+            _packetIo = null;
+        }
+
+        private void ThrowIfDisposed()
+        {
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(SqlServerConnection));
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            CloseUnderlying();
+            _ioLock.Dispose();
+        }
+
+        /// <inheritdoc />
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
