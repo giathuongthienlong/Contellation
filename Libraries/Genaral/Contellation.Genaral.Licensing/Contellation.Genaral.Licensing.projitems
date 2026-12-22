@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>8c2d5b14-7e3a-4f91-a6b2-5d1c8e4f9a20</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Genaral.Licensing</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)LicenseGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LicenseMetadata.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LicenseOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LicenseType.cs" />
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
+  </ItemGroup>
+</Project>
