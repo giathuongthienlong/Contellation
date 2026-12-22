@@ -1,0 +1,494 @@
+﻿using Contellation.General.Interfaces.Server;
+using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text.RegularExpressions;
+
+namespace Core.Data.SqlClient
+{
+    internal sealed class SqlConfigurableRetryLogicLoader
+    {
+        private const string TypeName = nameof(SqlConfigurableRetryLogicLoader);
+
+        /// <summary>
+        /// The default non retry provider will apply if a parameter passes by null.
+        /// </summary>
+        private void AssignProviders(SqlRetryLogicBaseProvider cnnProvider = null, SqlRetryLogicBaseProvider cmdProvider = null)
+        {
+            ConnectionProvider = cnnProvider ?? SqlConfigurableRetryFactory.CreateNoneRetryProvider();
+            CommandProvider = cmdProvider ?? SqlConfigurableRetryFactory.CreateNoneRetryProvider();
+        }
+
+        /// <summary>
+        /// Default Retry provider for SqlConnections
+        /// </summary>
+        internal SqlRetryLogicBaseProvider ConnectionProvider { get; private set; }
+
+        /// <summary>
+        /// Default Retry provider for SqlCommands
+        /// </summary>
+        internal SqlRetryLogicBaseProvider CommandProvider { get; private set; }
+
+        public SqlConfigurableRetryLogicLoader(
+            In_SqlConfigurableRetryConnectionSection connectionRetryConfigs,
+            In_SqlConfigurableRetryCommandSection commandRetryConfigs,
+            string cnnSectionName = SqlConfigurableRetryConnectionSection.Name,
+            string cmdSectionName = SqlConfigurableRetryCommandSection.Name)
+        {
+            AssignProviders(connectionRetryConfigs == null ? null : CreateRetryLogicProvider(cnnSectionName, connectionRetryConfigs),
+                            commandRetryConfigs == null ? null : CreateRetryLogicProvider(cmdSectionName, commandRetryConfigs));
+        }
+
+        private static SqlRetryLogicBaseProvider CreateRetryLogicProvider(string sectionName, In_SqlConfigurableRetryConnectionSection configSection)
+        {
+            string methodName = nameof(CreateRetryLogicProvider);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Entry point.", TypeName, methodName);
+
+            try
+            {
+                // Create a SqlRetryLogicOption object from the discovered retry logic values
+                var retryOption = new SqlRetryLogicOption()
+                {
+                    NumberOfTries = configSection.NumberOfTries,
+                    DeltaTime = configSection.DeltaTime,
+                    MinTimeInterval = configSection.MinTimeInterval,
+                    MaxTimeInterval = configSection.MaxTimeInterval
+                };
+
+                // Prepare the transient error lists
+                if (!string.IsNullOrEmpty(configSection.TransientErrors))
+                {
+                    retryOption.TransientErrors = SplitErrorNumberList(configSection.TransientErrors);
+                }
+
+                // Prepare the authorized SQL statement just for SqlCommands
+                if (configSection is In_SqlConfigurableRetryCommandSection cmdSection && !string.IsNullOrEmpty(cmdSection.AuthorizedSqlCondition))
+                {
+                    retryOption.AuthorizedSqlCondition = (x) => Regex.IsMatch(x, cmdSection.AuthorizedSqlCondition);
+                }
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Successfully created a {2} object to use on creating a retry logic provider from the section '{3}'.",
+                                                       TypeName, methodName, nameof(SqlRetryLogicOption), sectionName);
+
+                // Extract the SqlRetryLogicBaseProvider object from the given information
+                var provider = ResolveRetryLogicProvider(configSection.RetryLogicType, configSection.RetryMethod, retryOption);
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Successfully created a {2} object from the section '{3}'.",
+                                                       TypeName, methodName, nameof(SqlRetryLogicBaseProvider), sectionName);
+                return provider;
+            }
+            catch (Exception e)
+            {
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> {2}",
+                                                       TypeName, methodName, e);
+            }
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Due to an exception, the default non-retriable logic will be applied.",
+                                                    TypeName, methodName);
+            // Return default provider if an exception occured.
+            return SqlConfigurableRetryFactory.CreateNoneRetryProvider();
+        }
+
+        private static SqlRetryLogicBaseProvider ResolveRetryLogicProvider(string configurableRetryType, string retryMethod, SqlRetryLogicOption option)
+        {
+            string methodName = nameof(ResolveRetryLogicProvider);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Entry point.", TypeName, methodName);
+
+            if (string.IsNullOrEmpty(retryMethod))
+            {
+                throw new ArgumentNullException(nameof(retryMethod), StringsHelper.GetString(Strings.SQLCR_RetryMethodNullOrEmpty));
+            }
+
+            Type type;
+
+            // Whitespace is treated the same as unset: there is no type to resolve, so the
+            // resolving handler must not be installed for it.
+            bool customRetryTypeConfigured = !string.IsNullOrWhiteSpace(configurableRetryType);
+
+            // Keep the handler subscribed across both type resolution and provider construction.
+            // Invoking the configured type's constructor and retry method can load that assembly's
+            // private dependencies after LoadType has returned.
+            using (AssemblyResolutionSubscription subscription = new(customRetryTypeConfigured))
+            {
+                if (!customRetryTypeConfigured)
+                {
+                    // No custom retry logic type was configured, so there is nothing to resolve and
+                    // the built-in factory is used to discover the requested retry method.
+                    type = typeof(SqlConfigurableRetryFactory);
+                    SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> No custom retry logic type is configured; Using the internal `{2}` type.",
+                                                           TypeName, methodName, type.FullName);
+                }
+                else
+                {
+                    try
+                    {
+                        // Resolve a Type object from the given type name
+                        // Different implementation in .NET Framework & .NET Core
+                        type = LoadType(configurableRetryType);
+                    }
+                    catch (Exception e)
+                    {
+                        // The custom type will not be constructed, so the built-in fallback no
+                        // longer needs the custom assembly resolution handler.
+                        subscription.Dispose();
+
+                        // Try to use 'SqlConfigurableRetryFactory' as a default type to discover retry methods
+                        // if there is a problem, resolve using the 'configurableRetryType' type.
+                        type = typeof(SqlConfigurableRetryFactory);
+                        SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Unable to load the '{2}' type; Trying to use the internal `{3}` type: {4}",
+                                                               TypeName, methodName, configurableRetryType, type.FullName, e);
+                    }
+                }
+
+                // Run the function by using the resolved values to get the SqlRetryLogicBaseProvider object
+                try
+                {
+                    // Create an instance from the discovered type by its default constructor
+                    object result = CreateInstance(type, retryMethod, option);
+
+                    if (result is SqlRetryLogicBaseProvider provider)
+                    {
+                        SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The created instace is a {2} type.",
+                                                               TypeName, methodName, typeof(SqlRetryLogicBaseProvider).FullName);
+                        provider.Retrying += OnRetryingEvent;
+                        return provider;
+                    }
+                }
+                catch (Exception e)
+                {
+                    // In order to invoke a function dynamically, any type of exception can occur here;
+                    // The main exception and its stack trace will be accessible through the inner exception.
+                    // i.e: Opening a connection or executing a command while invoking a function 
+                    // runs the application to the `TargetInvocationException`.
+                    // And using an isolated zone like a specific AppDomain results in an infinite loop.
+                    throw new InvalidOperationException(StringsHelper.GetString(Strings.SQLCR_RetryMethodException, type.FullName, retryMethod), e);
+                }
+            }
+
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Unable to resolve a valid provider; Returns `null`.", TypeName, methodName);
+            return null;
+        }
+
+        private static object CreateInstance(
+#if NET
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor | DynamicallyAccessedMemberTypes.PublicMethods)]
+            #endif
+            Type type,
+            string retryMethodName,
+            SqlRetryLogicOption option)
+        {
+            string methodName = nameof(CreateInstance);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Entry point.", TypeName, methodName);
+
+            if (type == typeof(SqlConfigurableRetryFactory) || type == null)
+            {
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The given type `{2}` infers as internal `{3}` type."
+                                                      , TypeName, methodName, type?.Name, typeof(SqlConfigurableRetryFactory).FullName);
+                MethodInfo internalMethod = typeof(SqlConfigurableRetryFactory).GetMethod(retryMethodName);
+                if (internalMethod == null)
+                {
+                    throw new InvalidOperationException(StringsHelper.GetString(Strings.SQLCR_ResolveMethodFailed, retryMethodName, typeof(SqlConfigurableRetryFactory).FullName));
+                }
+
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The `{2}.{3}()` method has been discovered as the `{4}` method name."
+                                                      , TypeName, methodName, internalMethod.ReflectedType.FullName, internalMethod.Name, retryMethodName);
+                object[] internalFuncParams = PrepareParamValues(internalMethod.GetParameters(), option, retryMethodName);
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Parameters are prepared to invoke the `{2}.{3}()` method."
+                                                      , TypeName, methodName, internalMethod.ReflectedType.FullName, internalMethod.Name);
+                return internalMethod.Invoke(null, internalFuncParams);
+            }
+
+            // Searches for the public MethodInfo from the specified type by the given method name
+            // The search is case-sensitive
+            MethodInfo method = type.GetMethod(retryMethodName);
+            if (method == null)
+            {
+                throw new InvalidOperationException(StringsHelper.GetString(Strings.SQLCR_ResolveMethodFailed, retryMethodName, type.FullName));
+            }
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The `{2}` method metadata has been extracted from the `{3}` type by using the `{4}` method name."
+                                                    , TypeName, methodName, method.Name, type.FullName, retryMethodName);
+
+            if (!typeof(SqlRetryLogicBaseProvider).IsAssignableFrom(method.ReturnType))
+            {
+                throw new InvalidCastException(StringsHelper.GetString(Strings.SQLCR_InvalidReturnType, typeof(SqlRetryLogicBaseProvider).FullName));
+            }
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The return type of the `{2}.{3}()` method is valid."
+                                                    , TypeName, methodName, type.FullName, method.Name);
+
+            // Prepare the function parameters values
+            object[] funcParams = PrepareParamValues(method.GetParameters(), option, retryMethodName);
+
+            if (method.IsStatic)
+            {
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Run the static `{2}` method without object creation of `{3}` type.",
+                                                       TypeName, methodName, method.Name, type.FullName);
+                return method.Invoke(null, funcParams);
+            }
+
+            // Since there is no information about the parameters of the possible constructors, 
+            // the only acceptable constructor is the default constructor.
+            object obj = Activator.CreateInstance(type);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> An instance of `{2}` type is created to invoke the `{3}` method.",
+                                                   TypeName, methodName, type.FullName, method.Name);
+            return method.Invoke(obj, funcParams);
+        }
+
+        private static object[] PrepareParamValues(ParameterInfo[] parameterInfos, SqlRetryLogicOption option, string retryMethod)
+        {
+            // The retry method must have at least one `SqlRetryLogicOption`
+            if (parameterInfos != null && parameterInfos.Length > 0)
+            {
+                bool found = false;
+                for (int index = 0; index < parameterInfos.Length; index++)
+                {
+                    if (parameterInfos[index].ParameterType == typeof(SqlRetryLogicOption))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    string message = StringsHelper.GetString(Strings.SQLCR_InvalidRetryParameters, retryMethod, Environment.NewLine);
+                    throw new InvalidOperationException(message);
+                }
+            }
+
+            object[] funcParams = new object[parameterInfos.Length];
+            for (int i = 0; i < parameterInfos.Length; i++)
+            {
+                ParameterInfo paramInfo = parameterInfos[i];
+
+                // Create parameters with default values that are not a SqlRetryLogicOption type.
+                if (paramInfo.HasDefaultValue && paramInfo.ParameterType != typeof(SqlRetryLogicOption))
+                {
+                    funcParams[i] = paramInfo.DefaultValue;
+                }
+
+                // Assign the 'option' object to the first parameter with 'SqlRetryLogicOption' type
+                // neither it doesn't have default value 
+                // or there isn't another parameter with the same type and without a default value.
+                else if (paramInfo.ParameterType == typeof(SqlRetryLogicOption))
+                {
+                    bool foundOptionsParamWithNoDefaultValue = false;
+                    for (int index = 0; index < parameterInfos.Length; index++)
+                    {
+                        if (
+                            parameterInfos[index] != paramInfo &&
+                            parameterInfos[index].ParameterType == typeof(SqlRetryLogicOption) &&
+                            !parameterInfos[index].HasDefaultValue
+                        )
+                        {
+                            foundOptionsParamWithNoDefaultValue = true;
+                            break;
+                        }
+                    }
+
+                    if (!paramInfo.HasDefaultValue || (paramInfo.HasDefaultValue && !foundOptionsParamWithNoDefaultValue))
+                    {
+                        funcParams[i] = option;
+                    }
+                    else
+                    {
+                        funcParams[i] = paramInfo.DefaultValue;
+                    }
+                }
+                else
+                {
+                    string message = StringsHelper.GetString(Strings.SQLCR_InvalidParameterNoDefault, Environment.NewLine, paramInfo.ParameterType.Name, paramInfo.Name);
+                    throw new InvalidOperationException(message);
+                }
+            }
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Parameters are prepared to invoke the `{2}.{3}()` method."
+                                                  , TypeName, nameof(PrepareParamValues), typeof(SqlConfigurableRetryFactory).FullName, retryMethod);
+            return funcParams;
+        }
+
+        /// <summary>
+        /// Used to log attempts
+        /// </summary>
+        private static void OnRetryingEvent(object sender, SqlRetryingEventArgs args)
+        {
+            var lastException = args.Exceptions[args.Exceptions.Count - 1];
+            var msg = string.Format("<sc.{0}.OnRetryingEvent|INFO>: Default configurable retry logic for {1} object. attempts count:{2}, upcoming delay:{3}",
+                                    TypeName, sender.GetType().Name, args.RetryCount, args.Delay);
+
+            SqlClientEventSource.Log.TryTraceEvent("{0}, Last exception:<{1}>", msg, lastException.Message);
+            SqlClientEventSource.Log.TryAdvancedTraceEvent("<ADV>{0}, Last exception: {1}", msg, lastException);
+        }
+
+        private static ICollection<int> SplitErrorNumberList(string list)
+        {
+            if (!string.IsNullOrEmpty(list))
+            {
+                string[] parts = list.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length > 0)
+                {
+                    HashSet<int> set = new HashSet<int>();
+                    for (int index = 0; index < parts.Length; index++)
+                    {
+                        if (int.TryParse(parts[index], System.Globalization.NumberStyles.Integer, null, out int value))
+                        {
+                            set.Add(value);
+                        }
+                    }
+                    return set;
+                }
+            }
+            return new HashSet<int>();
+        }
+
+        #region Type Resolution
+
+        internal sealed class AssemblyResolutionSubscription : IDisposable
+        {
+#if NET
+            private bool _isSubscribed;
+            private readonly AssemblyLoadContext _currentAssemblyLoadContext;
+#endif
+
+            internal AssemblyResolutionSubscription(bool subscribe)
+            {
+#if NET
+                if (subscribe)
+                {
+                    _currentAssemblyLoadContext = AssemblyLoadContext.GetLoadContext(Assembly.GetExecutingAssembly());
+                    _currentAssemblyLoadContext?.Resolving += AssemblyLoadContext_Resolving;
+                    _isSubscribed = true;
+                    SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Attached Resolving hook to '{2}' AssemblyLoadContext.",
+                                                           nameof(AssemblyResolutionSubscription), "ctor", _currentAssemblyLoadContext?.Name ?? "(null)");
+                }
+#endif
+            }
+
+            public void Dispose()
+            {
+#if NET
+                if (_isSubscribed)
+                {
+                    _currentAssemblyLoadContext?.Resolving -= AssemblyLoadContext_Resolving;
+                    _isSubscribed = false;
+                    SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Removed Resolving hook from '{2}' AssemblyLoadContext.",
+                                                           nameof(AssemblyResolutionSubscription), nameof(Dispose), _currentAssemblyLoadContext?.Name ?? "(null)");
+                }
+#endif
+            }
+        }
+
+#if NET
+        /// <summary>
+        /// The directory that user-supplied configurable retry logic assemblies are probed from.
+        /// </summary>
+        /// <remarks>
+        /// This is deliberately the application base directory rather than the current working
+        /// directory. The working directory is ambient process state that can be changed at any
+        /// time and is not necessarily related to where the application's binaries live, so
+        /// probing it can load assemblies from an unintended and untrusted location.
+        /// </remarks>
+        private static string ProbingDirectory => AppContext.BaseDirectory;
+
+        private static Assembly AssemblyResolver(AssemblyName arg)
+        {
+            string methodName = nameof(AssemblyResolver);
+
+            string fullPath = MakeFullPath(ProbingDirectory, arg.Name);
+            AssemblyLoadContext currentAlc = AssemblyLoadContext.GetLoadContext(Assembly.GetExecutingAssembly());
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Looking for '{2}' assembly in '{3}' ALC by '{4}' full path."
+                , TypeName, methodName, arg, currentAlc?.Name ?? "(null)", fullPath);
+
+            return fullPath != null && currentAlc != null ? currentAlc.LoadFromAssemblyPath(fullPath) : null;
+        }
+
+        /// <summary>
+        /// Load dependencies of a user-supplied configurable retry logic assembly on request.
+        /// </summary>
+        /// <remarks>
+        /// This handler is only subscribed while a configured retry logic provider is being
+        /// resolved and constructed, and only when a custom retry logic type has been configured.
+        /// It must not remain subscribed to the calling <see cref="AssemblyLoadContext"/> after that,
+        /// because doing so can change assembly resolution behavior for the entire application.
+        /// </remarks>
+        private static Assembly AssemblyLoadContext_Resolving(AssemblyLoadContext arg1, AssemblyName arg2)
+        {
+            string methodName = nameof(AssemblyLoadContext_Resolving);
+
+            string target = MakeFullPath(ProbingDirectory, arg2.Name);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Looking for '{2}' assembly that is requested by '{3}' ALC from '{4}' path."
+                , TypeName, methodName, arg2, arg1, target);
+
+            return target == null ? null : arg1.LoadFromAssemblyPath(target);
+        }
+
+        private static Type LoadType(string fullyQualifiedName)
+        {
+            string methodName = nameof(LoadType);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Entry point.", TypeName, methodName);
+
+            Type result;
+
+            result = Type.GetType(fullyQualifiedName, AssemblyResolver, TypeResolver);
+
+            if (result != null)
+            {
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The '{2}' type is resolved.",
+                                                        TypeName, methodName, result.FullName);
+            }
+            else
+            {
+                result = typeof(SqlConfigurableRetryFactory);
+                SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Couldn't resolve the requested type by '{2}'; The internal `{3}` type is returned.",
+                                                        TypeName, methodName, fullyQualifiedName, result.FullName);
+            }
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Exit point.", TypeName, methodName);
+            return result;
+        }
+
+        private static string MakeFullPath(string directory, string assemblyName, string extension = ".dll")
+        {
+            string methodName = nameof(MakeFullPath);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Looking for '{2}' assembly in '{3}' directory."
+                                                    , TypeName, methodName, assemblyName, directory);
+            string fullPath = Path.Combine(directory, assemblyName);
+            fullPath = string.IsNullOrEmpty(Path.GetExtension(fullPath)) ? fullPath + extension : fullPath;
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> Looking for '{2}' assembly by '{3}' full path."
+                                                    , TypeName, methodName, assemblyName, fullPath);
+            return File.Exists(fullPath) ? fullPath : null;
+        }
+
+        private static Type TypeResolver(Assembly arg1, string arg2, bool arg3)
+        {
+            IEnumerable<Type> types = arg1?.ExportedTypes;
+            Type result = null;
+            if (types != null)
+            {
+                foreach (Type type in types)
+                {
+                    if (type.FullName == arg2)
+                    {
+                        if (result != null)
+                        {
+                            throw new InvalidOperationException(StringsHelper.GetString(Strings.SQLCR_SequenceMoreThanOneMatch));
+                        }
+                        result = type;
+                    }
+                }
+            }
+            if (result == null)
+            {
+                throw new InvalidOperationException(StringsHelper.GetString(Strings.SQLCR_SequenceNoMatch));
+            }
+            return result;
+        }
+#else
+        private static Type LoadType(string fullyQualifiedName)
+        {
+            string methodName = nameof(LoadType);
+
+            var result = Type.GetType(fullyQualifiedName);
+            SqlClientEventSource.Log.TryTraceEvent("<sc.{0}.{1}|INFO> The '{2}' type is resolved."
+                , TypeName, methodName, result?.FullName);
+            return result != null ? result : typeof(SqlConfigurableRetryFactory);
+        }
+#endif
+
+        #endregion
+    }
+}

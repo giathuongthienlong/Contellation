@@ -17,6 +17,7 @@
     <Project Path="Libraries/Genaral/Contellation.Genaral.Structs/Contellation.Genaral.Structs.shproj" Id="d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8" />
     <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
     <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
+    <Project Path="Libraries/Genaral/Contellation.General.Event/Contellation.General.Event.shproj" Id="6c37c21e-9e6b-48d3-8499-7af802fa47cd" />
     <Project Path="Libraries/Genaral/Contellation.General.Exceptions/Contellation.General.Exceptions.shproj" Id="a01ee467-3294-440c-bef8-7cfae3d0e65e" />
     <Project Path="Libraries/Genaral/Contellation.General.Extensions/Contellation.General.Extensions.shproj" Id="7b4897f5-c2fa-4bce-8a1a-f3d38afe2225" />
     <Project Path="Libraries/Genaral/Contellation.General.Interfaces/Contellation.General.Interfaces.shproj" Id="0d2ec4af-3eb3-473c-a9fb-0ac2aee3ad9b" />

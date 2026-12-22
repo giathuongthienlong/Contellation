@@ -20,5 +20,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)QRCode\SwissQrCodeException.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCode\SwissQrCodeIbanException.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCode\SwissQrCodeReferenceException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlAuthenticationProviderException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlException.cs" />
   </ItemGroup>
 </Project>

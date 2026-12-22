@@ -12,7 +12,17 @@
     <Compile Include="$(MSBuildThisFileDirectory)Config\In_XML.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Https\In_HttpConnect.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\In_QRCode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_BinarySerialize.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_Connect.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_DbConnectionPool.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_SniNativeMethods.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlClientMetrics.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlExecute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlVector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_TypedGettersV3.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\In_TypedSettersV3.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\Reliability\In_AppContextSwitchOverridesSection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\Reliability\In_SqlConfigurableRetryCommandSection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\Reliability\In_SqlConfigurableRetryConnectionSection.cs" />
   </ItemGroup>
 </Project>

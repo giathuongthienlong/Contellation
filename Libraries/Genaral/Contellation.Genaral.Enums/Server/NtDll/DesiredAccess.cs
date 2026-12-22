@@ -1,0 +1,58 @@
+﻿namespace Contellation.Genaral.Enums.Server
+{
+    [Flags]
+    internal enum DesiredAccess : uint
+    {
+        FILE_READ_DATA = 0x0001,
+
+        FILE_LIST_DIRECTORY = 0x0001,
+
+        FILE_WRITE_DATA = 0x0002,
+
+        FILE_ADD_FILE = 0x0002,
+
+        FILE_APPEND_DATA = 0x0004,
+
+        FILE_ADD_SUBDIRECTORY = 0x0004,
+
+        FILE_CREATE_PIPE_INSTANCE = 0x0004,
+
+        FILE_READ_EA = 0x0008,
+
+        FILE_WRITE_EA = 0x0010,
+
+        FILE_EXECUTE = 0x0020,
+
+        FILE_TRAVERSE = 0x0020,
+
+        FILE_DELETE_CHILD = 0x0040,
+
+        FILE_READ_ATTRIBUTES = 0x0080,
+
+        FILE_WRITE_ATTRIBUTES = 0x0100,
+
+        FILE_ALL_ACCESS = DELETE | READ_CONTROL | WRITE_DAC | WRITE_OWNER | 0x1FF,
+
+        DELETE = 0x00010000,
+
+        READ_CONTROL = 0x00020000,
+
+        WRITE_DAC = 0x00040000,
+
+        WRITE_OWNER = 0x00080000,
+
+        SYNCHRONIZE = 0x00100000,
+
+        STANDARD_RIGHTS_READ = READ_CONTROL,
+
+        STANDARD_RIGHTS_WRITE = READ_CONTROL,
+
+        STANDARD_RIGHTS_EXECUTE = READ_CONTROL,
+
+        FILE_GENERIC_READ = 0x80000000, // GENERIC_READ
+
+        FILE_GENERIC_WRITE = 0x40000000, // GENERIC WRITE
+
+        FILE_GENERIC_EXECUTE = 0x20000000 // GENERIC_EXECUTE
+    }
+}

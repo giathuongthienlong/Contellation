@@ -1,0 +1,384 @@
+﻿#if NET
+
+using Contellation.Genaral.Enums.Server;
+using Core.Data.Common;
+using Core.Data.ProviderBase;
+using Core.Data.SqlClient.Connection;
+using Core.Data.SqlClient.Parser;
+using System.Diagnostics;
+using System.Net;
+using System.Net.Security;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+
+namespace Core.Data.SqlClient.ManagedSni
+{
+    internal class SniCommon
+    {
+        // Each error number maps to SNI_ERROR_* in String.resx
+        internal const int ConnTerminatedError = 2;
+        internal const int InvalidParameterError = 5;
+        internal const int ProtocolNotSupportedError = 8;
+        internal const int ConnTimeoutError = 11;
+        internal const int ConnNotUsableError = 19;
+        internal const int InvalidConnStringError = 25;
+        internal const int ErrorLocatingServerInstance = 26;
+        internal const int HandshakeFailureError = 31;
+        internal const int InternalExceptionError = 35;
+        internal const int ConnOpenFailedError = 40;
+        internal const int ErrorSpnLookup = 44;
+        internal const int LocalDBErrorCode = 50;
+        internal const int MultiSubnetFailoverWithMoreThan64IPs = 47;
+        internal const int MultiSubnetFailoverWithInstanceSpecified = 48;
+        internal const int MultiSubnetFailoverWithNonTcpProtocol = 49;
+        internal const int MaxErrorValue = 50157;
+        internal const int LocalDBNoInstanceName = 51;
+        internal const int LocalDBNoInstallation = 52;
+        internal const int LocalDBInvalidConfig = 53;
+        internal const int LocalDBNoSqlUserInstanceDllPath = 54;
+        internal const int LocalDBInvalidSqlUserInstanceDllPath = 55;
+        internal const int LocalDBFailedToLoadDll = 56;
+        internal const int LocalDBBadRuntime = 57;
+
+        internal static bool ValidateSslServerCertificate(Guid connectionId, string targetServerName, string hostNameInCertificate, X509Certificate serverCert, string validationCertFileName, SslPolicyErrors policyErrors)
+        {
+            ServerCertificateVerdict verdict = default;
+            return ValidateSslServerCertificate(
+                connectionId,
+                targetServerName,
+                hostNameInCertificate,
+                serverCert,
+                validationCertFileName,
+                policyErrors,
+                chain: null,
+                ref verdict);
+        }
+
+        internal static bool ValidateSslServerCertificate(
+            Guid connectionId,
+            string targetServerName,
+            string hostNameInCertificate,
+            X509Certificate serverCert,
+            string validationCertFileName,
+            SslPolicyErrors policyErrors,
+            X509Chain chain,
+            ref ServerCertificateVerdict verdict)
+        {
+            verdict = default;
+
+            using (SqlClientSNIEventScope.Create(nameof(SniCommon)))
+            {
+                bool hasHostNameInCertificate = !string.IsNullOrEmpty(hostNameInCertificate);
+                bool pinConfigured = !string.IsNullOrEmpty(validationCertFileName);
+
+                // The callback chain is only consulted when trust is decided by the platform chain,
+                // i.e. no ServerCertificate pin is configured and a certificate was presented.
+                X509ChainStatusFlags? callbackChainStatus = null;
+                if (!pinConfigured
+                    && serverCert is not null
+                    && !policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateNotAvailable)
+                    && chain is not null)
+                {
+                    callbackChainStatus = GetChainStatus(chain.ChainStatus, policyErrors);
+                }
+
+                if (!hasHostNameInCertificate
+                    && !pinConfigured
+                    && policyErrors == SslPolicyErrors.None)
+                {
+                    SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.INFO, "Connection Id {0}, targetServerName {1}, SSL Server certificate has no policy errors and no HostNameInCertificate or ServerCertificate was supplied; skipping certificate comparison.", args0: connectionId, args1: targetServerName);
+                    verdict = new ServerCertificateVerdict(SqlServerCertificateValidationErrors.None, callbackChainStatus);
+                    return true;
+                }
+
+                string serverNameToValidate;
+                if (hasHostNameInCertificate)
+                {
+                    serverNameToValidate = hostNameInCertificate;
+                }
+                else
+                {
+                    serverNameToValidate = targetServerName;
+                }
+
+                if (pinConfigured)
+                {
+                    if (serverCert is null || policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateNotAvailable))
+                    {
+                        SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, ServerCertificate was specified but the server presented no certificate. Certificate validation failed.", args0: connectionId);
+                        verdict = new ServerCertificateVerdict(SqlServerCertificateValidationErrors.ServerCertificateMissing, chainStatus: null);
+                        throw ADP.SSLCertificateAuthenticationException(Strings.SQL_ServerCertificateNotAvailable);
+                    }
+
+                    using X509Certificate validationCertificate = LoadValidationCertificate(connectionId, validationCertFileName);
+
+                    if (serverCert.GetRawCertData().AsSpan().SequenceEqual(validationCertificate.GetRawCertData().AsSpan()))
+                    {
+                        SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.INFO, "Connection Id {0}, ServerCertificate matches the certificate provided by the server. Certificate validation passed.", args0: connectionId);
+                        verdict = new ServerCertificateVerdict(SqlServerCertificateValidationErrors.None, chainStatus: null);
+                        return true;
+                    }
+                    else
+                    {
+                        SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, ServerCertificate doesn't match the certificate provided by the server. Certificate validation failed.", args0: connectionId);
+                        verdict = new ServerCertificateVerdict(SqlServerCertificateValidationErrors.PinnedCertificateMismatch, chainStatus: null);
+                        throw ADP.SSLCertificateAuthenticationException(Strings.SQL_RemoteCertificateDoesNotMatchServerCertificate);
+                    }
+                }
+
+                SqlServerCertificateValidationErrors validationErrors = SqlServerCertificateValidationErrors.None;
+                StringBuilder messageBuilder = new();
+                if (serverCert is null ||
+                    policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateNotAvailable))
+                {
+                    SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, targetServerName {1}, SSL Server certificate not validated as PolicyErrors set to RemoteCertificateNotAvailable.", args0: connectionId, args1: targetServerName);
+                    messageBuilder.AppendLine(Strings.SQL_RemoteCertificateNotAvailable);
+                    validationErrors |= SqlServerCertificateValidationErrors.ServerCertificateMissing;
+                }
+
+                if (serverCert is not null &&
+                    policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateChainErrors))
+                {
+                    validationErrors |= SqlServerCertificateValidationErrors.ChainError;
+                    SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, targetServerName {0}, SslPolicyError {1}, SSL Policy certificate chain has errors.", args0: connectionId, args1: targetServerName, args2: policyErrors);
+
+                    // get the chain status from the certificate
+                    X509Certificate2 cert2 = serverCert as X509Certificate2;
+                    X509Chain rebuiltChain = new();
+                    rebuiltChain.ChainPolicy.RevocationMode = X509RevocationMode.Offline;
+                    StringBuilder chainStatusInformation = new();
+                    bool chainIsValid = rebuiltChain.Build(cert2);
+                    Debug.Assert(!chainIsValid, "RemoteCertificateChainError flag is detected, but certificate chain is valid.");
+                    if (!chainIsValid)
+                    {
+                        foreach (X509ChainStatus chainStatus in rebuiltChain.ChainStatus)
+                        {
+                            chainStatusInformation.Append($"{chainStatus.StatusInformation}, [Status: {chainStatus.Status}]");
+                            chainStatusInformation.AppendLine();
+                        }
+                    }
+                    SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, targetServerName {1}, SslPolicyError {2}, SSL Policy certificate chain has errors. ChainStatus {3}", args0: connectionId, args1: targetServerName, args2: policyErrors, args3: chainStatusInformation);
+                    messageBuilder.AppendFormat(Strings.SQL_RemoteCertificateChainErrors, chainStatusInformation);
+                    messageBuilder.AppendLine();
+                }
+
+                if (serverCert is not null &&
+                    (hasHostNameInCertificate ||
+                     policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch)))
+                {
+                    // The host name check can throw before the final verdict is recorded (for
+                    // example MatchesHostname rejects the "." target used by named pipes). Record
+                    // the errors already established so they survive that exception. A provisional
+                    // None is not recorded because it would report a validation that never passed.
+                    if (validationErrors != SqlServerCertificateValidationErrors.None)
+                    {
+                        verdict = new ServerCertificateVerdict(validationErrors, callbackChainStatus);
+                    }
+
+                    X509Certificate2 cert2 = serverCert as X509Certificate2;
+                    if (!cert2.MatchesHostname(serverNameToValidate))
+                    {
+                        SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, serverNameToValidate {1}, Target Server name or HNIC does not match the Subject/SAN in Certificate.", args0: connectionId, args1: serverNameToValidate);
+                        messageBuilder.AppendLine(Strings.SQL_RemoteCertificateNameMismatch);
+                        validationErrors |= SqlServerCertificateValidationErrors.HostNameMismatch;
+                    }
+                }
+
+                verdict = new ServerCertificateVerdict(validationErrors, callbackChainStatus);
+
+                if (messageBuilder.Length > 0)
+                {
+                    throw ADP.SSLCertificateAuthenticationException(messageBuilder.ToString());
+                }
+
+                SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.INFO, "Connection Id {0}, certificate with subject: {1}, validated successfully.", args0: connectionId, args1: serverCert.Subject);
+                return true;
+            }
+        }
+
+#nullable enable
+        /// <summary>
+        /// Combines the status flags of the chain supplied to the TLS validation callback without
+        /// building or re-evaluating the chain.
+        /// </summary>
+        /// <param name="statuses">The status entries of the original callback chain.</param>
+        /// <param name="policyErrors">The policy errors supplied to the callback.</param>
+        /// <returns>
+        /// The bitwise OR of the status flags, <see cref="X509ChainStatusFlags.NoError"/> for a
+        /// clean chain, or <see langword="null"/> when chain errors were reported but the chain
+        /// carries no status flags that describe them.
+        /// </returns>
+        internal static X509ChainStatusFlags? GetChainStatus(
+            X509ChainStatus[] statuses,
+            SslPolicyErrors policyErrors)
+        {
+            X509ChainStatusFlags flags = X509ChainStatusFlags.NoError;
+            foreach (X509ChainStatus status in statuses)
+            {
+                flags |= status.Status;
+            }
+
+            if (flags == X509ChainStatusFlags.NoError
+                && policyErrors.HasFlag(SslPolicyErrors.RemoteCertificateChainErrors))
+            {
+                // A chain error was reported but the chain does not describe it; report the chain
+                // status as unavailable rather than as a clean chain.
+                return null;
+            }
+
+            return flags;
+        }
+
+        /// <summary>
+        /// Records what one TLS handshake observed from within the certificate validation
+        /// callback. SslStream agrees the protocol and cipher suite before it raises the callback,
+        /// so both are recorded even when the certificate is then rejected.
+        /// </summary>
+        /// <param name="encryptionInfo">The connection attempt's accumulator.</param>
+        /// <param name="sslStream">The stream raising the validation callback.</param>
+        /// <param name="serverCert">The certificate presented by the server, if any.</param>
+        /// <param name="verdict">The verdict recorded by validation; default when not evaluated.</param>
+        internal static void RecordTlsHandshake(
+            EncryptionInfoAccumulator encryptionInfo,
+            SslStream sslStream,
+            X509Certificate? serverCert,
+            in ServerCertificateVerdict verdict)
+        {
+            // Recorded as observed; the accumulator decides which values are reportable.
+            encryptionInfo.ServerCertificateDerBytes = null;
+            if (serverCert is not null)
+            {
+                try
+                {
+                    // RawDataMemory is read in place; the accumulator copies it only when it is
+                    // reportable, so an oversized certificate is never copied.
+                    encryptionInfo.ServerCertificateDerBytes = serverCert is X509Certificate2 cert2
+                        ? cert2.RawDataMemory
+                        : serverCert.GetRawCertData();
+                }
+                catch (CryptographicException)
+                {
+                    // Capture must never affect the handshake outcome; leave the certificate
+                    // unavailable.
+                }
+            }
+
+            encryptionInfo.ChainStatus = verdict.ChainStatus;
+            encryptionInfo.CipherSuite = sslStream.NegotiatedCipherSuite;
+            encryptionInfo.Protocol = sslStream.SslProtocol;
+            encryptionInfo.ValidationErrors = verdict.ValidationErrors;
+        }
+#nullable restore
+
+        /// <summary>
+        /// Loads the certificate specified by the <c>ServerCertificate</c> option, failing closed
+        /// when it cannot be loaded or parsed.
+        /// </summary>
+        /// <param name="connectionId">Connection ID/GUID for tracing</param>
+        /// <param name="validationCertFileName">Path to the X.509 certificate file</param>
+        /// <exception cref="System.Security.Authentication.AuthenticationException">
+        /// Thrown when the file cannot be loaded or parsed.
+        /// </exception>
+        private static X509Certificate LoadValidationCertificate(Guid connectionId, string validationCertFileName)
+        {
+            try
+            {
+#if NET9_0_OR_GREATER
+                return X509CertificateLoader.LoadCertificateFromFile(validationCertFileName);
+#else
+                return new X509Certificate(validationCertFileName);
+#endif
+            }
+            catch (Exception e)
+            {
+                // Fail closed: the caller explicitly asked us to compare against a specific
+                // certificate, so if we cannot load / parse it we must not fall back to validating
+                // by host name alone. The exception details are traced separately; the user-facing
+                // message identifies the configured file path so operators can locate the
+                // misconfiguration.
+                SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Connection Id {0}, Exception occurred loading specified ServerCertificate '{1}': {2}. Failing certificate validation.", args0: connectionId, args1: validationCertFileName, args2: e.Message);
+                throw ADP.SSLCertificateAuthenticationException(StringsHelper.GetString(Strings.SQL_ServerCertificateFileLoadFailed, validationCertFileName));
+            }
+        }
+
+        internal static IPAddress[] GetDnsIpAddresses(string serverName, TimeoutTimer timeout)
+        {
+            IPAddress[] ipAddresses = GetDnsIpAddresses(serverName);
+
+            // We cannot timeout accurately in sync code above, so throw TimeoutException if we've now exceeded the timeout.
+            if (timeout.IsExpired)
+            {
+                throw new TimeoutException();
+            }
+            return ipAddresses;
+        }
+
+        internal static IPAddress[] GetDnsIpAddresses(string serverName)
+        {
+            using (SqlClientSNIEventScope.Create(nameof(SniCommon)))
+            {
+                SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.INFO, "Getting DNS host entries for serverName {0}.", args0: serverName);
+                return Dns.GetHostAddresses(serverName);
+            }
+        }
+
+        /// <summary>
+        /// Sets last error encountered for SNI
+        /// </summary>
+        /// <param name="provider">SNI provider</param>
+        /// <param name="nativeError">Native error code</param>
+        /// <param name="sniError">SNI error code</param>
+        /// <param name="errorMessage">Error message</param>
+        /// <returns></returns>
+        internal static uint ReportSNIError(SniProviders provider, int nativeError, uint sniError, string errorMessage)
+        {
+            SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Provider = {0}, native Error = {1}, SNI Error = {2}, Error Message = {3}", args0: provider, args1: nativeError, args2: sniError, args3: errorMessage);
+            return ReportSNIError(new SniError(provider, nativeError, sniError, errorMessage));
+        }
+
+        /// <summary>
+        /// Sets last error encountered for SNI
+        /// </summary>
+        /// <param name="provider">SNI provider</param>
+        /// <param name="sniError">SNI error code</param>
+        /// <param name="sniException">SNI Exception</param>
+        /// <param name="nativeErrorCode">Native SNI error code</param>
+        /// <returns></returns>
+        internal static uint ReportSNIError(SniProviders provider, uint sniError, Exception sniException, int nativeErrorCode = 0)
+        {
+            SqlClientEventSource.Log.TrySNITraceEvent(nameof(SniCommon), EventType.ERR, "Provider = {0}, SNI Error = {1}, Exception = {2}", args0: provider, args1: sniError, args2: sniException?.Message);
+            return ReportSNIError(new SniError(provider, sniError, sniException, nativeErrorCode));
+        }
+
+        /// <summary>
+        /// Sets last error encountered for SNI
+        /// </summary>
+        /// <param name="error">SNI error</param>
+        /// <returns></returns>
+        internal static uint ReportSNIError(SniError error)
+        {
+            SniLoadHandle.LastError = error;
+            return TdsEnums.SNI_ERROR;
+        }
+    }
+
+    /// <summary>
+    /// SqlClient's effective server certificate validation verdict for one TLS validation callback.
+    /// Default values (all <see langword="null"/>) mean the certificate was not evaluated.
+    /// </summary>
+    internal readonly struct ServerCertificateVerdict
+    {
+        internal ServerCertificateVerdict(SqlServerCertificateValidationErrors? validationErrors, X509ChainStatusFlags? chainStatus)
+        {
+            ValidationErrors = validationErrors;
+            ChainStatus = chainStatus;
+        }
+
+        internal SqlServerCertificateValidationErrors? ValidationErrors { get; }
+
+        internal X509ChainStatusFlags? ChainStatus { get; }
+    }
+}
+
+#endif

@@ -1,0 +1,41 @@
+﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
+
+namespace Contellation.Genaral.Interops.Servers.Windows
+{
+    internal class SqlDependencyProcessDispatcherStorage
+    {
+        private static readonly object s_lockObj = new();
+        private static IntPtr s_data;
+        private static int s_size;
+
+        public static byte[] NativeGetData()
+        {
+            byte[] result = null;
+            if (s_data != IntPtr.Zero)
+            {
+                result = new byte[s_size];
+                Marshal.Copy(s_data, result, 0, s_size);
+            }
+
+            return result;
+        }
+
+        internal static void NativeSetData(byte[] data)
+        {
+            lock (s_lockObj)
+            {
+                if (s_data == IntPtr.Zero)
+                {
+                    s_data = Marshal.AllocHGlobal(data.Length);
+                    Trace.Assert(s_data != IntPtr.Zero);
+
+                    Marshal.Copy(data, 0, s_data, data.Length);
+
+                    Trace.Assert(s_size == 0); // Size should still be zero at this point
+                    s_size = data.Length;
+                }
+            }
+        }
+    }
+}

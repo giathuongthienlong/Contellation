@@ -10,6 +10,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Config\XML.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\ActiveDirectoryAuthenticationTimeoutRetryHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\AlwaysEncryptedHelperClasses.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\AsyncHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\BufferWriterExtensions.netfx.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\LocalesHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlDataSourceEnumeratorManagedHelper.netcore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlDataSourceEnumeratorNativeHelper.cs" />
     <None Include="$(MSBuildThisFileDirectory)Config\ReadMe.md" />
   </ItemGroup>
 </Project>

@@ -4,14 +4,8 @@ namespace Contellation.General
 {
     public interface In_Connect
     {
-        /// <summary>
-        /// Gets or sets the connection string for the database connection.
-        /// </summary>
         string StringConnect { get; set; }
 
-        /// <summary>
-        /// Gets or sets the SQL Server connection information.
-        /// </summary>
         In_SqlExecute? SqlExecute { get; set; }
 
         /// <summary>
