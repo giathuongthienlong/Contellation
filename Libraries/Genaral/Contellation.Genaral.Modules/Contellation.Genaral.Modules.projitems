@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>a1b2c3d4-e5f6-4789-a012-3456789abcde</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>Contellation.Genaral.Modules</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)AppPlatform.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedPackageDescriptor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedPackageIds.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedPackageRegistry.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedPackageRouter.cs" />
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
+  </ItemGroup>
+</Project>
