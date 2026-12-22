@@ -1,5 +1,5 @@
-// Thêm mới: Cấu hình kết nối SQL Server có kiểu mạnh và bộ phân tích chuỗi kết nối an toàn
-// (không để lộ mật khẩu, mặc định bật mã hóa TLS và xác thực chứng chỉ).
+// Thay đổi: Chuẩn hóa Host/Port/Instance ngay trong Validate() (sửa lỗi SocketException 'No such host is known' khi gán trực tiếp
+// Host = ".\SQLEXPRESS" hoặc "(local)" hoặc "host,1433"), hỗ trợ Windows Authentication (SSPI trên Windows) và tùy chọn AllowLegacyTls cho SQL Server cũ.
 using System.Globalization;
 using System.Text;
 
@@ -26,7 +26,6 @@ namespace Contellation.Genaral.Servers.Tds
     /// </summary>
     public sealed class SqlServerOptions
     {
-        // Thêm mới: Các hằng số giới hạn mặc định nhằm chống treo kết nối và chống tràn bộ nhớ (DoS/OOM).
         public const int DefaultPort = 1433;
         public const int DefaultConnectTimeoutSeconds = 15;
         public const int DefaultCommandTimeoutSeconds = 30;
@@ -37,7 +36,9 @@ namespace Contellation.Genaral.Servers.Tds
         public const int DefaultIdleTimeoutSeconds = 300;
         public const int DefaultMaxResponseBytes = 64 * 1024 * 1024; // 64 MB
 
-        /// <summary>Địa chỉ máy chủ (hostname hoặc IP), ví dụ <c>localhost</c> hoặc <c>192.168.1.10</c>.</summary>
+        /// <summary>
+        /// Địa chỉ máy chủ SQL Server (hỗ trợ <c>localhost</c>, <c>.</c>, <c>(local)</c>, <c>.\SQLEXPRESS</c>, <c>host,1433</c>, <c>tcp:host,1433</c>, <c>[::1],1433</c>).
+        /// </summary>
         public string Host { get; set; } = "localhost";
 
         /// <summary>Cổng TCP của SQL Server (mặc định 1433). Nếu có <see cref="InstanceName"/> và cổng không chỉ định rõ, sẽ dò qua SQL Browser UDP 1434.</summary>
@@ -59,8 +60,8 @@ namespace Contellation.Genaral.Servers.Tds
         public string Password { get; set; } = string.Empty;
 
         /// <summary>
-        /// Đánh dấu chuỗi kết nối yêu cầu Windows Authentication (<c>Trusted_Connection=true</c>).
-        /// Trình điều khiển thuần .NET đa nền tảng ưu tiên SQL Authentication qua TLS; nếu bật cờ này sẽ báo lỗi hướng dẫn rõ ràng thay vì âm thầm bỏ qua.
+        /// Sử dụng Windows Authentication (<c>Trusted_Connection=True</c> / <c>Integrated Security=True</c>) qua SSPI Negotiate của Windows.
+        /// Không cần cung cấp <see cref="UserId"/> hay <see cref="Password"/> khi bật tùy chọn này.
         /// </summary>
         public bool IntegratedSecurity { get; set; }
 
@@ -69,7 +70,7 @@ namespace Contellation.Genaral.Servers.Tds
 
         /// <summary>
         /// Bỏ qua kiểm tra chuỗi chứng chỉ X.509 của máy chủ (mặc định <c>false</c> để tránh tấn công MITM).
-        /// Chỉ nên bật trong mạng nội bộ/phát triển với chứng chỉ tự ký, hoặc ưu tiên dùng <see cref="CertificateThumbprint"/>.
+        /// Chỉ nên bật trong mạng nội bộ/máy local dùng chứng chỉ tự ký, hoặc ưu tiên dùng <see cref="CertificateThumbprint"/>.
         /// </summary>
         public bool TrustServerCertificate { get; set; }
 
@@ -78,6 +79,13 @@ namespace Contellation.Genaral.Servers.Tds
         /// An toàn hơn nhiều so với <see cref="TrustServerCertificate"/> khi máy chủ dùng chứng chỉ tự ký.
         /// </summary>
         public string? CertificateThumbprint { get; set; }
+
+        /// <summary>
+        /// Thêm mới: Cho phép hạ xuống TLS 1.0/1.1 khi kết nối tới SQL Server cũ (2008/2012/2014 chưa cập nhật TLS 1.2)
+        /// gặp lỗi Win32 <c>The client and server cannot communicate, because they do not possess a common algorithm</c>.
+        /// Mặc định <c>false</c> (chỉ dùng TLS 1.2 an toàn).
+        /// </summary>
+        public bool AllowLegacyTls { get; set; }
 
         /// <summary>Thời gian chờ mở kết nối (giây), mặc định 15 giây.</summary>
         public int ConnectTimeoutSeconds { get; set; } = DefaultConnectTimeoutSeconds;
@@ -104,12 +112,17 @@ namespace Contellation.Genaral.Servers.Tds
         public int MaxResponseBytes { get; set; } = DefaultMaxResponseBytes;
 
         /// <summary>
-        /// Kiểm tra tính hợp lệ của toàn bộ cấu hình trước khi mở kết nối.
+        /// Chuẩn hóa <see cref="Host"/>, <see cref="Port"/>, <see cref="InstanceName"/> ngay cả khi người dùng gán trực tiếp
+        /// (ví dụ <c>new SqlServerOptions { Host = @".\SQLEXPRESS" }</c>) và kiểm tra tính hợp lệ trước khi mở kết nối.
         /// </summary>
         public void Validate()
         {
             if (string.IsNullOrWhiteSpace(Host))
                 throw new ArgumentException("Địa chỉ máy chủ SQL Server (Host/Server) không được để trống.", nameof(Host));
+
+            // Sửa lỗi: Chuẩn hóa Host/Port/Instance ngay cả khi người dùng không đi qua SqlServerOptions.Parse(),
+            // tránh truyền nguyên chuỗi ".\SQLEXPRESS", "(local)" hay "192.168.1.10,1433" vào TcpClient gây lỗi 'No such host is known'.
+            NormalizeHostIfNeeded();
 
             if (Port is < 1 or > 65535)
                 throw new ArgumentOutOfRangeException(nameof(Port), "Cổng TCP phải nằm trong khoảng 1..65535.");
@@ -129,22 +142,27 @@ namespace Contellation.Genaral.Servers.Tds
             if (MaxResponseBytes < 64 * 1024)
                 throw new ArgumentOutOfRangeException(nameof(MaxResponseBytes), "MaxResponseBytes phải >= 64 KB.");
 
+            if (!string.IsNullOrEmpty(CertificateThumbprint))
+                CertificateThumbprint = NormalizeThumbprint(CertificateThumbprint);
+
             if (IntegratedSecurity)
             {
-                throw new NotSupportedException(
-                    "Trình điều khiển TDS thuần .NET không dùng thư viện ngoài hiện hỗ trợ SQL Authentication (User ID + Password qua TLS). " +
-                    "Với Trusted_Connection/Integrated Security, hãy cấp tài khoản SQL Auth để chạy an toàn trên mọi nền tảng.");
+                // Thay đổi: Hỗ trợ Windows Authentication (SSPI) trên Windows; chỉ báo lỗi nền tảng nếu chạy trên Linux/macOS.
+                if (!OperatingSystem.IsWindows())
+                {
+                    throw new PlatformNotSupportedException(
+                        "Windows Authentication (Trusted_Connection / Integrated Security) chỉ chạy trên Windows. " +
+                        "Trên Linux/macOS hãy dùng SQL Authentication (User ID + Password).");
+                }
             }
-
-            if (string.IsNullOrWhiteSpace(UserId))
-                throw new ArgumentException("Thiếu tên đăng nhập SQL Server (User ID).", nameof(UserId));
+            else if (string.IsNullOrWhiteSpace(UserId))
+            {
+                throw new ArgumentException("Thiếu tên đăng nhập SQL Server (User ID). Nếu muốn dùng tài khoản Windows, hãy bật IntegratedSecurity = true.");
+            }
         }
 
         /// <summary>
         /// Phân tích chuỗi kết nối SQL Server chuẩn thành <see cref="SqlServerOptions"/>.
-        /// Hỗ trợ các từ khóa phổ biến: Server/Data Source, Database/Initial Catalog, User ID/UID, Password/PWD,
-        /// Trusted_Connection/Integrated Security, Encrypt, TrustServerCertificate, CertificateThumbprint,
-        /// Connect Timeout, Command Timeout, Pooling, Max Pool Size, Packet Size, Application Name.
         /// </summary>
         public static SqlServerOptions Parse(string connectionString)
         {
@@ -203,6 +221,11 @@ namespace Contellation.Genaral.Servers.Tds
                         options.CertificateThumbprint = NormalizeThumbprint(value);
                         break;
 
+                    case "allowlegacytls":
+                    case "allow legacy tls":
+                        options.AllowLegacyTls = ParseBool(value);
+                        break;
+
                     case "connect timeout":
                     case "connection timeout":
                     case "timeout":
@@ -241,7 +264,6 @@ namespace Contellation.Genaral.Servers.Tds
                         options.MaxResponseBytes = ParsePositiveInt(value, key);
                         break;
 
-                    // Các từ khóa phổ biến khác không ảnh hưởng hành vi cốt lõi được bỏ qua an toàn.
                     case "multipleactiveresultsets":
                     case "persist security info":
                     case "min pool size":
@@ -280,6 +302,8 @@ namespace Contellation.Genaral.Servers.Tds
 
             AppendPair(sb, "Encrypt", Encrypt == SqlEncryptMode.Mandatory ? "True" : "False");
             AppendPair(sb, "TrustServerCertificate", TrustServerCertificate ? "True" : "False");
+            if (AllowLegacyTls)
+                AppendPair(sb, "AllowLegacyTls", "True");
             if (!string.IsNullOrEmpty(CertificateThumbprint))
                 AppendPair(sb, "CertificateThumbprint", CertificateThumbprint);
             if (ConnectTimeoutSeconds != DefaultConnectTimeoutSeconds)
@@ -297,23 +321,24 @@ namespace Contellation.Genaral.Servers.Tds
         }
 
         /// <summary>
-        /// Tạo khóa định danh duy nhất cho connection pool (không bao gồm mật khẩu ở dạng rõ để giảm rủi ro lộ trong bộ nhớ log,
-        /// nhưng vẫn phân biệt tài khoản khác nhau bằng hàm băm SHA-256).
+        /// Tạo khóa định danh duy nhất cho connection pool (băm mật khẩu bằng SHA-256 và phân biệt rõ IntegratedSecurity).
         /// </summary>
         internal string BuildPoolKey()
         {
-            // Thêm mới: Băm mật khẩu bằng SHA-256 để khóa pool không lưu mật khẩu dạng văn bản thuần.
-            byte[] pwdHash = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Password));
-            string pwdDigest = Convert.ToHexString(pwdHash);
-            return $"{Host.ToLowerInvariant()}|{Port}|{InstanceName?.ToLowerInvariant()}|{Database.ToLowerInvariant()}|{UserId.ToLowerInvariant()}|{pwdDigest}|{(int)Encrypt}|{TrustServerCertificate}|{CertificateThumbprint}|{PacketSize}|{ApplicationName}";
+            NormalizeHostIfNeeded();
+            string authPart = IntegratedSecurity
+                ? "WINAUTH"
+                : $"SQL|{UserId.ToLowerInvariant()}|{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(Password)))}";
+
+            return $"{Host.ToLowerInvariant()}|{Port}|{InstanceName?.ToLowerInvariant()}|{Database.ToLowerInvariant()}|{authPart}|{(int)Encrypt}|{TrustServerCertificate}|{AllowLegacyTls}|{CertificateThumbprint}|{PacketSize}|{ApplicationName}";
         }
 
-        /// <summary>
-        /// Trả về chuỗi mô tả an toàn cho log (đã ẩn mật khẩu thành <c>***</c>).
-        /// </summary>
+        /// <summary>Trả về chuỗi mô tả an toàn cho log (đã ẩn mật khẩu thành <c>***</c>).</summary>
         public string ToSafeString()
         {
-            return $"Server={Host}:{Port};Database={Database};User ID={UserId};Password=***;Encrypt={Encrypt};TrustServerCertificate={TrustServerCertificate}";
+            string auth = IntegratedSecurity ? "Trusted_Connection=True" : $"User ID={UserId};Password=***";
+            string inst = string.IsNullOrEmpty(InstanceName) ? string.Empty : $"\\{InstanceName}";
+            return $"Server={Host}{inst}:{Port};Database={Database};{auth};Encrypt={Encrypt};TrustServerCertificate={TrustServerCertificate}";
         }
 
         /// <inheritdoc />
@@ -335,6 +360,28 @@ namespace Contellation.Genaral.Servers.Tds
             return $"\"{value.Replace("\"", "\"\"")}\"";
         }
 
+        private void NormalizeHostIfNeeded()
+        {
+            if (string.IsNullOrWhiteSpace(Host))
+                return;
+
+            string trimmed = Host.Trim();
+            bool needsParse = trimmed.Contains('\\') ||
+                              trimmed.Contains(',') ||
+                              trimmed.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase) ||
+                              trimmed.StartsWith("np:", StringComparison.OrdinalIgnoreCase) ||
+                              trimmed.StartsWith("lpc:", StringComparison.OrdinalIgnoreCase) ||
+                              trimmed.StartsWith("(local", StringComparison.OrdinalIgnoreCase) ||
+                              trimmed == "." ||
+                              trimmed.StartsWith('[') ||
+                              trimmed.Count(c => c == ':') == 1;
+
+            if (needsParse)
+                ParseDataSource(trimmed, this);
+            else
+                Host = trimmed;
+        }
+
         private static void AppendPair(StringBuilder sb, string key, string value)
         {
             if (sb.Length > 0) sb.Append(';');
@@ -347,10 +394,18 @@ namespace Contellation.Genaral.Servers.Tds
                 throw new ArgumentException("Giá trị Server/Data Source không được để trống.");
 
             string s = raw.Trim();
+
+            // Chặn giao thức không phải TCP với thông báo rõ ràng
+            if (s.StartsWith("np:", StringComparison.OrdinalIgnoreCase) || s.StartsWith("lpc:", StringComparison.OrdinalIgnoreCase))
+                throw new NotSupportedException("Trình điều khiển TDS thuần .NET kết nối qua TCP/IP. Hãy bật giao thức TCP/IP trong SQL Server Configuration Manager và dùng dạng host,port hoặc host\\INSTANCE.");
+
+            if (s.StartsWith("(localdb)", StringComparison.OrdinalIgnoreCase))
+                throw new NotSupportedException("SQL Server LocalDB ((localdb)\\...) chỉ chạy qua Named Pipes cục bộ, không mở cổng TCP. Hãy dùng SQL Server / SQL Express đã bật TCP/IP (ví dụ .\\SQLEXPRESS hoặc localhost,1433).");
+
             if (s.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase))
                 s = s.Substring(4).Trim();
 
-            // Tách cổng dạng host,port (ưu tiên dấu phẩy theo chuẩn SQL Server)
+            // Tách cổng dạng host,port (chuẩn SQL Server)
             int commaIdx = s.LastIndexOf(',');
             if (commaIdx > 0)
             {
@@ -361,9 +416,25 @@ namespace Contellation.Genaral.Servers.Tds
                 options.Port = parsedPort;
                 options.HasExplicitPort = true;
             }
-            else if (s.Count(c => c == ':') == 1 && !s.StartsWith('['))
+            if (s.StartsWith('['))
             {
-                // Hỗ trợ thêm dạng host:port cho tiện sử dụng (không áp dụng cho IPv6 nhiều dấu ':')
+                // Hỗ trợ IPv6 dạng [::1] hoặc [::1]:1433
+                int closeBracket = s.IndexOf(']');
+                if (closeBracket > 1)
+                {
+                    string ipv6 = s.Substring(1, closeBracket - 1).Trim();
+                    string rest = s.Substring(closeBracket + 1).Trim();
+                    if (rest.StartsWith(':') && int.TryParse(rest.Substring(1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPort) && parsedPort is >= 1 and <= 65535)
+                    {
+                        options.Port = parsedPort;
+                        options.HasExplicitPort = true;
+                    }
+                    s = ipv6;
+                }
+            }
+            else if (s.Count(c => c == ':') == 1)
+            {
+                // Hỗ trợ thêm dạng host:port cho tiện sử dụng
                 int colonIdx = s.LastIndexOf(':');
                 string portStr = s.Substring(colonIdx + 1).Trim();
                 if (int.TryParse(portStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedPort) && parsedPort is >= 1 and <= 65535)
@@ -374,16 +445,22 @@ namespace Contellation.Genaral.Servers.Tds
                 }
             }
 
-            // Tách instance name dạng hostINSTANCE
+            // Tách instance name dạng host\INSTANCE (xử lý cả trường hợp có dấu \ thừa)
             int slashIdx = s.IndexOf('\\');
             if (slashIdx >= 0)
             {
-                options.InstanceName = s.Substring(slashIdx + 1).Trim();
+                string inst = s.Substring(slashIdx + 1).Trim().TrimStart('\\');
                 s = s.Substring(0, slashIdx).Trim();
+                if (!string.IsNullOrEmpty(inst) && !inst.Equals("MSSQLSERVER", StringComparison.OrdinalIgnoreCase))
+                    options.InstanceName = inst;
+                else
+                    options.InstanceName = null;
             }
 
-            if (s is "." or "(local)" or "(localdb)")
-                s = "localhost";
+            // Sửa lỗi: Chuẩn hóa các bí danh máy cục bộ ('.', '(local)', 'localhost') sang '127.0.0.1' khi cần kết nối TCP/UDP
+            // để tránh lỗi DNS 'No such host is known' trên một số cấu hình Windows.
+            if (s is "." or "" || s.Equals("(local)", StringComparison.OrdinalIgnoreCase))
+                s = "127.0.0.1";
 
             options.Host = s;
         }

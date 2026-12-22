@@ -52,6 +52,9 @@ namespace Contellation.Genaral.Servers.Tds
         public ulong NewTransactionDescriptor { get; set; }
         public int? ReturnStatus { get; set; }
 
+        /// <summary>Token thử thách SSPI (0xED) nhận từ máy chủ trong quá trình Windows Authentication.</summary>
+        public byte[]? SspiChallenge { get; set; }
+
         /// <summary>Trả về <see cref="DataTable"/> đầu tiên (hoặc bảng rỗng nếu không có dữ liệu).</summary>
         public DataTable ToFirstDataTable() =>
             ResultSets.Count > 0 ? ResultSets[0].ToDataTable() : new DataTable();
@@ -71,6 +74,8 @@ namespace Contellation.Genaral.Servers.Tds
     /// </summary>
     internal static class TdsTokenParser
     {
+        public static TdsExecutionResult Parse(byte[] payload) => Parse(payload.AsSpan());
+
         public static TdsExecutionResult Parse(ReadOnlySpan<byte> payload)
         {
             var result = new TdsExecutionResult();
@@ -228,6 +233,16 @@ namespace Contellation.Genaral.Servers.Tds
                         }
 
                         pos = tokenEnd;
+                        break;
+                    }
+
+                    // Thêm mới: Giải mã token SSPI (0xED) cho luồng bắt tay Windows Authentication.
+                    case TdsProtocol.TokenSspi:
+                    {
+                        ushort tokenLen = BinaryPrimitives.ReadUInt16LittleEndian(payload.Slice(pos, 2));
+                        pos += 2;
+                        result.SspiChallenge = payload.Slice(pos, tokenLen).ToArray();
+                        pos += tokenLen;
                         break;
                     }
 

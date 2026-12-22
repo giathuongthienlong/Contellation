@@ -1,5 +1,5 @@
-// Thêm mới: Định nghĩa giao thức MS-TDS 7.4 (PreLogin, TLS bọc trong gói PreLogin, Login7, SQL Browser UDP 1434).
-// Thiết kế thuần .NET BCL, không cần thư viện ngoài hay mã unsafe.
+// Thay đổi: Hỗ trợ LOGIN7 với Windows Authentication SSPI (fIntSecurity + ibSSPI/cbSSPI/cbSSPILong),
+// cải thiện thông báo lỗi chứng chỉ TLS kèm dấu vân tay SHA-256, hỗ trợ AllowLegacyTls cho SQL Server cũ và miễn kiểm tra cert tự ký khi chỉ mã hóa LOGIN7.
 using System.Buffers.Binary;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -82,9 +82,7 @@ namespace Contellation.Genaral.Servers.Tds
         // ProcID chuẩn của sp_executesql trong RPC Request
         public const ushort ProcIdSpExecuteSql = 0x000A;
 
-        /// <summary>
-        /// Dựng payload cho gói PRELOGIN (TDS 7.4).
-        /// </summary>
+        /// <summary>Dựng payload cho gói PRELOGIN (TDS 7.4).</summary>
         public static byte[] BuildPreLoginPayload(SqlServerOptions options)
         {
             byte encryptByte = options.Encrypt == SqlEncryptMode.Mandatory ? EncryptOn : EncryptOff;
@@ -92,7 +90,6 @@ namespace Contellation.Genaral.Servers.Tds
                 ? new byte[] { 0x00 }
                 : Encoding.ASCII.GetBytes(options.InstanceName + "\0");
 
-            // 5 tùy chọn * 5 byte + 1 byte terminator (0xFF) = 26 byte tiêu đề tùy chọn
             const int optionHeaderLen = 5 * 5 + 1;
             int versionOffset = optionHeaderLen;
             int encryptOffset = versionOffset + 6;
@@ -111,12 +108,11 @@ namespace Contellation.Genaral.Servers.Tds
             WritePreLoginOption(buf, ref pos, PreLoginMars, (ushort)marsOffset, 1);
             buf[pos++] = PreLoginTerminator;
 
-            // VERSION: 1.0.0.0, SubBuild 0
             buf[versionOffset] = 1;
             buf[encryptOffset] = encryptByte;
             Buffer.BlockCopy(instBytes, 0, buf, instOffset, instBytes.Length);
             BinaryPrimitives.WriteInt32BigEndian(buf.AsSpan(threadOffset, 4), Environment.CurrentManagedThreadId);
-            buf[marsOffset] = 0x00; // Tắt MARS để giữ luồng gói tuần tự và ổn định
+            buf[marsOffset] = 0x00;
 
             return buf;
         }
@@ -130,9 +126,7 @@ namespace Contellation.Genaral.Servers.Tds
             pos += 2;
         }
 
-        /// <summary>
-        /// Đọc giá trị mã hóa (ENCRYPTION) từ phản hồi PRELOGIN của SQL Server.
-        /// </summary>
+        /// <summary>Đọc giá trị mã hóa (ENCRYPTION) từ phản hồi PRELOGIN của SQL Server.</summary>
         public static byte ParsePreLoginEncryption(ReadOnlySpan<byte> payload)
         {
             int pos = 0;
@@ -157,26 +151,27 @@ namespace Contellation.Genaral.Servers.Tds
         }
 
         /// <summary>
-        /// Dựng payload cho gói LOGIN7 (TDS 7.4) với mật khẩu được làm rối theo đặc tả MS-TDS
-        /// và xóa sạch bộ đệm mật khẩu tạm ngay trong khối <c>finally</c>.
+        /// Dựng payload cho gói LOGIN7 (TDS 7.4). Hỗ trợ cả SQL Authentication (mật khẩu làm rối + xóa bộ đệm bằng ZeroMemory)
+        /// và Windows Authentication SSPI (bật cờ <c>fIntSecurity = 0x80</c> kèm token khởi tạo SSPI).
         /// </summary>
-        public static byte[] BuildLogin7Payload(SqlServerOptions options)
+        public static byte[] BuildLogin7Payload(SqlServerOptions options, byte[]? sspiToken = null)
         {
             const int fixedHeaderSize = 94;
+            bool isWinAuth = options.IntegratedSecurity;
 
             byte[] hostBytes = Encoding.Unicode.GetBytes(Environment.MachineName);
-            byte[] userBytes = Encoding.Unicode.GetBytes(options.UserId);
-            byte[] rawPasswordBytes = Encoding.Unicode.GetBytes(options.Password);
+            byte[] userBytes = isWinAuth ? Array.Empty<byte>() : Encoding.Unicode.GetBytes(options.UserId);
+            byte[] rawPasswordBytes = isWinAuth ? Array.Empty<byte>() : Encoding.Unicode.GetBytes(options.Password);
             byte[] obfPasswordBytes = new byte[rawPasswordBytes.Length];
             byte[] appBytes = Encoding.Unicode.GetBytes(options.ApplicationName);
             byte[] serverBytes = Encoding.Unicode.GetBytes(options.Host);
             byte[] libBytes = Encoding.Unicode.GetBytes("Contellation.Tds");
             byte[] langBytes = Array.Empty<byte>();
             byte[] dbBytes = Encoding.Unicode.GetBytes(options.Database ?? string.Empty);
+            byte[] sspiBytes = isWinAuth && sspiToken is not null ? sspiToken : Array.Empty<byte>();
 
             try
             {
-                // Làm rối mật khẩu theo chuẩn MS-TDS 2.2.6.4: đảo 4 bit cao/thấp của từng byte rồi XOR 0xA5
                 for (int i = 0; i < rawPasswordBytes.Length; i++)
                 {
                     byte b = rawPasswordBytes[i];
@@ -191,7 +186,8 @@ namespace Contellation.Genaral.Servers.Tds
                     + serverBytes.Length
                     + libBytes.Length
                     + langBytes.Length
-                    + dbBytes.Length;
+                    + dbBytes.Length
+                    + sspiBytes.Length;
 
                 byte[] buf = new byte[totalLen];
                 Span<byte> span = buf.AsSpan();
@@ -199,16 +195,17 @@ namespace Contellation.Genaral.Servers.Tds
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(0, 4), totalLen);
                 BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(4, 4), TdsVersion74);
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(8, 4), options.PacketSize);
-                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(12, 4), 0x07000000); // ClientProgVer
+                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(12, 4), 0x07000000);
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(16, 4), Environment.ProcessId);
-                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(20, 4), 0); // ConnectionID
+                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(20, 4), 0);
                 buf[24] = 0xE0; // OptionFlags1: USE_DB_ON | INIT_DB_FATAL | SET_LANG_ON
-                buf[25] = 0x03; // OptionFlags2: INIT_LANG_FATAL | ODBC_ON
-                buf[26] = 0x00; // TypeFlags
-                buf[27] = 0x00; // OptionFlags3
+                // Thay đổi: Bật bit 0x80 (fIntSecurity) trong OptionFlags2 khi dùng Windows Authentication (SSPI).
+                buf[25] = isWinAuth ? (byte)0x83 : (byte)0x03;
+                buf[26] = 0x00;
+                buf[27] = 0x00;
                 int tzMinutes = -(int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(28, 4), tzMinutes);
-                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(32, 4), 0x00000409); // en-US LCID
+                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(32, 4), 0x00000409);
 
                 int dataOffset = fixedHeaderSize;
                 WriteVarField(buf, 36, ref dataOffset, hostBytes);
@@ -216,19 +213,32 @@ namespace Contellation.Genaral.Servers.Tds
                 WriteVarField(buf, 44, ref dataOffset, obfPasswordBytes);
                 WriteVarField(buf, 48, ref dataOffset, appBytes);
                 WriteVarField(buf, 52, ref dataOffset, serverBytes);
-                // 56..59: Extension (0, 0)
                 WriteVarField(buf, 60, ref dataOffset, libBytes);
                 WriteVarField(buf, 64, ref dataOffset, langBytes);
                 WriteVarField(buf, 68, ref dataOffset, dbBytes);
-                // 72..77: ClientID (6 byte ngẫu nhiên an toàn)
                 RandomNumberGenerator.Fill(span.Slice(72, 6));
-                // 78..93: SSPI, AtchDBFile, ChangePassword, SSPILong đều bằng 0
+
+                // Ghi token SSPI vào trường ibSSPI (78..79), cbSSPI (80..81) và cbSSPILong (90..93)
+                if (sspiBytes.Length > 0)
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(78, 2), (ushort)dataOffset);
+                    if (sspiBytes.Length < ushort.MaxValue)
+                    {
+                        BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), (ushort)sspiBytes.Length);
+                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
+                    }
+                    else
+                    {
+                        BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), ushort.MaxValue);
+                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), sspiBytes.Length);
+                    }
+                    Buffer.BlockCopy(sspiBytes, 0, buf, dataOffset, sspiBytes.Length);
+                }
 
                 return buf;
             }
             finally
             {
-                // Bảo mật: xóa sạch vùng nhớ chứa mật khẩu gốc và mật khẩu đã làm rối ngay khi đóng gói xong.
                 CryptographicOperations.ZeroMemory(rawPasswordBytes);
                 CryptographicOperations.ZeroMemory(obfPasswordBytes);
             }
@@ -245,94 +255,132 @@ namespace Contellation.Genaral.Servers.Tds
             }
         }
 
-        /// <summary>
-        /// Ghi khối ALL_HEADERS (22 byte) chứa TransactionDescriptor bắt buộc ở đầu mỗi gói SQL Batch / RPC (TDS 7.2+).
-        /// </summary>
+        /// <summary>Ghi khối ALL_HEADERS (22 byte) chứa TransactionDescriptor.</summary>
         public static void WriteAllHeaders(MemoryStream ms, ulong transactionDescriptor)
         {
             Span<byte> hdr = stackalloc byte[22];
-            BinaryPrimitives.WriteInt32LittleEndian(hdr.Slice(0, 4), 22);       // TotalLength
-            BinaryPrimitives.WriteInt32LittleEndian(hdr.Slice(4, 4), 18);       // HeaderLength
-            BinaryPrimitives.WriteUInt16LittleEndian(hdr.Slice(8, 2), 0x0002);  // TransactionDescriptor header type
+            BinaryPrimitives.WriteInt32LittleEndian(hdr.Slice(0, 4), 22);
+            BinaryPrimitives.WriteInt32LittleEndian(hdr.Slice(4, 4), 18);
+            BinaryPrimitives.WriteUInt16LittleEndian(hdr.Slice(8, 2), 0x0002);
             BinaryPrimitives.WriteUInt64LittleEndian(hdr.Slice(10, 8), transactionDescriptor);
-            BinaryPrimitives.WriteUInt32LittleEndian(hdr.Slice(18, 4), 1);      // OutstandingRequestCount
+            BinaryPrimitives.WriteUInt32LittleEndian(hdr.Slice(18, 4), 1);
             ms.Write(hdr);
         }
 
-        /// <summary>
-        /// Dò cổng TCP động của một named instance SQL Server qua dịch vụ SQL Browser (UDP 1434).
-        /// </summary>
+        /// <summary>Dò cổng TCP động của một named instance SQL Server qua dịch vụ SQL Browser (UDP 1434).</summary>
         public static async Task<int> ResolveInstancePortAsync(string host, string instanceName, CancellationToken ct)
         {
             using var udp = new UdpClient();
             byte[] instanceAscii = Encoding.ASCII.GetBytes(instanceName);
             byte[] request = new byte[instanceAscii.Length + 2];
-            request[0] = 0x04; // CLNT_UCAST_INST
+            request[0] = 0x04;
             Buffer.BlockCopy(instanceAscii, 0, request, 1, instanceAscii.Length);
             request[^1] = 0x00;
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
 
-            await udp.SendAsync(request, request.Length, host, 1434).ConfigureAwait(false);
-            UdpReceiveResult response = await udp.ReceiveAsync(timeoutCts.Token).ConfigureAwait(false);
-
-            if (response.Buffer.Length <= 3 || response.Buffer[0] != 0x05)
-                throw new SqlServerException($"Không thể dò cổng TCP cho instance '{host}\\{instanceName}' qua SQL Browser (UDP 1434).");
-
-            string text = Encoding.ASCII.GetString(response.Buffer, 3, response.Buffer.Length - 3);
-            string[] tokens = text.Split(';');
-            for (int i = 0; i + 1 < tokens.Length; i += 2)
+            try
             {
-                if (tokens[i].Equals("tcp", StringComparison.OrdinalIgnoreCase) &&
-                    int.TryParse(tokens[i + 1], out int port) && port is >= 1 and <= 65535)
+                await udp.SendAsync(request, request.Length, host, 1434).ConfigureAwait(false);
+                UdpReceiveResult response = await udp.ReceiveAsync(timeoutCts.Token).ConfigureAwait(false);
+
+                if (response.Buffer.Length <= 3 || response.Buffer[0] != 0x05)
+                    throw new SqlServerException($"Không thể dò cổng TCP cho instance '{host}\\{instanceName}' qua SQL Browser (UDP 1434).");
+
+                string text = Encoding.ASCII.GetString(response.Buffer, 3, response.Buffer.Length - 3);
+                string[] tokens = text.Split(';');
+                for (int i = 0; i + 1 < tokens.Length; i += 2)
                 {
-                    return port;
+                    if (tokens[i].Equals("tcp", StringComparison.OrdinalIgnoreCase) &&
+                        int.TryParse(tokens[i + 1], out int port) && port is >= 1 and <= 65535)
+                    {
+                        return port;
+                    }
                 }
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new SqlServerException(
+                    $"Hết thời gian chờ SQL Browser (UDP 1434) khi dò cổng cho '{host}\\{instanceName}'. " +
+                    "Hãy kiểm tra dịch vụ SQL Server Browser đang chạy hoặc chỉ định rõ cổng TCP (ví dụ Server=localhost,1433).");
             }
 
             throw new SqlServerException($"SQL Browser không trả về cổng TCP cho instance '{host}\\{instanceName}'. Hãy chỉ định rõ cổng (ví dụ Server={host},1433).");
         }
 
         /// <summary>
-        /// Tạo hàm xác thực chứng chỉ X.509 cho <see cref="SslStream"/>:
-        /// mặc định từ chối mọi chứng chỉ không hợp lệ; hỗ trợ ghim dấu vân tay (so sánh thời gian hằng)
-        /// hoặc bỏ qua nếu người dùng bật tường minh <c>TrustServerCertificate=True</c>.
+        /// Tạo hàm xác thực chứng chỉ X.509 kèm ghi nhận lý do từ chối và dấu vân tay SHA-256 của máy chủ
+        /// để người dùng dễ chẩn đoán và ghim chứng chỉ.
         /// </summary>
-        public static RemoteCertificateValidationCallback BuildCertificateValidator(SqlServerOptions options)
+        public static RemoteCertificateValidationCallback BuildCertificateValidator(
+            SqlServerOptions options,
+            bool isLoginOnlyEncryption,
+            Action<string> onRejectionDetail)
         {
             return (_, certificate, _, sslPolicyErrors) =>
             {
-                if (options.TrustServerCertificate)
+                // Sửa lỗi: Theo đặc tả MS-TDS 7.4, khi Encrypt=Optional và server trả ENCRYPT_OFF (chỉ mã hóa gói LOGIN7),
+                // SQL Server dùng chứng chỉ tự ký mặc định nên không xác thực danh tính chứng chỉ.
+                if (isLoginOnlyEncryption || options.TrustServerCertificate)
                     return true;
 
-                // Ưu tiên kiểm tra ghim chứng chỉ (certificate pinning) với so sánh thời gian hằng chống timing attack.
-                if (!string.IsNullOrEmpty(options.CertificateThumbprint) && certificate is not null)
+                string? serverSha256 = null;
+                string? subject = null;
+                if (certificate is not null)
                 {
                     using var cert2 = certificate as X509Certificate2 ?? new X509Certificate2(certificate);
-                    byte[] expected = Convert.FromHexString(options.CertificateThumbprint);
-                    byte[] actual = expected.Length == 32
-                        ? cert2.GetCertHash(HashAlgorithmName.SHA256)
-                        : cert2.GetCertHash(HashAlgorithmName.SHA1);
+                    subject = cert2.Subject;
+                    serverSha256 = Convert.ToHexString(cert2.GetCertHash(HashAlgorithmName.SHA256));
 
-                    return actual.Length == expected.Length && CryptographicOperations.FixedTimeEquals(actual, expected);
+                    if (!string.IsNullOrEmpty(options.CertificateThumbprint))
+                    {
+                        byte[] expected = Convert.FromHexString(options.CertificateThumbprint);
+                        byte[] actual = expected.Length == 32
+                            ? cert2.GetCertHash(HashAlgorithmName.SHA256)
+                            : cert2.GetCertHash(HashAlgorithmName.SHA1);
+
+                        if (actual.Length == expected.Length && CryptographicOperations.FixedTimeEquals(actual, expected))
+                            return true;
+
+                        onRejectionDetail(
+                            $"Chứng chỉ máy chủ ({subject}) không khớp CertificateThumbprint đã cấu hình. " +
+                            $"SHA-256 thực tế của máy chủ: {serverSha256}.");
+                        return false;
+                    }
                 }
 
-                return sslPolicyErrors == SslPolicyErrors.None;
+                if (sslPolicyErrors == SslPolicyErrors.None)
+                    return true;
+
+                onRejectionDetail(
+                    $"Chứng chỉ TLS của SQL Server bị từ chối ({sslPolicyErrors}, Subject: {subject ?? "không rõ"}). " +
+                    $"Nếu máy chủ dùng chứng chỉ tự ký (local/LAN), hãy ghim CertificateThumbprint={serverSha256 ?? "<SHA256>"} " +
+                    "hoặc bật TrustServerCertificate=True.");
+                return false;
             };
         }
 
         /// <summary>
-        /// Giao thức TLS 1.2 dùng cho đường hầm TLS bọc trong PRELOGIN của MS-TDS 7.4
-        /// (chặn TLS 1.0/1.1/SSL3; lưu ý SQL Server chỉ dùng TLS 1.3 với TDS 8.0).
+        /// Trả về phiên bản TLS cho đường hầm PRELOGIN của TDS 7.4:
+        /// mặc định chỉ TLS 1.2 (tương thích SQL Server 2012–2022); nếu bật <see cref="SqlServerOptions.AllowLegacyTls"/>
+        /// sẽ cho phép thêm TLS 1.1/1.0 cho SQL Server cũ chưa nâng cấp TLS 1.2.
         /// </summary>
-        public static SslProtocols AllowedTlsProtocols => SslProtocols.Tls12;
+        public static SslProtocols GetEnabledTlsProtocols(SqlServerOptions options)
+        {
+            if (options.AllowLegacyTls)
+            {
+#pragma warning disable SYSLIB0039 // Cho phép tường minh TLS 1.0/1.1 chỉ khi người dùng bật AllowLegacyTls cho SQL Server cũ
+                return SslProtocols.Tls12 | SslProtocols.Tls11 | SslProtocols.Tls;
+#pragma warning restore SYSLIB0039
+            }
+
+            return SslProtocols.Tls12;
+        }
     }
 
     /// <summary>
-    /// Luồng cầu nối phục vụ bắt tay TLS của SQL Server:
-    /// trong giai đoạn bắt tay (<see cref="IsHandshaking"/> = true), mọi bản ghi TLS được bọc/gỡ trong gói TDS PRELOGIN (0x12);
-    /// sau khi bắt tay xong sẽ chuyển sang chế độ truyền thẳng trực tiếp xuống <see cref="NetworkStream"/>.
+    /// Luồng cầu nối phục vụ bắt tay TLS của SQL Server (bọc/gỡ bản ghi TLS trong gói TDS PRELOGIN 0x12).
     /// </summary>
     internal sealed class TdsTlsHandshakeStream : Stream
     {
@@ -362,7 +410,6 @@ namespace Contellation.Genaral.Servers.Tds
 
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
-            // Sửa lỗi: Luôn đọc nốt byte còn lại trong _readBuffer trước khi chuyển sang đọc thẳng _inner sau khi bắt tay TLS kết thúc.
             if (_readOffset < _readBuffer.Length)
             {
                 int rem = (int)_readBuffer.Length - _readOffset;
@@ -375,32 +422,28 @@ namespace Contellation.Genaral.Servers.Tds
             if (!IsHandshaking)
                 return await _inner.ReadAsync(buffer.AsMemory(offset, count), cancellationToken).ConfigureAwait(false);
 
-            if (_readOffset >= _readBuffer.Length)
+            _readBuffer.SetLength(0);
+            _readOffset = 0;
+
+            byte[] hdr = new byte[TdsProtocol.HeaderLength];
+            while (true)
             {
-                _readBuffer.SetLength(0);
-                _readOffset = 0;
+                await ReadExactAsync(_inner, hdr, cancellationToken).ConfigureAwait(false);
+                byte status = hdr[1];
+                int packetLen = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(2, 2));
+                if (packetLen < TdsProtocol.HeaderLength)
+                    throw new SqlServerException("Gói TLS PRELOGIN từ SQL Server có độ dài không hợp lệ.");
 
-                // Đọc đủ một thông điệp TDS PRELOGIN (có thể gồm nhiều gói cho tới cờ EOM)
-                byte[] hdr = new byte[TdsProtocol.HeaderLength];
-                while (true)
+                int payloadLen = packetLen - TdsProtocol.HeaderLength;
+                if (payloadLen > 0)
                 {
-                    await ReadExactAsync(_inner, hdr, cancellationToken).ConfigureAwait(false);
-                    byte status = hdr[1];
-                    int packetLen = BinaryPrimitives.ReadUInt16BigEndian(hdr.AsSpan(2, 2));
-                    if (packetLen < TdsProtocol.HeaderLength)
-                        throw new SqlServerException("Gói TLS PRELOGIN từ SQL Server có độ dài không hợp lệ.");
-
-                    int payloadLen = packetLen - TdsProtocol.HeaderLength;
-                    if (payloadLen > 0)
-                    {
-                        byte[] payload = new byte[payloadLen];
-                        await ReadExactAsync(_inner, payload, cancellationToken).ConfigureAwait(false);
-                        _readBuffer.Write(payload, 0, payloadLen);
-                    }
-
-                    if ((status & TdsProtocol.StatusEom) != 0)
-                        break;
+                    byte[] payload = new byte[payloadLen];
+                    await ReadExactAsync(_inner, payload, cancellationToken).ConfigureAwait(false);
+                    _readBuffer.Write(payload, 0, payloadLen);
                 }
+
+                if ((status & TdsProtocol.StatusEom) != 0)
+                    break;
             }
 
             int available = (int)_readBuffer.Length - _readOffset;
@@ -421,7 +464,6 @@ namespace Contellation.Genaral.Servers.Tds
                 return;
             }
 
-            // Bọc bản ghi TLS gửi đi thành một hoặc nhiều gói TDS PRELOGIN (0x12)
             const int maxPayload = 4088;
             int sent = 0;
             while (sent < count)
