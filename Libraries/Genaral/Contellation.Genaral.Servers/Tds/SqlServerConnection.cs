@@ -27,6 +27,15 @@ namespace Contellation.Genaral.Servers.Tds
         private bool _disposed;
         private DateTime _lastUsedUtc = DateTime.UtcNow;
 
+        /// <summary>Cổng TCP thực tế đã kết nối (kể cả sau khi dò SQL Browser).</summary>
+        internal int ResolvedPort { get; private set; }
+
+        /// <summary>Mã ENCRYPTION mà SQL Server trả về ở gói PRELOGIN.</summary>
+        internal byte? LastServerEncrypt { get; private set; }
+
+        /// <summary>Phiên bản TLS đã thương lượng (nếu có).</summary>
+        internal string? NegotiatedTlsProtocol { get; private set; }
+
         /// <summary>Cấu hình kết nối hiện tại (đã phân tích).</summary>
         public SqlServerOptions Options => _options;
 
@@ -72,22 +81,31 @@ namespace Contellation.Genaral.Servers.Tds
             connectCts.CancelAfter(TimeSpan.FromSeconds(_options.ConnectTimeoutSeconds));
             CancellationToken token = connectCts.Token;
 
+            // Thêm mới: Ghi nhận chính xác giai đoạn bắt tay để nếu gặp lỗi mạng/TLS/SSPI sẽ báo rõ bước nào bị ngắt.
+            string stage = "ResolveInstancePort";
             int port = _options.Port;
-            if (!string.IsNullOrEmpty(_options.InstanceName) && !_options.HasExplicitPort)
-                port = await TdsProtocol.ResolveInstancePortAsync(_options.Host, _options.InstanceName, token).ConfigureAwait(false);
+            byte? serverEncryptByte = null;
 
             try
             {
+                if (!string.IsNullOrEmpty(_options.InstanceName) && !_options.HasExplicitPort)
+                    port = await TdsProtocol.ResolveInstancePortAsync(_options.Host, _options.InstanceName, token).ConfigureAwait(false);
+
+                ResolvedPort = port;
+                stage = "TcpConnect";
                 _tcp = new TcpClient { NoDelay = true };
                 await _tcp.ConnectAsync(_options.Host, port, token).ConfigureAwait(false);
                 _networkStream = _tcp.GetStream();
                 _packetIo = new TdsPacketIO(_networkStream, _options.PacketSize, _options.MaxResponseBytes);
 
                 // Bước 1: PRELOGIN
+                stage = "PreLogin";
                 byte[] preLoginReq = TdsProtocol.BuildPreLoginPayload(_options);
                 await _packetIo.WriteMessageAsync(TdsProtocol.PacketPreLogin, preLoginReq, resetConnection: false, token).ConfigureAwait(false);
                 byte[] preLoginResp = await _packetIo.ReadMessageAsync(token).ConfigureAwait(false);
                 byte serverEncrypt = TdsProtocol.ParsePreLoginEncryption(preLoginResp);
+                serverEncryptByte = serverEncrypt;
+                LastServerEncrypt = serverEncrypt;
 
                 // Kiểm tra chính sách bảo mật: không bao giờ âm thầm hạ cấp mã hóa khi người dùng bật Encrypt=Mandatory
                 bool useTlsForLogin = false;
@@ -118,6 +136,7 @@ namespace Contellation.Genaral.Servers.Tds
                 TdsTlsHandshakeStream? tlsBridge = null;
                 if (useTlsForLogin)
                 {
+                    stage = "TlsHandshake";
                     string? certRejectionDetail = null;
                     bool isLoginOnlyEncryption = !keepTlsAfterLogin;
 
@@ -159,11 +178,13 @@ namespace Contellation.Genaral.Servers.Tds
                         throw;
                     }
 
+                    NegotiatedTlsProtocol = _sslStream.SslProtocol.ToString();
                     tlsBridge.IsHandshaking = false;
                     _packetIo.SetStream(_sslStream);
                 }
 
                 // Bước 3: Gửi gói LOGIN7 (TDS 7.4) — hỗ trợ cả SQL Auth và Windows Authentication (SSPI Negotiate)
+                stage = "Login7";
                 using WindowsSspiAuth? sspi = _options.IntegratedSecurity && SspiHandlerOverride is null
                     ? new WindowsSspiAuth(_options.Host, port, _options.InstanceName)
                     : null;
@@ -203,6 +224,7 @@ namespace Contellation.Genaral.Servers.Tds
                         if (--maxSspiRounds < 0)
                             throw new SqlServerException("Quá trình trao đổi gói SSPI (Windows Authentication) vượt quá số vòng cho phép.");
 
+                        stage = $"SspiRound({8 - maxSspiRounds})";
                         byte[] nextToken = SspiHandlerOverride is not null
                             ? SspiHandlerOverride(loginResult.SspiChallenge)
                             : sspi!.GetOutgoingBlob(loginResult.SspiChallenge);
@@ -216,6 +238,16 @@ namespace Contellation.Genaral.Servers.Tds
 
                 _isOpen = true;
                 _lastUsedUtc = DateTime.UtcNow;
+            }
+            catch (Exception ex) when (ex is IOException or SocketException)
+            {
+                _isBroken = true;
+                CloseUnderlying();
+                string encInfo = serverEncryptByte.HasValue ? $"0x{serverEncryptByte.Value:X2}" : "chưa nhận";
+                throw new SqlServerException(
+                    $"[Giai đoạn: {stage} | {_options.Host}:{port} | ServerEncrypt={encInfo} | TLS={NegotiatedTlsProtocol ?? "none"}] " +
+                    $"Lỗi kết nối tới SQL Server: {ex.Message}",
+                    ex);
             }
             catch
             {

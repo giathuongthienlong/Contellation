@@ -86,9 +86,8 @@ namespace Contellation.Genaral.Servers.Tds
         public static byte[] BuildPreLoginPayload(SqlServerOptions options)
         {
             byte encryptByte = options.Encrypt == SqlEncryptMode.Mandatory ? EncryptOn : EncryptOff;
-            byte[] instBytes = string.IsNullOrEmpty(options.InstanceName)
-                ? new byte[] { 0x00 }
-                : Encoding.ASCII.GetBytes(options.InstanceName + "\0");
+            // Thay đổi: Gửi INSTOPT rỗng (0x00) theo chuẩn Microsoft.Data.SqlClient trên TCP vì cổng TCP đã định danh chính xác instance.
+            byte[] instBytes = new byte[] { 0x00 };
 
             const int optionHeaderLen = 5 * 5 + 1;
             int versionOffset = optionHeaderLen;
@@ -164,7 +163,9 @@ namespace Contellation.Genaral.Servers.Tds
             byte[] rawPasswordBytes = isWinAuth ? Array.Empty<byte>() : Encoding.Unicode.GetBytes(options.Password);
             byte[] obfPasswordBytes = new byte[rawPasswordBytes.Length];
             byte[] appBytes = Encoding.Unicode.GetBytes(options.ApplicationName);
-            byte[] serverBytes = Encoding.Unicode.GetBytes(options.Host);
+            // Thay đổi: Ghi đầy đủ dạng host\instance vào trường ServerName của LOGIN7 theo chuẩn MS-TDS 7.4.
+            string serverField = string.IsNullOrEmpty(options.InstanceName) ? options.Host : $"{options.Host}\\{options.InstanceName}";
+            byte[] serverBytes = Encoding.Unicode.GetBytes(serverField);
             byte[] libBytes = Encoding.Unicode.GetBytes("Contellation.Tds");
             byte[] langBytes = Array.Empty<byte>();
             byte[] dbBytes = Encoding.Unicode.GetBytes(options.Database ?? string.Empty);
@@ -213,15 +214,18 @@ namespace Contellation.Genaral.Servers.Tds
                 WriteVarField(buf, 44, ref dataOffset, obfPasswordBytes);
                 WriteVarField(buf, 48, ref dataOffset, appBytes);
                 WriteVarField(buf, 52, ref dataOffset, serverBytes);
+                // Sửa lỗi: Gán ibExtension (56..57) bằng dataOffset hiện tại (độ dài 0) theo đúng chuẩn MS-TDS 2.2.6.4.
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(56, 2), (ushort)dataOffset);
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(58, 2), 0);
                 WriteVarField(buf, 60, ref dataOffset, libBytes);
                 WriteVarField(buf, 64, ref dataOffset, langBytes);
                 WriteVarField(buf, 68, ref dataOffset, dbBytes);
                 RandomNumberGenerator.Fill(span.Slice(72, 6));
 
                 // Ghi token SSPI vào trường ibSSPI (78..79), cbSSPI (80..81) và cbSSPILong (90..93)
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(78, 2), (ushort)dataOffset);
                 if (sspiBytes.Length > 0)
                 {
-                    BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(78, 2), (ushort)dataOffset);
                     if (sspiBytes.Length < ushort.MaxValue)
                     {
                         BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), (ushort)sspiBytes.Length);
@@ -233,7 +237,19 @@ namespace Contellation.Genaral.Servers.Tds
                         BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), sspiBytes.Length);
                     }
                     Buffer.BlockCopy(sspiBytes, 0, buf, dataOffset, sspiBytes.Length);
+                    dataOffset += sspiBytes.Length;
                 }
+                else
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), 0);
+                    BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
+                }
+
+                // Sửa lỗi: Gán ibAtchDBFile (82..83) và ibChangePassword (86..87) bằng dataOffset cuối (độ dài 0) theo đúng chuẩn MS-TDS 7.4.
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(82, 2), (ushort)dataOffset);
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(84, 2), 0);
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(86, 2), (ushort)dataOffset);
+                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(88, 2), 0);
 
                 return buf;
             }
@@ -387,7 +403,6 @@ namespace Contellation.Genaral.Servers.Tds
         private readonly Stream _inner;
         private readonly MemoryStream _readBuffer = new();
         private int _readOffset;
-        private byte _packetId = 1;
 
         public bool IsHandshaking { get; set; } = true;
 
@@ -464,7 +479,9 @@ namespace Contellation.Genaral.Servers.Tds
                 return;
             }
 
+            // Thay đổi: Reset packetId = 1 cho mỗi thông điệp TLS PRELOGIN theo chuẩn MS-TDS 2.2.3.1.5.
             const int maxPayload = 4088;
+            byte packetId = 1;
             int sent = 0;
             while (sent < count)
             {
@@ -474,7 +491,7 @@ namespace Contellation.Genaral.Servers.Tds
                 packet[0] = TdsProtocol.PacketPreLogin;
                 packet[1] = isLast ? TdsProtocol.StatusEom : TdsProtocol.StatusNormal;
                 BinaryPrimitives.WriteUInt16BigEndian(packet.AsSpan(2, 2), (ushort)packet.Length);
-                packet[6] = _packetId++;
+                packet[6] = packetId++;
                 Buffer.BlockCopy(buffer, offset + sent, packet, TdsProtocol.HeaderLength, chunk);
 
                 await _inner.WriteAsync(packet, cancellationToken).ConfigureAwait(false);
@@ -482,6 +499,39 @@ namespace Contellation.Genaral.Servers.Tds
             }
 
             await _inner.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        // Thêm mới: Override trực tiếp ReadAsync(Memory<byte>) và WriteAsync(ReadOnlyMemory<byte>) cho SslStream trên .NET 6/8.
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (_readOffset < _readBuffer.Length)
+            {
+                int rem = (int)_readBuffer.Length - _readOffset;
+                int copy = Math.Min(buffer.Length, rem);
+                _readBuffer.GetBuffer().AsSpan(_readOffset, copy).CopyTo(buffer.Span);
+                _readOffset += copy;
+                return copy;
+            }
+
+            if (!IsHandshaking)
+                return await _inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+
+            byte[] temp = new byte[buffer.Length];
+            int n = await ReadAsync(temp, 0, temp.Length, cancellationToken).ConfigureAwait(false);
+            temp.AsSpan(0, n).CopyTo(buffer.Span);
+            return n;
+        }
+
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (!IsHandshaking)
+            {
+                await _inner.WriteAsync(buffer, cancellationToken).ConfigureAwait(false);
+                return;
+            }
+
+            byte[] temp = buffer.ToArray();
+            await WriteAsync(temp, 0, temp.Length, cancellationToken).ConfigureAwait(false);
         }
 
         public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();

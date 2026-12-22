@@ -12,7 +12,6 @@ namespace Contellation.Genaral.Servers.Tds
         private Stream _stream;
         private int _packetSize;
         private readonly int _maxResponseBytes;
-        private byte _packetId = 1;
 
         public TdsPacketIO(Stream stream, int packetSize, int maxResponseBytes)
         {
@@ -41,6 +40,8 @@ namespace Contellation.Genaral.Servers.Tds
             int maxPayload = Math.Max(TdsProtocol.HeaderLength, _packetSize - TdsProtocol.HeaderLength);
             int total = payload.Length;
             int offset = 0;
+            // Thay đổi: Đặt lại packetId = 1 cho mỗi thông điệp TDS mới theo chuẩn MS-TDS 2.2.3.1.5.
+            byte packetId = 1;
             bool first = true;
 
             do
@@ -56,7 +57,7 @@ namespace Contellation.Genaral.Servers.Tds
                 packet[0] = packetType;
                 packet[1] = status;
                 BinaryPrimitives.WriteUInt16BigEndian(packet.AsSpan(2, 2), (ushort)packet.Length);
-                packet[6] = _packetId++;
+                packet[6] = packetId++;
 
                 if (chunk > 0)
                     payload.Slice(offset, chunk).CopyTo(packet.AsMemory(TdsProtocol.HeaderLength, chunk));
@@ -118,7 +119,7 @@ namespace Contellation.Genaral.Servers.Tds
             packet[0] = TdsProtocol.PacketAttention;
             packet[1] = TdsProtocol.StatusEom;
             BinaryPrimitives.WriteUInt16BigEndian(packet.AsSpan(2, 2), TdsProtocol.HeaderLength);
-            packet[6] = _packetId++;
+            packet[6] = 1;
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
             await _stream.WriteAsync(packet, cts.Token).ConfigureAwait(false);
