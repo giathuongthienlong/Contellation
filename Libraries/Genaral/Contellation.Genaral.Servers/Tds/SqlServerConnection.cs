@@ -254,6 +254,11 @@ namespace Contellation.Genaral.Servers.Tds
                     if (loginResult.NegotiatedPacketSize.HasValue)
                         _packetIo.SetPacketSize(loginResult.NegotiatedPacketSize.Value);
 
+                    // Thêm mới: Ghi chuỗi token của từng phản hồi đăng nhập (kể cả ERROR/INFO) để chẩn đoán.
+                    _trace.Add("Tokens=[" + string.Join(",", loginResult.TokenTrace) + "]"
+                        + (loginResult.Errors.Count > 0 ? " ERROR(" + string.Join(";", loginResult.Errors.Select(e => e.Number + ":" + e.Message)) + ")" : "")
+                        + (loginResult.InfoMessages.Count > 0 ? " INFO(" + string.Join(";", loginResult.InfoMessages.Select(e => e.Number + ":" + e.Message)) + ")" : ""));
+
                     if (loginResult.Errors.Count > 0)
                         throw new SqlServerException(loginResult.Errors);
 
@@ -273,8 +278,13 @@ namespace Contellation.Genaral.Servers.Tds
                             ? SspiHandlerOverride(loginResult.SspiChallenge)
                             : sspi!.GetOutgoingBlob(loginResult.SspiChallenge);
 
-                        await _packetIo.WriteMessageAsync(TdsProtocol.PacketSspi, nextToken, resetConnection: false, token).ConfigureAwait(false);
-                        _trace.Add($"{stage}(in={loginResult.SspiChallenge.Length}B,out={nextToken.Length}B)");
+                        // Sửa lỗi: Khi SSPI hoàn tất mà không sinh token (out=0B), KHÔNG gửi gói SSPI 0x11 rỗng.
+                        // Gói 0x11 rỗng là vi phạm giao thức: SQL Server vẫn có thể trả LOGINACK rồi đóng kết nối ngay sau đó.
+                        // Chỉ đọc tiếp phản hồi kế tiếp (thường chứa LOGINACK).
+                        if (nextToken.Length > 0)
+                            await _packetIo.WriteMessageAsync(TdsProtocol.PacketSspi, nextToken, resetConnection: false, token).ConfigureAwait(false);
+
+                        _trace.Add($"{stage}(in={loginResult.SspiChallenge.Length}B,out={nextToken.Length}B{(nextToken.Length == 0 ? ",skip-empty-sspi" : "")})");
                         continue;
                     }
 

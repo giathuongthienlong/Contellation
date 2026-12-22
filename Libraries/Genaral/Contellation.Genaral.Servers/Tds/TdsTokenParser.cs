@@ -46,6 +46,9 @@ namespace Contellation.Genaral.Servers.Tds
         public List<SqlServerError> InfoMessages { get; } = new();
         public long RowsAffected { get; set; }
         public bool LoginSucceeded { get; set; }
+
+        /// <summary>Chuỗi tên token theo đúng thứ tự SQL Server gửi, dùng để chẩn đoán đăng nhập.</summary>
+        public List<string> TokenTrace { get; } = new();
         public int? NegotiatedPacketSize { get; set; }
         public string? CurrentDatabase { get; set; }
         public bool TransactionDescriptorChanged { get; set; }
@@ -85,6 +88,26 @@ namespace Contellation.Genaral.Servers.Tds
             while (pos < payload.Length)
             {
                 byte token = payload[pos++];
+                // Thêm mới: Ghi lại từng token trong phản hồi để thấy SQL Server đã gửi ERROR hay không.
+                result.TokenTrace.Add(token switch
+                {
+                    TdsProtocol.TokenEnvChange => "ENVCHANGE",
+                    TdsProtocol.TokenInfo => "INFO",
+                    TdsProtocol.TokenError => "ERROR",
+                    TdsProtocol.TokenLoginAck => "LOGINACK",
+                    TdsProtocol.TokenSspi => "SSPI",
+                    TdsProtocol.TokenDone => "DONE",
+                    TdsProtocol.TokenDoneProc => "DONEPROC",
+                    TdsProtocol.TokenDoneInProc => "DONEINPROC",
+                    TdsProtocol.TokenFeatureExtAck => "FEATUREEXTACK",
+                    TdsProtocol.TokenOrder => "ORDER",
+                    TdsProtocol.TokenReturnStatus => "RETURNSTATUS",
+                    TdsProtocol.TokenReturnValue => "RETURNVALUE",
+                    TdsProtocol.TokenColMetaData => "COLMETADATA",
+                    TdsProtocol.TokenRow => "ROW",
+                    TdsProtocol.TokenNbcRow => "NBCROW",
+                    _ => $"0x{token:X2}"
+                });
 
                 switch (token)
                 {
