@@ -64,12 +64,11 @@ Hiện đăng ký singleton:
 - QR: `QRCodeHelper` tạo PNG, Base64, data URI, SVG không dùng GDI+.
 - Config XML: API element/đối tượng cũ, thêm đọc/ghi khóa-giá trị có kiểu (`GetValue`, `TryGetValue`, `SetValue`, `DeleteValue`), constructor nhận đường dẫn file, đường dẫn mặc định theo Owner/Name/Version (có chuyển tiếp từ file cũ), `UpdateAs` gộp và giữ dữ liệu lồng nhau, đọc XML cấm DTD, ghi qua file tạm.
 - DI qua `GeneralService` cho `In_Connect`, `In_HttpConnect`, `In_QRCode`, `In_XML`.
-- ReadMe riêng: [Https](../Contellation.Genaral.Https/ReadMe.md), [SQL Server](../Contellation.Genaral.Servers/SQLServer/ReadMe.md), [QRCoder](../Contellation.Genaral.QRCoder/ReadMe.md), [Config](../Contellation.Genaral.Heplers/Config/ReadMe.md).
+- ReadMe riêng: [Https](../Contellation.Genaral.Https/ReadMe.md), [Servers (TDS 7.4 thuần .NET)](../Contellation.Genaral.Servers/ReadMe.md), [SQL Server](../Contellation.Genaral.Servers/SQLServer/ReadMe.md), [QRCoder](../Contellation.Genaral.QRCoder/ReadMe.md), [Config](../Contellation.Genaral.Heplers/Config/ReadMe.md).
 
 ### Đang làm / còn hạn chế đã thấy
 
-- `Connect.StringConnectSqlServer` đọc `_stringConnect[0]` trước khi kiểm tra mảng rỗng, nên mảng rỗng gây `IndexOutOfRangeException`.
-- `HttpConnect` nằm chung assembly với `System.Data.SqlClient`. Blazor WASM không dùng được SqlClient, nên chưa dùng HTTP trên WASM cho đến khi tách project HTTP ra riêng (điểm đã hoãn).
+- `Contellation.Genaral.Servers` đã chuyển sang trình điều khiển MS-TDS 7.4 thuần .NET BCL (0 thư viện SQL ngoài, đã gỡ `System.Data.SqlClient`).
 - Cảnh báo nullable trong `Extensions/Inputs/OnChanged.cs`.
 - File solution `Contellation.slnx` cần SDK mới hơn SDK 8 đang dùng để build; build từng `.csproj` thì được.
 - Nhánh `refactor/customControls` vẫn trỏ cùng commit với `main`, chưa gộp vào `refactor/Genaral`.
