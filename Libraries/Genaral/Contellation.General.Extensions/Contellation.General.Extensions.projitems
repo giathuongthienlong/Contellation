@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -14,25 +14,5 @@
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\CustomExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\StreamExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\StringExtensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\AuthenticationFeatureSwitches.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\AuthenticationStrings.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\AzureExtensionLoader.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\ExceptionHelpers.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationConfiguration.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationInitializer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationParameters.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationProvider.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationProviderConfigurationSection.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationProviderRegistry.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlAuthenticationToken.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\SqlClientAuthenticationProviderConfigurationSection.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\Abstractions\TrimmingAttributes.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\DataException.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\EncodingExtensions.netfx.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\FederatedAuthenticationFeatureExtensionData.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\OperationAbortedException.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlDbTypeExtensions.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\StreamExtensions.netfx.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Server\TaskExtensions.cs" />
   </ItemGroup>
 </Project>
