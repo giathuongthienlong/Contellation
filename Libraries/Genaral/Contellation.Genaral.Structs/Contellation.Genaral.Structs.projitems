@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -18,34 +18,5 @@
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\Rectangle.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\VersionInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\VersionInfoDetails.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\AlwaysEncrypted\EncryptedColumnEncryptionKeyParameters.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Parser\PacketHandle.netcore.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Sni\AuthProviderInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\AlwaysEncrypted\ColumnMasterKeyMetadata.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Sni\ConsumerInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Diagnostics\DiagnosticScope.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Diagnostics\DiagnosticTransactionScope.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\DisposableTemporaryOnStack.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\NtDll\FileFullEaInformation.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\NtDll\IoStatusBlock.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\NtDll\ObjectAttributes.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Parser\PacketHandle.netfx.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Parser\SessionHandle.netcore.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Parser\SessionHandle.netfx.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Parser\TdsTableName.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\ResolvedServerSpn.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\NtDll\SecurityQualityOfService.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Sni\SniClientConsumerInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Sni\SniConsumerInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\SniDnsCacheInfo.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\Sni\SniError.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\SqlVector.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\TdsDateTime.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\UnicodeString.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Servers\ValueSqlStatisticsScope.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="$(MSBuildThisFileDirectory)Servers\Sni\" />
-    <Folder Include="$(MSBuildThisFileDirectory)Servers\NtDll\" />
   </ItemGroup>
 </Project>
