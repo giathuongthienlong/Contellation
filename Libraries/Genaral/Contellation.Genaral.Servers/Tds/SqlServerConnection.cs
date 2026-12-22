@@ -60,6 +60,21 @@ namespace Contellation.Genaral.Servers.Tds
             }
         }
 
+        /// <summary>Mô tả trạng thái socket để đưa vào thông báo lỗi chẩn đoán.</summary>
+        private string DescribeSocket()
+        {
+            try
+            {
+                if (_tcp is null) return "Tcp=null";
+                Socket s = _tcp.Client;
+                return $"TcpConnected={_tcp.Connected}, PollRead={s.Poll(0, SelectMode.SelectRead)}, Available={s.Available}, isOpenFlag={_isOpen}, broken={_isBroken}";
+            }
+            catch (Exception ex)
+            {
+                return $"SocketStateError={ex.GetType().Name}";
+            }
+        }
+
         /// <summary>Cho biết kết nối đang ở trong một giao dịch chưa Commit/Rollback.</summary>
         public bool HasActiveTransaction => _transactionDescriptor != 0;
 
@@ -268,6 +283,16 @@ namespace Contellation.Genaral.Servers.Tds
 
                 _isOpen = true;
                 _lastUsedUtc = DateTime.UtcNow;
+
+                // Thêm mới: Sau khi nhận LOGINACK, kiểm tra máy chủ đã đóng socket hay chưa.
+                // Nếu đã đóng, báo ngay kèm Trace thay vì để lệnh SELECT 1 sau đó báo mơ hồ "chưa mở hoặc đã bị ngắt".
+                if (!IsSocketAlive())
+                {
+                    _trace.Add("SocketClosedAfterLogin");
+                    throw new SqlServerException(
+                        $"[Giai đoạn: AfterLogin | {_options.Host}:{port} | ServerEncrypt={(serverEncryptByte.HasValue ? $"0x{serverEncryptByte.Value:X2}" : "chưa nhận")} | TLS={NegotiatedTlsProtocol ?? "none"} | Trace: {TraceSummary} | {DescribeSocket()}] " +
+                        "SQL Server đã đóng kết nối ngay sau khi đăng nhập.");
+                }
             }
             catch (Exception ex) when (ex is IOException or SocketException)
             {
@@ -365,7 +390,11 @@ namespace Contellation.Genaral.Servers.Tds
         {
             ThrowIfDisposed();
             if (!IsOpen || _packetIo is null)
-                throw new InvalidOperationException("Kết nối SQL Server chưa mở hoặc đã bị ngắt.");
+            {
+                // Thay đổi: Kèm Trace và trạng thái socket để biết kết nối bị đóng ở bước nào thay vì thông báo chung chung.
+                throw new InvalidOperationException(
+                    $"Kết nối SQL Server chưa mở hoặc đã bị ngắt. [Trace: {TraceSummary} | {DescribeSocket()} | packetIo={(_packetIo is null ? "null" : "ok")}]");
+            }
 
             await _ioLock.WaitAsync(ct).ConfigureAwait(false);
             try
