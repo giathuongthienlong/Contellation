@@ -15,6 +15,10 @@
     <Project Path="Libraries/Genaral/Contellation.Genaral.QRCoder/Contellation.Genaral.QRCoder.shproj" Id="77e41263-2c4f-4b75-a45e-42288345237d" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Servers/Contellation.Genaral.Servers.shproj" Id="e7f2ad1c-be04-4dad-8c26-b4c04cc71342" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Structs/Contellation.Genaral.Structs.shproj" Id="d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Licensing/Contellation.Genaral.Licensing.shproj" Id="8c2d5b14-7e3a-4f91-a6b2-5d1c8e4f9a20" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Modules/Contellation.Genaral.Modules.shproj" Id="a1b2c3d4-e5f6-4789-a012-3456789abcde" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Validations/Contellation.Genaral.Validations.shproj" Id="4f6e3a81-9c2d-4b5a-8e1f-2a7c9d4b6e10" />
+
     <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
     <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
     <Project Path="Libraries/Genaral/Contellation.General.Event/Contellation.General.Event.shproj" Id="6c37c21e-9e6b-48d3-8499-7af802fa47cd" />
