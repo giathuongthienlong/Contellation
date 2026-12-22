@@ -55,5 +55,10 @@ namespace Contellation.General.Interfaces.Server
 
         /// <summary>Kiểm tra kết nối SQL Server có hoạt động hay không bằng truy vấn nhẹ <c>SELECT 1</c>.</summary>
         Task<bool> TestConnectionAsync(CancellationToken ct = default);
+
+        /// <summary>
+        /// Thêm mới: Kiểm tra kết nối và trả kèm chi tiết lỗi (kể cả giai đoạn bắt tay, cổng TCP đã dò và TLS) khi thất bại.
+        /// </summary>
+        Task<(bool Success, string? ErrorMessage)> TestConnectionWithDetailsAsync(CancellationToken ct = default);
     }
 }

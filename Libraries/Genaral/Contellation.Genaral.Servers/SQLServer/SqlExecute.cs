@@ -277,14 +277,24 @@ namespace Contellation.Genaral.Servers
         /// <inheritdoc />
         public async Task<bool> TestConnectionAsync(CancellationToken ct = default)
         {
+            var (success, _) = await TestConnectionWithDetailsAsync(ct).ConfigureAwait(false);
+            return success;
+        }
+
+        /// <inheritdoc />
+        // Thêm mới: Trả kèm thông tin lỗi chi tiết (giai đoạn bắt tay, host:port, ServerEncrypt, TLS) để chẩn đoán nhanh khi kết nối thất bại.
+        public async Task<(bool Success, string? ErrorMessage)> TestConnectionWithDetailsAsync(CancellationToken ct = default)
+        {
             try
             {
                 using PooledConnectionLease lease = await SqlServerConnectionPool.RentAsync(_options, ct).ConfigureAwait(false);
-                return await lease.Connection.PingAsync(ct).ConfigureAwait(false);
+                TdsExecutionResult res = await lease.Connection.ExecuteBatchAsync("SELECT 1", ct).ConfigureAwait(false);
+                return (res.Errors.Count == 0, res.Errors.Count > 0 ? string.Join("; ", res.Errors.Select(e => e.Message)) : null);
             }
-            catch
+            catch (Exception ex)
             {
-                return false;
+                string detail = ex.InnerException is not null ? $"{ex.Message} ({ex.InnerException.Message})" : ex.Message;
+                return (false, detail);
             }
         }
 
