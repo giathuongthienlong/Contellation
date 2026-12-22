@@ -1,131 +1,89 @@
-﻿using System.Data;
+// Thay đổi: Chuẩn hoá biến cục bộ camelCase, sửa typo biến chuyển kiểu và làm gọn chú thích theo CODING_CONVENTIONS.md.
+using System.Data;
 using System.Reflection;
 
 namespace Contellation.General.Converters
 {
+    /// <summary>
+    /// Chuyển đổi qua lại giữa <see cref="DataTable"/> và danh sách đối tượng CLR.
+    /// </summary>
     public static class TypeData
     {
         /// <summary>
-        /// Chuyển đổi một danh sách các đối tượng kiểu T thành một DataTable.
+        /// Chuyển danh sách đối tượng kiểu <typeparamref name="T"/> thành <see cref="DataTable"/>.
         /// </summary>
-        /// <typeparam name="T">Kiểu của đối tượng trong danh sách</typeparam>
-        /// <param name="list">Danh sách các đối tượng</param>
-        /// <returns>DataTable chứa dữ liệu từ danh sách</returns>
         public static DataTable ConvertListToDataTable<T>(IList<T> list)
         {
-            // Tạo một DataTable mới
-            DataTable dt = new DataTable();
+            var table = new DataTable();
+            if (list is null || list.Count <= 0)
+                return table;
 
-            // Nếu danh sách rỗng, trả về DataTable trống
-            if (list == null || list.Count <= 0) { return dt; }
-
-            // Lấy tất cả properties công khai của T
             PropertyInfo[] properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
-            // Tạo cột cho DataTable
             foreach (PropertyInfo prop in properties)
             {
-                // Lấy kiểu nullable nếu có
-                Type? propertyType = prop.PropertyType;
-                // Nếu property là Nullable<T>, lấy underlying type
+                Type propertyType = prop.PropertyType;
                 if (propertyType.IsGenericType && propertyType.GetGenericTypeDefinition() == typeof(Nullable<>))
-                {
-                    // Lấy underlying type của Nullable<T>
                     propertyType = Nullable.GetUnderlyingType(propertyType) ?? typeof(object);
-                }
-                // Nếu property là reference type, sử dụng typeof(object) để tránh lỗi khi thêm vào DataTable
+
+                // Reference type đưa về object để DataTable chấp nhận null an toàn.
                 Type columnType = propertyType.IsValueType ? propertyType : typeof(object);
-                // Thêm cột vào DataTable với tên property và kiểu dữ liệu tương ứng
-                dt.Columns.Add(prop.Name, columnType);
+                table.Columns.Add(prop.Name, columnType);
             }
 
-            // Đổ dữ liệu
-            foreach (T Item in list)
+            foreach (T item in list)
             {
-                // Tạo một DataRow mới
-                DataRow row = dt.NewRow();
-                // Gán giá trị cho từng cột từ properties của Item
+                DataRow row = table.NewRow();
                 foreach (PropertyInfo prop in properties)
-                {
-                    // Nếu giá trị là null, gán DBNull.Value để tránh lỗi khi thêm vào DataTable
-                    row[prop.Name] = prop.GetValue(Item, null) ?? DBNull.Value;
-                }
-                // Thêm DataRow vào DataTable
-                dt.Rows.Add(row);
+                    row[prop.Name] = prop.GetValue(item, null) ?? DBNull.Value;
+                table.Rows.Add(row);
             }
 
-            // Trả về DataTable đã được tạo
-            return dt;
+            return table;
         }
 
         /// <summary>
-        /// Chuyển đổi một DataTable thành một danh sách các đối tượng kiểu T.
+        /// Chuyển <see cref="DataTable"/> thành danh sách đối tượng kiểu <typeparamref name="T"/>.
         /// </summary>
-        /// <typeparam name="T">Kiểu của đối tượng trong danh sách</typeparam>
-        /// <param name="dataTable">DataTable chứa dữ liệu</param>
-        /// <returns>Danh sách các đối tượng kiểu T</returns>
         public static List<T?> ConvertDataToList<T>(DataTable dataTable) where T : new()
         {
-            // Tạo một danh sách để chứa các đối tượng T
-            List<T?> list = new List<T?>();
+            var list = new List<T?>();
+            if (dataTable is null || dataTable.Rows.Count == 0)
+                return list;
 
-            // Nếu DataTable null hoặc không có hàng nào, trả về danh sách rỗng
-            if (dataTable == null || dataTable.Rows.Count == 0) { return list; }
-
-
-            // Lấy tất cả properties công khai của T
             PropertyInfo[] properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
-            // Duyệt qua từng DataRow trong DataTable
             foreach (DataRow row in dataTable.Rows)
             {
-                // Tạo một đối tượng mới của T
                 T obj = new T();
-
-                // Duyệt qua từng property của T
                 foreach (PropertyInfo prop in properties)
                 {
-                    // Kiểm tra xem DataTable có chứa cột với tên property hay không
-                    if (dataTable.Columns.Contains(prop.Name))
+                    if (!dataTable.Columns.Contains(prop.Name))
+                        continue;
+
+                    object value = row[prop.Name];
+                    if (value is DBNull)
+                        continue;
+
+                    Type propType = prop.PropertyType;
+                    Type? underlyingType = null;
+                    if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(Nullable<>))
+                        underlyingType = Nullable.GetUnderlyingType(propType);
+
+                    try
                     {
-                        // Lấy giá trị từ DataRow
-                        object value = row[prop.Name];
-
-                        // Nếu giá trị không phải là DBNull, gán giá trị cho property
-                        if (value != DBNull.Value)
-                        {
-                            // Lấy kiểu dữ liệu của property
-                            Type propType = prop.PropertyType;
-
-                            // Nếu property là Nullable<T>, lấy underlying type để chuyển đổi giá trị
-                            Type? underlyingType = null;
-
-                            // Kiểm tra nếu property là Nullable<T>
-                            if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(Nullable<>))
-                            {
-                                // Lấy underlying type của Nullable<T>
-                                underlyingType = Nullable.GetUnderlyingType(propType);
-                            }
-                            try
-                            {
-                                // Chuyển đổi giá trị sang kiểu dữ liệu của property (hoặc underlying type nếu là Nullable<T>)
-                                object sefevalue = Convert.ChangeType(value, underlyingType ?? propType);
-                                // Gán giá trị đã chuyển đổi cho property của đối tượng
-                                prop.SetValue(obj, sefevalue);
-                            }
-                            catch
-                            {
-                                // if conversion fails, skip setting this property
-                                // log here if needed
-                                //continue;
-                            }
-                        }
+                        object safeValue = Convert.ChangeType(value, underlyingType ?? propType);
+                        prop.SetValue(obj, safeValue);
+                    }
+                    catch
+                    {
+                        // Bỏ qua thuộc tính không chuyển được kiểu để không làm hỏng cả dòng dữ liệu.
                     }
                 }
+
                 list.Add(obj);
             }
 
-            // Trả về danh sách các đối tượng T đã được tạo từ DataTable
             return list;
         }
     }
