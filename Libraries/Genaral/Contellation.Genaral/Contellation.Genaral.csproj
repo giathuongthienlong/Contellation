@@ -7,34 +7,23 @@
     <LangVersion>12.0</LangVersion>
   </PropertyGroup>
 
+  <!-- Thêm mới: Nạp hồ sơ nền tảng ContellationPlatformProfile (mặc định All) trước khi import các Shared Project. -->
+  <Import Project="..\Contellation.Genaral.Packages.props" />
+
   <ItemGroup>
-    <!-- Thay đổi: Đã gỡ System.Data.SqlClient và các gói NuGet 11.0.1 tạm thời; kết nối SQL Server giờ dùng trình điều khiển MS-TDS 7.4 thuần .NET BCL trong Contellation.Genaral.Servers. -->
+    <!-- Thay đổi: Đã gỡ System.Data.SqlClient; kết nối SQL Server dùng trình điều khiển MS-TDS 7.4 thuần .NET BCL trong Contellation.Genaral.Servers. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.2" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
   </ItemGroup>
 
-  <Import Project="..\Contellation.General.Interfaces\Contellation.General.Interfaces.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.General.Extensions\Contellation.General.Extensions.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.General.Converters\Contellation.General.Converters.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.Heplers\Contellation.Genaral.Heplers.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.Enums\Contellation.Genaral.Enums.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.QRCoder\Contellation.Genaral.QRCoder.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.Https\Contellation.Genaral.Https.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.General.Exceptions\Contellation.General.Exceptions.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.Servers\Contellation.Genaral.Servers.projitems" Label="Shared" />
-
-  <Import Project="..\Contellation.Genaral.Structs\Contellation.Genaral.Structs.projitems" Label="Shared" />
+  <!-- Thêm mới: Import có điều kiện toàn bộ Shared Project Contellation.Genaral theo cờ UseContellationXxx. -->
+  <Import Project="..\Contellation.Genaral.Packages.targets" />
 
   <ItemGroup>
     <None Include="ReadMe.md" />
+    <None Include="..\CODING_CONVENTIONS.md" Link="CODING_CONVENTIONS.md" />
+    <None Include="..\Contellation.Genaral.Packages.props" Link="Contellation.Genaral.Packages.props" />
+    <None Include="..\Contellation.Genaral.Packages.targets" Link="Contellation.Genaral.Packages.targets" />
   </ItemGroup>
 
 </Project>
