@@ -46,6 +46,20 @@ namespace Contellation.Genaral.Servers.Tds
         /// <summary>Cho biết kết nối đang mở và socket chưa bị máy chủ đóng (kiểm tra thêm bằng Socket.Poll).</summary>
         public bool IsOpen => _isOpen && !_isBroken && !_disposed && IsSocketAlive();
 
+        /// <summary>
+        /// Thêm mới: Các bản SQL Server 2008/2008 R2 chưa có bản vá KB2653857 có thể đóng kết nối ngay sau LOGIN7 khi TLS 1.0 tách bản ghi.
+        /// 2008 R2 RTM/SP1 trước CU6, và 2008 trước SP3 CU3.
+        /// </summary>
+        private static bool IsLegacyTlsSplitBugVersion((byte Major, byte Minor, ushort Build) version)
+        {
+            // 10.50.1600 là RTM. Bản vá có từ SP1 CU6 và chắc chắn có trong SP2 (10.50.4000).
+            if (version.Major == 10 && version.Minor == 50)
+                return version.Build < 4000;
+            if (version.Major == 10 && version.Minor == 0)
+                return true;
+            return false;
+        }
+
         private bool IsSocketAlive()
         {
             if (_tcp is null || !_tcp.Connected) return false;
@@ -118,6 +132,8 @@ namespace Contellation.Genaral.Servers.Tds
             string stage = "ResolveInstancePort";
             int port = _options.Port;
             byte? serverEncryptByte = null;
+            // Thêm mới: Giữ VERSION máy chủ để khi LOGIN7 bị đóng kết nối có thể nhận ra SQL Server 2008/2008 R2 cũ (KB2653857).
+            (byte Major, byte Minor, ushort Build)? serverVersion = null;
 
             try
             {
@@ -145,7 +161,7 @@ namespace Contellation.Genaral.Servers.Tds
                 serverEncryptByte = serverEncrypt;
                 LastServerEncrypt = serverEncrypt;
                 // Thêm mới: Đọc VERSION máy chủ từ PRELOGIN để ghi Trace và chọn phiên bản TDS phù hợp trước khi dựng LOGIN7.
-                var serverVersion = TdsProtocol.ParsePreLoginVersion(preLoginResp);
+                serverVersion = TdsProtocol.ParsePreLoginVersion(preLoginResp);
                 uint loginTdsVersion = TdsProtocol.SelectTdsVersion(serverVersion);
                 string versionText = serverVersion is null
                     ? "không rõ"
@@ -224,7 +240,8 @@ namespace Contellation.Genaral.Servers.Tds
                     }
 
                     NegotiatedTlsProtocol = _sslStream.SslProtocol.ToString();
-                    _trace.Add($"Tls({NegotiatedTlsProtocol})");
+                    // Thêm mới: Ghi bộ mã hóa TLS để biết phiên TLS 1.0 có dùng CBC (dễ bị tách bản ghi 1/n-1) hay không.
+                    _trace.Add($"Tls({NegotiatedTlsProtocol},{_sslStream.NegotiatedCipherSuite})");
                     tlsBridge.IsHandshaking = false;
                     _packetIo.SetStream(_sslStream);
                 }
@@ -322,9 +339,17 @@ namespace Contellation.Genaral.Servers.Tds
                 _isBroken = true;
                 CloseUnderlying();
                 string encInfo = serverEncryptByte.HasValue ? $"0x{serverEncryptByte.Value:X2}" : "chưa nhận";
+                // Thêm mới: SQL Server 2008/2008 R2 trước bản vá KB2653857 đóng kết nối khi bản ghi TLS của LOGIN7 bị tách (BEAST 1/n-1).
+                string legacyHint = "";
+                if (stage == "Login7" && NegotiatedTlsProtocol == "Tls" && serverVersion is { } ver && IsLegacyTlsSplitBugVersion(ver))
+                {
+                    legacyHint = " SQL Server 2008/2008 R2 bản cũ không xử lý được LOGIN7 khi dữ liệu TLS 1.0 bị tách thành nhiều bản ghi (KB2653857). " +
+                        "Hãy cài SQL Server 2008 R2 SP2 trở lên (hoặc SQL Server 2008 SP3 CU3) trên máy chủ.";
+                }
+
                 throw new SqlServerException(
                     $"[Giai đoạn: {stage} | {_options.Host}:{port} | ServerEncrypt={encInfo} | TLS={NegotiatedTlsProtocol ?? "none"} | Trace: {TraceSummary}] " +
-                    $"Lỗi kết nối tới SQL Server: {ex.Message}",
+                    $"Lỗi kết nối tới SQL Server: {ex.Message}{legacyHint}",
                     ex);
             }
             catch

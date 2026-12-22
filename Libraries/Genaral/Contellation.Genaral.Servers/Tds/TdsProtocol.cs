@@ -272,8 +272,9 @@ namespace Contellation.Genaral.Servers.Tds
                 buf[25] = isWinAuth ? (byte)0x83 : (byte)0x03;
                 buf[26] = 0x00;
                 buf[27] = 0x00;
-                int tzMinutes = -(int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
-                BinaryPrimitives.WriteInt32LittleEndian(span.Slice(28, 4), tzMinutes);
+                // Sửa lỗi: ClientTimeZone không được SQL Server dùng. Mẫu MS-TDS 4.2 và Microsoft.Data.SqlClient đều ghi 0.
+                // Trước đây gửi giá trị âm theo múi giờ máy, khác với client của Microsoft.
+                BinaryPrimitives.WriteInt32LittleEndian(span.Slice(28, 4), 0);
                 BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(32, 4), 0x00000409);
 
                 int dataOffset = fixedHeaderSize;
