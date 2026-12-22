@@ -26,6 +26,10 @@ namespace Contellation.Genaral.Servers.Tds
         private bool _isBroken;
         private bool _disposed;
         private DateTime _lastUsedUtc = DateTime.UtcNow;
+        // Thêm mới: Nhật ký các bước bắt tay/thực thi giúp chẩn đoán ngay chính xác bước nào gặp sự cố mạng trên máy thật.
+        private readonly List<string> _trace = new();
+
+        internal string TraceSummary => string.Join(" -> ", _trace);
 
         /// <summary>Cổng TCP thực tế đã kết nối (kể cả sau khi dò SQL Browser).</summary>
         internal int ResolvedPort { get; private set; }
@@ -39,8 +43,22 @@ namespace Contellation.Genaral.Servers.Tds
         /// <summary>Cấu hình kết nối hiện tại (đã phân tích).</summary>
         public SqlServerOptions Options => _options;
 
-        /// <summary>Cho biết kết nối đang mở và ở trạng thái lành mạnh.</summary>
-        public bool IsOpen => _isOpen && !_isBroken && !_disposed && _tcp?.Connected == true;
+        /// <summary>Cho biết kết nối đang mở và socket chưa bị máy chủ đóng (kiểm tra thêm bằng Socket.Poll).</summary>
+        public bool IsOpen => _isOpen && !_isBroken && !_disposed && IsSocketAlive();
+
+        private bool IsSocketAlive()
+        {
+            if (_tcp is null || !_tcp.Connected) return false;
+            try
+            {
+                Socket s = _tcp.Client;
+                return !(s.Poll(0, SelectMode.SelectRead) && s.Available == 0);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         /// <summary>Cho biết kết nối đang ở trong một giao dịch chưa Commit/Rollback.</summary>
         public bool HasActiveTransaction => _transactionDescriptor != 0;
@@ -88,13 +106,18 @@ namespace Contellation.Genaral.Servers.Tds
 
             try
             {
+                _trace.Clear();
                 if (!string.IsNullOrEmpty(_options.InstanceName) && !_options.HasExplicitPort)
+                {
                     port = await TdsProtocol.ResolveInstancePortAsync(_options.Host, _options.InstanceName, token).ConfigureAwait(false);
+                    _trace.Add($"BrowserPort({port})");
+                }
 
                 ResolvedPort = port;
                 stage = "TcpConnect";
                 _tcp = new TcpClient { NoDelay = true };
                 await _tcp.ConnectAsync(_options.Host, port, token).ConfigureAwait(false);
+                _trace.Add($"Tcp({_options.Host}:{port})");
                 _networkStream = _tcp.GetStream();
                 _packetIo = new TdsPacketIO(_networkStream, _options.PacketSize, _options.MaxResponseBytes);
 
@@ -106,6 +129,7 @@ namespace Contellation.Genaral.Servers.Tds
                 byte serverEncrypt = TdsProtocol.ParsePreLoginEncryption(preLoginResp);
                 serverEncryptByte = serverEncrypt;
                 LastServerEncrypt = serverEncrypt;
+                _trace.Add($"PreLogin(Enc=0x{serverEncrypt:X2})");
 
                 // Kiểm tra chính sách bảo mật: không bao giờ âm thầm hạ cấp mã hóa khi người dùng bật Encrypt=Mandatory
                 bool useTlsForLogin = false;
@@ -179,6 +203,7 @@ namespace Contellation.Genaral.Servers.Tds
                     }
 
                     NegotiatedTlsProtocol = _sslStream.SslProtocol.ToString();
+                    _trace.Add($"Tls({NegotiatedTlsProtocol})");
                     tlsBridge.IsHandshaking = false;
                     _packetIo.SetStream(_sslStream);
                 }
@@ -195,6 +220,7 @@ namespace Contellation.Genaral.Servers.Tds
 
                 byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options, initialSspiToken);
                 await _packetIo.WriteMessageAsync(TdsProtocol.PacketLogin7, loginPayload, resetConnection: false, token).ConfigureAwait(false);
+                _trace.Add(_options.IntegratedSecurity ? $"Login7(WinAuth,sspi={initialSspiToken?.Length ?? 0}B)" : "Login7(SqlAuth)");
 
                 // Nếu chỉ mã hóa gói LOGIN7 (Encrypt=Optional + Server ENCRYPT_OFF), chuyển về NetworkStream trước khi đọc phản hồi
                 if (useTlsForLogin && !keepTlsAfterLogin)
@@ -217,7 +243,10 @@ namespace Contellation.Genaral.Servers.Tds
                         throw new SqlServerException(loginResult.Errors);
 
                     if (loginResult.LoginSucceeded)
+                    {
+                        _trace.Add("LoginAck(OK)");
                         break;
+                    }
 
                     if (_options.IntegratedSecurity && loginResult.SspiChallenge is not null)
                     {
@@ -230,6 +259,7 @@ namespace Contellation.Genaral.Servers.Tds
                             : sspi!.GetOutgoingBlob(loginResult.SspiChallenge);
 
                         await _packetIo.WriteMessageAsync(TdsProtocol.PacketSspi, nextToken, resetConnection: false, token).ConfigureAwait(false);
+                        _trace.Add($"{stage}(in={loginResult.SspiChallenge.Length}B,out={nextToken.Length}B)");
                         continue;
                     }
 
@@ -245,7 +275,7 @@ namespace Contellation.Genaral.Servers.Tds
                 CloseUnderlying();
                 string encInfo = serverEncryptByte.HasValue ? $"0x{serverEncryptByte.Value:X2}" : "chưa nhận";
                 throw new SqlServerException(
-                    $"[Giai đoạn: {stage} | {_options.Host}:{port} | ServerEncrypt={encInfo} | TLS={NegotiatedTlsProtocol ?? "none"}] " +
+                    $"[Giai đoạn: {stage} | {_options.Host}:{port} | ServerEncrypt={encInfo} | TLS={NegotiatedTlsProtocol ?? "none"} | Trace: {TraceSummary}] " +
                     $"Lỗi kết nối tới SQL Server: {ex.Message}",
                     ex);
             }
@@ -385,6 +415,16 @@ namespace Contellation.Genaral.Servers.Tds
                 {
                     // Lỗi logic SQL (ví dụ vi phạm ràng buộc, sai cú pháp) không làm hỏng kết nối TCP
                     throw;
+                }
+                catch (Exception ex) when (ex is IOException or SocketException)
+                {
+                    // Sửa lỗi: Gắn rõ giai đoạn thực thi lệnh (Batch/RPC) và chuỗi Trace đã qua để chẩn đoán chính xác khi kết nối bị đóng.
+                    _isBroken = true;
+                    string cmdKind = packetType == TdsProtocol.PacketRpcRequest ? "ExecuteRpc" : "ExecuteBatch";
+                    throw new SqlServerException(
+                        $"[Giai đoạn: {cmdKind} | {_options.Host}:{ResolvedPort} | TLS={NegotiatedTlsProtocol ?? "none"} | Reset={reset} | Trace: {TraceSummary}] " +
+                        $"Lỗi truyền dữ liệu tới SQL Server: {ex.Message}",
+                        ex);
                 }
                 catch
                 {
