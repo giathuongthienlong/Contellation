@@ -47,6 +47,9 @@ namespace Contellation.Genaral.Servers.Tds
         public long RowsAffected { get; set; }
         public bool LoginSucceeded { get; set; }
 
+        /// <summary>Thêm mới: Phiên bản TDS mà SQL Server xác nhận trong token LOGINACK (big-endian theo MS-TDS 2.2.7.14).</summary>
+        public uint? LoginAckTdsVersion { get; set; }
+
         /// <summary>Chuỗi tên token theo đúng thứ tự SQL Server gửi, dùng để chẩn đoán đăng nhập.</summary>
         public List<string> TokenTrace { get; } = new();
         public int? NegotiatedPacketSize { get; set; }
@@ -211,6 +214,9 @@ namespace Contellation.Genaral.Servers.Tds
                     case TdsProtocol.TokenLoginAck:
                     {
                         ushort tokenLen = BinaryPrimitives.ReadUInt16LittleEndian(payload.Slice(pos, 2));
+                        // Thêm mới: Lưu TDSVersion trong LOGINACK để biết máy chủ đã chọn phiên bản TDS nào.
+                        if (tokenLen >= 5 && pos + 2 + 5 <= payload.Length)
+                            result.LoginAckTdsVersion = BinaryPrimitives.ReadUInt32BigEndian(payload.Slice(pos + 3, 4));
                         pos += 2 + tokenLen;
                         result.LoginSucceeded = true;
                         break;

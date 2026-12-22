@@ -17,6 +17,11 @@ namespace Contellation.Genaral.Servers.Tds
     {
         public const int HeaderLength = 8;
         public const uint TdsVersion74 = 0x74000004;
+        // Thêm mới: Các phiên bản TDS cũ hơn để chọn đúng phiên bản LOGIN7 theo phiên bản SQL Server đọc từ PRELOGIN.
+        public const uint TdsVersion73B = 0x730B0003;
+        public const uint TdsVersion73A = 0x730A0003;
+        public const uint TdsVersion72 = 0x72090002;
+        public const uint TdsVersion71 = 0x71000001;
 
         // Loại gói tin TDS (Packet Type)
         public const byte PacketSqlBatch = 0x01;
@@ -125,6 +130,65 @@ namespace Contellation.Genaral.Servers.Tds
             pos += 2;
         }
 
+        /// <summary>
+        /// Thêm mới: Đọc phiên bản sản phẩm SQL Server (VERSION, token 0x00) từ phản hồi PRELOGIN.
+        /// Định dạng 6 byte: Major, Minor, Build (USHORT big-endian), SubBuild (USHORT). Trả về null nếu máy chủ không gửi VERSION.
+        /// </summary>
+        public static (byte Major, byte Minor, ushort Build)? ParsePreLoginVersion(ReadOnlySpan<byte> payload)
+        {
+            int pos = 0;
+            while (pos < payload.Length)
+            {
+                byte token = payload[pos++];
+                if (token == PreLoginTerminator)
+                    break;
+
+                if (pos + 4 > payload.Length)
+                    throw new SqlServerException("Gói phản hồi PRELOGIN từ SQL Server không hợp lệ (bị cắt ngắn).");
+
+                ushort offset = BinaryPrimitives.ReadUInt16BigEndian(payload.Slice(pos, 2));
+                ushort length = BinaryPrimitives.ReadUInt16BigEndian(payload.Slice(pos + 2, 2));
+                pos += 4;
+
+                if (token == PreLoginVersion && length >= 4 && offset + 4 <= payload.Length)
+                {
+                    ushort build = BinaryPrimitives.ReadUInt16BigEndian(payload.Slice(offset + 2, 2));
+                    return (payload[offset], payload[offset + 1], build);
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Thêm mới: Chọn phiên bản TDS cao nhất mà máy chủ hỗ trợ, dựa trên VERSION trong PRELOGIN.
+        /// SQL Server 2012+ (11.0) dùng TDS 7.4, 2008 R2 (10.50) dùng 7.3B, 2008 (10.0) dùng 7.3A, 2005 (9.0) dùng 7.2, 2000 (8.0) dùng 7.1.
+        /// Nếu không biết phiên bản máy chủ thì giữ mặc định TDS 7.4.
+        /// </summary>
+        public static uint SelectTdsVersion((byte Major, byte Minor, ushort Build)? serverVersion)
+        {
+            if (serverVersion is null)
+                return TdsVersion74;
+
+            (byte major, byte minor, _) = serverVersion.Value;
+            if (major >= 11) return TdsVersion74;
+            if (major == 10) return minor >= 50 ? TdsVersion73B : TdsVersion73A;
+            if (major == 9) return TdsVersion72;
+            if (major == 8) return TdsVersion71;
+            return TdsVersion74;
+        }
+
+        /// <summary>Thêm mới: Tên ngắn của phiên bản TDS để ghi vào Trace chẩn đoán.</summary>
+        public static string DescribeTdsVersion(uint tdsVersion) => tdsVersion switch
+        {
+            TdsVersion74 => "7.4",
+            TdsVersion73B => "7.3B",
+            TdsVersion73A => "7.3A",
+            TdsVersion72 => "7.2",
+            TdsVersion71 => "7.1",
+            _ => $"0x{tdsVersion:X8}"
+        };
+
         /// <summary>Đọc giá trị mã hóa (ENCRYPTION) từ phản hồi PRELOGIN của SQL Server.</summary>
         public static byte ParsePreLoginEncryption(ReadOnlySpan<byte> payload)
         {
@@ -153,9 +217,12 @@ namespace Contellation.Genaral.Servers.Tds
         /// Dựng payload cho gói LOGIN7 (TDS 7.4). Hỗ trợ cả SQL Authentication (mật khẩu làm rối + xóa bộ đệm bằng ZeroMemory)
         /// và Windows Authentication SSPI (bật cờ <c>fIntSecurity = 0x80</c> kèm token khởi tạo SSPI).
         /// </summary>
-        public static byte[] BuildLogin7Payload(SqlServerOptions options, byte[]? sspiToken = null)
+        public static byte[] BuildLogin7Payload(SqlServerOptions options, byte[]? sspiToken = null, uint tdsVersion = TdsVersion74)
         {
-            const int fixedHeaderSize = 94;
+            // Sửa lỗi: TDS 7.1 (SQL Server 2000) dùng header cố định 86 byte, không có ibChangePassword/cbSSPILong.
+            // Các phiên bản từ TDS 7.2 trở lên dùng header 94 byte.
+            bool legacy71 = tdsVersion <= TdsVersion71;
+            int fixedHeaderSize = legacy71 ? 86 : 94;
             bool isWinAuth = options.IntegratedSecurity;
 
             byte[] hostBytes = Encoding.Unicode.GetBytes(Environment.MachineName);
@@ -194,7 +261,8 @@ namespace Contellation.Genaral.Servers.Tds
                 Span<byte> span = buf.AsSpan();
 
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(0, 4), totalLen);
-                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(4, 4), TdsVersion74);
+                // Sửa lỗi: Ghi phiên bản TDS đã chọn theo VERSION của máy chủ thay vì luôn ghi TDS 7.4.
+                BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(4, 4), tdsVersion);
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(8, 4), options.PacketSize);
                 BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(12, 4), 0x07000000);
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(16, 4), Environment.ProcessId);
@@ -229,12 +297,16 @@ namespace Contellation.Genaral.Servers.Tds
                     if (sspiBytes.Length < ushort.MaxValue)
                     {
                         BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), (ushort)sspiBytes.Length);
-                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
+                        // Sửa lỗi: Không ghi cbSSPILong (byte 90..93) khi header TDS 7.1 chỉ dài 86 byte, tránh đè lên phần dữ liệu.
+                        if (!legacy71)
+                            BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
                     }
                     else
                     {
                         BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), ushort.MaxValue);
-                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), sspiBytes.Length);
+                        // Sửa lỗi: cbSSPILong chỉ có trong header TDS 7.2 trở lên.
+                        if (!legacy71)
+                            BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), sspiBytes.Length);
                     }
                     Buffer.BlockCopy(sspiBytes, 0, buf, dataOffset, sspiBytes.Length);
                     dataOffset += sspiBytes.Length;
@@ -242,14 +314,20 @@ namespace Contellation.Genaral.Servers.Tds
                 else
                 {
                     BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(80, 2), 0);
-                    BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
+                    // Sửa lỗi: Không ghi cbSSPILong ngoài phạm vi header TDS 7.1.
+                    if (!legacy71)
+                        BinaryPrimitives.WriteInt32LittleEndian(span.Slice(90, 4), 0);
                 }
 
-                // Sửa lỗi: Gán ibAtchDBFile (82..83) và ibChangePassword (86..87) bằng dataOffset cuối (độ dài 0) theo đúng chuẩn MS-TDS 7.4.
+                // Sửa lỗi: Gán ibAtchDBFile (82..83) bằng dataOffset cuối (độ dài 0) theo đúng chuẩn MS-TDS.
                 BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(82, 2), (ushort)dataOffset);
                 BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(84, 2), 0);
-                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(86, 2), (ushort)dataOffset);
-                BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(88, 2), 0);
+                // Sửa lỗi: ibChangePassword/cbSSPILong chỉ tồn tại từ TDS 7.2 (header 94 byte); TDS 7.1 kết thúc header ở byte 86.
+                if (!legacy71)
+                {
+                    BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(86, 2), (ushort)dataOffset);
+                    BinaryPrimitives.WriteUInt16LittleEndian(span.Slice(88, 2), 0);
+                }
 
                 return buf;
             }

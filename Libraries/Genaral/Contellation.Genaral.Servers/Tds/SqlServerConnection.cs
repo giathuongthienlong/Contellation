@@ -144,7 +144,13 @@ namespace Contellation.Genaral.Servers.Tds
                 byte serverEncrypt = TdsProtocol.ParsePreLoginEncryption(preLoginResp);
                 serverEncryptByte = serverEncrypt;
                 LastServerEncrypt = serverEncrypt;
-                _trace.Add($"PreLogin(Enc=0x{serverEncrypt:X2})");
+                // Thêm mới: Đọc VERSION máy chủ từ PRELOGIN để ghi Trace và chọn phiên bản TDS phù hợp trước khi dựng LOGIN7.
+                var serverVersion = TdsProtocol.ParsePreLoginVersion(preLoginResp);
+                uint loginTdsVersion = TdsProtocol.SelectTdsVersion(serverVersion);
+                string versionText = serverVersion is null
+                    ? "không rõ"
+                    : $"{serverVersion.Value.Major}.{serverVersion.Value.Minor}.{serverVersion.Value.Build}";
+                _trace.Add($"PreLogin(Ver={versionText},Enc=0x{serverEncrypt:X2})");
 
                 // Kiểm tra chính sách bảo mật: không bao giờ âm thầm hạ cấp mã hóa khi người dùng bật Encrypt=Mandatory
                 bool useTlsForLogin = false;
@@ -233,9 +239,13 @@ namespace Contellation.Genaral.Servers.Tds
                     ? (SspiHandlerOverride is not null ? SspiHandlerOverride(null) : sspi!.GetOutgoingBlob(null))
                     : null;
 
-                byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options, initialSspiToken);
+                // Sửa lỗi: Dựng LOGIN7 theo phiên bản TDS mà máy chủ hỗ trợ (lấy từ PRELOGIN VERSION), không luôn dùng TDS 7.4.
+                byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options, initialSspiToken, loginTdsVersion);
                 await _packetIo.WriteMessageAsync(TdsProtocol.PacketLogin7, loginPayload, resetConnection: false, token).ConfigureAwait(false);
-                _trace.Add(_options.IntegratedSecurity ? $"Login7(WinAuth,sspi={initialSspiToken?.Length ?? 0}B)" : "Login7(SqlAuth)");
+                string tdsText = TdsProtocol.DescribeTdsVersion(loginTdsVersion);
+                _trace.Add(_options.IntegratedSecurity
+                    ? $"Login7(WinAuth,tds={tdsText},sspi={initialSspiToken?.Length ?? 0}B)"
+                    : $"Login7(SqlAuth,tds={tdsText})");
 
                 // Nếu chỉ mã hóa gói LOGIN7 (Encrypt=Optional + Server ENCRYPT_OFF), chuyển về NetworkStream trước khi đọc phản hồi
                 if (useTlsForLogin && !keepTlsAfterLogin)
@@ -264,7 +274,10 @@ namespace Contellation.Genaral.Servers.Tds
 
                     if (loginResult.LoginSucceeded)
                     {
-                        _trace.Add("LoginAck(OK)");
+                        // Thêm mới: Ghi phiên bản TDS máy chủ xác nhận để đối chiếu với phiên bản đã gửi trong LOGIN7.
+                        _trace.Add(loginResult.LoginAckTdsVersion is uint ack
+                            ? $"LoginAck(OK,tds={TdsProtocol.DescribeTdsVersion(ack)})"
+                            : "LoginAck(OK)");
                         break;
                     }
 
