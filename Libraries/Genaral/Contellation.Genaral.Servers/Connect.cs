@@ -1,5 +1,5 @@
-// Thay đổi: Cải thiện Connect.cs — sửa lỗi IndexOutOfRangeException khi mảng rỗng, thoát giá trị chống tiêm chuỗi kết nối,
-// mặc định bật TLS (Encrypt=True;TrustServerCertificate=False) và bổ sung hàm cấu hình bằng SqlServerOptions có kiểu mạnh.
+// Thay đổi: Bổ sung overload StringConnectSqlServer(..., bool trustServerCertificate) và hàm ConnectSqlServerWindowsAuth
+// giúp kết nối nhanh bằng Windows Authentication (SSPI) và chứng chỉ tự ký trên máy local/LAN.
 using Contellation.Genaral.Servers.Tds;
 using Contellation.General;
 using Contellation.General.Interfaces.Server;
@@ -11,7 +11,6 @@ namespace Contellation.Genaral.Servers
     /// </summary>
     public class Connect : OnChanged, In_Connect
     {
-        // Thay đổi: Đổi tên biến private sang _camelCase theo quy tắc đặt tên CODING_CONVENTIONS.md.
         private string _stringConnect = string.Empty;
 
         /// <summary>Chuỗi kết nối SQL Server hiện tại.</summary>
@@ -21,7 +20,6 @@ namespace Contellation.Genaral.Servers
             set => SetProperty(ref _stringConnect, value);
         }
 
-        // Thay đổi: Đổi tên biến private sang _camelCase theo quy tắc đặt tên CODING_CONVENTIONS.md.
         private In_SqlExecute? _sqlExecute;
 
         /// <summary>Đối tượng thực thi truy vấn SQL Server.</summary>
@@ -34,19 +32,25 @@ namespace Contellation.Genaral.Servers
         public Connect() { }
 
         /// <summary>
-        /// Tạo chuỗi kết nối SQL Server từ mảng tham số và khởi tạo <see cref="SqlExecute"/>.
+        /// Tạo chuỗi kết nối SQL Server từ mảng tham số và khởi tạo <see cref="SqlExecute"/> (mặc định xác thực chứng chỉ TLS).
+        /// </summary>
+        public string StringConnectSqlServer(string[] stringConnect) =>
+            StringConnectSqlServer(stringConnect, trustServerCertificate: false);
+
+        /// <summary>
+        /// Thêm mới: Tạo chuỗi kết nối SQL Server từ mảng tham số với tùy chọn <paramref name="trustServerCertificate"/>
+        /// cho máy chủ local/LAN dùng chứng chỉ tự ký.
         /// </summary>
         /// <param name="stringConnect">
-        /// <para>[0] Loại xác thực: <c>"0"</c> (Trusted_Connection) hoặc <c>"1"</c> (SQL Auth: User ID + Password).</para>
-        /// <para>[1] Máy chủ (Server, có thể kèm cổng <c>host,1433</c> hoặc <c>host\SQLEXPRESS</c>).</para>
+        /// <para>[0] Loại xác thực: <c>"0"</c> (Windows Authentication / Trusted_Connection) hoặc <c>"1"</c> (SQL Auth: User ID + Password).</para>
+        /// <para>[1] Máy chủ (Server, hỗ trợ <c>.</c>, <c>(local)</c>, <c>.\SQLEXPRESS</c>, <c>host,1433</c>).</para>
         /// <para>[2] Tên cơ sở dữ liệu (Database).</para>
         /// <para>[3] Tên đăng nhập (khi [0] = "1").</para>
         /// <para>[4] Mật khẩu (khi [0] = "1").</para>
         /// </param>
-        /// <returns>Chuỗi kết nối đã được tạo và thoát ký tự an toàn.</returns>
-        public string StringConnectSqlServer(string[] stringConnect)
+        /// <param name="trustServerCertificate">Đặt <c>true</c> nếu máy chủ dùng chứng chỉ tự ký.</param>
+        public string StringConnectSqlServer(string[] stringConnect, bool trustServerCertificate)
         {
-            // Sửa lỗi: Kiểm tra null/rỗng trước khi truy cập chỉ mục [0] để tránh IndexOutOfRangeException (lỗi đã ghi nhận ở ReadMe).
             if (stringConnect is null || stringConnect.Length == 0)
             {
                 StringConnect = string.Empty;
@@ -54,11 +58,13 @@ namespace Contellation.Genaral.Servers
                 return string.Empty;
             }
 
+            string trustFlag = trustServerCertificate ? "True" : "False";
+
             if (stringConnect[0] == "0" && stringConnect.Length >= 3)
             {
                 string server = SqlServerOptions.EscapeConnectionValue(stringConnect[1]);
                 string db = SqlServerOptions.EscapeConnectionValue(stringConnect[2]);
-                StringConnect = $"Server={server};Database={db};Trusted_Connection=True;Encrypt=True;TrustServerCertificate=False";
+                StringConnect = $"Server={server};Database={db};Trusted_Connection=True;Encrypt=True;TrustServerCertificate={trustFlag}";
                 SqlExecute = new SqlExecute(StringConnect);
             }
             else if (stringConnect[0] == "1" && stringConnect.Length >= 5)
@@ -67,12 +73,11 @@ namespace Contellation.Genaral.Servers
                 string db = SqlServerOptions.EscapeConnectionValue(stringConnect[2]);
                 string user = SqlServerOptions.EscapeConnectionValue(stringConnect[3]);
                 string password = SqlServerOptions.EscapeConnectionValue(stringConnect[4]);
-                StringConnect = $"Server={server};Database={db};User ID={user};Password={password};Encrypt=True;TrustServerCertificate=False";
+                StringConnect = $"Server={server};Database={db};User ID={user};Password={password};Encrypt=True;TrustServerCertificate={trustFlag}";
                 SqlExecute = new SqlExecute(StringConnect);
             }
             else
             {
-                // Bảo mật: Không khởi tạo SqlExecute khi thông tin kết nối không hợp lệ thay vì truyền chuỗi lỗi vào parser.
                 StringConnect = string.Empty;
                 SqlExecute = null;
                 return "Unable to determine the data connection type.";
@@ -82,9 +87,21 @@ namespace Contellation.Genaral.Servers
         }
 
         /// <summary>
-        /// Thêm mới: Cấu hình kết nối SQL Server bằng đối tượng <see cref="SqlServerOptions"/> có kiểu mạnh (khuyến nghị).
-        /// Cho phép tùy chỉnh chi tiết TLS, CertificateThumbprint, Pooling, Timeout mà không lo lỗi cú pháp chuỗi.
+        /// Thêm mới: Kết nối nhanh tới SQL Server trên Windows bằng Windows Authentication (tài khoản Windows hiện tại qua SSPI).
         /// </summary>
+        public In_SqlExecute ConnectSqlServerWindowsAuth(string server, string database, bool trustServerCertificate = false)
+        {
+            return ConnectSqlServer(new SqlServerOptions
+            {
+                Host = server,
+                Database = database,
+                IntegratedSecurity = true,
+                Encrypt = SqlEncryptMode.Mandatory,
+                TrustServerCertificate = trustServerCertificate
+            });
+        }
+
+        /// <summary>Cấu hình kết nối SQL Server bằng đối tượng <see cref="SqlServerOptions"/> có kiểu mạnh (khuyến nghị).</summary>
         public In_SqlExecute ConnectSqlServer(SqlServerOptions options)
         {
             if (options is null) throw new ArgumentNullException(nameof(options));
@@ -93,9 +110,7 @@ namespace Contellation.Genaral.Servers
             return SqlExecute;
         }
 
-        /// <summary>
-        /// Thêm mới: Cấu hình kết nối SQL Server trực tiếp bằng chuỗi kết nối chuẩn.
-        /// </summary>
+        /// <summary>Cấu hình kết nối SQL Server trực tiếp bằng chuỗi kết nối chuẩn.</summary>
         public In_SqlExecute ConnectSqlServer(string connectionString)
         {
             SqlServerOptions options = SqlServerOptions.Parse(connectionString);

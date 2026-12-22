@@ -24,6 +24,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsProtocol.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTokenParser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTypeSystem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\WindowsSspiAuth.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />

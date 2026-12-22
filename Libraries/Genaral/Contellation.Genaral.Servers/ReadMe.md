@@ -87,6 +87,26 @@ await sql.ExecuteInTransactionAsync(async tx =>
 await db.ExecBulkCopy(orderList, "Orders");
 ```
 
-## Lưu ý về Windows Authentication (`Trusted_Connection=True`)
+### 4. Kết nối máy local bằng Windows Authentication (`Trusted_Connection=True`)
 
-Trình điều khiển TDS 7.4 thuần .NET này không phụ thuộc thư viện ngoài hay DLL bản địa (`SNI.dll`), nên hiện hỗ trợ **SQL Authentication (User ID + Password qua TLS 1.2)** chạy đồng nhất trên Windows, Linux và macOS. Nếu truyền `Trusted_Connection=True`, thư viện sẽ ném `NotSupportedException` kèm hướng dẫn rõ ràng thay vì âm thầm thất bại.
+```csharp
+using Contellation.Genaral.Servers;
+
+var connect = new Connect();
+// Hỗ trợ ".", "(local)", ".\SQLEXPRESS", "localhost,1433"
+var db = connect.ConnectSqlServerWindowsAuth(@".\SQLEXPRESS", "ContellationDb", trustServerCertificate: true);
+bool ok = await db.TestConnectionAsync();
+
+// Hoặc bằng chuỗi kết nối chuẩn:
+var db2 = connect.ConnectSqlServer("Server=.\SQLEXPRESS;Database=ContellationDb;Integrated Security=True;TrustServerCertificate=True");
+```
+
+> **Lưu ý:** Windows Authentication gọi trực tiếp `secur32.dll` (SSPI Negotiate — Kerberos/NTLM) có sẵn trên Windows, không cần thư viện ngoài hay `SNI.dll`. Trên Linux/macOS hãy dùng SQL Authentication (`User ID` + `Password`).
+
+## Xử lý nhanh các lỗi thường gặp khi kết nối
+
+| Lỗi gặp phải | Nguyên nhân & Cách khắc phục |
+|---|---|
+| `The remote certificate was rejected...` | SQL Server local/LAN dùng chứng chỉ tự ký. Đọc dấu vân tay SHA-256 in ngay trong thông báo lỗi để gán `CertificateThumbprint`, hoặc đặt `TrustServerCertificate = true` (hoặc `Encrypt = Optional`). |
+| `No such host is known` | Kiểm tra tên máy chủ/DNS. Đã hỗ trợ tự động chuẩn hóa `.`, `(local)`, `.\SQLEXPRESS`, `host,1433` kể cả khi gán trực tiếp vào `SqlServerOptions.Host`. Lưu ý `(localdb)` không mở cổng TCP. |
+| `The client and server cannot communicate, because they do not possess a common algorithm` | Máy chủ SQL Server cũ (2008/2012/2014) chỉ bật TLS 1.0/1.1 trong khi mặc định chỉ dùng TLS 1.2. Đặt `AllowLegacyTls = true` (hoặc `AllowLegacyTls=True` trong chuỗi kết nối). |

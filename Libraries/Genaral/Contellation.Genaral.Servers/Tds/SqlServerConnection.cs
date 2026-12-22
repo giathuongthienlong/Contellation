@@ -39,6 +39,9 @@ namespace Contellation.Genaral.Servers.Tds
         /// <summary>Thời điểm sử dụng gần nhất (UTC), dùng cho cơ chế thu hồi kết nối rảnh của pool.</summary>
         internal DateTime LastUsedUtc => _lastUsedUtc;
 
+        /// <summary>Hook nội bộ phục vụ kiểm thử luồng SSPI trên hệ điều hành không phải Windows.</summary>
+        internal Func<byte[]?, byte[]>? SspiHandlerOverride { get; set; }
+
         /// <summary>Đánh dấu yêu cầu gửi cờ RESETCONNECTION ở lệnh tiếp theo khi lấy lại kết nối từ pool.</summary>
         internal void MarkForReset() => _needsResetOnNextCommand = true;
 
@@ -109,32 +112,67 @@ namespace Contellation.Genaral.Servers.Tds
                     keepTlsAfterLogin = true;
                 }
 
-                // Bước 2: Bắt tay TLS 1.2/1.3 bọc trong khung TDS PRELOGIN (0x12)
+                // Bước 2: Bắt tay TLS bọc trong khung TDS PRELOGIN (0x12)
+                // Sửa lỗi: Dùng X509RevocationMode.NoCheck để tránh lỗi kiểm tra CRL trong LAN; miễn kiểm tra cert tự ký khi chỉ mã hóa LOGIN7;
+                // ghi nhận chi tiết lỗi chứng chỉ (kèm SHA-256) và lỗi không chung thuật toán TLS (AllowLegacyTls).
                 TdsTlsHandshakeStream? tlsBridge = null;
                 if (useTlsForLogin)
                 {
+                    string? certRejectionDetail = null;
+                    bool isLoginOnlyEncryption = !keepTlsAfterLogin;
+
                     tlsBridge = new TdsTlsHandshakeStream(_networkStream);
                     _sslStream = new SslStream(
                         tlsBridge,
                         leaveInnerStreamOpen: true,
-                        userCertificateValidationCallback: TdsProtocol.BuildCertificateValidator(_options));
+                        userCertificateValidationCallback: TdsProtocol.BuildCertificateValidator(
+                            _options,
+                            isLoginOnlyEncryption,
+                            detail => certRejectionDetail = detail));
 
                     var sslAuthOptions = new SslClientAuthenticationOptions
                     {
                         TargetHost = _options.Host,
-                        EnabledSslProtocols = TdsProtocol.AllowedTlsProtocols,
-                        CertificateRevocationCheckMode = _options.TrustServerCertificate || !string.IsNullOrEmpty(_options.CertificateThumbprint)
-                            ? System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
-                            : System.Security.Cryptography.X509Certificates.X509RevocationMode.Online
+                        EnabledSslProtocols = TdsProtocol.GetEnabledTlsProtocols(_options),
+                        CertificateRevocationCheckMode = System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck
                     };
 
-                    await _sslStream.AuthenticateAsClientAsync(sslAuthOptions, token).ConfigureAwait(false);
+                    try
+                    {
+                        await _sslStream.AuthenticateAsClientAsync(sslAuthOptions, token).ConfigureAwait(false);
+                    }
+                    catch (System.Security.Authentication.AuthenticationException ex)
+                    {
+                        if (!string.IsNullOrEmpty(certRejectionDetail))
+                            throw new System.Security.Authentication.AuthenticationException(certRejectionDetail, ex);
+
+                        if (ex.InnerException is System.ComponentModel.Win32Exception w32 &&
+                            (w32.NativeErrorCode == unchecked((int)0x80090331) || w32.Message.Contains("common algorithm", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            throw new System.Security.Authentication.AuthenticationException(
+                                "Bắt tay TLS 1.2 thất bại vì máy chủ SQL Server không hỗ trợ chung giao thức/thuật toán TLS " +
+                                "(thường gặp trên SQL Server 2008/2012/2014 cũ chỉ bật TLS 1.0/1.1). " +
+                                "Nếu máy chủ cũ chưa thể nâng cấp TLS 1.2, hãy bật AllowLegacyTls=True (hoặc Encrypt=False trong mạng nội bộ).",
+                                ex);
+                        }
+
+                        throw;
+                    }
+
                     tlsBridge.IsHandshaking = false;
                     _packetIo.SetStream(_sslStream);
                 }
 
-                // Bước 3: Gửi gói LOGIN7 (TDS 7.4)
-                byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options);
+                // Bước 3: Gửi gói LOGIN7 (TDS 7.4) — hỗ trợ cả SQL Auth và Windows Authentication (SSPI Negotiate)
+                using WindowsSspiAuth? sspi = _options.IntegratedSecurity && SspiHandlerOverride is null
+                    ? new WindowsSspiAuth(_options.Host, port, _options.InstanceName)
+                    : null;
+
+                byte[]? initialSspiToken = _options.IntegratedSecurity
+                    ? (SspiHandlerOverride is not null ? SspiHandlerOverride(null) : sspi!.GetOutgoingBlob(null))
+                    : null;
+
+                byte[] loginPayload = TdsProtocol.BuildLogin7Payload(_options, initialSspiToken);
                 await _packetIo.WriteMessageAsync(TdsProtocol.PacketLogin7, loginPayload, resetConnection: false, token).ConfigureAwait(false);
 
                 // Nếu chỉ mã hóa gói LOGIN7 (Encrypt=Optional + Server ENCRYPT_OFF), chuyển về NetworkStream trước khi đọc phản hồi
@@ -143,17 +181,38 @@ namespace Contellation.Genaral.Servers.Tds
                     _packetIo.SetStream(_networkStream);
                 }
 
-                byte[] loginResp = await _packetIo.ReadMessageAsync(token).ConfigureAwait(false);
-                TdsExecutionResult loginResult = TdsTokenParser.Parse(loginResp);
+                // Vòng đọc phản hồi đăng nhập: với Windows Auth có thể trao đổi thêm 1..N gói SSPI (0xED -> 0x11) trước khi nhận LOGINACK
+                TdsExecutionResult loginResult;
+                int maxSspiRounds = 8;
+                while (true)
+                {
+                    byte[] loginResp = await _packetIo.ReadMessageAsync(token).ConfigureAwait(false);
+                    loginResult = TdsTokenParser.Parse(loginResp);
 
-                if (loginResult.NegotiatedPacketSize.HasValue)
-                    _packetIo.SetPacketSize(loginResult.NegotiatedPacketSize.Value);
+                    if (loginResult.NegotiatedPacketSize.HasValue)
+                        _packetIo.SetPacketSize(loginResult.NegotiatedPacketSize.Value);
 
-                if (loginResult.Errors.Count > 0)
-                    throw new SqlServerException(loginResult.Errors);
+                    if (loginResult.Errors.Count > 0)
+                        throw new SqlServerException(loginResult.Errors);
 
-                if (!loginResult.LoginSucceeded)
+                    if (loginResult.LoginSucceeded)
+                        break;
+
+                    if (_options.IntegratedSecurity && loginResult.SspiChallenge is not null)
+                    {
+                        if (--maxSspiRounds < 0)
+                            throw new SqlServerException("Quá trình trao đổi gói SSPI (Windows Authentication) vượt quá số vòng cho phép.");
+
+                        byte[] nextToken = SspiHandlerOverride is not null
+                            ? SspiHandlerOverride(loginResult.SspiChallenge)
+                            : sspi!.GetOutgoingBlob(loginResult.SspiChallenge);
+
+                        await _packetIo.WriteMessageAsync(TdsProtocol.PacketSspi, nextToken, resetConnection: false, token).ConfigureAwait(false);
+                        continue;
+                    }
+
                     throw new SqlServerException("Đăng nhập SQL Server thất bại (không nhận được token LOGINACK).");
+                }
 
                 _isOpen = true;
                 _lastUsedUtc = DateTime.UtcNow;
