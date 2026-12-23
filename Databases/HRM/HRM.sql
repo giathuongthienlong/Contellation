@@ -16,6 +16,8 @@
 -- GHI CHÚ: Giữ nguyên toàn bộ 19 bảng gốc để tương thích ngược; mọi chỉnh sửa
 --          kiểu dữ liệu/khóa ngoại và bảng thêm mới đều có chú thích tiếng Việt
 --          giải thích lý do.
+-- CẬP NHẬT (theo góp ý): thêm ca Part-time/Ca gãy qua [WorkShiftSegment]; chuẩn hóa
+--          địa chỉ bằng [VnProvince] -> [VnDistrict] -> [VnWard]; tinh gọn bảng và bổ sung 8 View tổng hợp.
 -- ============================================================================
 
 -- Thêm mới: Tự tạo Database [HRM] nếu chưa có để script chạy lại nhiều lần không lỗi.
@@ -46,6 +48,42 @@ IF DATABASE_PRINCIPAL_ID(N'db_hrm_dept_manager') IS NULL    CREATE ROLE [db_hrm_
 IF DATABASE_PRINCIPAL_ID(N'db_hrm_team_lead') IS NULL       CREATE ROLE [db_hrm_team_lead];
 IF DATABASE_PRINCIPAL_ID(N'db_hrm_employee') IS NULL        CREATE ROLE [db_hrm_employee];
 IF DATABASE_PRINCIPAL_ID(N'db_hrm_auditor') IS NULL         CREATE ROLE [db_hrm_auditor];
+GO
+
+-- ============================================================================
+-- PHẦN 0B: NÂNG CẤP NẾU ĐÃ CHẠY BẢN HRM.sql TRƯỚC (commit ff23a7a)
+-- Lý do thêm mới: các bảng được tạo bằng IF OBJECT_ID IS NULL nên nếu DB đã có bảng cũ,
+-- thay đổi cấu trúc sẽ không được áp dụng. Khối này chỉ chạy khi phát hiện cấu trúc cũ.
+-- ============================================================================
+
+-- Nâng cấp [WorkShift]: bỏ [BreakStartTime]/[BreakEndTime] vì khung giờ đã chuyển sang [WorkShiftSegment].
+IF COL_LENGTH(N'dbo.WorkShift', N'BreakStartTime') IS NOT NULL
+    ALTER TABLE [dbo].[WorkShift] DROP COLUMN [BreakStartTime];
+GO
+IF COL_LENGTH(N'dbo.WorkShift', N'BreakEndTime') IS NOT NULL
+    ALTER TABLE [dbo].[WorkShift] DROP COLUMN [BreakEndTime];
+GO
+
+-- Nâng cấp [ChatConversation]: bỏ [LastMessageAt] vì lấy qua [vw_ChatMessageDetail].
+IF COL_LENGTH(N'dbo.ChatConversation', N'LastMessageAt') IS NOT NULL
+    ALTER TABLE [dbo].[ChatConversation] DROP COLUMN [LastMessageAt];
+GO
+
+-- Nâng cấp [EmployeeAddress] cũ (có cột nhập tay [Province]): chỉ tự chuyển đổi khi bảng CHƯA có dữ liệu,
+-- để không làm mất địa chỉ đã nhập; nếu đã có dữ liệu thì dừng và báo cần chuyển đổi thủ công.
+IF OBJECT_ID(N'[dbo].[EmployeeAddress]', N'U') IS NOT NULL
+   AND COL_LENGTH(N'dbo.EmployeeAddress', N'Province') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM [dbo].[EmployeeAddress])
+    BEGIN
+        RAISERROR(N'[EmployeeAddress] bản cũ đang có dữ liệu nhập tay Tỉnh/Quận/Phường. Hãy sao lưu và chuyển đổi sang [WardId] thủ công trước khi chạy tiếp.', 16, 1);
+        SET NOEXEC ON;
+    END
+    ELSE
+    BEGIN
+        DROP TABLE [dbo].[EmployeeAddress]; -- Tạo lại ở phần 1 với cấu trúc mới dùng [WardId]
+    END
+END
 GO
 
 -- ============================================================================
@@ -210,26 +248,73 @@ BEGIN
 END
 GO
 
--- Thêm mới: Bảng [EmployeeAddress] tách địa chỉ có cấu trúc (Thường trú, Tạm trú, Quê quán) theo đơn vị hành chính Việt Nam.
+-- Thêm mới (tinh gọn theo góp ý của người dùng): 3 bảng danh mục hành chính Việt Nam [VnProvince] -> [VnDistrict] -> [VnWard]
+-- nối với nhau bằng PK/FK, thay cho việc nhập tay tên Tỉnh/Quận/Phường dạng chuỗi ở [EmployeeAddress].
+IF OBJECT_ID(N'[dbo].[VnProvince]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[VnProvince] (
+        [Id]                 INT           IDENTITY(1,1) NOT NULL,
+        [Code]               VARCHAR(3)    NOT NULL, -- Mã tỉnh/thành chính thức (01..96)
+        [Name]               NVARCHAR(100) NOT NULL,
+        [AdministrativeType] NVARCHAR(30)  NOT NULL, -- Thành phố Trung ương / Tỉnh
+        CONSTRAINT [PK_VnProvince] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_VnProvince_Code] UNIQUE ([Code]),
+        CONSTRAINT [CK_VnProvince_Type] CHECK ([AdministrativeType] IN (N'Thành phố Trung ương', N'Tỉnh'))
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[VnDistrict]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[VnDistrict] (
+        [Id]         INT           IDENTITY(1,1) NOT NULL,
+        [ProvinceId] INT           NOT NULL, -- FK -> [VnProvince].[Id]
+        [Code]       VARCHAR(5)    NOT NULL, -- Mã quận/huyện chính thức
+        [Name]       NVARCHAR(100) NOT NULL,
+        CONSTRAINT [PK_VnDistrict] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_VnDistrict_Code] UNIQUE ([Code]),
+        CONSTRAINT [FK_VnDistrict_Province] FOREIGN KEY ([ProvinceId]) REFERENCES [dbo].[VnProvince] ([Id])
+    );
+    CREATE NONCLUSTERED INDEX [IX_VnDistrict_ProvinceId] ON [dbo].[VnDistrict] ([ProvinceId]);
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[VnWard]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[VnWard] (
+        [Id]         INT           IDENTITY(1,1) NOT NULL,
+        [DistrictId] INT           NOT NULL, -- FK -> [VnDistrict].[Id]
+        [Code]       VARCHAR(6)    NOT NULL, -- Mã phường/xã chính thức
+        [Name]       NVARCHAR(100) NOT NULL,
+        CONSTRAINT [PK_VnWard] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_VnWard_Code] UNIQUE ([Code]),
+        CONSTRAINT [FK_VnWard_District] FOREIGN KEY ([DistrictId]) REFERENCES [dbo].[VnDistrict] ([Id])
+    );
+    CREATE NONCLUSTERED INDEX [IX_VnWard_DistrictId] ON [dbo].[VnWard] ([DistrictId]);
+END
+GO
+
+-- Chỉnh sửa bảng [EmployeeAddress] (thêm ở bản trước, chưa có dữ liệu thật):
+--   - Bỏ 3 cột nhập tay [Province], [District], [Ward] vì trùng lặp, dễ sai chính tả; thay bằng duy nhất [WardId]
+--     (FK -> [VnWard]) để suy ra Quận/Huyện và Tỉnh/Thành qua [vw_EmployeeAddressDetail] theo đúng góp ý của người dùng.
+--   - Bỏ [UpdateTime], [UpdateBy], [IsDeleted] để bảng gọn, chỉ giữ khóa chính, khóa ngoại và dữ liệu cốt lõi.
+--   - Giữ tên khóa [AddressId] và [IdEmployee] theo quy ước đặt tên sẵn có của HRM (thay cho Id/EmployeeId) để đồng bộ với các bảng khác.
 IF OBJECT_ID(N'[dbo].[EmployeeAddress]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[EmployeeAddress] (
         [AddressId]     INT           IDENTITY(1,1) NOT NULL,
-        [IdEmployee]    VARCHAR(12)   NOT NULL,
+        [IdEmployee]    VARCHAR(12)   NOT NULL, -- FK -> [EmployeeInformation].[Id]
         [AddressType]   VARCHAR(20)   NOT NULL, -- Permanent (Thường trú), Temporary (Tạm trú), Hometown (Quê quán)
-        [Province]      NVARCHAR(100) NULL,     -- Tỉnh / Thành phố
-        [District]      NVARCHAR(100) NULL,     -- Quận / Huyện
-        [Ward]          NVARCHAR(100) NULL,     -- Phường / Xã
+        [WardId]        INT           NOT NULL, -- FK -> [VnWard].[Id]; Quận/Huyện & Tỉnh/Thành lấy qua View
         [StreetAddress] NVARCHAR(250) NOT NULL, -- Số nhà, tên đường
         [IsPrimary]     BIT           NOT NULL CONSTRAINT [DF_EmpAddress_IsPrimary] DEFAULT (0),
         [CreateTime]    DATETIME      NOT NULL CONSTRAINT [DF_EmpAddress_CreateTime] DEFAULT (GETDATE()),
-        [UpdateTime]    DATETIME      NULL,
-        [UpdateBy]      VARCHAR(12)   NULL,
-        [IsDeleted]     BIT           NOT NULL CONSTRAINT [DF_EmpAddress_IsDeleted] DEFAULT (0),
         CONSTRAINT [PK_EmployeeAddress] PRIMARY KEY CLUSTERED ([AddressId] ASC),
         CONSTRAINT [FK_EmployeeAddress_Employee] FOREIGN KEY ([IdEmployee]) REFERENCES [dbo].[EmployeeInformation] ([Id]),
+        CONSTRAINT [FK_EmployeeAddress_Ward]     FOREIGN KEY ([WardId])     REFERENCES [dbo].[VnWard] ([Id]),
         CONSTRAINT [CK_EmployeeAddress_Type] CHECK ([AddressType] IN ('Permanent', 'Temporary', 'Hometown'))
     );
+    CREATE NONCLUSTERED INDEX [IX_EmployeeAddress_Employee] ON [dbo].[EmployeeAddress] ([IdEmployee], [AddressType]);
 END
 GO
 
@@ -495,6 +580,7 @@ GO
 -- ============================================================================
 
 -- Thêm mới: Bảng [ShiftType] phân loại các nhóm ca làm việc (Hành chính, Ca sáng, Ca chiều, Ca đêm, Ca gãy, Ca xoay).
+-- Chỉnh sửa (theo góp ý bổ sung Part-time và Ca gãy): dữ liệu mẫu bổ sung loại [ST_PT] Ca bán thời gian (Part-time); cấu trúc bảng giữ nguyên vì đã gọn.
 IF OBJECT_ID(N'[dbo].[ShiftType]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[ShiftType] (
@@ -509,7 +595,9 @@ BEGIN
 END
 GO
 
--- Thêm mới: Bảng [WorkShift] cấu hình chi tiết giờ vào/ra, giờ nghỉ giữa ca, phút cho phép đi muộn/về sớm,
+-- Thêm mới: Bảng [WorkShift] cấu hình chi tiết giờ vào/ra, phút cho phép đi muộn/về sớm,
+-- Chỉnh sửa (tinh gọn theo góp ý của người dùng): bỏ [BreakStartTime]/[BreakEndTime] vì giờ nghỉ giữa ca và các khung giờ
+-- của ca gãy/Part-time được lưu chuẩn hóa trong [WorkShiftSegment]; [StartTime]/[EndTime] giữ lại làm giờ bắt đầu/kết thúc tổng của ca.
 -- công quy đổi và phụ cấp ca đêm (+30% theo Bộ luật Lao động Việt Nam).
 IF OBJECT_ID(N'[dbo].[WorkShift]', N'U') IS NULL
 BEGIN
@@ -520,8 +608,6 @@ BEGIN
         [DisplayName]         NVARCHAR(100) NOT NULL,
         [StartTime]           TIME(0)       NOT NULL, -- Giờ bắt đầu ca (vd: 08:00:00)
         [EndTime]             TIME(0)       NOT NULL, -- Giờ kết thúc ca (vd: 17:30:00)
-        [BreakStartTime]      TIME(0)       NULL,     -- Giờ bắt đầu nghỉ giữa ca (vd: 12:00:00)
-        [BreakEndTime]        TIME(0)       NULL,     -- Giờ kết thúc nghỉ giữa ca (vd: 13:30:00)
         [StandardHours]       DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_WorkShift_StdHours] DEFAULT (8.00),
         [WorkDayCredit]       DECIMAL(4, 2) NOT NULL CONSTRAINT [DF_WorkShift_Credit] DEFAULT (1.00), -- 1.0 = 1 công, 0.5 = nửa công
         [GraceLateMinutes]    INT           NOT NULL CONSTRAINT [DF_WorkShift_GraceLate] DEFAULT (10),
@@ -534,6 +620,29 @@ BEGIN
         CONSTRAINT [PK_WorkShift] PRIMARY KEY CLUSTERED ([ShiftId] ASC),
         CONSTRAINT [UQ_WorkShift_Code] UNIQUE ([ShiftCode]),
         CONSTRAINT [FK_WorkShift_ShiftType] FOREIGN KEY ([ShiftTypeId]) REFERENCES [dbo].[ShiftType] ([ShiftTypeId])
+    );
+END
+GO
+
+-- Thêm mới theo góp ý của người dùng (bổ sung ca Part-time và Ca gãy):
+-- Bảng [WorkShiftSegment] lưu từng khung giờ làm việc của một ca, chuẩn hóa thay vì thêm cột SecondStartTime/SecondEndTime.
+--   - Ca thường / Part-time: 1 khung giờ.
+--   - Ca hành chính có nghỉ trưa: 2 khung giờ (sáng + chiều).
+--   - Ca gãy: 2 khung giờ tách rời trong ngày.
+-- Nhờ vậy [WorkShift] không cần thêm cột giờ thứ hai và [vw_WorkShiftDetail] ghép được đầy đủ các khung giờ.
+IF OBJECT_ID(N'[dbo].[WorkShiftSegment]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[WorkShiftSegment] (
+        [SegmentId]    INT       IDENTITY(1,1) NOT NULL,
+        [ShiftId]      VARCHAR(10) NOT NULL, -- FK -> [WorkShift].[ShiftId]
+        [SegmentOrder] TINYINT   NOT NULL,   -- 1 = khung giờ đầu, 2 = khung giờ thứ hai
+        [StartTime]    TIME(0)   NOT NULL,
+        [EndTime]      TIME(0)   NOT NULL,
+        [IsOvernight]  BIT       NOT NULL CONSTRAINT [DF_WorkShiftSegment_Overnight] DEFAULT (0), -- Khung giờ kết thúc sang ngày hôm sau
+        CONSTRAINT [PK_WorkShiftSegment] PRIMARY KEY CLUSTERED ([SegmentId] ASC),
+        CONSTRAINT [UQ_WorkShiftSegment_ShiftOrder] UNIQUE ([ShiftId], [SegmentOrder]),
+        CONSTRAINT [FK_WorkShiftSegment_WorkShift] FOREIGN KEY ([ShiftId]) REFERENCES [dbo].[WorkShift] ([ShiftId]),
+        CONSTRAINT [CK_WorkShiftSegment_Order] CHECK ([SegmentOrder] BETWEEN 1 AND 4)
     );
 END
 GO
@@ -1371,14 +1480,210 @@ GO
 -- loại nghỉ phép, ngày lễ VN và bộ thông số lương + 7 bậc thuế TNCN Việt Nam.
 -- ============================================================================
 
+-- 5.0. Thêm mới: Danh mục hành chính Việt Nam (63 tỉnh/thành theo mã chính thức 01..96) và dữ liệu mẫu
+-- Quận/Huyện, Phường/Xã của Hà Nội, Đà Nẵng, TP. Hồ Chí Minh để kiểm thử ngay [EmployeeAddress] / [vw_EmployeeAddressDetail].
+-- Dùng MERGE theo [Code] để chạy lại không bị trùng; danh sách Quận/Huyện, Phường/Xã đầy đủ có thể import bổ sung sau.
+MERGE [dbo].[VnProvince] AS tgt
+USING (VALUES
+    ('01', N'Hà Nội', N'Thành phố Trung ương'),
+    ('02', N'Hà Giang', N'Tỉnh'),
+    ('04', N'Cao Bằng', N'Tỉnh'),
+    ('06', N'Bắc Kạn', N'Tỉnh'),
+    ('08', N'Tuyên Quang', N'Tỉnh'),
+    ('10', N'Lào Cai', N'Tỉnh'),
+    ('11', N'Điện Biên', N'Tỉnh'),
+    ('12', N'Lai Châu', N'Tỉnh'),
+    ('14', N'Sơn La', N'Tỉnh'),
+    ('15', N'Yên Bái', N'Tỉnh'),
+    ('17', N'Hòa Bình', N'Tỉnh'),
+    ('19', N'Thái Nguyên', N'Tỉnh'),
+    ('20', N'Lạng Sơn', N'Tỉnh'),
+    ('22', N'Quảng Ninh', N'Tỉnh'),
+    ('24', N'Bắc Giang', N'Tỉnh'),
+    ('25', N'Phú Thọ', N'Tỉnh'),
+    ('26', N'Vĩnh Phúc', N'Tỉnh'),
+    ('27', N'Bắc Ninh', N'Tỉnh'),
+    ('30', N'Hải Dương', N'Tỉnh'),
+    ('31', N'Hải Phòng', N'Thành phố Trung ương'),
+    ('33', N'Hưng Yên', N'Tỉnh'),
+    ('34', N'Thái Bình', N'Tỉnh'),
+    ('35', N'Hà Nam', N'Tỉnh'),
+    ('36', N'Nam Định', N'Tỉnh'),
+    ('37', N'Ninh Bình', N'Tỉnh'),
+    ('38', N'Thanh Hóa', N'Tỉnh'),
+    ('40', N'Nghệ An', N'Tỉnh'),
+    ('42', N'Hà Tĩnh', N'Tỉnh'),
+    ('44', N'Quảng Bình', N'Tỉnh'),
+    ('45', N'Quảng Trị', N'Tỉnh'),
+    ('46', N'Thừa Thiên Huế', N'Tỉnh'),
+    ('48', N'Đà Nẵng', N'Thành phố Trung ương'),
+    ('49', N'Quảng Nam', N'Tỉnh'),
+    ('51', N'Quảng Ngãi', N'Tỉnh'),
+    ('52', N'Bình Định', N'Tỉnh'),
+    ('54', N'Phú Yên', N'Tỉnh'),
+    ('56', N'Khánh Hòa', N'Tỉnh'),
+    ('58', N'Ninh Thuận', N'Tỉnh'),
+    ('60', N'Bình Thuận', N'Tỉnh'),
+    ('62', N'Kon Tum', N'Tỉnh'),
+    ('64', N'Gia Lai', N'Tỉnh'),
+    ('66', N'Đắk Lắk', N'Tỉnh'),
+    ('67', N'Đắk Nông', N'Tỉnh'),
+    ('68', N'Lâm Đồng', N'Tỉnh'),
+    ('70', N'Bình Phước', N'Tỉnh'),
+    ('72', N'Tây Ninh', N'Tỉnh'),
+    ('74', N'Bình Dương', N'Tỉnh'),
+    ('75', N'Đồng Nai', N'Tỉnh'),
+    ('77', N'Bà Rịa - Vũng Tàu', N'Tỉnh'),
+    ('79', N'Hồ Chí Minh', N'Thành phố Trung ương'),
+    ('80', N'Long An', N'Tỉnh'),
+    ('82', N'Tiền Giang', N'Tỉnh'),
+    ('83', N'Bến Tre', N'Tỉnh'),
+    ('84', N'Trà Vinh', N'Tỉnh'),
+    ('86', N'Vĩnh Long', N'Tỉnh'),
+    ('87', N'Đồng Tháp', N'Tỉnh'),
+    ('89', N'An Giang', N'Tỉnh'),
+    ('91', N'Kiên Giang', N'Tỉnh'),
+    ('92', N'Cần Thơ', N'Thành phố Trung ương'),
+    ('93', N'Hậu Giang', N'Tỉnh'),
+    ('94', N'Sóc Trăng', N'Tỉnh'),
+    ('95', N'Bạc Liêu', N'Tỉnh'),
+    ('96', N'Cà Mau', N'Tỉnh')
+) AS src ([Code], [Name], [AdministrativeType])
+ON tgt.[Code] = src.[Code]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([Code], [Name], [AdministrativeType]) VALUES (src.[Code], src.[Name], src.[AdministrativeType]);
+GO
+
+MERGE [dbo].[VnDistrict] AS tgt
+USING (
+    SELECT d.[Code], p.[Id] AS [ProvinceId], d.[Name]
+    FROM (VALUES
+    ('001', '01', N'Quận Ba Đình'),
+    ('002', '01', N'Quận Hoàn Kiếm'),
+    ('003', '01', N'Quận Tây Hồ'),
+    ('004', '01', N'Quận Long Biên'),
+    ('005', '01', N'Quận Cầu Giấy'),
+    ('006', '01', N'Quận Đống Đa'),
+    ('007', '01', N'Quận Hai Bà Trưng'),
+    ('008', '01', N'Quận Hoàng Mai'),
+    ('009', '01', N'Quận Thanh Xuân'),
+    ('490', '48', N'Quận Liên Chiểu'),
+    ('491', '48', N'Quận Thanh Khê'),
+    ('492', '48', N'Quận Hải Châu'),
+    ('493', '48', N'Quận Sơn Trà'),
+    ('494', '48', N'Quận Ngũ Hành Sơn'),
+    ('495', '48', N'Quận Cẩm Lệ'),
+    ('760', '79', N'Quận 1'),
+    ('761', '79', N'Quận 12'),
+    ('764', '79', N'Quận Gò Vấp'),
+    ('765', '79', N'Quận Bình Thạnh'),
+    ('766', '79', N'Quận Tân Bình'),
+    ('767', '79', N'Quận Tân Phú'),
+    ('768', '79', N'Quận Phú Nhuận'),
+    ('769', '79', N'Thành phố Thủ Đức'),
+    ('770', '79', N'Quận 3'),
+    ('771', '79', N'Quận 10'),
+    ('773', '79', N'Quận 4'),
+    ('774', '79', N'Quận 5'),
+    ('778', '79', N'Quận 7')
+    ) AS d ([Code], [ProvinceCode], [Name])
+    INNER JOIN [dbo].[VnProvince] p ON p.[Code] = d.[ProvinceCode]
+) AS src
+ON tgt.[Code] = src.[Code]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([ProvinceId], [Code], [Name]) VALUES (src.[ProvinceId], src.[Code], src.[Name]);
+GO
+
+MERGE [dbo].[VnWard] AS tgt
+USING (
+    SELECT w.[Code], d.[Id] AS [DistrictId], w.[Name]
+    FROM (VALUES
+    ('00001', '001', N'Phường Phúc Xá'),
+    ('00004', '001', N'Phường Trúc Bạch'),
+    ('00006', '001', N'Phường Vĩnh Phúc'),
+    ('00007', '001', N'Phường Cống Vị'),
+    ('00008', '001', N'Phường Liễu Giai'),
+    ('00010', '001', N'Phường Nguyễn Trung Trực'),
+    ('00013', '001', N'Phường Quán Thánh'),
+    ('00016', '001', N'Phường Ngọc Hà'),
+    ('00019', '001', N'Phường Điện Biên'),
+    ('00022', '001', N'Phường Đội Cấn'),
+    ('00025', '001', N'Phường Ngọc Khánh'),
+    ('00028', '001', N'Phường Kim Mã'),
+    ('00031', '001', N'Phường Giảng Võ'),
+    ('00034', '001', N'Phường Thành Công'),
+    ('00037', '002', N'Phường Phúc Tân'),
+    ('00040', '002', N'Phường Đồng Xuân'),
+    ('00043', '002', N'Phường Hàng Mã'),
+    ('00046', '002', N'Phường Hàng Buồm'),
+    ('00049', '002', N'Phường Hàng Đào'),
+    ('00052', '002', N'Phường Hàng Bồ'),
+    ('00055', '002', N'Phường Cửa Đông'),
+    ('00058', '002', N'Phường Lý Thái Tổ'),
+    ('00061', '002', N'Phường Hàng Bạc'),
+    ('00064', '002', N'Phường Hàng Gai'),
+    ('00067', '002', N'Phường Chương Dương'),
+    ('00070', '002', N'Phường Hàng Trống'),
+    ('00073', '002', N'Phường Cửa Nam'),
+    ('00076', '002', N'Phường Hàng Bông'),
+    ('00079', '002', N'Phường Tràng Tiền'),
+    ('00082', '002', N'Phường Trần Hưng Đạo'),
+    ('00085', '002', N'Phường Phan Chu Trinh'),
+    ('00088', '002', N'Phường Hàng Bài'),
+    ('00157', '005', N'Phường Nghĩa Đô'),
+    ('00160', '005', N'Phường Nghĩa Tân'),
+    ('00163', '005', N'Phường Mai Dịch'),
+    ('00166', '005', N'Phường Dịch Vọng'),
+    ('00167', '005', N'Phường Dịch Vọng Hậu'),
+    ('00169', '005', N'Phường Quan Hoa'),
+    ('00172', '005', N'Phường Yên Hòa'),
+    ('00175', '005', N'Phường Trung Hòa'),
+    ('20194', '490', N'Phường Hòa Hiệp Bắc'),
+    ('20195', '490', N'Phường Hòa Hiệp Nam'),
+    ('20197', '490', N'Phường Hòa Khánh Bắc'),
+    ('20198', '490', N'Phường Hòa Khánh Nam'),
+    ('20200', '490', N'Phường Hòa Minh'),
+    ('20209', '492', N'Phường Thanh Bình'),
+    ('20210', '492', N'Phường Thuận Phước'),
+    ('20212', '492', N'Phường Thạch Thang'),
+    ('20213', '492', N'Phường Hải Châu I'),
+    ('20215', '492', N'Phường Hải Châu II'),
+    ('20218', '492', N'Phường Phước Ninh'),
+    ('20224', '492', N'Phường Bình Hiên'),
+    ('20233', '492', N'Phường Hòa Thuận Tây'),
+    ('26734', '760', N'Phường Tân Định'),
+    ('26737', '760', N'Phường Đa Kao'),
+    ('26740', '760', N'Phường Bến Nghé'),
+    ('26743', '760', N'Phường Bến Thành'),
+    ('26746', '760', N'Phường Nguyễn Thái Bình'),
+    ('26749', '760', N'Phường Phạm Ngũ Lão'),
+    ('26752', '760', N'Phường Cầu Ông Lãnh'),
+    ('26755', '760', N'Phường Cô Giang'),
+    ('26758', '760', N'Phường Nguyễn Cư Trinh'),
+    ('26761', '760', N'Phường Cầu Kho'),
+    ('26764', '770', N'Phường Võ Thị Sáu'),
+    ('26767', '770', N'Phường 12'),
+    ('26770', '770', N'Phường 14')
+    ) AS w ([Code], [DistrictCode], [Name])
+    INNER JOIN [dbo].[VnDistrict] d ON d.[Code] = w.[DistrictCode]
+) AS src
+ON tgt.[Code] = src.[Code]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([DistrictId], [Code], [Name]) VALUES (src.[DistrictId], src.[Code], src.[Name]);
+GO
+
 -- 5.1. Loại ca & Ca làm việc mẫu
+-- Chỉnh sửa theo góp ý của người dùng: bổ sung loại ca Part-time (ST_PT), đổi giờ ca hành chính thành 08:00 - 17:00,
+-- và thêm các ca Part-time / Ca gãy. Giờ nghỉ trưa không còn lưu ở [BreakStartTime]/[BreakEndTime] (đã bỏ khỏi [WorkShift])
+-- mà thể hiện bằng khoảng trống giữa 2 khung giờ trong [WorkShiftSegment].
 MERGE [dbo].[ShiftType] AS tgt
 USING (VALUES
     ('ST_HC',  N'Ca hành chính', N'Làm việc giờ hành chính ban ngày'),
     ('ST_S',   N'Ca sáng',       N'Ca sản xuất / vận hành buổi sáng'),
     ('ST_C',   N'Ca chiều',      N'Ca sản xuất / vận hành buổi chiều'),
     ('ST_D',   N'Ca đêm',        N'Ca làm việc ban đêm (22:00 - 06:00, hưởng +30%)'),
-    ('ST_GAY', N'Ca gãy',        N'Ca chia làm 2 khung giờ trong ngày')
+    ('ST_GAY', N'Ca gãy',        N'Ca chia làm 2 khung giờ tách rời trong ngày'),
+    ('ST_PT',  N'Ca bán thời gian (Part-time)', N'Ca làm việc dưới số giờ chuẩn, tính công theo tỷ lệ')
 ) AS src ([ShiftTypeId], [DisplayName], [Description])
 ON tgt.[ShiftTypeId] = src.[ShiftTypeId]
 WHEN NOT MATCHED BY TARGET THEN
@@ -1387,15 +1692,48 @@ GO
 
 MERGE [dbo].[WorkShift] AS tgt
 USING (VALUES
-    ('SHF_HC', 'ST_HC', 'HC-01', N'Hành chính 08:00 - 17:30', CAST('08:00:00' AS TIME), CAST('17:30:00' AS TIME), CAST('12:00:00' AS TIME), CAST('13:30:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
-    ('SHF_S1', 'ST_S',  'CA-S1', N'Ca sáng 06:00 - 14:00',    CAST('06:00:00' AS TIME), CAST('14:00:00' AS TIME), NULL,                     NULL,                     8.00, 1.00, 10, 5, 0, 0.0000),
-    ('SHF_C1', 'ST_C',  'CA-C1', N'Ca chiều 14:00 - 22:00',   CAST('14:00:00' AS TIME), CAST('22:00:00' AS TIME), NULL,                     NULL,                     8.00, 1.00, 10, 5, 0, 0.0000),
-    ('SHF_D1', 'ST_D',  'CA-D1', N'Ca đêm 22:00 - 06:00',     CAST('22:00:00' AS TIME), CAST('06:00:00' AS TIME), NULL,                     NULL,                     8.00, 1.00, 10, 5, 1, 0.3000)
-) AS src ([ShiftId], [ShiftTypeId], [ShiftCode], [DisplayName], [StartTime], [EndTime], [BreakStartTime], [BreakEndTime], [StandardHours], [WorkDayCredit], [GraceLateMinutes], [GraceEarlyMinutes], [IsOvernight], [NightShiftBonusRate])
+    ('SHF_HC',   'ST_HC',  'HC-01',  N'Hành chính 08:00 - 17:00',                 CAST('08:00:00' AS TIME), CAST('17:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_S1',   'ST_S',   'CA-S1',  N'Ca sáng 06:00 - 14:00',                    CAST('06:00:00' AS TIME), CAST('14:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_C1',   'ST_C',   'CA-C1',  N'Ca chiều 14:00 - 22:00',                   CAST('14:00:00' AS TIME), CAST('22:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_D1',   'ST_D',   'CA-D1',  N'Ca đêm 22:00 - 06:00',                     CAST('22:00:00' AS TIME), CAST('06:00:00' AS TIME), 8.00, 1.00, 10, 5, 1, 0.3000),
+    ('SHF_PT_S', 'ST_PT',  'PT-S',   N'Part-time Sáng 08:00 - 12:00',             CAST('08:00:00' AS TIME), CAST('12:00:00' AS TIME), 4.00, 0.50, 10, 5, 0, 0.0000),
+    ('SHF_PT_C', 'ST_PT',  'PT-C',   N'Part-time Chiều 13:00 - 17:00',            CAST('13:00:00' AS TIME), CAST('17:00:00' AS TIME), 4.00, 0.50, 10, 5, 0, 0.0000),
+    ('SHF_PT_T', 'ST_PT',  'PT-T',   N'Part-time Tối 18:00 - 22:00',              CAST('18:00:00' AS TIME), CAST('22:00:00' AS TIME), 4.00, 0.50, 10, 5, 0, 0.0000),
+    ('SHF_PT_W', 'ST_PT',  'PT-WE',  N'Part-time Cuối tuần 08:00 - 17:00',        CAST('08:00:00' AS TIME), CAST('17:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_G_SC', 'ST_GAY', 'GAY-SC', N'Ca gãy Sáng - Chiều 07:00-11:00 & 14:00-18:00', CAST('07:00:00' AS TIME), CAST('18:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_G_ST', 'ST_GAY', 'GAY-ST', N'Ca gãy Sáng - Tối 08:00-12:00 & 17:00-21:00',   CAST('08:00:00' AS TIME), CAST('21:00:00' AS TIME), 8.00, 1.00, 10, 5, 0, 0.0000),
+    ('SHF_G_CT', 'ST_GAY', 'GAY-CT', N'Ca gãy Chiều - Tối 11:00-14:00 & 17:00-21:00',  CAST('11:00:00' AS TIME), CAST('21:00:00' AS TIME), 7.00, 1.00, 10, 5, 0, 0.0000)
+) AS src ([ShiftId], [ShiftTypeId], [ShiftCode], [DisplayName], [StartTime], [EndTime], [StandardHours], [WorkDayCredit], [GraceLateMinutes], [GraceEarlyMinutes], [IsOvernight], [NightShiftBonusRate])
 ON tgt.[ShiftId] = src.[ShiftId]
 WHEN NOT MATCHED BY TARGET THEN
-    INSERT ([ShiftId], [ShiftTypeId], [ShiftCode], [DisplayName], [StartTime], [EndTime], [BreakStartTime], [BreakEndTime], [StandardHours], [WorkDayCredit], [GraceLateMinutes], [GraceEarlyMinutes], [IsOvernight], [NightShiftBonusRate])
-    VALUES (src.[ShiftId], src.[ShiftTypeId], src.[ShiftCode], src.[DisplayName], src.[StartTime], src.[EndTime], src.[BreakStartTime], src.[BreakEndTime], src.[StandardHours], src.[WorkDayCredit], src.[GraceLateMinutes], src.[GraceEarlyMinutes], src.[IsOvernight], src.[NightShiftBonusRate]);
+    INSERT ([ShiftId], [ShiftTypeId], [ShiftCode], [DisplayName], [StartTime], [EndTime], [StandardHours], [WorkDayCredit], [GraceLateMinutes], [GraceEarlyMinutes], [IsOvernight], [NightShiftBonusRate])
+    VALUES (src.[ShiftId], src.[ShiftTypeId], src.[ShiftCode], src.[DisplayName], src.[StartTime], src.[EndTime], src.[StandardHours], src.[WorkDayCredit], src.[GraceLateMinutes], src.[GraceEarlyMinutes], src.[IsOvernight], src.[NightShiftBonusRate]);
+GO
+
+-- Thêm mới: Khung giờ chi tiết của từng ca trong [WorkShiftSegment] (ca gãy, ca hành chính và Part-time cuối tuần có 2 khung giờ).
+MERGE [dbo].[WorkShiftSegment] AS tgt
+USING (VALUES
+    ('SHF_HC',   1, CAST('08:00:00' AS TIME), CAST('12:00:00' AS TIME), 0),
+    ('SHF_HC',   2, CAST('13:00:00' AS TIME), CAST('17:00:00' AS TIME), 0),
+    ('SHF_S1',   1, CAST('06:00:00' AS TIME), CAST('14:00:00' AS TIME), 0),
+    ('SHF_C1',   1, CAST('14:00:00' AS TIME), CAST('22:00:00' AS TIME), 0),
+    ('SHF_D1',   1, CAST('22:00:00' AS TIME), CAST('06:00:00' AS TIME), 1),
+    ('SHF_PT_S', 1, CAST('08:00:00' AS TIME), CAST('12:00:00' AS TIME), 0),
+    ('SHF_PT_C', 1, CAST('13:00:00' AS TIME), CAST('17:00:00' AS TIME), 0),
+    ('SHF_PT_T', 1, CAST('18:00:00' AS TIME), CAST('22:00:00' AS TIME), 0),
+    ('SHF_PT_W', 1, CAST('08:00:00' AS TIME), CAST('12:00:00' AS TIME), 0),
+    ('SHF_PT_W', 2, CAST('13:00:00' AS TIME), CAST('17:00:00' AS TIME), 0),
+    ('SHF_G_SC', 1, CAST('07:00:00' AS TIME), CAST('11:00:00' AS TIME), 0),
+    ('SHF_G_SC', 2, CAST('14:00:00' AS TIME), CAST('18:00:00' AS TIME), 0),
+    ('SHF_G_ST', 1, CAST('08:00:00' AS TIME), CAST('12:00:00' AS TIME), 0),
+    ('SHF_G_ST', 2, CAST('17:00:00' AS TIME), CAST('21:00:00' AS TIME), 0),
+    ('SHF_G_CT', 1, CAST('11:00:00' AS TIME), CAST('14:00:00' AS TIME), 0),
+    ('SHF_G_CT', 2, CAST('17:00:00' AS TIME), CAST('21:00:00' AS TIME), 0)
+) AS src ([ShiftId], [SegmentOrder], [StartTime], [EndTime], [IsOvernight])
+ON tgt.[ShiftId] = src.[ShiftId] AND tgt.[SegmentOrder] = src.[SegmentOrder]
+WHEN NOT MATCHED BY TARGET THEN
+    INSERT ([ShiftId], [SegmentOrder], [StartTime], [EndTime], [IsOvernight])
+    VALUES (src.[ShiftId], src.[SegmentOrder], src.[StartTime], src.[EndTime], src.[IsOvernight]);
 GO
 
 -- 5.2. Danh mục bảo hiểm & loại nghỉ phép chuẩn Việt Nam
@@ -1459,6 +1797,7 @@ GO
 -- ============================================================================
 
 -- Thêm mới: Bảng [ChatConversation] quản lý các cuộc hội thoại (Direct, Group, Department, Task).
+-- Chỉnh sửa (tinh gọn theo góp ý của người dùng): bỏ cột [LastMessageAt] vì trùng với dữ liệu tin nhắn, lấy qua View.
 IF OBJECT_ID(N'[dbo].[ChatConversation]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[ChatConversation] (
@@ -1469,7 +1808,7 @@ BEGIN
         [TaskId]           UNIQUEIDENTIFIER NULL, -- Gắn với To-do Task nếu ConversationType = 'Task'
         [CreatedBy]        VARCHAR(12)      NOT NULL,
         [CreateTime]       DATETIME         NOT NULL CONSTRAINT [DF_ChatConv_CreateTime] DEFAULT (GETDATE()),
-        [LastMessageAt]    DATETIME         NULL,
+        -- Đã bỏ cột [LastMessageAt]: thời điểm tin nhắn cuối được suy ra từ MAX([ChatMessage].[SentAt]) trong [vw_ChatMessageDetail], tránh lưu trùng dữ liệu.
         [IsArchived]       BIT              NOT NULL CONSTRAINT [DF_ChatConv_Archived] DEFAULT (0),
         CONSTRAINT [PK_ChatConversation] PRIMARY KEY CLUSTERED ([ConversationId] ASC),
         CONSTRAINT [FK_ChatConv_Creator]    FOREIGN KEY ([CreatedBy])    REFERENCES [dbo].[EmployeeInformation] ([Id]),
@@ -1558,6 +1897,334 @@ END
 GO
 
 -- ============================================================================
+-- PHẦN 6B: CÁC VIEW TỔNG HỢP (ĐẶT SAU PHẦN NHẮN TIN ĐỂ KHÔNG ĐẨY PHẦN NHẮN TIN RA KHỎI CUỐI DANH SÁCH BẢNG)
+-- Lý do thêm mới theo góp ý của người dùng ("các bảng chỉ cần khóa chính/khóa ngoại, tạo View"):
+-- các bảng giữ gọn, còn thông tin hiển thị đầy đủ (tên phòng ban, tên ca, địa chỉ theo Tỉnh/Quận/Phường...)
+-- được ghép qua khóa chính/khóa ngoại trong các View dưới đây để API và báo cáo chỉ cần SELECT từ View.
+-- ============================================================================
+
+-- View 1: Địa chỉ nhân viên đầy đủ Phường/Xã -> Quận/Huyện -> Tỉnh/Thành từ duy nhất [EmployeeAddress].[WardId].
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeAddressDetail]
+AS
+SELECT
+    a.[AddressId],
+    a.[IdEmployee],
+    e.[DisplayName]  AS [EmployeeName],
+    a.[AddressType],
+    CASE a.[AddressType]
+        WHEN 'Permanent' THEN N'Thường trú'
+        WHEN 'Temporary' THEN N'Tạm trú'
+        WHEN 'Hometown'  THEN N'Quê quán'
+    END              AS [AddressTypeName],
+    a.[StreetAddress],
+    w.[Id]           AS [WardId],
+    w.[Code]         AS [WardCode],
+    w.[Name]         AS [WardName],
+    d.[Id]           AS [DistrictId],
+    d.[Code]         AS [DistrictCode],
+    d.[Name]         AS [DistrictName],
+    p.[Id]           AS [ProvinceId],
+    p.[Code]         AS [ProvinceCode],
+    p.[Name]         AS [ProvinceName],
+    CONCAT(a.[StreetAddress], N', ', w.[Name], N', ', d.[Name], N', ', p.[Name]) AS [FullAddress],
+    a.[IsPrimary],
+    a.[CreateTime]
+FROM [dbo].[EmployeeAddress] a
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee]
+INNER JOIN [dbo].[VnWard] w     ON w.[Id] = a.[WardId]
+INNER JOIN [dbo].[VnDistrict] d ON d.[Id] = w.[DistrictId]
+INNER JOIN [dbo].[VnProvince] p ON p.[Id] = d.[ProvinceId];
+GO
+
+-- View 2: Hồ sơ nhân viên tổng hợp (phòng ban, chức vụ, bậc lương, quản lý trực tiếp, liên hệ chính, địa chỉ chính).
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeProfile]
+AS
+SELECT
+    e.[Id]             AS [IdEmployee],
+    e.[UserId],
+    e.[DisplayName],
+    e.[Birthday],
+    e.[Gender],
+    e.[CitizenId],
+    e.[TaxCode],
+    e.[SocialInsuranceNo],
+    e.[DependentCount],
+    e.[HireDate],
+    e.[EmploymentStatus],
+    e.[IdDepartment],
+    dep.[DisplayName]  AS [DepartmentName],
+    dep.[ParentDepartmentId],
+    e.[IdPosition],
+    pos.[DisplayName]  AS [PositionName],
+    pos.[JobTitle],
+    pos.[HierarchyLevel] AS [PositionLevel],
+    e.[IdLevelSalary],
+    ls.[DisplayName]   AS [LevelSalaryName],
+    e.[DirectManagerId],
+    mgr.[DisplayName]  AS [DirectManagerName],
+    ct.[PersonalPhone],
+    ct.[WorkPhone],
+    ct.[PersonalEmail],
+    ct.[WorkEmail],
+    ct.[EmergencyContactName],
+    ct.[EmergencyPhone],
+    ad.[AddressTypeName] AS [PrimaryAddressType],
+    ad.[FullAddress]     AS [PrimaryAddress]
+FROM [dbo].[EmployeeInformation] e
+LEFT JOIN [dbo].[Department] dep      ON dep.[Id] = e.[IdDepartment]
+LEFT JOIN [dbo].[CompanyPosition] pos ON pos.[Id] = e.[IdPosition]
+LEFT JOIN [dbo].[LevelSalary] ls      ON ls.[Id] = e.[IdLevelSalary]
+LEFT JOIN [dbo].[EmployeeInformation] mgr ON mgr.[Id] = e.[DirectManagerId]
+OUTER APPLY (
+    SELECT TOP 1 c.[PersonalPhone], c.[WorkPhone], c.[PersonalEmail], c.[WorkEmail], c.[EmergencyContactName], c.[EmergencyPhone]
+    FROM [dbo].[EmployeeContact] c
+    WHERE c.[IdEmployee] = e.[Id] AND c.[IsDeleted] = 0
+    ORDER BY c.[IsPrimary] DESC, c.[ContactId] ASC
+) ct
+OUTER APPLY (
+    SELECT TOP 1 v.[AddressTypeName], v.[FullAddress]
+    FROM [dbo].[vw_EmployeeAddressDetail] v
+    WHERE v.[IdEmployee] = e.[Id]
+    ORDER BY v.[IsPrimary] DESC, v.[AddressId] ASC
+) ad
+WHERE e.[IsDeleted] = 0;
+GO
+
+-- View 3: Ca làm việc kèm loại ca và danh sách khung giờ (hỗ trợ Part-time và Ca gãy nhiều khung giờ).
+CREATE OR ALTER VIEW [dbo].[vw_WorkShiftDetail]
+AS
+SELECT
+    s.[ShiftId],
+    s.[ShiftCode],
+    s.[DisplayName]    AS [ShiftName],
+    s.[ShiftTypeId],
+    st.[DisplayName]   AS [ShiftTypeName],
+    s.[StartTime],
+    s.[EndTime],
+    s.[StandardHours],
+    s.[WorkDayCredit],
+    s.[GraceLateMinutes],
+    s.[GraceEarlyMinutes],
+    s.[IsOvernight],
+    s.[NightShiftBonusRate],
+    ISNULL(seg.[SegmentCount], 0) AS [SegmentCount],
+    seg.[SegmentTimes],
+    s.[IsDeleted]
+FROM [dbo].[WorkShift] s
+INNER JOIN [dbo].[ShiftType] st ON st.[ShiftTypeId] = s.[ShiftTypeId]
+OUTER APPLY (
+    SELECT
+        COUNT(*) AS [SegmentCount],
+        STRING_AGG(CONCAT(CONVERT(VARCHAR(5), g.[StartTime], 108), N'-', CONVERT(VARCHAR(5), g.[EndTime], 108)), N' & ')
+            WITHIN GROUP (ORDER BY g.[SegmentOrder]) AS [SegmentTimes]
+    FROM [dbo].[WorkShiftSegment] g
+    WHERE g.[ShiftId] = s.[ShiftId]
+) seg;
+GO
+
+-- View 4: Chấm công chi tiết theo ca (nhân viên, phòng ban, ca, loại ca, khung giờ ca).
+CREATE OR ALTER VIEW [dbo].[vw_AttendanceDetail]
+AS
+SELECT
+    a.[AttendanceId],
+    a.[WorkDate],
+    a.[IdEmployee],
+    e.[DisplayName]   AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName] AS [DepartmentName],
+    a.[ShiftId],
+    ws.[ShiftCode],
+    ws.[ShiftName],
+    ws.[ShiftTypeId],
+    ws.[ShiftTypeName],
+    ws.[SegmentTimes] AS [ShiftSegmentTimes],
+    a.[CheckInTime],
+    a.[CheckOutTime],
+    a.[CheckInMethod],
+    a.[LateMinutes],
+    a.[EarlyLeaveMinutes],
+    a.[WorkedHours],
+    a.[OvertimeHours],
+    a.[OvertimeType],
+    a.[NightHours],
+    a.[WorkDayEarned],
+    a.[AttendanceStatus],
+    a.[Note]
+FROM [dbo].[AttendanceLog] a
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep         ON dep.[Id] = e.[IdDepartment]
+INNER JOIN [dbo].[vw_WorkShiftDetail] ws ON ws.[ShiftId] = a.[ShiftId];
+GO
+
+-- View 5: To-do Task chi tiết (người giao, người nhận, phòng ban, người kiểm thử, người đánh giá, task cha, điểm 10 & sao 5).
+CREATE OR ALTER VIEW [dbo].[vw_TodoTaskDetail]
+AS
+SELECT
+    t.[TaskId],
+    t.[TaskCode],
+    t.[Title],
+    t.[ParentTaskId],
+    pt.[TaskCode]      AS [ParentTaskCode],
+    pt.[Title]         AS [ParentTaskTitle],
+    t.[HierarchyLevel],
+    t.[Priority],
+    t.[Weight],
+    t.[Status],
+    CASE t.[Status]
+        WHEN 'Assigned'  THEN N'Nhiệm vụ được giao'
+        WHEN 'Testing'   THEN N'Kiểm thử'
+        WHEN 'Completed' THEN N'Hoàn thành'
+    END                AS [StatusName],
+    t.[AssignedByEmployeeId],
+    ab.[DisplayName]   AS [AssignedByName],
+    t.[AssignedToEmployeeId],
+    asn.[DisplayName]   AS [AssignedToName],
+    t.[AssignedDepartmentId],
+    dep.[DisplayName]  AS [AssignedDepartmentName],
+    t.[TesterEmployeeId],
+    te.[DisplayName]   AS [TesterName],
+    t.[TestedAt],
+    t.[TestResult],
+    t.[Score10],
+    t.[StarRating],
+    t.[EvaluatedByEmployeeId],
+    ev.[DisplayName]   AS [EvaluatedByName],
+    t.[EvaluatedAt],
+    t.[EvaluationComment],
+    t.[StartDate],
+    t.[DueDate],
+    t.[CompletedAt],
+    CASE WHEN t.[Status] = 'Completed' AND t.[DueDate] IS NOT NULL AND t.[CompletedAt] > t.[DueDate] THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [IsLate]
+FROM [dbo].[TodoTask] t
+LEFT JOIN [dbo].[TodoTask] pt             ON pt.[TaskId] = t.[ParentTaskId]
+LEFT JOIN [dbo].[EmployeeInformation] ab  ON ab.[Id] = t.[AssignedByEmployeeId]
+LEFT JOIN [dbo].[EmployeeInformation] asn ON asn.[Id] = t.[AssignedToEmployeeId]
+LEFT JOIN [dbo].[Department] dep          ON dep.[Id] = t.[AssignedDepartmentId]
+LEFT JOIN [dbo].[EmployeeInformation] te  ON te.[Id] = t.[TesterEmployeeId]
+LEFT JOIN [dbo].[EmployeeInformation] ev  ON ev.[Id] = t.[EvaluatedByEmployeeId]
+WHERE t.[IsDeleted] = 0;
+GO
+
+-- View 6: KPI nhân viên theo kỳ kèm thông tin nhân viên, phòng ban và kỳ lương.
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeKpiDetail]
+AS
+SELECT
+    k.[KpiSummaryId],
+    k.[PeriodId],
+    pp.[YearNum],
+    pp.[MonthNum],
+    pp.[FromDate],
+    pp.[ToDate],
+    k.[IdEmployee],
+    e.[DisplayName]   AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName] AS [DepartmentName],
+    k.[TotalTasks],
+    k.[CompletedTasks],
+    k.[OnTimeTasks],
+    k.[TotalWeight],
+    k.[KpiScore10],
+    k.[KpiStar5],
+    k.[KpiGrade],
+    k.[KpiBonusRate],
+    k.[KpiBonusAmount],
+    k.[CalculatedAt]
+FROM [dbo].[EmployeeKpiSummary] k
+INNER JOIN [dbo].[PayrollPeriod] pp      ON pp.[PeriodId] = k.[PeriodId]
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = k.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep         ON dep.[Id] = e.[IdDepartment];
+GO
+
+-- View 7: Bảng lương tổng hợp theo kỳ (nhân viên, phòng ban, chức vụ, kỳ lương, KPI).
+CREATE OR ALTER VIEW [dbo].[vw_PayrollSummary]
+AS
+SELECT
+    p.[Id]             AS [PayId],
+    p.[PeriodId],
+    pp.[YearNum],
+    pp.[MonthNum],
+    pp.[Status]        AS [PeriodStatus],
+    p.[IdEmployee],
+    e.[DisplayName]    AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName]  AS [DepartmentName],
+    e.[IdPosition],
+    pos.[DisplayName]  AS [PositionName],
+    p.[BaseSalary],
+    p.[InsuranceSalary],
+    p.[TotalWorkDay],
+    p.[ActualBasePay],
+    p.[OvertimePay],
+    p.[Allowance],
+    p.[NonTaxableAllowance],
+    p.[Bonus],
+    p.[KpiBonus],
+    k.[KpiScore10],
+    k.[KpiStar5],
+    k.[KpiGrade],
+    p.[GrossSalary],
+    p.[SocialInsurance],
+    p.[HealthInsurance],
+    p.[UnemploymentInsurance],
+    p.[EmployerSocialInsurance],
+    p.[EmployerHealthInsurance],
+    p.[EmployerUnemploymentIns],
+    p.[PersonalDeduction],
+    p.[DependentDeduction],
+    p.[TaxableIncome],
+    p.[PIT],
+    p.[OtherDeduction],
+    p.[NetSalary],
+    p.[PayrollStatus],
+    p.[Date]
+FROM [dbo].[Pay] p
+INNER JOIN [dbo].[EmployeeInformation] e  ON e.[Id] = p.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep          ON dep.[Id] = e.[IdDepartment]
+LEFT JOIN [dbo].[CompanyPosition] pos     ON pos.[Id] = e.[IdPosition]
+LEFT JOIN [dbo].[PayrollPeriod] pp        ON pp.[PeriodId] = p.[PeriodId]
+LEFT JOIN [dbo].[EmployeeKpiSummary] k    ON k.[PeriodId] = p.[PeriodId] AND k.[IdEmployee] = p.[IdEmployee]
+WHERE ISNULL(p.[IsDeleted], 0) = 0;
+GO
+
+-- View 8: Tin nhắn nội bộ chi tiết (hội thoại, người gửi, tin trả lời, tệp đính kèm, thời điểm tin cuối của hội thoại).
+CREATE OR ALTER VIEW [dbo].[vw_ChatMessageDetail]
+AS
+SELECT
+    m.[MessageId],
+    m.[ConversationId],
+    c.[ConversationType],
+    c.[Title]          AS [ConversationTitle],
+    c.[IdDepartment],
+    c.[TaskId],
+    m.[SenderEmployeeId],
+    se.[DisplayName]   AS [SenderName],
+    m.[MessageType],
+    CASE WHEN m.[IsRecalled] = 1 THEN N'[Tin nhắn đã được thu hồi]' ELSE m.[Content] END AS [Content],
+    m.[ReplyToMessageId],
+    m.[IsEdited],
+    m.[IsRecalled],
+    m.[SentAt],
+    m.[EditedAt],
+    ISNULL(att.[AttachmentCount], 0) AS [AttachmentCount],
+    att.[AttachmentNames],
+    lm.[LastMessageAt]
+FROM [dbo].[ChatMessage] m
+INNER JOIN [dbo].[ChatConversation] c     ON c.[ConversationId] = m.[ConversationId]
+INNER JOIN [dbo].[EmployeeInformation] se ON se.[Id] = m.[SenderEmployeeId]
+OUTER APPLY (
+    SELECT COUNT(*) AS [AttachmentCount],
+           STRING_AGG(CAST(x.[FileName] AS NVARCHAR(MAX)), N'; ') AS [AttachmentNames]
+    FROM [dbo].[ChatAttachment] x
+    WHERE x.[MessageId] = m.[MessageId]
+) att
+OUTER APPLY (
+    SELECT MAX(m2.[SentAt]) AS [LastMessageAt]
+    FROM [dbo].[ChatMessage] m2
+    WHERE m2.[ConversationId] = m.[ConversationId]
+) lm;
+GO
+
+-- ============================================================================
 -- PHẦN 7: PHÂN QUYỀN SQL SERVER ROLE TRÊN [HRM] (ĐỒNG BỘ VỚI [UserManagement])
 -- Lý do thêm mới: Thực thi phân tầng quyền trực tiếp ở tầng SQL Server cho
 -- từng vai trò db_hrm_* khớp hoàn toàn với bảng [SqlRoleMappings].
@@ -1571,4 +2238,20 @@ DENY  INSERT, UPDATE, DELETE ON SCHEMA::[dbo] TO [db_hrm_auditor];
 GRANT EXECUTE ON OBJECT::[dbo].[sp_CalculateEmployeeKpiFromTasks] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager];
 GRANT EXECUTE ON OBJECT::[dbo].[sp_CalculateVnPayroll]            TO [db_hrm_payroll_officer];
 DENY  EXECUTE ON OBJECT::[dbo].[sp_CalculateVnPayroll]            TO [db_hrm_employee], [db_hrm_auditor], [db_hrm_team_lead];
+GO
+
+-- Cấp quyền SELECT trên các View tổng hợp cho các vai trò SQL Server phù hợp (thêm mới cùng bộ View ở trên).
+-- Nhân viên thường không được SELECT trực tiếp các View chứa lương/hồ sơ toàn công ty; dữ liệu cá nhân do API lọc theo EmployeeId.
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeAddressDetail] TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeProfile]       TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_WorkShiftDetail]       TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_payroll_officer], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_AttendanceDetail]      TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_TodoTaskDetail]        TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeKpiDetail]     TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_PayrollSummary]        TO [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_ChatMessageDetail]     TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee];
+GO
+
+-- Mở lại thực thi nếu khối nâng cấp [EmployeeAddress] đã dừng script do bảng cũ còn dữ liệu.
+SET NOEXEC OFF;
 GO

@@ -22,8 +22,15 @@ Thư mục này chứa bộ script T-SQL thuần (tương thích **SQL Server 20
 
 ## 5 Phân hệ trong `HRM.sql`
 
-1. **Quản lý Nhân sự:** Thông tin cá nhân (CCCD, MST, BHXH, người phụ thuộc, ngân hàng), liên hệ (`EmployeeContact`), địa chỉ đa cấp (`EmployeeAddress`), bằng cấp (`Education`), chứng chỉ (`Catificate`), bảo hiểm & quyền lợi (`Insurance`, `EmployeeInsurance`, `CompanyPolicy`, `EmployeePolicy`), kinh nghiệm (`WorkHistory`), chức vụ – chức danh (`CompanyPosition`, `EmployeePosition`) và cây phòng ban (`Department`, `EmployeeDepartmentHistory`).
-2. **Ca làm việc & Chấm công:** `ShiftType`, `WorkShift`, `EmployeeShiftSchedule`, `AttendanceLog`, `Timesheet`, `PublicHoliday`, `LeaveType`, `LeaveRequest`, `OvertimeRequest`.
+1. **Quản lý Nhân sự:** Thông tin cá nhân (CCCD, MST, BHXH, người phụ thuộc, ngân hàng), liên hệ (`EmployeeContact`), địa chỉ đa cấp (`EmployeeAddress` chỉ lưu `WardId`, nối tới danh mục chuẩn hóa `VnWard` -> `VnDistrict` -> `VnProvince` gồm đủ 63 tỉnh/thành + mẫu Quận/Huyện, Phường/Xã của Hà Nội, Đà Nẵng, TP.HCM), bằng cấp (`Education`), chứng chỉ (`Catificate`), bảo hiểm & quyền lợi (`Insurance`, `EmployeeInsurance`, `CompanyPolicy`, `EmployeePolicy`), kinh nghiệm (`WorkHistory`), chức vụ – chức danh (`CompanyPosition`, `EmployeePosition`) và cây phòng ban (`Department`, `EmployeeDepartmentHistory`).
+2. **Ca làm việc & Chấm công:** `ShiftType` (có Part-time, Ca gãy), `WorkShift`, `WorkShiftSegment` (các khung giờ của ca, ca gãy có 2 khung), `EmployeeShiftSchedule`, `AttendanceLog`, `Timesheet`, `PublicHoliday`, `LeaveType`, `LeaveRequest`, `OvertimeRequest`.
 3. **To-do Task theo cấp bậc / phòng ban:** `TodoTask`, `TodoTaskHistory`, `TodoTaskComment` với đúng 3 bước trạng thái bắt buộc (`Assigned` -> `Testing` -> `Completed`) và chấm điểm thang 10 (`Score10`) tự động quy đổi sang thang 5 sao (`StarRating` PERSISTED).
 4. **Tính lương chuẩn Việt Nam & KPI tạm tính theo To-do Task:** `VnPayrollConfig`, `VnPitTaxBracket` (7 bậc lũy tiến 5%–35%), `EmployeeContract`, `EmployeeAllowance`, `EmployeeKpiSummary`, `PayrollPeriod`, `Pay`, `PayrollDetail`, cùng 2 thủ tục `sp_CalculateEmployeeKpiFromTasks` và `sp_CalculateVnPayroll`.
 5. **Nhắn tin nội bộ (phần cuối):** `ChatConversation`, `ChatParticipant`, `ChatMessage`, `ChatAttachment`, `ChatMessageRead`.
+
+## Cập nhật theo góp ý (tinh gọn bảng + View)
+
+- **Ca làm việc:** thêm loại ca `ST_PT` (Part-time) và các ca mẫu: Hành chính 08:00–17:00, Ca sáng, Ca chiều, Ca đêm, Part-time Sáng/Chiều/Tối/Cuối tuần, Ca gãy Sáng–Chiều, Sáng–Tối, Chiều–Tối. Khung giờ chi tiết nằm trong `WorkShiftSegment`; bỏ `BreakStartTime`/`BreakEndTime` khỏi `WorkShift`.
+- **Địa chỉ:** `EmployeeAddress` chỉ còn `AddressId`, `IdEmployee`, `AddressType`, `WardId`, `StreetAddress`, `IsPrimary`, `CreateTime`.
+- **Tinh gọn:** bỏ `ChatConversation.LastMessageAt` (lấy qua View). Có khối nâng cấp idempotent cho DB đã chạy bản trước; nếu `EmployeeAddress` cũ đã có dữ liệu thì script dừng và báo để chuyển đổi thủ công, tránh mất dữ liệu.
+- **View tổng hợp:** `vw_EmployeeAddressDetail`, `vw_EmployeeProfile`, `vw_WorkShiftDetail`, `vw_AttendanceDetail`, `vw_TodoTaskDetail`, `vw_EmployeeKpiDetail`, `vw_PayrollSummary`, `vw_ChatMessageDetail` (kèm `GRANT SELECT` theo vai trò `db_hrm_*`).
