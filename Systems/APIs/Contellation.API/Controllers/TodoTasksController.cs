@@ -1,0 +1,62 @@
+// Thêm mới: Controller quản lý To-do Task phân cấp theo phòng ban/cấp bậc, quy trình 3 bước và chấm điểm thang 10 (5 sao).
+using BLL.HRM;
+using Contellation.API.Middleware;
+using DTO.HRM;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Contellation.API.Controllers
+{
+    [ApiController]
+    [Route("api/hrm/tasks")]
+    public sealed class TodoTasksController : ControllerBase
+    {
+        private readonly In_TodoTaskService _service;
+
+        public TodoTasksController(In_TodoTaskService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet]
+        [HrmAuthorize("HRM.Task.Read")]
+        public async Task<ActionResult<ApiResponse<List<TodoTaskDto>>>> GetTasks(
+            [FromQuery] string? assignedToId, [FromQuery] string? departmentId, [FromQuery] string? status, CancellationToken ct)
+            => Ok(ApiResponse<List<TodoTaskDto>>.Ok(await _service.GetTasksAsync(assignedToId, departmentId, status, ct)));
+
+        [HttpGet("{taskId:guid}")]
+        [HrmAuthorize("HRM.Task.Read")]
+        public async Task<ActionResult<ApiResponse<TodoTaskDto>>> GetById(Guid taskId, CancellationToken ct)
+            => Ok(ApiResponse<TodoTaskDto>.Ok(await _service.GetTaskByIdAsync(taskId, ct)));
+
+        [HttpPost]
+        [HrmAuthorize("HRM.Task.Assign")]
+        public async Task<ActionResult<ApiResponse<Guid>>> Create([FromBody] CreateTodoTaskRequestDto request, CancellationToken ct)
+        {
+            HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
+            Guid id = await _service.CreateTaskAsync(request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ApiResponse<Guid>.Ok(id, "Giao nhiệm vụ thành công."));
+        }
+
+        [HttpPost("{taskId:guid}/stage")]
+        [HrmAuthorize("HRM.Task.Test")]
+        public async Task<ActionResult<ApiResponse<object>>> TransitionStage(Guid taskId, [FromBody] UpdateTaskStageRequestDto request, CancellationToken ct)
+        {
+            await _service.TransitionStageAsync(taskId, request, ct);
+            return Ok(ApiResponse<object>.Ok(null, $"Đã chuyển trạng thái nhiệm vụ sang '{request.TargetStatus}'."));
+        }
+
+        [HttpPost("{taskId:guid}/evaluate")]
+        [HrmAuthorize("HRM.Task.Evaluate")]
+        public async Task<ActionResult<ApiResponse<object>>> Evaluate(Guid taskId, [FromBody] EvaluateTaskRequestDto request, CancellationToken ct)
+        {
+            await _service.EvaluateTaskAsync(taskId, request, ct);
+            decimal starRating = Math.Round(request.Score10 / 2.0m, 2);
+            return Ok(ApiResponse<object>.Ok(new { request.Score10, StarRating = starRating }, "Đã hoàn thành và đánh giá nhiệm vụ."));
+        }
+
+        [HttpPost("{taskId:guid}/comments")]
+        [HrmAuthorize("HRM.Task.Read")]
+        public async Task<ActionResult<ApiResponse<long>>> AddComment(Guid taskId, [FromBody] TodoTaskCommentDto request, CancellationToken ct)
+            => Ok(ApiResponse<long>.Ok(await _service.AddCommentAsync(taskId, request, ct), "Đã thêm bình luận."));
+    }
+}

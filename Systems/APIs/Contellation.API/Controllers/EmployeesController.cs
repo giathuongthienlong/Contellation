@@ -1,0 +1,110 @@
+// Thêm mới: Controller quản lý nhân sự, địa chỉ hành chính 3 cấp Việt Nam (Tỉnh/Quận/Phường), phòng ban và chức vụ.
+using BLL.HRM;
+using Contellation.API.Middleware;
+using DTO.HRM;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Contellation.API.Controllers
+{
+    [ApiController]
+    [Route("api/hrm")]
+    public sealed class EmployeesController : ControllerBase
+    {
+        private readonly In_EmployeeService _service;
+
+        public EmployeesController(In_EmployeeService service)
+        {
+            _service = service;
+        }
+
+        [HttpGet("employees")]
+        [HrmAuthorize("HRM.Employee.Read")]
+        public async Task<ActionResult<ApiResponse<List<EmployeeProfileDto>>>> GetEmployees(
+            [FromQuery] string? departmentId, [FromQuery] string? keyword, CancellationToken ct)
+        {
+            List<EmployeeProfileDto> data = await _service.GetEmployeesAsync(departmentId, keyword, ct);
+            return Ok(ApiResponse<List<EmployeeProfileDto>>.Ok(data));
+        }
+
+        [HttpGet("employees/{id}")]
+        [HrmAuthorize("HRM.Employee.ReadOwn")]
+        public async Task<ActionResult<ApiResponse<EmployeeProfileDto>>> GetById(string id, CancellationToken ct)
+        {
+            EmployeeProfileDto data = await _service.GetEmployeeByIdAsync(id, ct);
+            return Ok(ApiResponse<EmployeeProfileDto>.Ok(data));
+        }
+
+        [HttpPost("employees")]
+        [HrmAuthorize("HRM.Employee.Write")]
+        public async Task<ActionResult<ApiResponse<object>>> Create([FromBody] CreateEmployeeRequestDto request, CancellationToken ct)
+        {
+            HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
+            await _service.CreateEmployeeAsync(request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ApiResponse<object>.Ok(new { request.Id }, "Thêm nhân sự thành công."));
+        }
+
+        [HttpPut("employees/{id}")]
+        [HrmAuthorize("HRM.Employee.Write")]
+        public async Task<ActionResult<ApiResponse<object>>> Update(string id, [FromBody] UpdateEmployeeRequestDto request, CancellationToken ct)
+        {
+            HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
+            await _service.UpdateEmployeeAsync(id, request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ApiResponse<object>.Ok(null, "Cập nhật nhân sự thành công."));
+        }
+
+        [HttpDelete("employees/{id}")]
+        [HrmAuthorize("HRM.Employee.Delete")]
+        public async Task<ActionResult<ApiResponse<object>>> Delete(string id, CancellationToken ct)
+        {
+            HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
+            await _service.DeleteEmployeeAsync(id, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ApiResponse<object>.Ok(null, "Đã xóa mềm nhân sự."));
+        }
+
+        [HttpGet("employees/{id}/addresses")]
+        [HrmAuthorize("HRM.Employee.ReadOwn")]
+        public async Task<ActionResult<ApiResponse<List<EmployeeAddressDto>>>> GetAddresses(string id, CancellationToken ct)
+            => Ok(ApiResponse<List<EmployeeAddressDto>>.Ok(await _service.GetEmployeeAddressesAsync(id, ct)));
+
+        [HttpPost("employees/{id}/addresses")]
+        [HrmAuthorize("HRM.Employee.Write")]
+        public async Task<ActionResult<ApiResponse<int>>> AddAddress(string id, [FromBody] CreateEmployeeAddressRequestDto request, CancellationToken ct)
+            => Ok(ApiResponse<int>.Ok(await _service.AddEmployeeAddressAsync(id, request, ct), "Thêm địa chỉ thành công."));
+
+        [HttpPost("employees/{id}/contacts")]
+        [HrmAuthorize("HRM.Employee.Write")]
+        public async Task<ActionResult<ApiResponse<int>>> AddContact(string id, [FromBody] EmployeeContactDto request, CancellationToken ct)
+        {
+            request.IdEmployee = id;
+            HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
+            int contactId = await _service.AddEmployeeContactAsync(request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ApiResponse<int>.Ok(contactId, "Lưu thông tin liên hệ thành công."));
+        }
+
+        // Danh mục hành chính 3 cấp Việt Nam (VnProvince -> VnDistrict -> VnWard)
+        [HttpGet("locations/provinces")]
+        [HrmAuthorize]
+        public async Task<ActionResult<ApiResponse<List<VnProvinceDto>>>> GetProvinces(CancellationToken ct)
+            => Ok(ApiResponse<List<VnProvinceDto>>.Ok(await _service.GetProvincesAsync(ct)));
+
+        [HttpGet("locations/districts")]
+        [HrmAuthorize]
+        public async Task<ActionResult<ApiResponse<List<VnDistrictDto>>>> GetDistricts([FromQuery] int provinceId, CancellationToken ct)
+            => Ok(ApiResponse<List<VnDistrictDto>>.Ok(await _service.GetDistrictsByProvinceAsync(provinceId, ct)));
+
+        [HttpGet("locations/wards")]
+        [HrmAuthorize]
+        public async Task<ActionResult<ApiResponse<List<VnWardDto>>>> GetWards([FromQuery] int districtId, CancellationToken ct)
+            => Ok(ApiResponse<List<VnWardDto>>.Ok(await _service.GetWardsByDistrictAsync(districtId, ct)));
+
+        [HttpGet("departments")]
+        [HrmAuthorize]
+        public async Task<ActionResult<ApiResponse<List<DepartmentDto>>>> GetDepartments(CancellationToken ct)
+            => Ok(ApiResponse<List<DepartmentDto>>.Ok(await _service.GetDepartmentsAsync(ct)));
+
+        [HttpGet("positions")]
+        [HrmAuthorize]
+        public async Task<ActionResult<ApiResponse<List<CompanyPositionDto>>>> GetPositions(CancellationToken ct)
+            => Ok(ApiResponse<List<CompanyPositionDto>>.Ok(await _service.GetPositionsAsync(ct)));
+    }
+}
