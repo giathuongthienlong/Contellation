@@ -1,5 +1,4 @@
 ﻿using Contellation.General;
-using Contellation.General.Converters;
 using DAL.Interfaces;
 using DAL.Interfaces.SharedManager;
 using DAL.SharedManager;
@@ -22,6 +21,8 @@ namespace DAL.AccessWrappers
                 _Access.ServerAccess.Password.ToString()
             };
 
+            // Thay đổi: Gỡ code kiểm thử kết nối đồng bộ trong hàm khởi tạo (new Connect / TestConnectionWithDetailsAsync().Result);
+            // chỉ dựng chuỗi kết nối như trên main — kiểm thử kết nối để chỗ gọi tường minh, không chặn ctor.
             Server.StringConnectSqlServer(valueArray);
         }
 

@@ -1,419 +1,413 @@
+// Thay đổi: Viết lại hoàn toàn SqlExecute sử dụng trình điều khiển MS-TDS 7.4 thuần .NET (Contellation.Genaral.Servers.Tds),
+// loại bỏ hoàn toàn phụ thuộc thư viện ngoài System.Data.SqlClient / Microsoft.Data.SqlClient.
+// Bổ sung truy vấn có tham số (RPC sp_executesql chống SQL Injection), CancellationToken, connection pooling và giao dịch.
+using Contellation.Genaral.Servers.Tds;
 using Contellation.General.Converters;
 using Contellation.General.Interfaces.Server;
 using System.Collections.Concurrent;
 using System.Data;
-using System.Data.SqlClient;
 using System.Globalization;
 using System.Reflection;
+using System.Text;
 
 namespace Contellation.Genaral.Servers
 {
     /// <summary>
-    /// Cài đặt <see cref="In_SqlExecute"/>: mở kết nối SQL Server (<c>System.Data.SqlClient</c>), chạy câu lệnh SQL bất đồng bộ
-    /// và trả kết quả dạng <see cref="DataTable"/>, <see cref="DataSet"/>, object, danh sách object hoặc một giá trị đơn.
+    /// Phạm vi làm việc trong một giao dịch SQL Server, cho phép thực thi nhiều câu lệnh có tham số trên cùng một kết nối
+    /// và cùng một giao dịch.
     /// </summary>
-    /// <remarks>
-    /// Lớp này <c>internal</c>; lấy đối tượng qua <c>In_Connect.SqlExecute</c> sau khi gọi <c>StringConnectSqlServer</c>.
-    /// Mỗi lần gọi mở một kết nối mới và đóng ngay khi xong; lỗi SQL được ném ra cho nơi gọi xử lý.
-    /// </remarks>
-    internal class SqlExecute : In_SqlExecute
+    public sealed class SqlServerTransactionScope
     {
-        // Cache các property ghi được của từng kiểu để không phải reflection lại mỗi dòng
-        private static readonly ConcurrentDictionary<Type, PropertyInfo[]> WritablePropertiesCache = new();
+        private readonly SqlServerConnection _connection;
 
-        private readonly string Connect;
+        internal SqlServerTransactionScope(SqlServerConnection connection)
+        {
+            _connection = connection;
+        }
+
+        /// <summary>Thực thi câu lệnh SQL (INSERT/UPDATE/DELETE) có tham số trong giao dịch hiện tại.</summary>
+        public async Task<int> ExecuteNonQueryAsync(string sql, object? parameters = null, CancellationToken ct = default)
+        {
+            IReadOnlyList<SqlServerParameter> list = SqlServerParameter.FromObject(parameters);
+            TdsExecutionResult res = await _connection.ExecuteParameterizedAsync(sql, list, ct).ConfigureAwait(false);
+            return (int)res.RowsAffected;
+        }
+
+        /// <summary>Thực thi câu lệnh SQL trả về một giá trị đơn trong giao dịch hiện tại.</summary>
+        public async Task<T?> ExecuteScalarAsync<T>(string sql, object? parameters = null, CancellationToken ct = default)
+        {
+            IReadOnlyList<SqlServerParameter> list = SqlServerParameter.FromObject(parameters);
+            TdsExecutionResult res = await _connection.ExecuteParameterizedAsync(sql, list, ct).ConfigureAwait(false);
+            object? raw = SqlExecute.ExtractScalar(res);
+            return (T?)SqlExecute.ChangeTypeSafe(raw, typeof(T));
+        }
+
+        /// <summary>Thực thi câu lệnh SELECT có tham số trả về <see cref="DataTable"/> trong giao dịch hiện tại.</summary>
+        public async Task<DataTable> GetDataTableAsync(string sql, object? parameters = null, CancellationToken ct = default)
+        {
+            IReadOnlyList<SqlServerParameter> list = SqlServerParameter.FromObject(parameters);
+            TdsExecutionResult res = await _connection.ExecuteParameterizedAsync(sql, list, ct).ConfigureAwait(false);
+            return res.ToFirstDataTable();
+        }
+    }
+
+    /// <summary>
+    /// Cài đặt <see cref="In_SqlExecute"/> sử dụng trình điều khiển MS-TDS 7.4 thuần .NET (0 thư viện ngoài):
+    /// hỗ trợ TLS 1.2/1.3, connection pooling, truy vấn tham số hóa chống SQL Injection, CancellationToken và giao dịch.
+    /// </summary>
+    // Thay đổi: Mở phạm vi thành public để nơi gọi có thể dùng trực tiếp cả các hàm mở rộng (transaction, options) ngoài In_SqlExecute.
+    public class SqlExecute : In_SqlExecute
+    {
+        // Thay đổi: Đổi tên biến private sang _camelCase theo CODING_CONVENTIONS.md.
+        private static readonly ConcurrentDictionary<Type, PropertyInfo[]> _writablePropertiesCache = new();
+        private readonly SqlServerOptions _options;
 
         /// <summary>
-        /// Tạo đối tượng thực thi SQL với chuỗi kết nối cho trước (chưa mở kết nối nào).
+        /// Tạo đối tượng thực thi SQL với chuỗi kết nối cho trước (chưa mở kết nối TCP nào).
         /// </summary>
-        /// <param name="_connectionString"> Chuỗi kết nối SQL Server, thường lấy từ <c>Connect.StringConnect</c>. </param>
-        /// <exception cref="ArgumentNullException"> <paramref name="_connectionString"/> là null. </exception>
-        public SqlExecute(string _connectionString)
+        /// <param name="connectionString">Chuỗi kết nối SQL Server, thường lấy từ <c>Connect.StringConnect</c>.</param>
+        public SqlExecute(string connectionString)
+            : this(SqlServerOptions.Parse(connectionString ?? throw new ArgumentNullException(nameof(connectionString))))
         {
-            Connect = _connectionString ?? throw new ArgumentNullException(nameof(_connectionString));
         }
 
         /// <summary>
-        /// Chạy câu lệnh SQL (thường là SELECT) và trả kết quả dạng <see cref="DataTable"/>.
+        /// Tạo đối tượng thực thi SQL với cấu hình <see cref="SqlServerOptions"/> có kiểu mạnh.
         /// </summary>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <returns> <see cref="DataTable"/> chứa kết quả; không có dòng nào nếu truy vấn không trả dữ liệu. </returns>
-        /// <example>
-        /// <code>
-        /// DataTable dt = await db.GetDataTableAsync("SELECT * FROM [DA]");
-        /// </code>
-        /// </example>
-        public async Task<DataTable> GetDataTableAsync(string _sql)
+        public SqlExecute(SqlServerOptions options)
         {
-            var dt = new DataTable();
-
-            using var con = await OpenConnectionAsync();
-            using var da = new SqlDataAdapter(_sql, con);
-            da.Fill(dt);
-
-            return dt;
+            _options = options ?? throw new ArgumentNullException(nameof(options));
         }
 
-        /// <summary>
-        /// Chạy câu lệnh SQL và trả kết quả dạng <see cref="DataSet"/>, dùng khi câu lệnh trả về nhiều bảng.
-        /// </summary>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi (có thể gồm nhiều câu SELECT). </param>
-        /// <returns> <see cref="DataSet"/> chứa các bảng kết quả theo thứ tự trả về. </returns>
-        /// <example>
-        /// <code>
-        /// DataSet ds = await db.GetDataSetTableAsync("SELECT * FROM [DA]; SELECT * FROM [Users]");
-        /// </code>
-        /// </example>
-        public async Task<DataSet> GetDataSetTableAsync(string _sql)
+        /// <summary>Cấu hình kết nối hiện tại (đã ẩn mật khẩu khi gọi <c>ToString()</c>).</summary>
+        public SqlServerOptions Options => _options;
+
+        #region Cài đặt tương thích ngược In_SqlExecute
+
+        /// <inheritdoc />
+        public Task<DataTable> GetDataTableAsync(string sql) =>
+            GetDataTableAsync(sql, parameters: null, ct: CancellationToken.None);
+
+        /// <inheritdoc />
+        public Task<DataSet> GetDataSetTableAsync(string sql) =>
+            GetDataSetTableAsync(sql, parameters: null, ct: CancellationToken.None);
+
+        /// <inheritdoc />
+        public Task<IList<T?>> GetDataReader<T>(string sql, Func<T> factory) =>
+            GetDataReaderAsync(sql, factory, parameters: null, ct: CancellationToken.None);
+
+        /// <inheritdoc />
+        public Task<T?> GetDataReaderSingle<T>(string sql, Func<T> factory) =>
+            GetDataReaderSingleAsync(sql, factory, parameters: null, ct: CancellationToken.None);
+
+        /// <inheritdoc />
+        public Task<List<T>> GetListData<T>(string sql) =>
+            GetListDataAsync<T>(sql, parameters: null, ct: CancellationToken.None);
+
+        /// <inheritdoc />
+        public async Task<object> ExecuteData(string sql, string type = "ExecuteNonQuery")
         {
-            var ds = new DataSet();
-
-            using var con = await OpenConnectionAsync();
-            using var da = new SqlDataAdapter(_sql, con);
-            da.Fill(ds);
-
-            return ds;
-        }
-
-        /// <summary>
-        /// Chạy câu lệnh SQL bằng DataReader và chuyển từng dòng thành một object kiểu <typeparamref name="T"/>.
-        /// Cột khớp với property theo tên (không phân biệt hoa thường); cột NULL thì property giữ giá trị mặc định do <paramref name="_factory"/> tạo.
-        /// Property được map theo kiểu thật của object mà <paramref name="_factory"/> trả về, nên <typeparamref name="T"/> có thể là interface.
-        /// </summary>
-        /// <typeparam name="T"> Kiểu của object trả về (lớp hoặc interface). </typeparam>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <param name="_factory"> Hàm tạo một object mới cho mỗi dòng, ví dụ <c>() =&gt; new En_DA()</c>. </param>
-        /// <returns> Danh sách object, mỗi dòng kết quả một phần tử; rỗng nếu không có dòng nào. </returns>
-        /// <example>
-        /// <code>
-        /// IList&lt;In_ShipLine?&gt; list = await db.GetDataReader&lt;In_ShipLine&gt;(sql, () =&gt; new En_ShipLine());
-        /// </code>
-        /// </example>
-        public async Task<IList<T?>> GetDataReader<T>(string _sql, Func<T> _factory)
-        {
-            var data = new List<T?>();
-
-            using var con = await OpenConnectionAsync();
-            using var cmd = new SqlCommand(_sql, con);
-            using var reader = await cmd.ExecuteReaderAsync();
-
-            var columnNames = GetColumnNames(reader);
-            while (await reader.ReadAsync())
+            if (string.Equals(type, "ExecuteScalar", StringComparison.OrdinalIgnoreCase))
             {
-                data.Add(MapToObject(reader, columnNames, _factory));
+                object? val = await ExecuteScalarAsync<object>(sql).ConfigureAwait(false);
+                return val ?? DBNull.Value;
             }
 
-            return data;
-        }
-
-        /// <summary>
-        /// Giống <see cref="GetDataReader{T}"/> nhưng chỉ lấy dòng đầu tiên của kết quả.
-        /// </summary>
-        /// <typeparam name="T"> Kiểu của object trả về (lớp hoặc interface). </typeparam>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <param name="_factory"> Hàm tạo object mới, ví dụ <c>() =&gt; new En_DA()</c>. </param>
-        /// <returns> Object được map từ dòng đầu tiên; <c>default</c> (null với kiểu tham chiếu) nếu không có dòng nào. </returns>
-        /// <example>
-        /// <code>
-        /// En_DA? one = await db.GetDataReaderSingle(sql, () =&gt; new En_DA());
-        /// </code>
-        /// </example>
-        public async Task<T?> GetDataReaderSingle<T>(string _sql, Func<T> _factory)
-        {
-            using var con = await OpenConnectionAsync();
-            using var cmd = new SqlCommand(_sql, con);
-            using var reader = await cmd.ExecuteReaderAsync(CommandBehavior.SingleRow);
-
-            if (await reader.ReadAsync())
+            if (string.Equals(type, "ExecuteNonQuery", StringComparison.OrdinalIgnoreCase))
             {
-                return MapToObject(reader, GetColumnNames(reader), _factory);
+                return await ExecuteNonQueryAsync(sql).ConfigureAwait(false);
             }
 
-            return default;
+            throw new ArgumentException(
+                $"Loại thực thi '{type}' không hợp lệ. Chỉ chấp nhận 'ExecuteNonQuery' hoặc 'ExecuteScalar'.",
+                nameof(type));
         }
 
         /// <summary>
-        /// Chạy câu lệnh SQL và chuyển mỗi dòng thành một object kiểu <typeparamref name="T"/> (qua <see cref="DataTable"/>).
-        /// Cột khớp với property theo tên (không phân biệt hoa thường); cột NULL thì property giữ giá trị mặc định của constructor.
+        /// Ghi hàng loạt danh sách <paramref name="list"/> vào bảng đích bằng các lô INSERT tham số hóa trong một giao dịch duy nhất
+        /// (chống SQL Injection, tự động Rollback nếu lỗi, không phụ thuộc SqlBulkCopy của thư viện ngoài).
         /// </summary>
-        /// <typeparam name="T"> Kiểu lớp cụ thể có constructor không tham số (không dùng interface hoặc lớp abstract). </typeparam>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <returns> Danh sách object kiểu <typeparamref name="T"/>; rỗng nếu không có dòng nào. </returns>
-        /// <example>
-        /// <code>
-        /// List&lt;En_DA&gt; all = await db.GetListData&lt;En_DA&gt;(sql);
-        /// </code>
-        /// </example>
-        public async Task<List<T>> GetListData<T>(string _sql)
+        public async Task ExecBulkCopy<T>(IList<T> list, string? destinationTableName)
         {
-            DataTable dt = await GetDataTableAsync(_sql);
+            if (list is null || list.Count == 0)
+                return;
 
-            var list = new List<T>(dt.Rows.Count);
-            foreach (DataRow row in dt.Rows)
+            string tableName = string.IsNullOrWhiteSpace(destinationTableName)
+                ? QuerySQLServer.GetTableName(typeof(T))
+                : destinationTableName.Trim();
+
+            PropertyInfo[] props = GetWritableProperties(typeof(T));
+            if (props.Length == 0)
+                throw new InvalidOperationException($"Kiểu '{typeof(T).Name}' không có property công khai nào để ghi hàng loạt.");
+
+            string escapedTable = EscapeSqlIdentifier(tableName);
+            string columnList = string.Join(", ", props.Select(p => EscapeSqlIdentifier(p.Name)));
+
+            // SQL Server giới hạn tối đa 2.100 tham số mỗi lệnh RPC; giữ ngưỡng an toàn 1.800 tham số/lô.
+            int rowsPerBatch = Math.Max(1, Math.Min(1000, 1800 / props.Length));
+
+            await ExecuteInTransactionAsync(async tx =>
             {
-                list.Add(GetItem<T>(row));
+                for (int start = 0; start < list.Count; start += rowsPerBatch)
+                {
+                    int batchCount = Math.Min(rowsPerBatch, list.Count - start);
+                    var sb = new StringBuilder();
+                    sb.Append("INSERT INTO ").Append(escapedTable).Append(" (").Append(columnList).Append(") VALUES ");
+
+                    var batchParams = new List<SqlServerParameter>(batchCount * props.Length);
+                    for (int r = 0; r < batchCount; r++)
+                    {
+                        if (r > 0) sb.Append(", ");
+                        sb.Append('(');
+                        T item = list[start + r];
+
+                        for (int c = 0; c < props.Length; c++)
+                        {
+                            if (c > 0) sb.Append(", ");
+                            string pName = $"@p{r}_{c}";
+                            sb.Append(pName);
+                            object? val = item is null ? null : props[c].GetValue(item);
+                            batchParams.Add(new SqlServerParameter(pName, val));
+                        }
+                        sb.Append(')');
+                    }
+
+                    await tx.ExecuteNonQueryAsync(sb.ToString(), batchParams).ConfigureAwait(false);
+                }
+            }).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Thực thi câu lệnh SQL và trả về giá trị ô đầu tiên đã ép kiểu sang <typeparamref name="T"/>.
+        /// </summary>
+        public Task<T?> Field<T>(string sql) => ExecuteScalarAsync<T>(sql);
+
+        #endregion
+
+        #region API mở rộng: tham số hóa (chống SQL Injection), CancellationToken & Transaction
+
+        /// <inheritdoc />
+        public async Task<DataTable> GetDataTableAsync(string sql, object? parameters, CancellationToken ct = default)
+        {
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            return result.ToFirstDataTable();
+        }
+
+        /// <inheritdoc />
+        public async Task<DataSet> GetDataSetTableAsync(string sql, object? parameters, CancellationToken ct = default)
+        {
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            return result.ToDataSet();
+        }
+
+        /// <inheritdoc />
+        public async Task<IList<T?>> GetDataReaderAsync<T>(string sql, Func<T> factory, object? parameters = null, CancellationToken ct = default)
+        {
+            if (factory is null) throw new ArgumentNullException(nameof(factory));
+
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            var list = new List<T?>();
+            if (result.ResultSets.Count == 0)
+                return list;
+
+            TdsResultSet rs = result.ResultSets[0];
+            Dictionary<string, int> colMap = BuildColumnIndexMap(rs);
+
+            foreach (object[] row in rs.Rows)
+                list.Add(MapRowToObject(row, colMap, factory));
+
+            return list;
+        }
+
+        /// <inheritdoc />
+        public async Task<T?> GetDataReaderSingleAsync<T>(string sql, Func<T> factory, object? parameters = null, CancellationToken ct = default)
+        {
+            if (factory is null) throw new ArgumentNullException(nameof(factory));
+
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            if (result.ResultSets.Count == 0 || result.ResultSets[0].Rows.Count == 0)
+                return default;
+
+            TdsResultSet rs = result.ResultSets[0];
+            Dictionary<string, int> colMap = BuildColumnIndexMap(rs);
+            return MapRowToObject(rs.Rows[0], colMap, factory);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<T>> GetListDataAsync<T>(string sql, object? parameters = null, CancellationToken ct = default)
+        {
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            var list = new List<T>();
+            if (result.ResultSets.Count == 0)
+                return list;
+
+            TdsResultSet rs = result.ResultSets[0];
+            Dictionary<string, int> colMap = BuildColumnIndexMap(rs);
+            PropertyInfo[] props = GetWritableProperties(typeof(T));
+
+            foreach (object[] row in rs.Rows)
+            {
+                T obj = Activator.CreateInstance<T>();
+                foreach (PropertyInfo prop in props)
+                {
+                    if (colMap.TryGetValue(prop.Name, out int idx))
+                        SetPropertyValue(obj!, prop, row[idx]);
+                }
+                list.Add(obj);
             }
 
             return list;
         }
 
-        /// <summary>
-        /// Thực thi câu lệnh SQL theo loại được chỉ định: <c>"ExecuteNonQuery"</c> (mặc định) hoặc <c>"ExecuteScalar"</c>.
-        /// </summary>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <param name="_type"> <c>"ExecuteNonQuery"</c> hoặc <c>"ExecuteScalar"</c> (không phân biệt hoa thường). </param>
-        /// <returns>
-        /// <c>ExecuteNonQuery</c>: số dòng bị ảnh hưởng (<see cref="int"/> được box thành object).
-        /// <c>ExecuteScalar</c>: giá trị ở dòng đầu, cột đầu; trả về <see cref="DBNull.Value"/> nếu không có dòng hoặc giá trị là NULL
-        /// (không bao giờ trả về null).
-        /// </returns>
-        /// <exception cref="ArgumentException"> <paramref name="_type"/> không hợp lệ (được kiểm tra trước khi mở kết nối). </exception>
-        /// <example>
-        /// <code>
-        /// int rows = (int)await db.ExecuteData(updateSql);
-        /// object count = await db.ExecuteData("SELECT COUNT(*) FROM [DA]", "ExecuteScalar");
-        /// </code>
-        /// </example>
-        public async Task<object> ExecuteData(string _sql, string _type = "ExecuteNonQuery")
+        /// <inheritdoc />
+        public async Task<int> ExecuteNonQueryAsync(string sql, object? parameters = null, CancellationToken ct = default)
         {
-            bool isNonQuery = string.Equals(_type, "ExecuteNonQuery", StringComparison.OrdinalIgnoreCase);
-            bool isScalar = string.Equals(_type, "ExecuteScalar", StringComparison.OrdinalIgnoreCase);
-
-            if (!isNonQuery && !isScalar)
-            {
-                throw new ArgumentException($"Loại thực thi không hợp lệ: '{_type}'. Chỉ hỗ trợ ExecuteNonQuery hoặc ExecuteScalar.", nameof(_type));
-            }
-
-            using var con = await OpenConnectionAsync();
-            using var cmd = new SqlCommand(_sql, con);
-
-            if (isNonQuery)
-            {
-                return await cmd.ExecuteNonQueryAsync();
-            }
-
-            // ExecuteScalarAsync trả về null khi không có dòng nào; đổi thành DBNull.Value để kết quả luôn khác null
-            return await cmd.ExecuteScalarAsync() ?? DBNull.Value;
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            return (int)result.RowsAffected;
         }
 
-        /// <summary>
-        /// Chèn hàng loạt danh sách object vào bảng đích bằng <see cref="SqlBulkCopy"/>.
-        /// Mỗi property public của <typeparamref name="T"/> được ghép với cột cùng tên trong bảng (theo tên, không theo thứ tự).
-        /// </summary>
-        /// <typeparam name="T"> Kiểu của object trong danh sách. </typeparam>
-        /// <param name="_list"> Danh sách cần chèn; null hoặc rỗng thì không làm gì. </param>
-        /// <param name="_destinationTableName">
-        /// Tên bảng đích. Null hoặc trống thì lấy theo tên kiểu <typeparamref name="T"/> đã bỏ tiền tố
-        /// <c>In_</c> / <c>En_</c> bằng <see cref="QuerySQLServer.GetTableName"/> (ví dụ <c>En_DA</c> thành <c>DA</c>).
-        /// </param>
-        /// <returns> Task hoàn thành khi đã ghi xong dữ liệu. </returns>
-        /// <exception cref="InvalidOperationException"> Một property public không có cột cùng tên trong bảng đích. </exception>
-        /// <example>
-        /// <code>
-        /// await db.ExecBulkCopy(listEntities, "DA");
-        /// await db.ExecBulkCopy(listEntities, null);   // bảng đích lấy theo tên kiểu
-        /// </code>
-        /// </example>
-        public async Task ExecBulkCopy<T>(IList<T> _list, string? _destinationTableName)
+        /// <inheritdoc />
+        public async Task<T?> ExecuteScalarAsync<T>(string sql, object? parameters = null, CancellationToken ct = default)
         {
-            if (_list == null || _list.Count == 0)
-            {
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(_destinationTableName))
-            {
-                _destinationTableName = QuerySQLServer.GetTableName(typeof(T));
-            }
-
-            DataTable dt = TypeData.ConvertListToDataTable(_list);
-
-            using var con = await OpenConnectionAsync();
-            using var bulkCopy = new SqlBulkCopy(con) { DestinationTableName = _destinationTableName };
-
-            // Ghép cột theo tên: nếu không khai báo thì SqlBulkCopy ghép theo thứ tự cột, dễ chèn nhầm cột khi thứ tự khác DB.
-            foreach (DataColumn column in dt.Columns)
-            {
-                bulkCopy.ColumnMappings.Add(column.ColumnName, column.ColumnName);
-            }
-
-            await bulkCopy.WriteToServerAsync(dt);
+            TdsExecutionResult result = await RunAsync(sql, parameters, ct).ConfigureAwait(false);
+            object? raw = ExtractScalar(result);
+            return (T?)ChangeTypeSafe(raw, typeof(T));
         }
 
-        /// <summary>
-        /// Lấy giá trị đầu tiên (dòng đầu, cột đầu) và đổi sang kiểu <typeparamref name="T"/>.
-        /// Hàm này không nằm trong <see cref="In_SqlExecute"/>; qua interface hãy dùng <c>ExecuteData(sql, "ExecuteScalar")</c>.
-        /// </summary>
-        /// <typeparam name="T"> Kiểu giá trị mong muốn (hỗ trợ nullable và enum). </typeparam>
-        /// <param name="_sql"> Câu lệnh SQL cần thực thi. </param>
-        /// <returns> Giá trị đã đổi kiểu; <c>default</c> nếu không có dòng nào hoặc giá trị là NULL. </returns>
-        /// <example>
-        /// <code>
-        /// int? count = await sqlExecute.Field&lt;int&gt;("SELECT COUNT(*) FROM [DA]");
-        /// </code>
-        /// </example>
-        public async Task<T?> Field<T>(string _sql)
+        /// <inheritdoc />
+        public async Task<bool> TestConnectionAsync(CancellationToken ct = default)
         {
-            using var con = await OpenConnectionAsync();
-            using var cmd = new SqlCommand(_sql, con);
-
-            object? result = await cmd.ExecuteScalarAsync();
-            if (result == null || result == DBNull.Value)
-            {
-                return default;
-            }
-
-            return (T?)ChangeTypeSafe(result, typeof(T));
+            var (success, _) = await TestConnectionWithDetailsAsync(ct).ConfigureAwait(false);
+            return success;
         }
 
-        #region Helpers
-
-        /// <summary>
-        /// Mở kết nối mới; nơi gọi dùng <c>using</c> để đóng kết nối khi xong (không cần gọi CloseAsync).
-        /// Nếu mở kết nối thất bại thì giải phóng kết nối trước khi ném lỗi.
-        /// </summary>
-        /// <returns> Kết nối <see cref="SqlConnection"/> đã mở. </returns>
-        private async Task<SqlConnection> OpenConnectionAsync()
+        /// <inheritdoc />
+        // Thêm mới: Trả kèm thông tin lỗi chi tiết (giai đoạn bắt tay, host:port, ServerEncrypt, TLS) để chẩn đoán nhanh khi kết nối thất bại.
+        public async Task<(bool Success, string? ErrorMessage)> TestConnectionWithDetailsAsync(CancellationToken ct = default)
         {
-            var con = new SqlConnection(Connect);
             try
             {
-                await con.OpenAsync();
-                return con;
+                using PooledConnectionLease lease = await SqlServerConnectionPool.RentAsync(_options, ct).ConfigureAwait(false);
+                TdsExecutionResult res = await lease.Connection.ExecuteBatchAsync("SELECT 1", ct).ConfigureAwait(false);
+                return (res.Errors.Count == 0, res.Errors.Count > 0 ? string.Join("; ", res.Errors.Select(e => e.Message)) : null);
             }
-            catch
+            catch (Exception ex)
             {
-                con.Dispose();
-                throw;
+                string detail = ex.InnerException is not null ? $"{ex.Message} ({ex.InnerException.Message})" : ex.Message;
+                return (false, detail);
             }
         }
 
         /// <summary>
-        /// Lấy các property public ghi được (bỏ indexer) của một kiểu, có cache theo kiểu.
+        /// Chạy một khối công việc trong một giao dịch SQL Server duy nhất; tự động Commit nếu thành công hoặc Rollback nếu có ngoại lệ.
         /// </summary>
-        /// <param name="_type"> Kiểu cần lấy property. </param>
-        /// <returns> Mảng property có thể gán giá trị. </returns>
-        private static PropertyInfo[] GetWritableProperties(Type _type)
+        public async Task ExecuteInTransactionAsync(
+            Func<SqlServerTransactionScope, Task> work,
+            IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
+            CancellationToken ct = default)
         {
-            return WritablePropertiesCache.GetOrAdd(_type, t =>
-                t.GetProperties().Where(p => p.CanWrite && p.GetIndexParameters().Length == 0).ToArray());
+            if (work is null) throw new ArgumentNullException(nameof(work));
+
+            using PooledConnectionLease lease = await SqlServerConnectionPool.RentAsync(_options, ct).ConfigureAwait(false);
+            await using SqlServerTransaction tx = await lease.Connection.BeginTransactionAsync(isolationLevel, ct).ConfigureAwait(false);
+
+            var scope = new SqlServerTransactionScope(lease.Connection);
+            await work(scope).ConfigureAwait(false);
+            await tx.CommitAsync(ct).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Chuyển kiểu dữ liệu an toàn (theo <see cref="CultureInfo.InvariantCulture"/>): xử lý nullable, enum (từ số hoặc tên),
-        /// Guid (từ chuỗi), <see cref="DateOnly"/> / <see cref="TimeOnly"/> (từ <see cref="DateTime"/> / <see cref="TimeSpan"/>) và giá trị DBNull.
-        /// </summary>
-        /// <param name="_value"> Giá trị nguồn (thường lấy từ cơ sở dữ liệu). </param>
-        /// <param name="_targetType"> Kiểu đích (có thể là kiểu nullable). </param>
-        /// <returns> Giá trị đã đổi kiểu; null nếu giá trị nguồn là null hoặc DBNull. </returns>
-        private static object? ChangeTypeSafe(object? _value, Type _targetType)
+        #endregion
+
+        #region Hàm phụ trợ nội bộ
+
+        private async Task<TdsExecutionResult> RunAsync(string sql, object? parameters, CancellationToken ct)
         {
-            if (_value == null || _value == DBNull.Value)
+            IReadOnlyList<SqlServerParameter> paramList = SqlServerParameter.FromObject(parameters);
+            using PooledConnectionLease lease = await SqlServerConnectionPool.RentAsync(_options, ct).ConfigureAwait(false);
+            return await lease.Connection.ExecuteParameterizedAsync(sql, paramList, ct).ConfigureAwait(false);
+        }
+
+        internal static object? ExtractScalar(TdsExecutionResult result)
+        {
+            if (result.ResultSets.Count == 0 || result.ResultSets[0].Rows.Count == 0 || result.ResultSets[0].Rows[0].Length == 0)
                 return null;
 
-            // decimal? -> decimal
-            Type underlyingType = Nullable.GetUnderlyingType(_targetType) ?? _targetType;
+            object? val = result.ResultSets[0].Rows[0][0];
+            return val is DBNull ? null : val;
+        }
 
-            if (underlyingType.IsInstanceOfType(_value))
-                return _value;
-
-            if (underlyingType.IsEnum)
+        private static Dictionary<string, int> BuildColumnIndexMap(TdsResultSet rs)
+        {
+            var map = new Dictionary<string, int>(rs.Columns.Count, StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < rs.Columns.Count; i++)
             {
-                if (_value is string enumName)
-                    return Enum.Parse(underlyingType, enumName, true);
-
-                return Enum.ToObject(underlyingType,
-                    Convert.ChangeType(_value, Enum.GetUnderlyingType(underlyingType), CultureInfo.InvariantCulture));
+                if (!map.ContainsKey(rs.Columns[i].Name))
+                    map[rs.Columns[i].Name] = i;
             }
-
-            if (underlyingType == typeof(Guid) && _value is string guidText)
-                return Guid.Parse(guidText);
-
-            if (underlyingType == typeof(DateOnly) && _value is DateTime dateValue)
-                return DateOnly.FromDateTime(dateValue);
-
-            if (underlyingType == typeof(TimeOnly) && _value is TimeSpan timeValue)
-                return TimeOnly.FromTimeSpan(timeValue);
-
-            return Convert.ChangeType(_value, underlyingType, CultureInfo.InvariantCulture);
+            return map;
         }
 
-        /// <summary>
-        /// Gán giá trị vào property, bỏ qua NULL (giữ nguyên giá trị mặc định của object).
-        /// </summary>
-        /// <param name="_target"> Object cần gán giá trị. </param>
-        /// <param name="_prop"> Property đích. </param>
-        /// <param name="_value"> Giá trị nguồn; null hoặc DBNull thì không làm gì. </param>
-        private static void SetPropertyValue(object _target, PropertyInfo _prop, object? _value)
+        private static T MapRowToObject<T>(object[] row, Dictionary<string, int> colMap, Func<T> factory)
         {
-            if (_value == null || _value == DBNull.Value)
-                return;
-
-            _prop.SetValue(_target, ChangeTypeSafe(_value, _prop.PropertyType));
-        }
-
-        /// <summary>
-        /// Chuyển một <see cref="DataRow"/> thành object kiểu <typeparamref name="T"/> (tạo bằng constructor không tham số),
-        /// khớp cột với property theo tên (không phân biệt hoa thường).
-        /// </summary>
-        /// <typeparam name="T"> Kiểu lớp cụ thể có constructor không tham số. </typeparam>
-        /// <param name="_dr"> Dòng dữ liệu nguồn. </param>
-        /// <returns> Object đã được gán giá trị từ dòng. </returns>
-        private static T GetItem<T>(DataRow _dr)
-        {
-            T obj = Activator.CreateInstance<T>();
-
-            foreach (PropertyInfo prop in GetWritableProperties(typeof(T)))
-            {
-                if (_dr.Table.Columns.Contains(prop.Name))
-                {
-                    SetPropertyValue(obj!, prop, _dr[prop.Name]);
-                }
-            }
-
-            return obj;
-        }
-
-        /// <summary>
-        /// Lấy tên tất cả các cột của kết quả đang đọc (không phân biệt hoa thường).
-        /// </summary>
-        /// <param name="_reader"> DataReader đang mở. </param>
-        /// <returns> Tập tên cột. </returns>
-        private static HashSet<string> GetColumnNames(SqlDataReader _reader)
-        {
-            var columnNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < _reader.FieldCount; i++)
-            {
-                columnNames.Add(_reader.GetName(i));
-            }
-            return columnNames;
-        }
-
-        /// <summary>
-        /// Tạo một object bằng <paramref name="_factory"/> rồi gán giá trị từ dòng hiện tại của DataReader.
-        /// Property được lấy theo kiểu thật của object được tạo (không theo <typeparamref name="T"/>),
-        /// nên với <typeparamref name="T"/> là interface vẫn gán được cả property thừa kế từ interface cha và lớp cha.
-        /// </summary>
-        /// <typeparam name="T"> Kiểu của object trả về (lớp hoặc interface). </typeparam>
-        /// <param name="_reader"> DataReader đang đứng ở dòng cần đọc. </param>
-        /// <param name="_columnNames"> Tên các cột của kết quả (từ <see cref="GetColumnNames"/>). </param>
-        /// <param name="_factory"> Hàm tạo object mới. </param>
-        /// <returns> Object đã được gán giá trị. </returns>
-        private static T MapToObject<T>(SqlDataReader _reader, HashSet<string> _columnNames, Func<T> _factory)
-        {
-            T obj = _factory();
-            if (obj == null)
-                return obj;
+            T obj = factory();
+            if (obj is null) return obj;
 
             foreach (PropertyInfo prop in GetWritableProperties(obj.GetType()))
             {
-                if (_columnNames.Contains(prop.Name))
-                {
-                    SetPropertyValue(obj, prop, _reader[prop.Name]);
-                }
+                if (colMap.TryGetValue(prop.Name, out int idx))
+                    SetPropertyValue(obj, prop, row[idx]);
             }
-
             return obj;
+        }
+
+        private static PropertyInfo[] GetWritableProperties(Type type)
+        {
+            return _writablePropertiesCache.GetOrAdd(type, t =>
+                t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                 .Where(p => p.CanWrite && p.GetIndexParameters().Length == 0)
+                 .ToArray());
+        }
+
+        internal static object? ChangeTypeSafe(object? value, Type targetType)
+        {
+            if (value is null || value == DBNull.Value)
+                return targetType.IsValueType && Nullable.GetUnderlyingType(targetType) is null
+                    ? Activator.CreateInstance(targetType)
+                    : null;
+
+            Type underlying = Nullable.GetUnderlyingType(targetType) ?? targetType;
+            if (underlying == typeof(object) || underlying.IsInstanceOfType(value))
+                return value;
+
+            if (underlying.IsEnum)
+                return value is string s ? Enum.Parse(underlying, s, ignoreCase: true) : Enum.ToObject(underlying, value);
+
+            if (underlying == typeof(Guid))
+                return value is Guid g ? g : Guid.Parse(value.ToString()!);
+
+            if (underlying == typeof(TimeSpan))
+                return value is TimeSpan ts ? ts : TimeSpan.Parse(value.ToString()!, CultureInfo.InvariantCulture);
+
+            if (underlying == typeof(DateTimeOffset))
+                return value is DateTime dt ? new DateTimeOffset(dt) : DateTimeOffset.Parse(value.ToString()!, CultureInfo.InvariantCulture);
+
+            return Convert.ChangeType(value, underlying, CultureInfo.InvariantCulture);
+        }
+
+        private static void SetPropertyValue(object target, PropertyInfo prop, object? value)
+        {
+            if (value is null || value == DBNull.Value)
+                return;
+
+            object? converted = ChangeTypeSafe(value, prop.PropertyType);
+            prop.SetValue(target, converted);
+        }
+
+        private static string EscapeSqlIdentifier(string identifier)
+        {
+            // Hỗ trợ định danh nhiều phần dạng dbo.MyTable -> [dbo].[MyTable], thoát dấu ']' thành ']]' chống SQL Injection
+            string[] parts = identifier.Split('.');
+            return string.Join(".", parts.Select(p => $"[{p.Trim().Trim('[', ']').Replace("]", "]]")}]"));
         }
 
         #endregion

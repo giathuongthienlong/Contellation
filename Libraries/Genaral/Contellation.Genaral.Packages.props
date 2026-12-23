@@ -1,0 +1,136 @@
+<!-- Thêm mới: Hồ sơ nền tảng và cờ bật/tắt từng Shared Project Contellation.Genaral (mặc định All = giữ nguyên build hiện tại). -->
+<Project>
+  <PropertyGroup>
+    <!-- Hồ sơ nền tảng: All (mặc định), Desktop, Mobile, Web, Minimal, Custom -->
+    <ContellationPlatformProfile Condition="'$(ContellationPlatformProfile)' == ''">All</ContellationPlatformProfile>
+  </PropertyGroup>
+
+  <!-- Hồ sơ All: bật toàn bộ gói để không làm hỏng Contellation.WPF.slnf / Contellation.Genaral.csproj hiện tại. -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'All'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">true</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">true</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">true</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">true</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">true</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">true</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">true</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">true</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">true</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">true</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">true</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">true</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">true</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Hồ sơ Mobile: Https + QRCoder + Validations + Modules và phụ thuộc; đóng Servers/Licensing/Helpers nặng. -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'Mobile'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">true</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">true</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">false</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">true</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">true</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">true</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">false</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">true</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">true</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">false</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">true</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">false</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">true</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Hồ sơ Desktop: gần như All (WPF/WinForms thường cần Servers + Helpers). -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'Desktop'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">true</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">true</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">true</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">true</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">true</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">true</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">true</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">true</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">true</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">true</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">true</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">true</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">true</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Hồ sơ Web: giữ Https/QRCoder/Servers/Helpers; tắt Licensing nếu không cần. -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'Web'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">true</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">true</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">true</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">true</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">true</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">true</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">true</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">true</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">true</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">true</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">true</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">false</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">true</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Hồ sơ Minimal: chỉ Modules + Validations + Interfaces. -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'Minimal'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">true</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">false</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">false</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">false</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">false</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">false</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">false</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">false</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">false</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">false</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">true</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">false</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">true</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Hồ sơ Custom: mọi cờ mặc định false; ứng dụng tự bật từng UseContellationXxx. -->
+  <PropertyGroup Condition="'$(ContellationPlatformProfile)' == 'Custom'">
+    <UseContellationInterfaces Condition="'$(UseContellationInterfaces)' == ''">false</UseContellationInterfaces>
+    <UseContellationExtensions Condition="'$(UseContellationExtensions)' == ''">false</UseContellationExtensions>
+    <UseContellationConverters Condition="'$(UseContellationConverters)' == ''">false</UseContellationConverters>
+    <UseContellationExceptions Condition="'$(UseContellationExceptions)' == ''">false</UseContellationExceptions>
+    <UseContellationEnums Condition="'$(UseContellationEnums)' == ''">false</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == ''">false</UseContellationStructs>
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == ''">false</UseContellationHelpers>
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == ''">false</UseContellationHttps>
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == ''">false</UseContellationQRCoder>
+    <UseContellationServers Condition="'$(UseContellationServers)' == ''">false</UseContellationServers>
+    <UseContellationValidations Condition="'$(UseContellationValidations)' == ''">false</UseContellationValidations>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == ''">false</UseContellationLicensing>
+    <UseContellationModules Condition="'$(UseContellationModules)' == ''">false</UseContellationModules>
+  </PropertyGroup>
+
+  <!-- Giải quyết phụ thuộc biên dịch: bật gói cha thì tự bật gói con bắt buộc. -->
+  <PropertyGroup>
+    <UseContellationLicensing Condition="'$(UseContellationLicensing)' == 'true'">true</UseContellationLicensing>
+    <UseContellationValidations Condition="'$(UseContellationLicensing)' == 'true'">true</UseContellationValidations>
+
+    <UseContellationQRCoder Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationQRCoder>
+    <UseContellationInterfaces Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationInterfaces>
+    <UseContellationEnums Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationEnums>
+    <UseContellationStructs Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationStructs>
+    <UseContellationExceptions Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationExceptions>
+    <UseContellationExtensions Condition="'$(UseContellationQRCoder)' == 'true'">true</UseContellationExtensions>
+
+    <UseContellationHttps Condition="'$(UseContellationHttps)' == 'true'">true</UseContellationHttps>
+    <UseContellationInterfaces Condition="'$(UseContellationHttps)' == 'true'">true</UseContellationInterfaces>
+    <UseContellationEnums Condition="'$(UseContellationHttps)' == 'true'">true</UseContellationEnums>
+
+    <UseContellationServers Condition="'$(UseContellationServers)' == 'true'">true</UseContellationServers>
+    <UseContellationInterfaces Condition="'$(UseContellationServers)' == 'true'">true</UseContellationInterfaces>
+    <UseContellationConverters Condition="'$(UseContellationServers)' == 'true'">true</UseContellationConverters>
+
+    <UseContellationHelpers Condition="'$(UseContellationHelpers)' == 'true'">true</UseContellationHelpers>
+    <UseContellationInterfaces Condition="'$(UseContellationHelpers)' == 'true'">true</UseContellationInterfaces>
+
+    <UseContellationStructs Condition="'$(UseContellationStructs)' == 'true'">true</UseContellationStructs>
+    <UseContellationEnums Condition="'$(UseContellationStructs)' == 'true'">true</UseContellationEnums>
+  </PropertyGroup>
+</Project>

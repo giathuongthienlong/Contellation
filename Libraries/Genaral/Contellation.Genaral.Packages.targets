@@ -1,0 +1,49 @@
+<!-- Thêm mới: Import có điều kiện các Shared Project Contellation.Genaral theo cờ UseContellationXxx, gắn symbol biên dịch và loại file phụ thuộc chéo khi gói tương ứng tắt. -->
+<Project>
+  <PropertyGroup>
+    <DefineConstants Condition="'$(UseContellationInterfaces)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_INTERFACES</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationExtensions)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_EXTENSIONS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationConverters)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_CONVERTERS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationExceptions)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_EXCEPTIONS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationEnums)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_ENUMS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationStructs)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_STRUCTS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationHelpers)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_HELPERS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationHttps)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_HTTPS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationQRCoder)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_QRCODER</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationServers)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_SERVERS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationValidations)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_VALIDATIONS</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationLicensing)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_LICENSING</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationModules)' == 'true'">$(DefineConstants);CONTELLATION_MODULE_MODULES</DefineConstants>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.General.Interfaces\Contellation.General.Interfaces.projitems" Label="Shared" Condition="'$(UseContellationInterfaces)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.General.Extensions\Contellation.General.Extensions.projitems" Label="Shared" Condition="'$(UseContellationExtensions)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.General.Converters\Contellation.General.Converters.projitems" Label="Shared" Condition="'$(UseContellationConverters)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.General.Exceptions\Contellation.General.Exceptions.projitems" Label="Shared" Condition="'$(UseContellationExceptions)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Enums\Contellation.Genaral.Enums.projitems" Label="Shared" Condition="'$(UseContellationEnums)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Structs\Contellation.Genaral.Structs.projitems" Label="Shared" Condition="'$(UseContellationStructs)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Heplers\Contellation.Genaral.Heplers.projitems" Label="Shared" Condition="'$(UseContellationHelpers)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Https\Contellation.Genaral.Https.projitems" Label="Shared" Condition="'$(UseContellationHttps)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.QRCoder\Contellation.Genaral.QRCoder.projitems" Label="Shared" Condition="'$(UseContellationQRCoder)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Servers\Contellation.Genaral.Servers.projitems" Label="Shared" Condition="'$(UseContellationServers)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Validations\Contellation.Genaral.Validations.projitems" Label="Shared" Condition="'$(UseContellationValidations)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Licensing\Contellation.Genaral.Licensing.projitems" Label="Shared" Condition="'$(UseContellationLicensing)' == 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)Contellation.Genaral.Modules\Contellation.Genaral.Modules.projitems" Label="Shared" Condition="'$(UseContellationModules)' == 'true'" />
+
+  <!-- Sửa lỗi: In_QRCode tham chiếu Contellation.Genaral.QRCoder.Payload; loại file này khi tắt QRCoder để tránh lỗi biên dịch phụ thuộc vòng. -->
+  <ItemGroup Condition="'$(UseContellationInterfaces)' == 'true' And '$(UseContellationQRCoder)' != 'true'">
+    <Compile Remove="$(MSBuildThisFileDirectory)Contellation.General.Interfaces\QRCoder\In_QRCode.cs" />
+  </ItemGroup>
+
+  <!-- Sửa lỗi: In_HttpConnect / E_Api cần Enums; nếu tắt Enums thì loại interface Https để hồ sơ tối giản vẫn biên dịch được. -->
+  <ItemGroup Condition="'$(UseContellationInterfaces)' == 'true' And '$(UseContellationEnums)' != 'true'">
+    <Compile Remove="$(MSBuildThisFileDirectory)Contellation.General.Interfaces\Https\In_HttpConnect.cs" />
+  </ItemGroup>
+
+  <!-- Sửa lỗi: CustomExtensions tham chiếu StringValueAttribute của QRCoder; loại khi tắt QRCoder. -->
+  <ItemGroup Condition="'$(UseContellationExtensions)' == 'true' And '$(UseContellationQRCoder)' != 'true'">
+    <Compile Remove="$(MSBuildThisFileDirectory)Contellation.General.Extensions\QRCoder\CustomExtensions.cs" />
+  </ItemGroup>
+
+  <!-- Sửa lỗi: Server interface không cần assembly Servers, nhưng Https implementation cần Enums — đã xử lý ở props. -->
+</Project>

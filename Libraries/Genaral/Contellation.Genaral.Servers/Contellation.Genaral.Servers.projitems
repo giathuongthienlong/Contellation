@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -11,9 +11,23 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Connect.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SQLServer\QuerySQLServer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SQLServer\QuerySQLServer.Parameterized.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SQLServer\SqlExecute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerConnection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerConnectionPool.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerError.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerParameter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\SqlServerTransaction.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsPacketIO.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsProtocol.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTokenParser.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTypeSystem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Tds\WindowsSspiAuth.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)SQLServer\ReadMe.md" />
   </ItemGroup>
 </Project>

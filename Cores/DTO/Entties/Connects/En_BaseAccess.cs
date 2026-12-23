@@ -5,6 +5,7 @@ namespace DTO.Entties.Connects
 {
     public abstract class En_BaseAccess : OnChanged, In_BaseAccess
     {
+        // Thay đổi: Khôi phục mặc định string.Empty — tránh ghi cứng thông tin đăng nhập mặc định trên nhánh chính.
         private string _UserName = string.Empty;
         public string UserName 
         { 
@@ -12,6 +13,7 @@ namespace DTO.Entties.Connects
             set{ _UserName = value; OnPropertyChanged(nameof(UserName)); } 
         }
 
+        // Thay đổi: Khôi phục mặc định string.Empty — tránh ghi cứng mật khẩu mặc định trong mã nguồn.
         private string _Password = string.Empty;
         public string Password
         {
