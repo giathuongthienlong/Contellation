@@ -1,5 +1,4 @@
-﻿using DAL.Interfaces.SharedManager;
-using DTO.Interfaces.SharedManager;
+﻿using DTO.Interfaces.SharedManager;
 
 namespace BLL.Interfaces.SharedManager
 {

@@ -24,5 +24,6 @@ namespace Contellation.General
         /// </param>
         /// <returns>Chuỗi kết nối đến SQL Server</returns>
         string StringConnectSqlServer(string[] _stringConnect);
+        string StringConnectSqlServer(string[] _stringConnect, bool _trustServerCertificate = false);
     }
 }

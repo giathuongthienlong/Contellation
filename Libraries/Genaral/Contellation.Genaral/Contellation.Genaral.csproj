@@ -26,4 +26,8 @@
     <None Include="..\Contellation.Genaral.Packages.targets" Link="Contellation.Genaral.Packages.targets" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Properties\" />
+  </ItemGroup>
+
 </Project>

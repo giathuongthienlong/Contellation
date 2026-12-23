@@ -9,6 +9,6 @@
     <Import_RootNamespace>Contellation.General.Event</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlClientEventSource.cs" />
+    <Folder Include="$(MSBuildThisFileDirectory)Server\" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
-﻿using Contellation.General;
-using Contellation.General.Converters;
+﻿using Contellation.Genaral.Servers;
+using Contellation.Genaral.Servers.Tds;
+using Contellation.General;
 using DAL.Interfaces;
 using DAL.Interfaces.SharedManager;
 using DAL.SharedManager;
@@ -22,7 +23,12 @@ namespace DAL.AccessWrappers
                 _Access.ServerAccess.Password.ToString()
             };
 
-            Server.StringConnectSqlServer(valueArray);
+            var a = Server.StringConnectSqlServer(valueArray, _trustServerCertificate: true);
+
+            var connect = new Connect();
+            var db = connect.ConnectSqlServer(a);
+
+            var (ok, err) = db.TestConnectionWithDetailsAsync().Result;
         }
 
         private IShipLine? ShipLine = default(ShipLine);
