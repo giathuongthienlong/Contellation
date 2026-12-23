@@ -14,4 +14,9 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
   </ItemGroup>
 
+  <!-- Thêm mới: Tham chiếu tầng BLL (kéo theo DAL, DTO và Contellation.Genaral) — không thêm thư viện NuGet ngoài. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Cores\BLL\BLL.csproj" />
+  </ItemGroup>
+
 </Project>
