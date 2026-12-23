@@ -1,6 +1,4 @@
-﻿using Contellation.Genaral.Servers;
-using Contellation.Genaral.Servers.Tds;
-using Contellation.General;
+﻿using Contellation.General;
 using DAL.Interfaces;
 using DAL.Interfaces.SharedManager;
 using DAL.SharedManager;
@@ -23,12 +21,9 @@ namespace DAL.AccessWrappers
                 _Access.ServerAccess.Password.ToString()
             };
 
-            var a = Server.StringConnectSqlServer(valueArray, _trustServerCertificate: true);
-
-            var connect = new Connect();
-            var db = connect.ConnectSqlServer(a);
-
-            var (ok, err) = db.TestConnectionWithDetailsAsync().Result;
+            // Thay đổi: Gỡ code kiểm thử kết nối đồng bộ trong hàm khởi tạo (new Connect / TestConnectionWithDetailsAsync().Result);
+            // chỉ dựng chuỗi kết nối như trên main — kiểm thử kết nối để chỗ gọi tường minh, không chặn ctor.
+            Server.StringConnectSqlServer(valueArray);
         }
 
         private IShipLine? ShipLine = default(ShipLine);
