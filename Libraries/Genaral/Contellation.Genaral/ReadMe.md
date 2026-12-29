@@ -16,7 +16,7 @@ Mã nguồn được tách thành các **Shared Project** (`.shproj` / `.projite
 | [Exceptions](../Contellation.General.Exceptions/) | Ngoại lệ chuyên biệt của QRCoder. |
 | [Enums](../Contellation.Genaral.Enums/) | Enum Https / QRCoder. |
 | [Structs](../Contellation.Genaral.Structs/) | Struct hỗ trợ QRCoder. |
-| [Helpers](../Contellation.Genaral.Heplers/) | Config XML (`XML` / `In_XML`). |
+| [Helpers](../Contellation.Genaral.Heplers/ReadMe.md) | Config XML (`XML` / `In_XML`), chuyển đối tượng sang kiểu `T` (`ObjectMapper`). |
 | [Https](../Contellation.Genaral.Https/) | Client HTTP/JSON thuần BCL. |
 | [QRCoder](../Contellation.Genaral.QRCoder/) | Tạo mã QR (PNG/SVG/Base64). |
 | [Servers](../Contellation.Genaral.Servers/) | SQL Server qua MS-TDS 7.4 thuần BCL. |

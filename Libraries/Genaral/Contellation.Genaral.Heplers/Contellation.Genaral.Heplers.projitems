@@ -10,6 +10,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Config\XML.cs" />
+    <!-- Thêm mới: Đưa bộ ánh xạ đối tượng dùng chung vào Shared Project để mọi nền tảng có Helpers đều sử dụng được. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\ObjectMapper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\MapFromAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\MapIgnoreAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\ObjectMappingException.cs" />
+    <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Config\ReadMe.md" />
   </ItemGroup>
 </Project>
