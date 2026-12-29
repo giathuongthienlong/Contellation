@@ -1,151 +1,67 @@
-﻿using DAL.AccessWrappers;
+// Thay đổi: Chuyển toàn bộ PayrollKpiRepository sang sử dụng bộ sinh truy vấn tự động và ExecuteStoredProcedureAsync của In_SqlExecute (không viết tay SQL).
+using Contellation.Genaral.Heplers;
+using Contellation.General.Interfaces.Server;
 using DAL.Interfaces;
 using DTO.HRM;
-using System.Data;
+using DTO.Interfaces.HRM;
 
 namespace DAL.HRM
 {
-    // ========================== PHÂN HỆ 4: LƯƠNG VN & KPI ==========================
     public sealed class PayrollKpiRepository : In_PayrollKpiRepository
     {
         private readonly In_HrmDbContext _db;
 
         public PayrollKpiRepository(In_HrmDbContext db)
         {
-            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _db = db;
         }
 
-        public async Task<List<PayrollPeriodDto>> GetPeriodsAsync(CancellationToken ct = default)
+        public Task<List<In_PayrollPeriod>> GetPeriodsAsync(CancellationToken ct = default)
+            => _db.HrmDb.SelectAsync<In_PayrollPeriod, En_PayrollPeriod>(
+                new SqlQueryFilter { OrderBy = nameof(En_PayrollPeriod.PeriodId), OrderDescending = true }, ct);
+
+        public Task CreatePeriodAsync(In_PayrollPeriod request, CancellationToken ct = default)
         {
-            const string sql = "SELECT [PeriodId], [YearNum], [MonthNum], [FromDate], [ToDate], [StandardWorkDays], [Status] FROM [dbo].[PayrollPeriod] ORDER BY [YearNum] DESC, [MonthNum] DESC;";
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, null, ct).ConfigureAwait(false);
-            List<PayrollPeriodDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                list.Add(new PayrollPeriodDto
-                {
-                    PeriodId = HrmDataMapper.GetString(r, "PeriodId"),
-                    YearNum = HrmDataMapper.GetShort(r, "YearNum"),
-                    MonthNum = HrmDataMapper.GetByte(r, "MonthNum"),
-                    FromDate = HrmDataMapper.GetDateTime(r, "FromDate"),
-                    ToDate = HrmDataMapper.GetDateTime(r, "ToDate"),
-                    StandardWorkDays = HrmDataMapper.GetDecimal(r, "StandardWorkDays"),
-                    Status = HrmDataMapper.GetString(r, "Status")
-                });
-            }
-            return list;
+            En_PayrollPeriod entity = request is En_PayrollPeriod c ? c : ObjectMapper.MapObjectToClass<En_PayrollPeriod>(request);
+            return _db.HrmDb.InsertAsync(entity, ct);
         }
 
-        public async Task CreatePeriodAsync(PayrollPeriodDto request, CancellationToken ct = default)
+        public async Task<List<In_EmployeeKpiDetail>> CalculateKpiFromTasksAsync(string periodId, string? employeeId, string? calculatedBy, CancellationToken ct = default)
         {
-            const string sql = @"
-INSERT INTO [dbo].[PayrollPeriod] ([PeriodId], [YearNum], [MonthNum], [FromDate], [ToDate], [StandardWorkDays], [Status])
-VALUES (@PeriodId, @YearNum, @MonthNum, @FromDate, @ToDate, @StandardWorkDays, 'Draft');";
-
-            await _db.HrmDb.ExecuteNonQueryAsync(sql, new
-            {
-                request.PeriodId,
-                request.YearNum,
-                request.MonthNum,
-                FromDate = request.FromDate.Date,
-                ToDate = request.ToDate.Date,
-                request.StandardWorkDays
-            }, ct: ct).ConfigureAwait(false);
-        }
-
-        public async Task<List<EmployeeKpiDetailDto>> CalculateKpiFromTasksAsync(string periodId, string? employeeId, string? calculatedBy, CancellationToken ct = default)
-        {
-            const string execSql = "EXEC [dbo].[sp_CalculateEmployeeKpiFromTasks] @PeriodId = @PeriodId, @IdEmployee = @IdEmployee, @CalculatedBy = @CalculatedBy;";
-            await _db.HrmDb.ExecuteNonQueryAsync(execSql, new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy }, ct: ct).ConfigureAwait(false);
+            // Gọi Stored Procedure tính KPI qua bộ sinh lời gọi SP tham số hóa của In_SqlExecute.
+            await _db.HrmDb.ExecuteStoredProcedureNonQueryAsync(
+                "sp_CalculateEmployeeKpiFromTasks",
+                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy },
+                ct: ct).ConfigureAwait(false);
             return await GetKpiDetailsAsync(periodId, employeeId, ct).ConfigureAwait(false);
         }
 
-        public async Task<List<EmployeeKpiDetailDto>> GetKpiDetailsAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
+        public Task<List<In_EmployeeKpiDetail>> GetKpiDetailsAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
         {
-            const string sql = @"
-SELECT * FROM [dbo].[vw_EmployeeKpiDetail]
-WHERE [PeriodId] = @PeriodId AND (@IdEmployee IS NULL OR [IdEmployee] = @IdEmployee)
-ORDER BY [KpiScore10] DESC, [IdEmployee] ASC;";
-
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { PeriodId = periodId, IdEmployee = employeeId }, ct: ct).ConfigureAwait(false);
-            List<EmployeeKpiDetailDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                list.Add(new EmployeeKpiDetailDto
-                {
-                    KpiSummaryId = HrmDataMapper.GetLong(r, "KpiSummaryId"),
-                    PeriodId = HrmDataMapper.GetString(r, "PeriodId"),
-                    YearNum = HrmDataMapper.GetShort(r, "YearNum"),
-                    MonthNum = HrmDataMapper.GetByte(r, "MonthNum"),
-                    IdEmployee = HrmDataMapper.GetString(r, "IdEmployee"),
-                    EmployeeName = HrmDataMapper.GetString(r, "EmployeeName"),
-                    DepartmentName = HrmDataMapper.GetNullableString(r, "DepartmentName"),
-                    TotalTasks = HrmDataMapper.GetInt(r, "TotalTasks"),
-                    CompletedTasks = HrmDataMapper.GetInt(r, "CompletedTasks"),
-                    OnTimeTasks = HrmDataMapper.GetInt(r, "OnTimeTasks"),
-                    TotalWeight = HrmDataMapper.GetDecimal(r, "TotalWeight"),
-                    KpiScore10 = HrmDataMapper.GetDecimal(r, "KpiScore10"),
-                    KpiStar5 = HrmDataMapper.GetDecimal(r, "KpiStar5"),
-                    KpiGrade = HrmDataMapper.GetNullableString(r, "KpiGrade"),
-                    KpiBonusRate = HrmDataMapper.GetDecimal(r, "KpiBonusRate"),
-                    KpiBonusAmount = HrmDataMapper.GetDecimal(r, "KpiBonusAmount"),
-                    CalculatedAt = HrmDataMapper.GetDateTime(r, "CalculatedAt")
-                });
-            }
-            return list;
+            var filter = new SqlQueryFilter { UseView = true, OrderBy = nameof(En_EmployeeKpiDetail.KpiScore10), OrderDescending = true };
+            filter.Equals[nameof(En_EmployeeKpiDetail.PeriodId)] = periodId;
+            if (!string.IsNullOrWhiteSpace(employeeId))
+                filter.Equals[nameof(En_EmployeeKpiDetail.IdEmployee)] = employeeId.Trim();
+            return _db.HrmDb.SelectAsync<In_EmployeeKpiDetail, En_EmployeeKpiDetail>(filter, ct);
         }
 
-        public async Task<List<PayrollSummaryDto>> CalculateVnPayrollAsync(string periodId, string? employeeId, string? calculatedBy, CancellationToken ct = default)
+        public async Task<List<In_PayrollSummary>> CalculateVnPayrollAsync(string periodId, string? employeeId, string? calculatedBy, CancellationToken ct = default)
         {
-            const string execSql = "EXEC [dbo].[sp_CalculateVnPayroll] @PeriodId = @PeriodId, @IdEmployee = @IdEmployee, @CalculatedBy = @CalculatedBy;";
-            await _db.HrmDb.ExecuteNonQueryAsync(execSql, new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy }, ct: ct).ConfigureAwait(false);
+            // Gọi Stored Procedure tính lương VN qua bộ sinh lời gọi SP tham số hóa của In_SqlExecute.
+            await _db.HrmDb.ExecuteStoredProcedureNonQueryAsync(
+                "sp_CalculateVnPayroll",
+                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy },
+                ct: ct).ConfigureAwait(false);
             return await GetPayrollSummariesAsync(periodId, employeeId, ct).ConfigureAwait(false);
         }
 
-        public async Task<List<PayrollSummaryDto>> GetPayrollSummariesAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
+        public Task<List<In_PayrollSummary>> GetPayrollSummariesAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
         {
-            const string sql = @"
-SELECT * FROM [dbo].[vw_PayrollSummary]
-WHERE [PeriodId] = @PeriodId AND (@IdEmployee IS NULL OR [IdEmployee] = @IdEmployee)
-ORDER BY [IdEmployee] ASC;";
-
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { PeriodId = periodId, IdEmployee = employeeId }, ct: ct).ConfigureAwait(false);
-            List<PayrollSummaryDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                list.Add(new PayrollSummaryDto
-                {
-                    PayId = HrmDataMapper.GetString(r, "PayId"),
-                    PeriodId = HrmDataMapper.GetNullableString(r, "PeriodId"),
-                    IdEmployee = HrmDataMapper.GetString(r, "IdEmployee"),
-                    EmployeeName = HrmDataMapper.GetString(r, "EmployeeName"),
-                    DepartmentName = HrmDataMapper.GetNullableString(r, "DepartmentName"),
-                    PositionName = HrmDataMapper.GetNullableString(r, "PositionName"),
-                    BaseSalary = HrmDataMapper.GetDecimal(r, "BaseSalary"),
-                    InsuranceSalary = HrmDataMapper.GetDecimal(r, "InsuranceSalary"),
-                    TotalWorkDay = HrmDataMapper.GetDecimal(r, "TotalWorkDay"),
-                    ActualBasePay = HrmDataMapper.GetDecimal(r, "ActualBasePay"),
-                    OvertimePay = HrmDataMapper.GetDecimal(r, "OvertimePay"),
-                    Allowance = HrmDataMapper.GetDecimal(r, "Allowance"),
-                    NonTaxableAllowance = HrmDataMapper.GetDecimal(r, "NonTaxableAllowance"),
-                    Bonus = HrmDataMapper.GetDecimal(r, "Bonus"),
-                    KpiBonus = HrmDataMapper.GetDecimal(r, "KpiBonus"),
-                    KpiScore10 = HrmDataMapper.GetNullableDecimal(r, "KpiScore10"),
-                    KpiStar5 = HrmDataMapper.GetNullableDecimal(r, "KpiStar5"),
-                    KpiGrade = HrmDataMapper.GetNullableString(r, "KpiGrade"),
-                    GrossSalary = HrmDataMapper.GetDecimal(r, "GrossSalary"),
-                    SocialInsurance = HrmDataMapper.GetDecimal(r, "SocialInsurance"),
-                    HealthInsurance = HrmDataMapper.GetDecimal(r, "HealthInsurance"),
-                    UnemploymentInsurance = HrmDataMapper.GetDecimal(r, "UnemploymentInsurance"),
-                    PersonalDeduction = HrmDataMapper.GetDecimal(r, "PersonalDeduction"),
-                    DependentDeduction = HrmDataMapper.GetDecimal(r, "DependentDeduction"),
-                    TaxableIncome = HrmDataMapper.GetDecimal(r, "TaxableIncome"),
-                    PIT = HrmDataMapper.GetDecimal(r, "PIT"),
-                    NetSalary = HrmDataMapper.GetDecimal(r, "NetSalary"),
-                    PayrollStatus = HrmDataMapper.GetString(r, "PayrollStatus")
-                });
-            }
-            return list;
+            var filter = new SqlQueryFilter { UseView = true, OrderBy = nameof(En_PayrollSummary.IdEmployee) };
+            filter.Equals[nameof(En_PayrollSummary.PeriodId)] = periodId;
+            if (!string.IsNullOrWhiteSpace(employeeId))
+                filter.Equals[nameof(En_PayrollSummary.IdEmployee)] = employeeId.Trim();
+            return _db.HrmDb.SelectAsync<In_PayrollSummary, En_PayrollSummary>(filter, ct);
         }
     }
 }

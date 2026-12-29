@@ -1,7 +1,9 @@
-﻿using DAL.AccessWrappers;
+// Thay đổi: Chuyển toàn bộ ShiftAttendanceRepository sang sử dụng bộ sinh truy vấn tự động In_SqlExecute (không viết tay SQL).
+using Contellation.Genaral.Heplers;
+using Contellation.General.Interfaces.Server;
 using DAL.Interfaces;
 using DTO.HRM;
-using System.Data;
+using DTO.Interfaces.HRM;
 
 namespace DAL.HRM
 {
@@ -11,231 +13,128 @@ namespace DAL.HRM
 
         public ShiftAttendanceRepository(In_HrmDbContext db)
         {
-            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _db = db;
         }
 
-        public async Task<List<ShiftTypeDto>> GetShiftTypesAsync(CancellationToken ct = default)
+        public Task<List<In_ShiftType>> GetShiftTypesAsync(CancellationToken ct = default)
+            => _db.HrmDb.SelectAsync<In_ShiftType, En_ShiftType>(new SqlQueryFilter { OrderBy = nameof(En_ShiftType.ShiftTypeId) }, ct);
+
+        public async Task<List<In_WorkShift>> GetWorkShiftsAsync(string? shiftTypeId = null, CancellationToken ct = default)
         {
-            const string sql = "SELECT [ShiftTypeId], [DisplayName], [Description] FROM [dbo].[ShiftType] WHERE [IsDeleted] = 0 ORDER BY [ShiftTypeId];";
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, null, ct).ConfigureAwait(false);
-            List<ShiftTypeDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
+            var filter = new SqlQueryFilter { UseView = true, OrderBy = nameof(En_WorkShift.ShiftId) };
+            if (!string.IsNullOrWhiteSpace(shiftTypeId))
+                filter.Equals[nameof(En_WorkShift.ShiftTypeId)] = shiftTypeId.Trim();
+
+            List<In_WorkShift> shifts = await _db.HrmDb.SelectAsync<In_WorkShift, En_WorkShift>(filter, ct).ConfigureAwait(false);
+            if (shifts.Count == 0) return shifts;
+
+            List<In_WorkShiftSegment> allSegments = await _db.HrmDb.SelectAsync<In_WorkShiftSegment, En_WorkShiftSegment>(
+                new SqlQueryFilter { OrderBy = nameof(En_WorkShiftSegment.SegmentOrder) }, ct).ConfigureAwait(false);
+
+            var byShift = allSegments.GroupBy(s => s.ShiftId, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+
+            foreach (In_WorkShift s in shifts)
             {
-                list.Add(new ShiftTypeDto
-                {
-                    ShiftTypeId = HrmDataMapper.GetString(r, "ShiftTypeId"),
-                    DisplayName = HrmDataMapper.GetString(r, "DisplayName"),
-                    Description = HrmDataMapper.GetNullableString(r, "Description")
-                });
+                if (byShift.TryGetValue(s.ShiftId, out List<In_WorkShiftSegment>? segs))
+                    s.Segments = segs;
             }
-            return list;
+            return shifts;
         }
 
-        public async Task<List<WorkShiftDto>> GetWorkShiftsAsync(string? shiftTypeId = null, CancellationToken ct = default)
+        public Task<long> CreateScheduleAsync(In_EmployeeShiftSchedule request, string? updatedBy, CancellationToken ct = default)
         {
-            const string sql = @"
-SELECT * FROM [dbo].[vw_WorkShiftDetail]
-WHERE [IsDeleted] = 0 AND (@ShiftTypeId IS NULL OR [ShiftTypeId] = @ShiftTypeId)
-ORDER BY [ShiftTypeId], [ShiftId];";
-
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { ShiftTypeId = shiftTypeId }, ct).ConfigureAwait(false);
-            DataTable segDt = await _db.HrmDb.GetDataTableAsync(
-                "SELECT [SegmentId], [ShiftId], [SegmentOrder], [StartTime], [EndTime], [IsOvernight] FROM [dbo].[WorkShiftSegment] ORDER BY [ShiftId], [SegmentOrder];",
-                null, ct).ConfigureAwait(false);
-
-            Dictionary<string, List<WorkShiftSegmentDto>> segMap = new(StringComparer.OrdinalIgnoreCase);
-            foreach (DataRow sr in segDt.Rows)
-            {
-                string sid = HrmDataMapper.GetString(sr, "ShiftId");
-                if (!segMap.TryGetValue(sid, out List<WorkShiftSegmentDto>? segs))
-                {
-                    segs = new List<WorkShiftSegmentDto>();
-                    segMap[sid] = segs;
-                }
-                segs.Add(new WorkShiftSegmentDto
-                {
-                    SegmentId = HrmDataMapper.GetInt(sr, "SegmentId"),
-                    ShiftId = sid,
-                    SegmentOrder = HrmDataMapper.GetByte(sr, "SegmentOrder"),
-                    StartTime = HrmDataMapper.GetTimeSpan(sr, "StartTime"),
-                    EndTime = HrmDataMapper.GetTimeSpan(sr, "EndTime"),
-                    IsOvernight = HrmDataMapper.GetBool(sr, "IsOvernight")
-                });
-            }
-
-            List<WorkShiftDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                string sid = HrmDataMapper.GetString(r, "ShiftId");
-                list.Add(new WorkShiftDto
-                {
-                    ShiftId = sid,
-                    ShiftCode = HrmDataMapper.GetString(r, "ShiftCode"),
-                    ShiftName = HrmDataMapper.GetString(r, "ShiftName"),
-                    ShiftTypeId = HrmDataMapper.GetString(r, "ShiftTypeId"),
-                    ShiftTypeName = HrmDataMapper.GetString(r, "ShiftTypeName"),
-                    StartTime = HrmDataMapper.GetTimeSpan(r, "StartTime"),
-                    EndTime = HrmDataMapper.GetTimeSpan(r, "EndTime"),
-                    StandardHours = HrmDataMapper.GetDecimal(r, "StandardHours"),
-                    WorkDayCredit = HrmDataMapper.GetDecimal(r, "WorkDayCredit"),
-                    GraceLateMinutes = HrmDataMapper.GetInt(r, "GraceLateMinutes"),
-                    GraceEarlyMinutes = HrmDataMapper.GetInt(r, "GraceEarlyMinutes"),
-                    IsOvernight = HrmDataMapper.GetBool(r, "IsOvernight"),
-                    NightShiftBonusRate = HrmDataMapper.GetDecimal(r, "NightShiftBonusRate"),
-                    SegmentCount = HrmDataMapper.GetInt(r, "SegmentCount"),
-                    SegmentTimes = HrmDataMapper.GetNullableString(r, "SegmentTimes"),
-                    Segments = segMap.TryGetValue(sid, out List<WorkShiftSegmentDto>? found) ? found : new List<WorkShiftSegmentDto>()
-                });
-            }
-            return list;
+            En_EmployeeShiftSchedule entity = request is En_EmployeeShiftSchedule c ? c : ObjectMapper.MapObjectToClass<En_EmployeeShiftSchedule>(request);
+            entity.UpdateBy = updatedBy;
+            entity.IsDeleted = false;
+            return _db.HrmDb.InsertAndGetIdentityAsync<En_EmployeeShiftSchedule, long>(entity, ct);
         }
 
-        public async Task<long> CreateScheduleAsync(EmployeeShiftScheduleDto request, string? updatedBy, CancellationToken ct = default)
+        public async Task<long> CheckInAsync(In_AttendanceCheckRequest request, DateTime checkInTime, string? updatedBy, CancellationToken ct = default)
         {
-            const string sql = @"
-INSERT INTO [dbo].[EmployeeShiftSchedule] ([IdEmployee], [ShiftId], [WorkDate], [IsDayOff], [Note], [UpdateBy])
-OUTPUT INSERTED.[ScheduleId]
-VALUES (@IdEmployee, @ShiftId, @WorkDate, @IsDayOff, @Note, @UpdateBy);";
-
-            return await _db.HrmDb.ExecuteScalarAsync<long>(sql, new
-            {
-                request.IdEmployee,
-                request.ShiftId,
-                WorkDate = request.WorkDate.Date,
-                request.IsDayOff,
-                request.Note,
-                UpdateBy = updatedBy
-            }, ct).ConfigureAwait(false);
-        }
-
-        public async Task<long> CheckInAsync(AttendanceCheckRequestDto request, DateTime checkInTime, string? updatedBy, CancellationToken ct = default)
-        {
-            const string sql = @"
-INSERT INTO [dbo].[AttendanceLog] ([IdEmployee], [ShiftId], [WorkDate], [CheckInTime], [CheckInMethod], [AttendanceStatus], [Note], [UpdateBy])
-OUTPUT INSERTED.[AttendanceId]
-VALUES (@IdEmployee, @ShiftId, @WorkDate, @CheckInTime, @CheckInMethod, 'Present', @Note, @UpdateBy);";
-
             DateTime workDate = (request.WorkDate ?? checkInTime).Date;
-            return await _db.HrmDb.ExecuteScalarAsync<long>(sql, new
+            In_WorkShift? shift = await _db.HrmDb.SelectByIdAsync<In_WorkShift, En_WorkShift>(request.ShiftId, useView: true, ct: ct).ConfigureAwait(false);
+
+            int lateMinutes = 0;
+            if (shift is not null)
             {
-                request.IdEmployee,
-                request.ShiftId,
+                DateTime shiftStart = workDate.Add(shift.StartTime);
+                int diff = (int)(checkInTime - shiftStart).TotalMinutes;
+                lateMinutes = diff > shift.GraceLateMinutes ? diff : 0;
+            }
+
+            var log = new En_AttendanceLog
+            {
+                IdEmployee = request.IdEmployee,
+                ShiftId = request.ShiftId,
                 WorkDate = workDate,
                 CheckInTime = checkInTime,
-                request.CheckInMethod,
-                request.Note,
-                UpdateBy = updatedBy
-            }, ct).ConfigureAwait(false);
+                CheckInMethod = request.CheckInMethod,
+                LateMinutes = lateMinutes,
+                AttendanceStatus = lateMinutes > 0 ? "Late" : "Present",
+                Note = request.Note,
+                UpdateBy = updatedBy,
+                UpdateTime = DateTime.Now,
+                IsDeleted = false
+            };
+            return await _db.HrmDb.InsertAndGetIdentityAsync<En_AttendanceLog, long>(log, ct).ConfigureAwait(false);
         }
 
-        public async Task<int> CheckOutAsync(AttendanceCheckRequestDto request, DateTime checkOutTime, string? updatedBy, CancellationToken ct = default)
+        public async Task<int> CheckOutAsync(In_AttendanceCheckRequest request, DateTime checkOutTime, string? updatedBy, CancellationToken ct = default)
         {
-            const string sql = @"
-UPDATE a
-SET a.[CheckOutTime] = @CheckOutTime,
-    a.[WorkedHours]  = CASE WHEN a.[CheckInTime] IS NOT NULL AND @CheckOutTime > a.[CheckInTime]
-                            THEN CAST(ROUND(DATEDIFF(MINUTE, a.[CheckInTime], @CheckOutTime) / 60.0, 2) AS DECIMAL(5,2))
-                            ELSE 0 END,
-    a.[WorkDayEarned] = ISNULL(ws.[WorkDayCredit], 1.00),
-    a.[Note]          = COALESCE(@Note, a.[Note]),
-    a.[UpdateTime]    = GETDATE(),
-    a.[UpdateBy]      = @UpdateBy
-FROM [dbo].[AttendanceLog] a
-LEFT JOIN [dbo].[WorkShift] ws ON ws.[ShiftId] = a.[ShiftId]
-WHERE a.[IdEmployee] = @IdEmployee
-  AND a.[ShiftId] = @ShiftId
-  AND a.[WorkDate] = @WorkDate
-  AND a.[CheckOutTime] IS NULL;";
-
             DateTime workDate = (request.WorkDate ?? checkOutTime).Date;
-            return await _db.HrmDb.ExecuteNonQueryAsync(sql, new
-            {
-                request.IdEmployee,
-                request.ShiftId,
-                WorkDate = workDate,
-                CheckOutTime = checkOutTime,
-                request.Note,
-                UpdateBy = updatedBy
-            }, ct).ConfigureAwait(false);
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_AttendanceLog.AttendanceId), OrderDescending = true };
+            filter.Equals[nameof(En_AttendanceLog.IdEmployee)] = request.IdEmployee;
+            filter.Equals[nameof(En_AttendanceLog.ShiftId)] = request.ShiftId;
+            filter.Equals[nameof(En_AttendanceLog.WorkDate)] = workDate;
+
+            List<En_AttendanceLog> logs = await _db.HrmDb.SelectAsync<En_AttendanceLog>(filter, ct).ConfigureAwait(false);
+            En_AttendanceLog? log = logs.FirstOrDefault();
+            if (log is null) return 0;
+
+            In_WorkShift? shift = await _db.HrmDb.SelectByIdAsync<In_WorkShift, En_WorkShift>(request.ShiftId, useView: true, ct: ct).ConfigureAwait(false);
+            decimal workedHours = log.CheckInTime.HasValue
+                ? Math.Max(0m, Math.Round((decimal)(checkOutTime - log.CheckInTime.Value).TotalHours, 2))
+                : 0m;
+            decimal stdHours = shift?.StandardHours > 0 ? shift.StandardHours : 8m;
+            decimal credit = shift?.WorkDayCredit > 0 ? shift.WorkDayCredit : 1m;
+            decimal earned = Math.Round(Math.Min(1m, workedHours / stdHours) * credit, 2);
+
+            log.CheckOutTime = checkOutTime;
+            log.WorkedHours = workedHours;
+            log.WorkDayEarned = earned;
+            log.Note = request.Note ?? log.Note;
+            log.UpdateBy = updatedBy;
+            log.UpdateTime = DateTime.Now;
+            return await _db.HrmDb.UpdateAsync(log, ct: ct).ConfigureAwait(false);
         }
 
-        public async Task<List<AttendanceDetailDto>> GetAttendanceDetailsAsync(string? employeeId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
+        public Task<List<In_AttendanceDetail>> GetAttendanceDetailsAsync(string? employeeId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
         {
-            const string sql = @"
-SELECT * FROM [dbo].[vw_AttendanceDetail]
-WHERE (@IdEmployee IS NULL OR [IdEmployee] = @IdEmployee)
-  AND (@FromDate IS NULL OR [WorkDate] >= @FromDate)
-  AND (@ToDate IS NULL OR [WorkDate] <= @ToDate)
-ORDER BY [WorkDate] DESC, [AttendanceId] DESC;";
-
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { IdEmployee = employeeId, FromDate = fromDate?.Date, ToDate = toDate?.Date }, ct).ConfigureAwait(false);
-            List<AttendanceDetailDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                list.Add(new AttendanceDetailDto
-                {
-                    AttendanceId = HrmDataMapper.GetLong(r, "AttendanceId"),
-                    WorkDate = HrmDataMapper.GetDateTime(r, "WorkDate"),
-                    IdEmployee = HrmDataMapper.GetString(r, "IdEmployee"),
-                    EmployeeName = HrmDataMapper.GetString(r, "EmployeeName"),
-                    DepartmentName = HrmDataMapper.GetNullableString(r, "DepartmentName"),
-                    ShiftId = HrmDataMapper.GetString(r, "ShiftId"),
-                    ShiftCode = HrmDataMapper.GetString(r, "ShiftCode"),
-                    ShiftName = HrmDataMapper.GetString(r, "ShiftName"),
-                    ShiftTypeName = HrmDataMapper.GetString(r, "ShiftTypeName"),
-                    ShiftSegmentTimes = HrmDataMapper.GetNullableString(r, "ShiftSegmentTimes"),
-                    CheckInTime = HrmDataMapper.GetNullableDateTime(r, "CheckInTime"),
-                    CheckOutTime = HrmDataMapper.GetNullableDateTime(r, "CheckOutTime"),
-                    CheckInMethod = HrmDataMapper.GetString(r, "CheckInMethod"),
-                    LateMinutes = HrmDataMapper.GetInt(r, "LateMinutes"),
-                    EarlyLeaveMinutes = HrmDataMapper.GetInt(r, "EarlyLeaveMinutes"),
-                    WorkedHours = HrmDataMapper.GetDecimal(r, "WorkedHours"),
-                    OvertimeHours = HrmDataMapper.GetDecimal(r, "OvertimeHours"),
-                    OvertimeType = HrmDataMapper.GetNullableString(r, "OvertimeType"),
-                    WorkDayEarned = HrmDataMapper.GetDecimal(r, "WorkDayEarned"),
-                    AttendanceStatus = HrmDataMapper.GetString(r, "AttendanceStatus"),
-                    Note = HrmDataMapper.GetNullableString(r, "Note")
-                });
-            }
-            return list;
+            var filter = new SqlQueryFilter { UseView = true, OrderBy = nameof(En_AttendanceDetail.WorkDate), OrderDescending = true };
+            if (!string.IsNullOrWhiteSpace(employeeId))
+                filter.Equals[nameof(En_AttendanceDetail.IdEmployee)] = employeeId.Trim();
+            if (fromDate.HasValue)
+                filter.GreaterThanOrEqual[nameof(En_AttendanceDetail.WorkDate)] = fromDate.Value.Date;
+            if (toDate.HasValue)
+                filter.LessThanOrEqual[nameof(En_AttendanceDetail.WorkDate)] = toDate.Value.Date;
+            return _db.HrmDb.SelectAsync<In_AttendanceDetail, En_AttendanceDetail>(filter, ct);
         }
 
-        public async Task<long> CreateLeaveRequestAsync(LeaveRequestDto request, CancellationToken ct = default)
+        public Task<long> CreateLeaveRequestAsync(In_LeaveRequest request, CancellationToken ct = default)
         {
-            const string sql = @"
-INSERT INTO [dbo].[LeaveRequest] ([IdEmployee], [LeaveTypeId], [FromDate], [ToDate], [TotalDays], [Reason])
-OUTPUT INSERTED.[LeaveRequestId]
-VALUES (@IdEmployee, @LeaveTypeId, @FromDate, @ToDate, @TotalDays, @Reason);";
-
-            return await _db.HrmDb.ExecuteScalarAsync<long>(sql, new
-            {
-                request.IdEmployee,
-                request.LeaveTypeId,
-                FromDate = request.FromDate.Date,
-                ToDate = request.ToDate.Date,
-                request.TotalDays,
-                request.Reason
-            }, ct).ConfigureAwait(false);
+            En_LeaveRequest entity = request is En_LeaveRequest c ? c : ObjectMapper.MapObjectToClass<En_LeaveRequest>(request);
+            entity.Status = "Pending";
+            entity.IsDeleted = false;
+            return _db.HrmDb.InsertAndGetIdentityAsync<En_LeaveRequest, long>(entity, ct);
         }
 
-        public async Task<long> CreateOvertimeRequestAsync(OvertimeRequestDto request, CancellationToken ct = default)
+        public Task<long> CreateOvertimeRequestAsync(In_OvertimeRequest request, CancellationToken ct = default)
         {
-            const string sql = @"
-INSERT INTO [dbo].[OvertimeRequest] ([IdEmployee], [WorkDate], [FromTime], [ToTime], [OvertimeHours], [OvertimeType], [IsNightOvertime], [Reason])
-OUTPUT INSERTED.[OvertimeRequestId]
-VALUES (@IdEmployee, @WorkDate, @FromTime, @ToTime, @OvertimeHours, @OvertimeType, @IsNightOvertime, @Reason);";
-
-            return await _db.HrmDb.ExecuteScalarAsync<long>(sql, new
-            {
-                request.IdEmployee,
-                WorkDate = request.WorkDate.Date,
-                request.FromTime,
-                request.ToTime,
-                request.OvertimeHours,
-                request.OvertimeType,
-                request.IsNightOvertime,
-                request.Reason
-            }, ct).ConfigureAwait(false);
+            En_OvertimeRequest entity = request is En_OvertimeRequest c ? c : ObjectMapper.MapObjectToClass<En_OvertimeRequest>(request);
+            entity.Status = "Pending";
+            entity.IsDeleted = false;
+            return _db.HrmDb.InsertAndGetIdentityAsync<En_OvertimeRequest, long>(entity, ct);
         }
     }
 }

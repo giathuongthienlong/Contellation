@@ -29,5 +29,16 @@
     <Compile Include="$(MSBuildThisFileDirectory)PerformanceReviewRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)InternalAnnouncementRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HrmAuditLogRepository.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)EmployeeViolationEvidenceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeViolationAppealRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceRequestRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendancePeriodRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WorkRegimeRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeWorkRegimeRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeLeaveBalanceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeFamilyRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeBankAccountRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeRequiredDocumentRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeProbationEvaluationRepository.cs" />
   </ItemGroup>
 </Project>
