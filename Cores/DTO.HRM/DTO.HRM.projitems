@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -15,5 +15,20 @@
     <Compile Include="$(MSBuildThisFileDirectory)HrmJwtPrincipal.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ShiftAttendanceDtos.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TodoTaskPayrollChatDtos.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_ViolationType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeViolation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_RewardType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeReward.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmploymentContract.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CompanyAsset.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeAssetAssignment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_TrainingCourse.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_TrainingEnrollment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_JobPosting.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CandidateApplication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_PerformanceReviewCycle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_PerformanceReview.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_InternalAnnouncement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_HrmAuditLog.cs" />
   </ItemGroup>
 </Project>
