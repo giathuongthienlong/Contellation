@@ -2672,6 +2672,385 @@ GRANT SELECT ON OBJECT::[dbo].[InternalAnnouncement]        TO [db_hrm_hr_manage
 GRANT SELECT ON OBJECT::[dbo].[HrmAuditLog]                 TO [db_hrm_auditor], [db_hrm_hr_manager];
 GO
 
+
+-- ============================================================================
+-- 12. CẬP NHẬT SP TÍNH KPI & LƯƠNG VN TÍCH HỢP VI PHẠM VÀ KHEN THƯỞNG ĐÃ DUYỆT
+-- Thêm mới: Tự động cộng điểm/tiền khen thưởng (EmployeeReward) và trừ điểm/tiền phạt vi phạm (EmployeeViolation)
+-- đã được phê duyệt (ApprovalStatus = 'Approved') trong khoảng thời gian của kỳ lương @PeriodId.
+-- ============================================================================
+CREATE OR ALTER PROCEDURE [dbo].[sp_CalculateEmployeeKpiFromTasks]
+    @PeriodId     VARCHAR(10),
+    @IdEmployee   VARCHAR(12) = NULL,
+    @CalculatedBy VARCHAR(12) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @FromDate DATE, @ToDate DATE;
+    SELECT @FromDate = [FromDate], @ToDate = [ToDate]
+    FROM [dbo].[PayrollPeriod]
+    WHERE [PeriodId] = @PeriodId;
+
+    IF @FromDate IS NULL
+    BEGIN
+        RAISERROR(N'Không tìm thấy kỳ lương [%s] trong bảng PayrollPeriod.', 16, 1, @PeriodId);
+        RETURN;
+    END
+
+    ;WITH TaskAgg AS (
+        SELECT
+            e.[Id] AS [IdEmployee],
+            COUNT(t.[TaskId]) AS [TotalTasks],
+            SUM(CASE WHEN t.[Status] = 'Completed' THEN 1 ELSE 0 END) AS [CompletedTasks],
+            SUM(CASE WHEN t.[Status] = 'Completed' AND (t.[DueDate] IS NULL OR t.[CompletedAt] <= t.[DueDate]) THEN 1 ELSE 0 END) AS [OnTimeTasks],
+            ISNULL(SUM(CASE WHEN t.[Status] = 'Completed' AND t.[Score10] IS NOT NULL THEN t.[Weight] ELSE 0 END), 0) AS [TotalWeight],
+            CASE
+                WHEN ISNULL(SUM(CASE WHEN t.[Status] = 'Completed' AND t.[Score10] IS NOT NULL THEN t.[Weight] ELSE 0 END), 0) > 0
+                THEN CAST(ROUND(
+                    SUM(CASE WHEN t.[Status] = 'Completed' AND t.[Score10] IS NOT NULL THEN t.[Score10] * t.[Weight] ELSE 0 END)
+                    / SUM(CASE WHEN t.[Status] = 'Completed' AND t.[Score10] IS NOT NULL THEN t.[Weight] ELSE 0 END)
+                , 2) AS DECIMAL(4, 2))
+                ELSE CAST(0.00 AS DECIMAL(4, 2))
+            END AS [BaseKpiScore10],
+            ISNULL(rw.[RewardKpiPts], 0) AS [RewardKpiPts],
+            ISNULL(vl.[ViolationKpiPts], 0) AS [ViolationKpiPts],
+            ISNULL(c.[KpiBonusBase], 0) AS [KpiBonusBase]
+        FROM [dbo].[EmployeeInformation] e
+        LEFT JOIN [dbo].[TodoTask] t
+            ON t.[AssignedToEmployeeId] = e.[Id]
+           AND t.[IsDeleted] = 0
+           AND (
+                (t.[CompletedAt] IS NOT NULL AND CAST(t.[CompletedAt] AS DATE) BETWEEN @FromDate AND @ToDate)
+                OR (t.[DueDate] IS NOT NULL AND CAST(t.[DueDate] AS DATE) BETWEEN @FromDate AND @ToDate)
+           )
+        OUTER APPLY (
+            SELECT SUM(r.[KpiBonusPoints]) AS [RewardKpiPts]
+            FROM [dbo].[EmployeeReward] r
+            WHERE r.[IdEmployee] = e.[Id] AND r.[IsDeleted] = 0 AND r.[ApprovalStatus] = 'Approved'
+              AND r.[RewardDate] BETWEEN @FromDate AND @ToDate
+        ) rw
+        OUTER APPLY (
+            SELECT SUM(v.[KpiPenaltyPoints]) AS [ViolationKpiPts]
+            FROM [dbo].[EmployeeViolation] v
+            WHERE v.[IdEmployee] = e.[Id] AND v.[IsDeleted] = 0 AND v.[ApprovalStatus] = 'Approved'
+              AND v.[ViolationDate] BETWEEN @FromDate AND @ToDate
+        ) vl
+        OUTER APPLY (
+            SELECT TOP 1 ec.[KpiBonusBase]
+            FROM [dbo].[EmployeeContract] ec
+            WHERE ec.[IdEmployee] = e.[Id]
+              AND ec.[IsActive] = 1
+              AND ec.[EffectiveFrom] <= @ToDate
+              AND (ec.[EffectiveTo] IS NULL OR ec.[EffectiveTo] >= @FromDate)
+            ORDER BY ec.[EffectiveFrom] DESC
+        ) c
+        WHERE e.[IsDeleted] = 0
+          AND e.[EmploymentStatus] IN ('Probation', 'Active')
+          AND (@IdEmployee IS NULL OR e.[Id] = @IdEmployee)
+        GROUP BY e.[Id], c.[KpiBonusBase], rw.[RewardKpiPts], vl.[ViolationKpiPts]
+    ),
+    Adjusted AS (
+        SELECT
+            ta.*,
+            CAST(
+                CASE
+                    WHEN (ta.[BaseKpiScore10] + ta.[RewardKpiPts] - ta.[ViolationKpiPts]) > 10.00 THEN 10.00
+                    WHEN (ta.[BaseKpiScore10] + ta.[RewardKpiPts] - ta.[ViolationKpiPts]) < 0.00  THEN 0.00
+                    ELSE (ta.[BaseKpiScore10] + ta.[RewardKpiPts] - ta.[ViolationKpiPts])
+                END
+            AS DECIMAL(4, 2)) AS [KpiScore10]
+        FROM TaskAgg ta
+    ),
+    Scored AS (
+        SELECT
+            ad.*,
+            CASE
+                WHEN ad.[KpiScore10] >= 9.00 THEN 'A+'
+                WHEN ad.[KpiScore10] >= 8.00 THEN 'A'
+                WHEN ad.[KpiScore10] >= 6.50 THEN 'B'
+                WHEN ad.[KpiScore10] >= 5.00 THEN 'C'
+                ELSE 'D'
+            END AS [KpiGrade],
+            CASE
+                WHEN ad.[KpiScore10] >= 9.00 THEN CAST(1.2000 AS DECIMAL(5, 4))
+                WHEN ad.[KpiScore10] >= 8.00 THEN CAST(1.0000 AS DECIMAL(5, 4))
+                WHEN ad.[KpiScore10] >= 6.50 THEN CAST(0.8000 AS DECIMAL(5, 4))
+                WHEN ad.[KpiScore10] >= 5.00 THEN CAST(0.5000 AS DECIMAL(5, 4))
+                ELSE CAST(0.0000 AS DECIMAL(5, 4))
+            END AS [KpiBonusRate]
+        FROM Adjusted ad
+    )
+    MERGE [dbo].[EmployeeKpiSummary] AS tgt
+    USING Scored AS src
+    ON tgt.[PeriodId] = @PeriodId AND tgt.[IdEmployee] = src.[IdEmployee]
+    WHEN MATCHED THEN
+        UPDATE SET
+            tgt.[TotalTasks]     = src.[TotalTasks],
+            tgt.[CompletedTasks] = src.[CompletedTasks],
+            tgt.[OnTimeTasks]    = src.[OnTimeTasks],
+            tgt.[TotalWeight]    = src.[TotalWeight],
+            tgt.[KpiScore10]     = src.[KpiScore10],
+            tgt.[KpiGrade]       = src.[KpiGrade],
+            tgt.[KpiBonusRate]   = src.[KpiBonusRate],
+            tgt.[KpiBonusAmount] = ROUND(src.[KpiBonusBase] * src.[KpiBonusRate], 0),
+            tgt.[CalculatedAt]   = GETDATE(),
+            tgt.[CalculatedBy]   = @CalculatedBy
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT ([PeriodId], [IdEmployee], [TotalTasks], [CompletedTasks], [OnTimeTasks], [TotalWeight],
+                [KpiScore10], [KpiGrade], [KpiBonusRate], [KpiBonusAmount], [CalculatedBy])
+        VALUES (@PeriodId, src.[IdEmployee], src.[TotalTasks], src.[CompletedTasks], src.[OnTimeTasks], src.[TotalWeight],
+                src.[KpiScore10], src.[KpiGrade], src.[KpiBonusRate], ROUND(src.[KpiBonusBase] * src.[KpiBonusRate], 0), @CalculatedBy);
+
+    SELECT * FROM [dbo].[EmployeeKpiSummary]
+    WHERE [PeriodId] = @PeriodId
+      AND (@IdEmployee IS NULL OR [IdEmployee] = @IdEmployee);
+END
+GO
+
+CREATE OR ALTER PROCEDURE [dbo].[sp_CalculateVnPayroll]
+    @PeriodId     VARCHAR(10),
+    @IdEmployee   VARCHAR(12) = NULL,
+    @CalculatedBy VARCHAR(12) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @FromDate DATE, @ToDate DATE, @StdDays DECIMAL(4, 2);
+    SELECT @FromDate = [FromDate], @ToDate = [ToDate], @StdDays = [StandardWorkDays]
+    FROM [dbo].[PayrollPeriod]
+    WHERE [PeriodId] = @PeriodId;
+
+    IF @FromDate IS NULL
+    BEGIN
+        RAISERROR(N'Không tìm thấy kỳ lương [%s] trong bảng PayrollPeriod.', 16, 1, @PeriodId);
+        RETURN;
+    END
+
+    DECLARE @ConfigId INT, @BaseRef DECIMAL(18,2), @CapFactor INT, @Reg1Min DECIMAL(18,2),
+            @PersonalDed DECIMAL(18,2), @DependentDed DECIMAL(18,2),
+            @EmpSI DECIMAL(5,4), @EmpHI DECIMAL(5,4), @EmpUI DECIMAL(5,4),
+            @ErSI  DECIMAL(5,4), @ErHI  DECIMAL(5,4), @ErUI  DECIMAL(5,4),
+            @OtWk DECIMAL(4,2), @OtWe DECIMAL(4,2), @OtHo DECIMAL(4,2), @NightExtra DECIMAL(4,2), @StdHours DECIMAL(4,2);
+
+    SELECT TOP 1
+        @ConfigId     = [ConfigId],
+        @BaseRef      = [BaseReferenceSalary],
+        @CapFactor    = [SocialHealthCapFactor],
+        @Reg1Min      = [Region1MinWage],
+        @PersonalDed  = [PersonalDeduction],
+        @DependentDed = [DependentDeduction],
+        @EmpSI        = [EmpSocialInsRate],
+        @EmpHI        = [EmpHealthInsRate],
+        @EmpUI        = [EmpUnempInsRate],
+        @ErSI         = [ErSocialInsRate],
+        @ErHI         = [ErHealthInsRate],
+        @ErUI         = [ErUnempInsRate],
+        @OtWk         = [OtWeekdayMultiplier],
+        @OtWe         = [OtWeekendMultiplier],
+        @OtHo         = [OtHolidayMultiplier],
+        @NightExtra   = [NightShiftExtraRate],
+        @StdHours     = [StandardHoursPerDay]
+    FROM [dbo].[VnPayrollConfig]
+    WHERE [IsActive] = 1
+      AND [EffectiveFrom] <= @ToDate
+      AND ([EffectiveTo] IS NULL OR [EffectiveTo] >= @FromDate)
+    ORDER BY [EffectiveFrom] DESC;
+
+    IF @ConfigId IS NULL
+    BEGIN
+        RAISERROR(N'Chưa có cấu hình VnPayrollConfig hiệu lực cho kỳ [%s].', 16, 1, @PeriodId);
+        RETURN;
+    END
+
+    DECLARE @SiHiCap DECIMAL(18, 2) = @BaseRef * @CapFactor;
+    DECLARE @UiCap   DECIMAL(18, 2) = @Reg1Min * @CapFactor;
+
+    ;WITH EmpBase AS (
+        SELECT
+            e.[Id] AS [IdEmployee],
+            e.[DependentCount],
+            ISNULL(c.[BaseSalary], 0) AS [BaseSalary],
+            ISNULL(c.[InsuranceSalary], 0) AS [ContractInsSalary],
+            ISNULL(ts.[TotalWorkDay], ISNULL(al.[SumWorkDay], @StdDays)) AS [TotalWorkDay],
+            ISNULL(ts.[OvertimeWeekdayHours], ISNULL(al.[OtWkHours], 0)) AS [OtWkHours],
+            ISNULL(ts.[OvertimeWeekendHours], ISNULL(al.[OtWeHours], 0)) AS [OtWeHours],
+            ISNULL(ts.[OvertimeHolidayHours], ISNULL(al.[OtHoHours], 0)) AS [OtHoHours],
+            ISNULL(ts.[NightShiftHours],      ISNULL(al.[NightHours], 0)) AS [NightHours],
+            ISNULL(aw.[TaxableAllow], 0)    AS [TaxableAllow],
+            ISNULL(aw.[NonTaxableAllow], 0) AS [NonTaxableAllow],
+            ISNULL(kpi.[KpiBonusAmount], 0) AS [KpiBonus],
+            ISNULL(rw.[RewardBonus], 0)     AS [RewardBonus],
+            ISNULL(vl.[ViolationPenalty], 0) AS [ViolationPenalty]
+        FROM [dbo].[EmployeeInformation] e
+        OUTER APPLY (
+            SELECT TOP 1 ec.[BaseSalary], ec.[InsuranceSalary]
+            FROM [dbo].[EmployeeContract] ec
+            WHERE ec.[IdEmployee] = e.[Id] AND ec.[IsActive] = 1
+              AND ec.[EffectiveFrom] <= @ToDate AND (ec.[EffectiveTo] IS NULL OR ec.[EffectiveTo] >= @FromDate)
+            ORDER BY ec.[EffectiveFrom] DESC
+        ) c
+        OUTER APPLY (
+            SELECT TOP 1 t.[TotalWorkDay], t.[OvertimeWeekdayHours], t.[OvertimeWeekendHours], t.[OvertimeHolidayHours], t.[NightShiftHours]
+            FROM [dbo].[Timesheet] t
+            WHERE t.[IdEmployee] = e.[Id] AND ISNULL(t.[IsDeleted], 0) = 0 AND t.[Date] BETWEEN @FromDate AND @ToDate
+            ORDER BY t.[Date] DESC
+        ) ts
+        OUTER APPLY (
+            SELECT
+                SUM(a.[WorkDayEarned]) AS [SumWorkDay],
+                SUM(CASE WHEN a.[OvertimeType] = 'Weekday' THEN a.[OvertimeHours] ELSE 0 END) AS [OtWkHours],
+                SUM(CASE WHEN a.[OvertimeType] = 'Weekend' THEN a.[OvertimeHours] ELSE 0 END) AS [OtWeHours],
+                SUM(CASE WHEN a.[OvertimeType] = 'Holiday' THEN a.[OvertimeHours] ELSE 0 END) AS [OtHoHours],
+                SUM(a.[NightHours]) AS [NightHours]
+            FROM [dbo].[AttendanceLog] a
+            WHERE a.[IdEmployee] = e.[Id] AND a.[WorkDate] BETWEEN @FromDate AND @ToDate
+        ) al
+        OUTER APPLY (
+            SELECT
+                SUM(CASE WHEN ea.[IsTaxable] = 1 THEN ea.[Amount] ELSE 0 END) AS [TaxableAllow],
+                SUM(CASE WHEN ea.[IsTaxable] = 0 THEN ea.[Amount] ELSE 0 END) AS [NonTaxableAllow]
+            FROM [dbo].[EmployeeAllowance] ea
+            WHERE ea.[IdEmployee] = e.[Id] AND ea.[IsDeleted] = 0
+              AND ea.[EffectiveFrom] <= @ToDate AND (ea.[EffectiveTo] IS NULL OR ea.[EffectiveTo] >= @FromDate)
+        ) aw
+        OUTER APPLY (
+            SELECT SUM(r.[BonusAmount]) AS [RewardBonus]
+            FROM [dbo].[EmployeeReward] r
+            WHERE r.[IdEmployee] = e.[Id] AND r.[IsDeleted] = 0 AND r.[ApprovalStatus] = 'Approved'
+              AND r.[RewardDate] BETWEEN @FromDate AND @ToDate
+        ) rw
+        OUTER APPLY (
+            SELECT SUM(v.[PenaltyAmount]) AS [ViolationPenalty]
+            FROM [dbo].[EmployeeViolation] v
+            WHERE v.[IdEmployee] = e.[Id] AND v.[IsDeleted] = 0 AND v.[ApprovalStatus] = 'Approved'
+              AND v.[ViolationDate] BETWEEN @FromDate AND @ToDate
+        ) vl
+        LEFT JOIN [dbo].[EmployeeKpiSummary] kpi
+            ON kpi.[PeriodId] = @PeriodId AND kpi.[IdEmployee] = e.[Id]
+        WHERE e.[IsDeleted] = 0
+          AND e.[EmploymentStatus] IN ('Probation', 'Active')
+          AND (@IdEmployee IS NULL OR e.[Id] = @IdEmployee)
+    ),
+    Calc1 AS (
+        SELECT
+            eb.*,
+            CASE WHEN @StdDays > 0 THEN ROUND(eb.[BaseSalary] * eb.[TotalWorkDay] / @StdDays, 0) ELSE 0 END AS [ActualBasePay],
+            CASE WHEN @StdDays > 0 AND @StdHours > 0
+                 THEN ROUND((eb.[BaseSalary] / (@StdDays * @StdHours)) * (
+                        eb.[OtWkHours] * @OtWk + eb.[OtWeHours] * @OtWe + eb.[OtHoHours] * @OtHo + eb.[NightHours] * @NightExtra
+                      ), 0)
+                 ELSE 0 END AS [OvertimePay],
+            CASE WHEN eb.[ContractInsSalary] > @SiHiCap THEN @SiHiCap ELSE eb.[ContractInsSalary] END AS [SiHiBase],
+            CASE WHEN eb.[ContractInsSalary] > @UiCap   THEN @UiCap   ELSE eb.[ContractInsSalary] END AS [UiBase]
+        FROM EmpBase eb
+    ),
+    Calc2 AS (
+        SELECT
+            c1.*,
+            (c1.[ActualBasePay] + c1.[OvertimePay] + c1.[TaxableAllow] + c1.[NonTaxableAllow] + c1.[KpiBonus] + c1.[RewardBonus]) AS [GrossSalary],
+            ROUND(c1.[SiHiBase] * @EmpSI, 0) AS [EmpSocialIns],
+            ROUND(c1.[SiHiBase] * @EmpHI, 0) AS [EmpHealthIns],
+            ROUND(c1.[UiBase]   * @EmpUI, 0) AS [EmpUnempIns],
+            ROUND(c1.[SiHiBase] * @ErSI,  0) AS [ErSocialIns],
+            ROUND(c1.[SiHiBase] * @ErHI,  0) AS [ErHealthIns],
+            ROUND(c1.[UiBase]   * @ErUI,  0) AS [ErUnempIns],
+            @PersonalDed AS [PersonalDedAmt],
+            (@DependentDed * c1.[DependentCount]) AS [DependentDedAmt]
+        FROM Calc1 c1
+    ),
+    Calc3 AS (
+        SELECT
+            c2.*,
+            CASE
+                WHEN (c2.[ActualBasePay] + c2.[TaxableAllow] + c2.[KpiBonus] + c2.[RewardBonus]
+                      - (c2.[EmpSocialIns] + c2.[EmpHealthIns] + c2.[EmpUnempIns])
+                      - c2.[PersonalDedAmt] - c2.[DependentDedAmt]) > 0
+                THEN (c2.[ActualBasePay] + c2.[TaxableAllow] + c2.[KpiBonus] + c2.[RewardBonus]
+                      - (c2.[EmpSocialIns] + c2.[EmpHealthIns] + c2.[EmpUnempIns])
+                      - c2.[PersonalDedAmt] - c2.[DependentDedAmt])
+                ELSE CAST(0 AS DECIMAL(18, 2))
+            END AS [TaxableIncome]
+        FROM Calc2 c2
+    ),
+    CalcFinal AS (
+        SELECT
+            c3.*,
+            ISNULL(ROUND(c3.[TaxableIncome] * tb.[TaxRate] - tb.[QuickDeduction], 0), 0) AS [PIT]
+        FROM Calc3 c3
+        OUTER APPLY (
+            SELECT TOP 1 b.[TaxRate], b.[QuickDeduction]
+            FROM [dbo].[VnPitTaxBracket] b
+            WHERE b.[ConfigId] = @ConfigId
+              AND c3.[TaxableIncome] > b.[FromAmount]
+              AND (b.[ToAmount] IS NULL OR c3.[TaxableIncome] <= b.[ToAmount])
+            ORDER BY b.[BracketNo] ASC
+        ) tb
+    )
+    MERGE [dbo].[Pay] AS tgt
+    USING (
+        SELECT
+            LEFT(REPLACE(@PeriodId, '-', '') + '_' + [IdEmployee], 20) AS [PayId],
+            *
+        FROM CalcFinal
+    ) AS src
+    ON tgt.[Id] = src.[PayId]
+    WHEN MATCHED THEN
+        UPDATE SET
+            tgt.[PeriodId]                = @PeriodId,
+            tgt.[BaseSalary]              = src.[BaseSalary],
+            tgt.[InsuranceSalary]         = src.[SiHiBase],
+            tgt.[TotalWorkDay]            = src.[TotalWorkDay],
+            tgt.[ActualBasePay]           = src.[ActualBasePay],
+            tgt.[OvertimePay]             = src.[OvertimePay],
+            tgt.[Allowance]               = src.[TaxableAllow],
+            tgt.[NonTaxableAllowance]     = src.[NonTaxableAllow],
+            tgt.[Bonus]                   = src.[RewardBonus],
+            tgt.[KpiBonus]                = src.[KpiBonus],
+            tgt.[GrossSalary]             = src.[GrossSalary],
+            tgt.[SocialInsurance]         = src.[EmpSocialIns],
+            tgt.[HealthInsurance]         = src.[EmpHealthIns],
+            tgt.[UnemploymentInsurance]   = src.[EmpUnempIns],
+            tgt.[EmployerSocialInsurance] = src.[ErSocialIns],
+            tgt.[EmployerHealthInsurance] = src.[ErHealthIns],
+            tgt.[EmployerUnemploymentIns] = src.[ErUnempIns],
+            tgt.[PersonalDeduction]       = src.[PersonalDedAmt],
+            tgt.[DependentDeduction]      = src.[DependentDedAmt],
+            tgt.[TaxableIncome]           = src.[TaxableIncome],
+            tgt.[PIT]                     = src.[PIT],
+            tgt.[OtherDeduction]          = src.[ViolationPenalty],
+            tgt.[NetSalary]               = src.[GrossSalary] - src.[EmpSocialIns] - src.[EmpHealthIns] - src.[EmpUnempIns] - src.[PIT] - src.[ViolationPenalty],
+            tgt.[PayrollStatus]           = 'Calculated',
+            tgt.[Date]                    = @ToDate,
+            tgt.[UpdateBy]                = @CalculatedBy
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT (
+            [Id], [PeriodId], [IdEmployee], [BaseSalary], [InsuranceSalary], [TotalWorkDay],
+            [ActualBasePay], [OvertimePay], [Allowance], [NonTaxableAllowance], [Bonus], [KpiBonus],
+            [GrossSalary], [SocialInsurance], [HealthInsurance], [UnemploymentInsurance],
+            [EmployerSocialInsurance], [EmployerHealthInsurance], [EmployerUnemploymentIns],
+            [PersonalDeduction], [DependentDeduction], [TaxableIncome], [PIT], [OtherDeduction],
+            [NetSalary], [PayrollStatus], [Date], [UpdateBy], [IsDeleted]
+        )
+        VALUES (
+            src.[PayId], @PeriodId, src.[IdEmployee], src.[BaseSalary], src.[SiHiBase], src.[TotalWorkDay],
+            src.[ActualBasePay], src.[OvertimePay], src.[TaxableAllow], src.[NonTaxableAllow], src.[RewardBonus], src.[KpiBonus],
+            src.[GrossSalary], src.[EmpSocialIns], src.[EmpHealthIns], src.[EmpUnempIns],
+            src.[ErSocialIns], src.[ErHealthIns], src.[ErUnempIns],
+            src.[PersonalDedAmt], src.[DependentDedAmt], src.[TaxableIncome], src.[PIT], src.[ViolationPenalty],
+            src.[GrossSalary] - src.[EmpSocialIns] - src.[EmpHealthIns] - src.[EmpUnempIns] - src.[PIT] - src.[ViolationPenalty],
+            'Calculated', @ToDate, @CalculatedBy, 0
+        );
+
+    UPDATE [dbo].[PayrollPeriod]
+    SET [Status] = 'Calculated'
+    WHERE [PeriodId] = @PeriodId AND [Status] = 'Draft';
+
+    SELECT * FROM [dbo].[Pay]
+    WHERE [PeriodId] = @PeriodId
+      AND (@IdEmployee IS NULL OR [IdEmployee] = @IdEmployee);
+END
+GO
+
 -- Mở lại thực thi nếu khối nâng cấp [EmployeeAddress] đã dừng script do bảng cũ còn dữ liệu.
 SET NOEXEC OFF;
 GO
