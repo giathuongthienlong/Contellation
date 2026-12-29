@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>79bd242b-a000-4e6a-92e3-05bb77724623</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>DAL.HRM</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ChatRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayrollKpiRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ShiftAttendanceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TodoTaskRepository.cs" />
+  </ItemGroup>
+</Project>

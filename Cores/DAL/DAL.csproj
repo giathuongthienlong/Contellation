@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -9,5 +9,11 @@
   <ItemGroup>
     <ProjectReference Include="..\DTO\DTO.csproj" />
   </ItemGroup>
+
+  <Import Project="..\DAL.Interfaces\DAL.Interfaces.projitems" Label="Shared" />
+
+  <Import Project="..\DAL.HRM\DAL.HRM.projitems" Label="Shared" />
+
+  <Import Project="..\DAL.UM\DAL.UM.projitems" Label="Shared" />
 
 </Project>

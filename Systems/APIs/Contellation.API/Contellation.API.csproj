@@ -14,9 +14,20 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
   </ItemGroup>
 
-  <!-- Thêm mới: Tham chiếu tầng BLL (kéo theo DAL, DTO và Contellation.Genaral) — không thêm thư viện NuGet ngoài. -->
   <ItemGroup>
     <ProjectReference Include="..\..\..\Cores\BLL\BLL.csproj" />
   </ItemGroup>
+
+  <!-- Thêm mới: Tham chiếu tầng BLL (kéo theo DAL, DTO và Contellation.Genaral) — không thêm thư viện NuGet ngoài. -->
+
+	<Import Project="..\Contellation.API.Authentication\Contellation.API.Authentication.projitems" Label="Shared" />
+
+	<Import Project="..\Contellation.API.Exceptions\Contellation.API.Exceptions.projitems" Label="Shared" />
+	
+	<Import Project="..\Contellation.API.Extensions\Contellation.API.Extensions.projitems" Label="Shared" />
+
+	<Import Project="..\Contellation.API.HRM\Contellation.API.HRM.projitems" Label="Shared" />
+
+
 
 </Project>

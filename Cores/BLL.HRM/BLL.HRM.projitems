@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>b6cce3da-6bfd-4f02-bc2a-e22d31adb5c7</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>BLL.HRM</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ChatService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HrmJwtService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PayrollKpiService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)ShiftAttendanceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TodoTaskService.cs" />
+  </ItemGroup>
+</Project>

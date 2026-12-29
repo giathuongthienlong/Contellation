@@ -1,0 +1,92 @@
+﻿using BLL.Exceptions;
+using BLL.Heplers;
+using BLL.Interfaces;
+using DAL.Interfaces;
+using DTO.HRM;
+
+namespace BLL.HRM
+{
+    // ========================== PHÂN HỆ 3: TO-DO TASK ==========================
+    public sealed class TodoTaskService : In_TodoTaskService
+    {
+        private readonly In_TodoTaskRepository _repo;
+
+        public TodoTaskService(In_TodoTaskRepository repo)
+        {
+            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
+        }
+
+        /// <summary>
+        /// Kiểm tra luật chuyển bước bắt buộc: Assigned -> Testing -> Completed (và cho phép Testing trả lại Assigned khi chưa đạt).
+        /// </summary>
+        public static bool IsValidStageTransition(string currentStatus, string targetStatus)
+        {
+            if (string.Equals(currentStatus, "Assigned", StringComparison.OrdinalIgnoreCase))
+                return string.Equals(targetStatus, "Testing", StringComparison.OrdinalIgnoreCase);
+
+            if (string.Equals(currentStatus, "Testing", StringComparison.OrdinalIgnoreCase))
+                return string.Equals(targetStatus, "Completed", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(targetStatus, "Assigned", StringComparison.OrdinalIgnoreCase);
+
+            return false; // Nhiệm vụ đã Completed không tự ý chuyển ngược trạng thái.
+        }
+
+        public Task<List<TodoTaskDto>> GetTasksAsync(string? assignedToId = null, string? departmentId = null, string? status = null, CancellationToken ct = default)
+            => _repo.GetTasksAsync(assignedToId, departmentId, status, ct);
+
+        public async Task<TodoTaskDto> GetTaskByIdAsync(Guid taskId, CancellationToken ct = default)
+        {
+            TodoTaskDto? task = await _repo.GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            if (task is null)
+                throw new HrmBusinessException($"Không tìm thấy nhiệm vụ '{taskId}'.", 404, "TASK_NOT_FOUND");
+            return task;
+        }
+
+        public async Task<Guid> CreateTaskAsync(CreateTodoTaskRequestDto request, string? updatedBy, CancellationToken ct = default)
+        {
+            HrmSecurityHelper.EnsureValid(request);
+            if (string.IsNullOrWhiteSpace(request.AssignedToEmployeeId) && string.IsNullOrWhiteSpace(request.AssignedDepartmentId))
+                throw new HrmBusinessException("Nhiệm vụ phải được giao cho ít nhất một nhân viên hoặc một phòng ban.", 400, "MISSING_ASSIGNEE");
+
+            return await _repo.CreateTaskAsync(request, updatedBy, ct).ConfigureAwait(false);
+        }
+
+        public async Task TransitionStageAsync(Guid taskId, UpdateTaskStageRequestDto request, CancellationToken ct = default)
+        {
+            HrmSecurityHelper.EnsureValid(request);
+            TodoTaskDto task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+
+            if (!IsValidStageTransition(task.Status, request.TargetStatus))
+            {
+                throw new HrmBusinessException(
+                    $"Không thể chuyển trạng thái từ '{task.Status}' sang '{request.TargetStatus}'. Quy trình hợp lệ: Assigned -> Testing -> Completed (hoặc Testing trả về Assigned).",
+                    400,
+                    "INVALID_STAGE_TRANSITION");
+            }
+
+            await _repo.TransitionStageAsync(taskId, task.Status, request, ct).ConfigureAwait(false);
+        }
+
+        public async Task EvaluateTaskAsync(Guid taskId, EvaluateTaskRequestDto request, CancellationToken ct = default)
+        {
+            HrmSecurityHelper.EnsureValid(request);
+            TodoTaskDto task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+
+            if (string.Equals(task.Status, "Assigned", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new HrmBusinessException(
+                    "Nhiệm vụ đang ở bước 'Nhiệm vụ được giao' (Assigned), phải qua bước 'Kiểm thử' (Testing) trước khi chấm điểm hoàn thành.",
+                    400,
+                    "TASK_NOT_TESTED");
+            }
+
+            await _repo.EvaluateTaskAsync(taskId, request, ct).ConfigureAwait(false);
+        }
+
+        public async Task<long> AddCommentAsync(Guid taskId, TodoTaskCommentDto request, CancellationToken ct = default)
+        {
+            HrmSecurityHelper.EnsureValid(request);
+            return await _repo.AddCommentAsync(taskId, request, ct).ConfigureAwait(false);
+        }
+    }
+}

@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>c5b3b0f9-80b8-463e-8a7d-2803fb729017</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>BLL.Interfaces</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_AuthService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_ChatService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_HrmJwtService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PayrollKpiService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_ShiftAttendanceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TodoTaskService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_Repository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedManager\IShip_Line.cs" />
+  </ItemGroup>
+</Project>

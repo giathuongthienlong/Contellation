@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <SharedGUID>2839d2a1-7d83-4b52-b56d-c1f971d7238f</SharedGUID>
+  </PropertyGroup>
+  <PropertyGroup Label="Configuration">
+    <Import_RootNamespace>DTO.Interfaces</Import_RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_Login.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_LoginResponse.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Base\In_Base.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_AccessConnect.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_ApiResponse.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_BaseAccess.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_DatabaseOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_JwtOptions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Configs\In_ServerAccess.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SharedManager\In_ShipLine.cs" />
+  </ItemGroup>
+</Project>

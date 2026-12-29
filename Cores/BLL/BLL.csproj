@@ -10,4 +10,14 @@
     <ProjectReference Include="..\DAL\DAL.csproj" />
   </ItemGroup>
 
+  <Import Project="..\BLL.Exceptions\BLL.Exceptions.projitems" Label="Shared" />
+
+  <Import Project="..\BLL.Heplers\BLL.Heplers.projitems" Label="Shared" />
+
+  <Import Project="..\BLL.HRM\BLL.HRM.projitems" Label="Shared" />
+
+  <Import Project="..\BLL.Interfaces\BLL.Interfaces.projitems" Label="Shared" />
+	
+	
+
 </Project>

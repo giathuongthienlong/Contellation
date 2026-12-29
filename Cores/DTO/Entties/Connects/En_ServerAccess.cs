@@ -1,4 +1,4 @@
-﻿using DTO.Interfaces.Connects;
+﻿using DTO.Interfaces;
 
 namespace DTO.Entties.Connects
 {

@@ -1,5 +1,5 @@
 ﻿using Contellation.General;
-using DTO.Interfaces.Connects;
+using DTO.Interfaces;
 
 namespace DTO.Entties.Connects
 {
@@ -7,10 +7,10 @@ namespace DTO.Entties.Connects
     {
         // Thay đổi: Khôi phục mặc định string.Empty — tránh ghi cứng thông tin đăng nhập mặc định trên nhánh chính.
         private string _UserName = string.Empty;
-        public string UserName 
-        { 
-            get{ return _UserName; } 
-            set{ _UserName = value; OnPropertyChanged(nameof(UserName)); } 
+        public string UsernameOrEmail
+        {
+            get { return _UserName; }
+            set { _UserName = value; OnPropertyChanged(nameof(UsernameOrEmail)); }
         }
 
         // Thay đổi: Khôi phục mặc định string.Empty — tránh ghi cứng mật khẩu mặc định trong mã nguồn.

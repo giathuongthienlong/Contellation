@@ -1,5 +1,5 @@
 ﻿using Contellation.General;
-using DTO.Interfaces.Base;
+using DTO.Interfaces;
 
 namespace DTO.Entties.Base
 {

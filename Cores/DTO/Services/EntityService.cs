@@ -1,5 +1,6 @@
-﻿using DTO.Entties.Connects;
-using DTO.Interfaces.Connects;
+﻿using DTO.Configs;
+using DTO.Entties.Connects;
+using DTO.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DTO.Services
@@ -16,6 +17,7 @@ namespace DTO.Services
         public static void ConfigureServices(this IServiceCollection services)
         {
             services.AddSingleton<In_AccessConnect, En_AccessConnect>();
+            services.AddSingleton<In_DatabaseOptions, En_DatabaseOptions>();
         }
     }
 }

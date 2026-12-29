@@ -1,12 +1,10 @@
 ﻿using BLL.Services;
 using Contellation.Genaral;
-using Systems.Services;
 using DAL.Services;
 using DTO.Services;
 using Microsoft.Extensions.DependencyInjection;
-using System.Configuration;
-using System.Data;
 using System.Windows;
+using Systems.Services;
 
 namespace Contellation
 {

@@ -1,0 +1,52 @@
+﻿using DTO.Configs;
+using DTO.Interfaces;
+
+namespace DTO.Connects
+{
+    public class En_ServerAccess : En_BaseAccess, In_ServerAccess
+    {
+        public En_ServerAccess() { }
+
+        private string _Id = string.Empty;
+        public string Id
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_Id))
+                {
+                    _Id = Guid.NewGuid().ToString();
+                }
+                return _Id;
+            }
+            set { _Id = value; }
+        }
+
+        private string _ServerName = "GIALONG\\GIALONG";
+        public string ServerName
+        {
+            get { return _ServerName; }
+            set { _ServerName = value;  }
+        }
+
+        private string _Database = "SharedManager";
+        public string Database
+        {
+            get { return _Database; }
+            set { _Database = value;  }
+        }
+
+        private int _TypeConnect = 0;
+        public int TypeConnect
+        {
+            get { return _TypeConnect; }
+            set { _TypeConnect = value;  }
+        }
+
+        private int _TypeServer = 0;
+        public int TypeServer
+        {
+            get { return _TypeServer; }
+            set { _TypeServer = value;  }
+        }
+    }
+}

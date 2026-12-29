@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -9,5 +9,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" />
   </ItemGroup>
+
+  <Import Project="..\DTO.Authentication\DTO.Authentication.projitems" Label="Shared" />
+	
+  <Import Project="..\DTO.Enums\DTO.Enums.projitems" Label="Shared" />
+
+  <Import Project="..\DTO.HRM\DTO.HRM.projitems" Label="Shared" />
+	
+  <Import Project="..\DTO.Interfaces\DTO.Interfaces.projitems" Label="Shared" />
 
 </Project>

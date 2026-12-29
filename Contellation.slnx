@@ -1,7 +1,23 @@
 <Solution>
-  <Folder Name="/Cores/">
+  <Folder Name="/Cores/" />
+  <Folder Name="/Cores/Core.BLL/">
+    <Project Path="Cores/BLL.Exceptions/BLL.Exceptions.shproj" Id="64654023-0da2-4d1d-90c1-cf6347aac431" />
+    <Project Path="Cores/BLL.Heplers/BLL.Heplers.shproj" Id="f1b2b35b-4959-41c4-be9d-9e1b91ed3dee" />
+    <Project Path="Cores/BLL.HRM/BLL.HRM.shproj" Id="b6cce3da-6bfd-4f02-bc2a-e22d31adb5c7" />
+    <Project Path="Cores/BLL.Interfaces/BLL.Interfaces.shproj" Id="c5b3b0f9-80b8-463e-8a7d-2803fb729017" />
     <Project Path="Cores/BLL/BLL.csproj" />
+  </Folder>
+  <Folder Name="/Cores/Core.DAL/">
+    <Project Path="Cores/DAL.HRM/DAL.HRM.shproj" Id="79bd242b-a000-4e6a-92e3-05bb77724623" />
+    <Project Path="Cores/DAL.Interfaces/DAL.Interfaces.shproj" Id="63a5cd93-acce-4b14-bf85-1dd0456cc3d1" />
+    <Project Path="Cores/DAL.UM/DAL.UM.shproj" Id="deafe69c-d33c-4105-ae10-95186c03acaf" />
     <Project Path="Cores/DAL/DAL.csproj" />
+  </Folder>
+  <Folder Name="/Cores/Core.DTO/">
+    <Project Path="Cores/DTO.Authentication/DTO.Authentication.shproj" Id="7a157719-4b14-41d3-a3e2-9d5e4cdf53aa" />
+    <Project Path="Cores/DTO.Enums/DTO.Enums.shproj" Id="dd2b54e2-6ec0-48ba-8de4-7659b0bf4062" />
+    <Project Path="Cores/DTO.HRM/DTO.HRM.shproj" Id="b3a9ef73-45c8-48c5-87f1-e85d328f6888" />
+    <Project Path="Cores/DTO.Interfaces/DTO.Interfaces.shproj" Id="2839d2a1-7d83-4b52-b56d-c1f971d7238f" />
     <Project Path="Cores/DTO/DTO.csproj" />
   </Folder>
   <Folder Name="/Libraries/" />
@@ -12,13 +28,12 @@
     <Project Path="Libraries/Genaral/Contellation.Genaral.Enums/Contellation.Genaral.Enums.shproj" Id="7cb79711-80f9-4b9a-ab27-fe9fab42a74c" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Heplers/Contellation.Genaral.Heplers.shproj" Id="7b6370f6-14c4-47c7-96d5-91d76558d7d5" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Https/Contellation.Genaral.Https.shproj" Id="9295e28a-9721-4938-858a-bddb54fb5e03" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Licensing/Contellation.Genaral.Licensing.shproj" Id="8c2d5b14-7e3a-4f91-a6b2-5d1c8e4f9a20" />
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Modules/Contellation.Genaral.Modules.shproj" Id="a1b2c3d4-e5f6-4789-a012-3456789abcde" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.QRCoder/Contellation.Genaral.QRCoder.shproj" Id="77e41263-2c4f-4b75-a45e-42288345237d" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Servers/Contellation.Genaral.Servers.shproj" Id="e7f2ad1c-be04-4dad-8c26-b4c04cc71342" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Structs/Contellation.Genaral.Structs.shproj" Id="d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8" />
-    <Project Path="Libraries/Genaral/Contellation.Genaral.Licensing/Contellation.Genaral.Licensing.shproj" Id="8c2d5b14-7e3a-4f91-a6b2-5d1c8e4f9a20" />
-    <Project Path="Libraries/Genaral/Contellation.Genaral.Modules/Contellation.Genaral.Modules.shproj" Id="a1b2c3d4-e5f6-4789-a012-3456789abcde" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Validations/Contellation.Genaral.Validations.shproj" Id="4f6e3a81-9c2d-4b5a-8e1f-2a7c9d4b6e10" />
-
     <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
     <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
     <Project Path="Libraries/Genaral/Contellation.General.Event/Contellation.General.Event.shproj" Id="6c37c21e-9e6b-48d3-8499-7af802fa47cd" />
@@ -51,6 +66,12 @@
   <Folder Name="/Systems/" />
   <Folder Name="/Systems/API/">
     <Project Path="Systems/APIs/Contellation.API/Contellation.API.csproj" Id="216b25e1-2943-4596-8aff-853cbbf6e4e9" />
+  </Folder>
+  <Folder Name="/Systems/API/API.Core/">
+    <Project Path="Systems/APIs/Contellation.API.Authentication/Contellation.API.Authentication.shproj" Id="219e4640-e3fa-4bdb-bb91-47a3fd4d171a" />
+    <Project Path="Systems/APIs/Contellation.API.Exceptions/Contellation.API.Exceptions.shproj" Id="15a03231-88fa-40be-9f0c-14b738aaaf5e" />
+    <Project Path="Systems/APIs/Contellation.API.Extensions/Contellation.API.Extensions.shproj" Id="11a63d1f-0eeb-4a9a-af2d-6d5f464db7a8" />
+    <Project Path="Systems/APIs/Contellation.API.HRM/Contellation.API.HRM.shproj" Id="46239cb5-c5e0-4f19-b8e4-7d5ef3642fa1" />
   </Folder>
   <Folder Name="/Systems/Desktops/" />
   <Folder Name="/Systems/Desktops/WindowsPresentationFoundation/">
