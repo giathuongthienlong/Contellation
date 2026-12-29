@@ -1,8 +1,10 @@
-// Thêm mới: Dịch vụ nghiệp vụ xác thực, phát hành/làm mới JWT, kiểm tra quyền và đồng bộ SQL Server Role.
+// Thay đổi: Bổ sung nạp phạm vi đa công ty (fn_UserVisibleCompanies), phân quyền module (HRM/CRM) khi đăng nhập, chuyển đổi công ty và cache quyền ngắn hạn.
 using BLL.Exceptions;
 using BLL.Heplers;
 using BLL.Interfaces;
+using BLL.Interfaces.Caching;
 using DAL.Interfaces;
+using DAL.Interfaces.UM;
 using DTO.Authentication;
 using DTO.HRM;
 using DTO.Interfaces.Authentication;
@@ -13,96 +15,118 @@ namespace BLL.Authentication
     public sealed class AuthService : In_AuthService
     {
         private readonly In_UserManagementRepository _repo;
-        private readonly In_HrmJwtService _jwt;
-        //private readonly HrmJwtOptions _jwtOptions;
+        private readonly In_CompanyModuleRepository _companyModuleRepo;
+        private readonly In_HrmJwtService _jwtService;
         private readonly In_JwtOptions _jwtOptions;
+        private readonly In_CacheService _cache;
 
-        //public AuthService(In_UserManagementRepository repo, In_HrmJwtService jwt, HrmJwtOptions jwtOptions)
-        public AuthService(In_UserManagementRepository repo, In_HrmJwtService jwt, In_JwtOptions jwtOptions)
+        public AuthService(
+            In_UserManagementRepository repo,
+            In_CompanyModuleRepository companyModuleRepo,
+            In_HrmJwtService jwtService,
+            In_JwtOptions jwtOptions,
+            In_CacheService cache)
         {
-            _repo = repo ?? throw new ArgumentNullException(nameof(repo));
-            _jwt = jwt ?? throw new ArgumentNullException(nameof(jwt));
-            _jwtOptions = jwtOptions ?? throw new ArgumentNullException(nameof(jwtOptions));
+            _repo = repo;
+            _companyModuleRepo = companyModuleRepo;
+            _jwtService = jwtService;
+            _jwtOptions = jwtOptions;
+            _cache = cache;
         }
 
         public async Task<In_LoginResponse> LoginAsync(In_Login request, string? ipAddress, string? userAgent, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
 
-            // Tính lại PBKDF2-HMAC-SHA512 bằng salt của tài khoản để truyền vào sp_LoginUser đối chiếu và ghi LoginAuditLogs.
-            UserCredentialRecordDto? cred = await _repo.GetCredentialByUsernameOrEmailAsync(request.UsernameOrEmail.Trim(), ct).ConfigureAwait(false);
-            byte[]? computedHash = cred is not null
-                ? HrmSecurityHelper.ComputePbkdf2(request.Password, cred.PasswordSalt, cred.PasswordIterations)
-                : null;
+            string userKey = request.UsernameOrEmail.Trim();
+            UserCredentialRecordDto? cred = await _repo.GetCredentialByUsernameOrEmailAsync(userKey, ct).ConfigureAwait(false);
+            byte[]? computedHash = cred is null
+                ? null
+                : HrmSecurityHelper.ComputePbkdf2(request.Password, cred.PasswordSalt, cred.PasswordIterations);
 
-            var (success, errorCode, message, userData) = await _repo.ExecuteLoginAsync(
-                request.UsernameOrEmail.Trim(), computedHash, ipAddress, userAgent, ct).ConfigureAwait(false);
+            var (success, errorCode, message, userData) = await _repo
+                .ExecuteLoginAsync(userKey, computedHash, ipAddress, userAgent, ct)
+                .ConfigureAwait(false);
 
             if (!success || userData is null)
-            {
-                int status = string.Equals(errorCode, "ACCOUNT_LOCKED", StringComparison.OrdinalIgnoreCase) ? 423 : 401;
-                throw new HrmBusinessException(message ?? "Đăng nhập thất bại.", status, errorCode ?? "UNAUTHORIZED");
-            }
+                throw new HrmBusinessException(message ?? "Đăng nhập thất bại.", 401, errorCode ?? "LOGIN_FAILED");
 
-            (string accessToken, DateTime accessExp) = _jwt.GenerateAccessToken(
-                userData.UserId, userData.Username, userData.EmployeeId, userData.Roles.Select(r => r.RoleCode));
-            (string refreshToken, byte[] refreshHash) = HrmSecurityHelper.GenerateRefreshToken();
-            DateTime refreshExp = DateTime.UtcNow.AddDays(Math.Max(1, _jwtOptions.RefreshTokenDays));
-
-            await _repo.SaveRefreshSessionAsync(userData.UserId, refreshHash, request.DeviceInfo, ipAddress, refreshExp, ct).ConfigureAwait(false);
-
-            userData.AccessToken = accessToken;
-            userData.AccessTokenExpiresAtUtc = accessExp;
-            userData.RefreshToken = refreshToken;
-            userData.RefreshTokenExpiresAtUtc = refreshExp;
-            return userData;
+            return await IssueLoginResponseAsync(
+                userData.UserId,
+                userData.Username,
+                userData.Email,
+                userData.EmployeeId,
+                userData.MustChangePassword,
+                preferredCompanyId: null,
+                ipAddress,
+                ct).ConfigureAwait(false);
         }
 
-        public async Task<In_LoginResponse> RefreshTokenAsync(RefreshTokenRequestDto request, string? ipAddress, CancellationToken ct = default)
+        public async Task<In_LoginResponse> RefreshTokenAsync(In_RefreshTokenRequest request, string? ipAddress, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
 
             byte[] oldHash = HrmSecurityHelper.HashRefreshToken(request.RefreshToken);
             var session = await _repo.FindActiveSessionByTokenHashAsync(oldHash, ct).ConfigureAwait(false);
             if (session is null)
-                throw new HrmBusinessException("Refresh Token không hợp lệ hoặc đã hết hạn.", 401, "INVALID_REFRESH_TOKEN");
+                throw new HrmBusinessException("Phiên đăng nhập không hợp lệ hoặc đã hết hạn.", 401, "INVALID_REFRESH_TOKEN");
 
-            // Thu hồi token cũ (rotation) và phát hành cặp Access/Refresh mới.
+            // Xoay vòng Refresh Token (Refresh-Token Rotation): thu hồi ngay token cũ trước khi phát hành cặp mới.
             await _repo.RevokeSessionAsync(oldHash, "Rotated", ct).ConfigureAwait(false);
 
-            List<UserEffectiveRoleDto> roles = await _repo.GetUserEffectiveSqlRolesAsync(session.Value.UserId, ct).ConfigureAwait(false);
-            List<string> permissions = await _repo.GetUserEffectivePermissionsAsync(session.Value.UserId, ct).ConfigureAwait(false);
-
-            (string accessToken, DateTime accessExp) = _jwt.GenerateAccessToken(
-                session.Value.UserId, session.Value.Username, session.Value.EmployeeId, roles.Select(r => r.RoleCode));
-            (string newRefresh, byte[] newRefreshHash) = HrmSecurityHelper.GenerateRefreshToken();
-            DateTime refreshExp = DateTime.UtcNow.AddDays(Math.Max(1, _jwtOptions.RefreshTokenDays));
-
-            await _repo.SaveRefreshSessionAsync(session.Value.UserId, newRefreshHash, "TokenRefresh", ipAddress, refreshExp, ct).ConfigureAwait(false);
-
-            return new En_LoginResponse
-            {
-                UserId = session.Value.UserId,
-                Username = session.Value.Username,
-                EmployeeId = session.Value.EmployeeId,
-                AccessToken = accessToken,
-                AccessTokenExpiresAtUtc = accessExp,
-                RefreshToken = newRefresh,
-                RefreshTokenExpiresAtUtc = refreshExp,
-                Roles = roles,
-                Permissions = permissions
-            };
+            return await IssueLoginResponseAsync(
+                session.Value.UserId,
+                session.Value.Username,
+                null,
+                session.Value.EmployeeId,
+                mustChangePassword: false,
+                preferredCompanyId: null,
+                ipAddress,
+                ct).ConfigureAwait(false);
         }
 
-        public async Task LogoutAsync(RefreshTokenRequestDto request, CancellationToken ct = default)
+        public async Task LogoutAsync(In_RefreshTokenRequest request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             byte[] hash = HrmSecurityHelper.HashRefreshToken(request.RefreshToken);
             await _repo.RevokeSessionAsync(hash, "UserLogout", ct).ConfigureAwait(false);
         }
 
+        public async Task<In_LoginResponse> SwitchCompanyAsync(HrmJwtPrincipal principal, In_SwitchCompanyRequest request, string? ipAddress, CancellationToken ct = default)
+        {
+            HrmSecurityHelper.EnsureValid(request);
+            List<En_Company> companies = await GetAccessibleCompaniesAsync(principal.UserId, ct).ConfigureAwait(false);
+            if (!companies.Any(c => string.Equals(c.Id, request.CompanyId, StringComparison.OrdinalIgnoreCase)))
+                throw new HrmBusinessException("Bạn không có quyền truy cập công ty này.", 403, "COMPANY_FORBIDDEN");
+
+            return await IssueLoginResponseAsync(
+                principal.UserId,
+                principal.Username,
+                null,
+                principal.EmployeeId,
+                mustChangePassword: false,
+                preferredCompanyId: request.CompanyId,
+                ipAddress,
+                ct).ConfigureAwait(false);
+        }
+
+        public Task<List<En_Company>> GetAccessibleCompaniesAsync(Guid userId, CancellationToken ct = default)
+            => _cache.GetOrCreateAsync(
+                $"auth:companies:{userId}",
+                () => _companyModuleRepo.GetUserAccessibleCompaniesAsync(userId, ct),
+                TimeSpan.FromMinutes(2));
+
+        public Task<List<En_AppModule>> GetAllowedModulesAsync(Guid userId, string? companyId = null, CancellationToken ct = default)
+            => _cache.GetOrCreateAsync(
+                $"auth:modules:{userId}:{companyId ?? "all"}",
+                () => _companyModuleRepo.GetUserAllowedModulesAsync(userId, companyId, ct),
+                TimeSpan.FromMinutes(2));
+
         public Task<UserPermissionCheckDto> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default)
-            => _repo.CheckPermissionAsync(userId, permissionCode, departmentScopeId, ct);
+            => _cache.GetOrCreateAsync(
+                $"auth:perm:{userId}:{permissionCode}:{departmentScopeId ?? "any"}",
+                () => _repo.CheckPermissionAsync(userId, permissionCode, departmentScopeId, ct),
+                TimeSpan.FromSeconds(60));
 
         public async Task<(List<UserEffectiveRoleDto> Roles, List<string> Permissions)> GetMyRolesAndPermissionsAsync(Guid userId, CancellationToken ct = default)
         {
@@ -111,17 +135,85 @@ namespace BLL.Authentication
             return (roles, perms);
         }
 
-        public async Task<Guid> CreateUserAsync(CreateUserRequestDto request, string? createdBy, CancellationToken ct = default)
+        public async Task<Guid> CreateUserAsync(In_CreateUserRequest request, string? createdBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             (byte[] hash, byte[] salt, int iterations) = HrmSecurityHelper.HashPassword(request.Password);
-            return await _repo.CreateUserAsync(request, hash, salt, iterations, createdBy, ct).ConfigureAwait(false);
+            var dto = new CreateUserRequestDto
+            {
+                Username = request.Username,
+                Email = request.Email,
+                Password = request.Password,
+                EmployeeId = request.EmployeeId,
+                RoleId = request.RoleId,
+                DepartmentScopeId = request.DepartmentScopeId
+            };
+            return await _repo.CreateUserAsync(dto, hash, salt, iterations, createdBy, ct).ConfigureAwait(false);
         }
 
-        public async Task SyncUserToSqlRoleAsync(UserRoleSyncDto request, Guid? actorUserId, CancellationToken ct = default)
+        public async Task SyncUserToSqlRoleAsync(In_UserRoleSync request, Guid? actorUserId, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             await _repo.SyncUserToSqlRoleAsync(request.UserId, request.RoleId, request.Action, actorUserId, ct).ConfigureAwait(false);
+            _cache.RemoveByPrefix($"auth:perm:{request.UserId}");
+            _cache.RemoveByPrefix($"auth:modules:{request.UserId}");
+        }
+
+        private async Task<In_LoginResponse> IssueLoginResponseAsync(
+            Guid userId,
+            string username,
+            string? email,
+            string? employeeId,
+            bool mustChangePassword,
+            string? preferredCompanyId,
+            string? ipAddress,
+            CancellationToken ct)
+        {
+            List<UserEffectiveRoleDto> roles = await _repo.GetUserEffectiveSqlRolesAsync(userId, ct).ConfigureAwait(false);
+            List<string> permissions = await _repo.GetUserEffectivePermissionsAsync(userId, ct).ConfigureAwait(false);
+            List<En_Company> companies = await GetAccessibleCompaniesAsync(userId, ct).ConfigureAwait(false);
+
+            string activeCompanyId = !string.IsNullOrWhiteSpace(preferredCompanyId)
+                ? preferredCompanyId
+                : (companies.FirstOrDefault(c => c.IsDefault)?.Id ?? companies.FirstOrDefault()?.Id ?? "CMP_A");
+
+            List<string> allowedCompanyIds = companies.Count > 0
+                ? companies.Select(c => c.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+                : new List<string> { activeCompanyId };
+
+            List<En_AppModule> modules = await GetAllowedModulesAsync(userId, activeCompanyId, ct).ConfigureAwait(false);
+            List<string> allowedModuleCodes = modules.Select(m => m.ModuleCode).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+            var (accessToken, accessExp) = _jwtService.GenerateAccessToken(
+                userId,
+                username,
+                employeeId,
+                roles.Select(r => r.RoleCode),
+                activeCompanyId,
+                allowedCompanyIds,
+                allowedModuleCodes);
+
+            var (refreshToken, refreshHash) = HrmSecurityHelper.GenerateRefreshToken();
+            DateTime refreshExp = DateTime.UtcNow.AddDays(Math.Max(1, _jwtOptions.RefreshTokenDays));
+            await _repo.SaveRefreshSessionAsync(userId, refreshHash, null, ipAddress, refreshExp, ct).ConfigureAwait(false);
+
+            return new En_LoginResponse
+            {
+                UserId = userId,
+                Username = username,
+                Email = email,
+                EmployeeId = employeeId,
+                MustChangePassword = mustChangePassword,
+                AccessToken = accessToken,
+                AccessTokenExpiresAtUtc = accessExp,
+                RefreshToken = refreshToken,
+                RefreshTokenExpiresAtUtc = refreshExp,
+                ActiveCompanyId = activeCompanyId,
+                AccessibleCompanies = companies,
+                AllowedModules = allowedModuleCodes,
+                Roles = roles,
+                Permissions = permissions
+            };
         }
     }
 }

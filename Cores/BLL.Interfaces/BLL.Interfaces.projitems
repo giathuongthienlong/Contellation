@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -18,5 +18,23 @@
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TodoTaskService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_Repository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedManager\IShip_Line.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Caching\In_CacheService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TenantCrudService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CRM\In_CrmCustomerService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_ViolationTypeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolationService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_RewardTypeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeRewardService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmploymentContractService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CompanyAssetService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeAssetAssignmentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TrainingCourseService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TrainingEnrollmentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_JobPostingService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CandidateApplicationService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReviewCycleService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReviewService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_InternalAnnouncementService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_HrmAuditLogService.cs" />
   </ItemGroup>
 </Project>
