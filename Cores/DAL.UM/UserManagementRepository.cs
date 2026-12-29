@@ -1,4 +1,4 @@
-﻿using DAL.AccessWrappers;
+using DAL.AccessWrappers;
 using DAL.Interfaces;
 using DTO.Authentication;
 using DTO.HRM;
@@ -16,7 +16,7 @@ namespace DAL.UM
             _db = db ?? throw new ArgumentNullException(nameof(db));
         }
 
-        public async Task<UserCredentialRecordDto?> GetCredentialByUsernameOrEmailAsync(string usernameOrEmail, CancellationToken ct = default)
+        public async Task<In_UserCredentialRecord?> GetCredentialByUsernameOrEmailAsync(string usernameOrEmail, CancellationToken ct = default)
         {
             const string sql = @"
 SELECT TOP 1 [UserId], [Username], [PasswordHash], [PasswordSalt], [PasswordIterations]
@@ -27,7 +27,7 @@ WHERE ([Username] = @UsernameOrEmail OR [Email] = @UsernameOrEmail) AND [IsDelet
             if (dt.Rows.Count == 0) return null;
 
             DataRow r = dt.Rows[0];
-            return new UserCredentialRecordDto
+            return new En_UserCredentialRecord
             {
                 UserId = HrmDataMapper.GetGuid(r, "UserId"),
                 Username = HrmDataMapper.GetString(r, "Username"),
@@ -80,7 +80,7 @@ WHERE ([Username] = @UsernameOrEmail OR [Email] = @UsernameOrEmail) AND [IsDelet
             return (true, null, null, result);
         }
 
-        public async Task<UserPermissionCheckDto> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default)
+        public async Task<In_UserPermissionCheck> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default)
         {
             const string sql = "EXEC [dbo].[sp_CheckUserPermission] @UserId = @UserId, @PermissionCode = @PermissionCode, @DepartmentScopeId = @DepartmentScopeId;";
             DataTable dt = await _db.UserManagementDb.GetDataTableAsync(
@@ -89,10 +89,10 @@ WHERE ([Username] = @UsernameOrEmail OR [Email] = @UsernameOrEmail) AND [IsDelet
                 ct).ConfigureAwait(false);
 
             if (dt.Rows.Count == 0)
-                return new UserPermissionCheckDto { IsAllowed = false, DecisionSource = "NO_RESULT", ManagementLevel = 255, ScopeType = "Self" };
+                return new En_UserPermissionCheck { IsAllowed = false, DecisionSource = "NO_RESULT", ManagementLevel = 255, ScopeType = "Self" };
 
             DataRow r = dt.Rows[0];
-            return new UserPermissionCheckDto
+            return new En_UserPermissionCheck
             {
                 IsAllowed = HrmDataMapper.GetBool(r, "IsAllowed"),
                 DecisionSource = HrmDataMapper.GetString(r, "DecisionSource"),
@@ -110,11 +110,11 @@ WHERE ([Username] = @UsernameOrEmail OR [Email] = @UsernameOrEmail) AND [IsDelet
                 ct).ConfigureAwait(false);
         }
 
-        public async Task<List<UserEffectiveRoleDto>> GetUserEffectiveSqlRolesAsync(Guid userId, CancellationToken ct = default)
+        public async Task<List<In_UserEffectiveRole>> GetUserEffectiveSqlRolesAsync(Guid userId, CancellationToken ct = default)
         {
             const string sql = "SELECT * FROM [dbo].[vw_UserEffectiveSqlRoles] WHERE [UserId] = @UserId ORDER BY [ManagementLevel] ASC;";
             DataTable dt = await _db.UserManagementDb.GetDataTableAsync(sql, new { UserId = userId }, ct: ct).ConfigureAwait(false);
-            List<UserEffectiveRoleDto> list = new(dt.Rows.Count);
+            List<In_UserEffectiveRole> list = new(dt.Rows.Count);
             foreach (DataRow r in dt.Rows) list.Add(MapEffectiveRole(r));
             return list;
         }
@@ -141,7 +141,7 @@ ORDER BY p.[PermissionCode];";
             return list;
         }
 
-        public async Task<Guid> CreateUserAsync(CreateUserRequestDto request, byte[] passwordHash, byte[] passwordSalt, int iterations, string? createdBy, CancellationToken ct = default)
+        public async Task<Guid> CreateUserAsync(En_CreateUserRequest request, byte[] passwordHash, byte[] passwordSalt, int iterations, string? createdBy, CancellationToken ct = default)
         {
             Guid userId = Guid.NewGuid();
             await _db.UserManagementDb.ExecuteInTransactionAsync(async tx =>
@@ -227,7 +227,7 @@ WHERE [RefreshTokenHash] = @RefreshTokenHash AND [RevokedAt] IS NULL;";
             await _db.UserManagementDb.ExecuteNonQueryAsync(sql, new { RefreshTokenHash = refreshTokenHash, Reason = reason }, ct: ct).ConfigureAwait(false);
         }
 
-        private static UserEffectiveRoleDto MapEffectiveRole(DataRow r) => new()
+        private static In_UserEffectiveRole MapEffectiveRole(DataRow r) => new En_UserEffectiveRole()
         {
             RoleId = HrmDataMapper.GetString(r, "RoleId"),
             RoleCode = HrmDataMapper.GetString(r, "RoleCode"),

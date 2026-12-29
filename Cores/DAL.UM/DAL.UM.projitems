@@ -11,5 +11,6 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)UserManagementRepository.cs" />
       <Compile Include="$(MSBuildThisFileDirectory)CompanyModuleRepository.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)MenuAuthorizationRepository.cs" />
   </ItemGroup>
 </Project>
