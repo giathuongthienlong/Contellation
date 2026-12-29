@@ -9,10 +9,12 @@ namespace DTO.HRM
     [SqlTable("JobPosting", Schema = "dbo")]
     public sealed class En_JobPosting : En_TenantEntity<string>, In_JobPosting
     {
-        [StringLength(50)]
+        // Sửa: giới hạn 10 ký tự để khớp độ dài khóa [Department].[Id] trong SQL Server.
+        [StringLength(10)]
         public string? IdDepartment { get; set; }
 
-        [StringLength(50)]
+        // Sửa: giới hạn 10 ký tự để khớp độ dài khóa [CompanyPosition].[Id] trong SQL Server.
+        [StringLength(10)]
         public string? IdPosition { get; set; }
 
         [Required]

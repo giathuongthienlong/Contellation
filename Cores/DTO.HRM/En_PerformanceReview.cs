@@ -18,10 +18,12 @@ namespace DTO.HRM
         public string IdCycle { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(50)]
+        // Sửa: giới hạn 12 ký tự để khớp độ dài khóa [EmployeeInformation].[Id] trong SQL Server.
+        [StringLength(12)]
         public string IdEmployee { get; set; } = string.Empty;
 
-        [StringLength(50)]
+        // Sửa: giới hạn 12 ký tự để khớp độ dài khóa [EmployeeInformation].[Id] trong SQL Server.
+        [StringLength(12)]
         public string? ReviewerId { get; set; }
 
         [Range(0, 10)]
