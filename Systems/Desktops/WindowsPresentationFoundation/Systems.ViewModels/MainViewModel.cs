@@ -1,18 +1,17 @@
+// Thay đổi: Mở rộng MainViewModel để điều phối 2 màn hình 01.1 Login và 01.2 Main Shell & Dashboard theo Figma, đồng thời giữ nguyên toàn bộ thuộc tính/lệnh cũ để tương thích ngược.
 using BLL.Interfaces;
-// Dialog đã chuyển từ namespace Contellation.Custom.Controls.Windows.Dialogs sang Contellation.Custom.Controls (namespace cũ không còn → lỗi CS0246).
 using Contellation.Custom.Controls;
-using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Extensions;
 using Contellation.Custom.Extensions.Inputs;
-using Contellation.Custom.Themes;
-using Contellation.Genaral.QRCoder;
-using System.Collections;
 using System.Windows;
 using Systems.Interfaces;
 using Systems.Windows;
 
 namespace Systems.ViewModels
 {
+    /// <summary>
+    /// ViewModel gốc của MainWindow: chuyển đổi giữa 01.1 Login và 01.2 Main Shell &amp; Dashboard.
+    /// </summary>
     public class MainViewModel : DependencyObject, In_MainViewModel
     {
         public string Header
@@ -22,7 +21,7 @@ namespace Systems.ViewModels
         }
         public static readonly DependencyProperty HeaderProperty =
             DependencyProperty.Register(nameof(Header), typeof(string),
-                typeof(MainViewModel), new PropertyMetadata("Hello World"));
+                typeof(MainViewModel), new PropertyMetadata("Contellation HRM Desktop"));
 
         public int TypeGeneral
         {
@@ -42,9 +41,9 @@ namespace Systems.ViewModels
             DependencyProperty.Register(nameof(DataList), typeof(Dictionary<int, string>),
                 typeof(MainViewModel), new PropertyMetadata(new Dictionary<int, string>()));
 
-        public In_Repository RepositoryWapper
+        public In_Repository? RepositoryWapper
         {
-            get => (In_Repository)GetValue(RepositoryWrapperProperty);
+            get => (In_Repository?)GetValue(RepositoryWrapperProperty);
             set => SetValue(RepositoryWrapperProperty, value);
         }
         public static readonly DependencyProperty RepositoryWrapperProperty =
@@ -54,124 +53,96 @@ namespace Systems.ViewModels
         public IRelayCommand SystemAutoCommand => (IRelayCommand)GetValue(SystemAutoCommandProperty);
         public static readonly DependencyProperty SystemAutoCommandProperty =
             DependencyProperty.Register(nameof(SystemAutoCommand), typeof(IRelayCommand),
-           typeof(MainViewModel), new PropertyMetadata(null));
+                typeof(MainViewModel), new PropertyMetadata(null));
 
         public IRelayCommand LoginCommand => (IRelayCommand)GetValue(LoginCommandProperty);
-        public static readonly DependencyProperty LoginCommandProperty = DependencyProperty.Register(nameof(LoginCommand), typeof(IRelayCommand),
-           typeof(MainViewModel), new PropertyMetadata(null));
+        public static readonly DependencyProperty LoginCommandProperty =
+            DependencyProperty.Register(nameof(LoginCommand), typeof(IRelayCommand),
+                typeof(MainViewModel), new PropertyMetadata(null));
 
         public IRelayCommand CloseCmd => (IRelayCommand)GetValue(CloseCmdProperty);
-        public static readonly DependencyProperty CloseCmdProperty = DependencyProperty.Register(nameof(CloseCmd), typeof(IRelayCommand),
-           typeof(MainViewModel), new PropertyMetadata(null));
+        public static readonly DependencyProperty CloseCmdProperty =
+            DependencyProperty.Register(nameof(CloseCmd), typeof(IRelayCommand),
+                typeof(MainViewModel), new PropertyMetadata(null));
 
-        public MainViewModel(In_Repository _RepositoryWapper)
+        public string WindowTitle
         {
-            SetCurrentValue(RepositoryWrapperProperty, _RepositoryWapper);
+            get => (string)GetValue(WindowTitleProperty);
+            set => SetValue(WindowTitleProperty, value);
+        }
+        public static readonly DependencyProperty WindowTitleProperty =
+            DependencyProperty.Register(nameof(WindowTitle), typeof(string),
+                typeof(MainViewModel), new PropertyMetadata("Contellation Platform — Đăng nhập hệ thống (WPF)"));
 
-            SetCurrentValue(DataListProperty, new Dictionary<int, string>()
-            {
-                { 1, "One " },
-                { 2, "Two " },
-                { 3, "Three " },
-                { 4, "Four " },
-                { 5, "Five " }
-            });
+        public bool IsAuthenticated
+        {
+            get => (bool)GetValue(IsAuthenticatedProperty);
+            set => SetValue(IsAuthenticatedProperty, value);
+        }
+        public static readonly DependencyProperty IsAuthenticatedProperty =
+            DependencyProperty.Register(nameof(IsAuthenticated), typeof(bool),
+                typeof(MainViewModel), new PropertyMetadata(false));
+
+        public In_LoginViewModel LoginViewModel { get; }
+        public In_MainShellViewModel MainShellViewModel { get; }
+
+        public MainViewModel(
+            In_LoginViewModel loginViewModel,
+            In_MainShellViewModel mainShellViewModel,
+            In_Repository? repositoryWapper = null)
+        {
+            LoginViewModel = loginViewModel;
+            MainShellViewModel = mainShellViewModel;
+            SetCurrentValue(RepositoryWrapperProperty, repositoryWapper);
+
+            LoginViewModel.LoginSucceeded += (_, _) => _ = OnLoginSucceededAsync();
+            MainShellViewModel.LoggedOut += (_, _) => OnLoggedOut();
+
+            SetCurrentValue(LoginCommandProperty, MainShellViewModel.LogoutCommand);
+            SetCurrentValue(SystemAutoCommandProperty, new RelayCommand<object>(_ => { }));
         }
 
-        protected async void OnMenu_Click(string? p = "")
+        private async Task OnLoginSucceededAsync()
         {
-            try
-            {
-                if (p == "HD78")
-                {
-                    //OpenTab("HD78", new HD78ViewModel(), allowMultiple: true);
-                }
-                else if (p == "AutoEDI")
-                {
-                }
-                else if (p == "HDXT")
-                {
-                    //OpenTab("Xuất Tay", new HDXTViewModel(), allowMultiple: true);
-                }
-                else if (p == "UserInfo")
-                {
-                    //OpenTab("Thông tin User", new UserInfoViewModel());
-                }
-                else if (p == "UserAccount")
-                {
-                    //OpenTab("Tài khoản", new UserAccountViewModel());
-                }
-                else if (p == "SanLuong")
-                {
-                    //OpenTab("Sản Lượng", new SanLuongViewModel());
-                }
-            }
-            catch (Exception ex)
-            {
-                //ms = new Contellation.Custom.Controls.MessageBox()
-                //{
-                //    Title = "Lỗi chụp báo IT",
-                //    Content = $"Dòng: {ex.StackTrace},\nLỗi: {ex.Message}"
-                //};
-                //await ms.ShowDialogAsync();
-            }
-            finally
-            {
-            }
+            IsAuthenticated = true;
+            WindowTitle = "Contellation HRM Desktop — 01.2 Main Shell & Dashboard (Tổng quan HRM)";
+            await MainShellViewModel.InitializeAsync();
         }
 
-        //protected async void OnLogin(bool checkLogin)
-        protected async void OnLogin(string? value = "")
+        private void OnLoggedOut()
+        {
+            IsAuthenticated = false;
+            WindowTitle = "Contellation Platform — Đăng nhập hệ thống (WPF)";
+        }
+
+        protected void OnLogin(string? value = "")
         {
             try
             {
                 TypeGeneral = 0;
-
                 var dialog = new GeneralDialog() { DataContext = this };
-
-                // ★★★★★ QUAN TRỌNG: Phải await GetResultAsync để gán CloseAction
                 _ = Dialog.Show(dialog).Initialize<MainViewModel>(vm => vm.Result = nameof(MainViewModel)).GetResultAsync<string>();
-
             }
-            catch (Exception ex)
+            catch
             {
-                //ms = new Contellation.Custom.Controls.MessageBox()
-                //{
-                //    Title = "Lỗi chụp báo IT",
-                //    Content = $"Dòng: {ex.StackTrace},\nLỗi: {ex.Message}"
-                //};
-                //await ms.ShowDialogAsync();
-            }
-            finally
-            {
+                // Bỏ qua nếu dialog không mở được khi chưa có chủ sở hữu.
             }
         }
-
 
         public Action? CloseAction { get; set; }
 
         private string? _result;
-
         public string? Result
         {
-            get { return _result; }
-#if NET40
-                set {_result = value;}
-#else
-            set { _result = value; }
-#endif
+            get => _result;
+            set => _result = value;
         }
 
         private string? _message;
-
         public string? Message
         {
             get => _message;
-#if NET40
-                set {_message = value;}
-#else
-            set { _message = value; }
-#endif
+            set => _message = value;
         }
     }
 }

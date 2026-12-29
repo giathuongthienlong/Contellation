@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,6 +9,25 @@
     <Import_RootNamespace>Systems.ViewModels</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)DashboardViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)LoginViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)MainShellViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MainViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_CompanyOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_DashboardApprovalItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_DashboardCompanyStat.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_DashboardPayrollRow.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_DashboardSummary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_HrmApiConfig.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_LoginPreference.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_ModuleOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_SidebarNavItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Models\En_SidebarSection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmApiClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmApiException.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmDashboardAggregator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmMenuTreeHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmPreferenceStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmSessionStore.cs" />
   </ItemGroup>
 </Project>
