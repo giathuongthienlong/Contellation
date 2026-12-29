@@ -11,5 +11,7 @@ namespace DTO.Interfaces.Authentication
         string? DepartmentScopeId { get; set; }
         string? CompanyId { get; set; }
         string AccessScope { get; set; }
+            string? SqlLoginName { get; set; }
+        string? SqlDatabaseUserName { get; set; }
     }
 }

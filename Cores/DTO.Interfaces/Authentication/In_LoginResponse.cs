@@ -18,7 +18,7 @@ namespace DTO.Interfaces.Authentication
         string ActiveCompanyId { get; set; }
         List<En_Company> AccessibleCompanies { get; set; }
         List<string> AllowedModules { get; set; }
-        List<UserEffectiveRoleDto> Roles { get; set; }
+        List<In_UserEffectiveRole> Roles { get; set; }
         List<string> Permissions { get; set; }
     }
 }

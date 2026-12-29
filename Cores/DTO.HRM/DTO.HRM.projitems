@@ -9,12 +9,8 @@
     <Import_RootNamespace>DTO.HRM</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)AuthDtos.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)CommonDtos.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)EmployeeDtos.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HrmJwtPrincipal.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)ShiftAttendanceDtos.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)TodoTaskPayrollChatDtos.cs" />
       <Compile Include="$(MSBuildThisFileDirectory)En_ViolationType.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeViolation.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_RewardType.cs" />
@@ -30,5 +26,58 @@
     <Compile Include="$(MSBuildThisFileDirectory)En_PerformanceReview.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_InternalAnnouncement.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_HrmAuditLog.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_UpdateEmployeeRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CreateEmployeeRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeProfile.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CreateEmployeeAddressRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeAddress.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_VnAdminUnit.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_VnProvince.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_VnDistrict.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_VnWard.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_Department.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CompanyPosition.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeContact.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_Education.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_Certificate.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_WorkHistory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ShiftType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_WorkShiftSegment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_WorkShift.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeShiftSchedule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceCheckRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceDetail.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_LeaveRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_OvertimeRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CreateTodoTaskRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_TodoTask.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_UpdateTaskStageRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EvaluateTaskRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_TodoTaskComment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_TodoTaskHistory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_PayrollPeriod.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CalculateKpiRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CalculatePayrollRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeKpiDetail.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_PayrollSummary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ChatConversation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CreateConversationRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ChatParticipant.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_SendMessageRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ChatMessage.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_MarkMessageReadRequest.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeViolationEvidence.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeViolationAppeal.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ResolveAppealRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendancePeriod.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_WorkRegime.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeWorkRegime.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeLeaveBalance.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeFamily.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeBankAccount.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeRequiredDocument.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeProbationEvaluation.cs" />
   </ItemGroup>
 </Project>
