@@ -23,6 +23,382 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
+-- Thêm mới: dọn thủ tục tạm nếu lần chạy trước trong cùng phiên SSMS bị dừng giữa chừng.
+DROP PROCEDURE IF EXISTS #ContellationEnsureColumns;
+DROP PROCEDURE IF EXISTS #ContellationEnsureForeignKey;
+DROP PROCEDURE IF EXISTS #ContellationEnsureIndex;
+DROP PROCEDURE IF EXISTS #ContellationEnsureKey;
+GO
+
+-- ============================================================================
+-- Thêm mới: Các thủ tục tạm hỗ trợ nâng cấp DB cũ. Chỉ tồn tại trong phiên chạy script,
+-- không làm thay đổi dữ liệu hiện có và được xóa khi kết thúc.
+-- ============================================================================
+CREATE PROCEDURE #ContellationEnsureColumns
+    @Table SYSNAME,
+    @Columns NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @Name SYSNAME, @Type NVARCHAR(128), @Nullable BIT, @Default NVARCHAR(400),
+            @DefaultName SYSNAME, @Mode NVARCHAR(20), @RefTable SYSNAME, @RefColumn SYSNAME,
+            @Sql NVARCHAR(MAX), @HasRows BIT, @TypeSql NVARCHAR(256), @Check NVARCHAR(MAX),
+            @CheckName SYSNAME, @Actual NVARCHAR(256), @Msg NVARCHAR(2048);
+    DECLARE @Obj INT = OBJECT_ID(N'dbo.' + QUOTENAME(@Table), N'U');
+    IF @Obj IS NULL RETURN;
+
+    -- Đọc danh sách cột theo đúng thứ tự đã khai báo trong CREATE TABLE.
+    DECLARE col_cursor CURSOR LOCAL FAST_FORWARD FOR
+        SELECT JSON_VALUE(value, '$.column'), JSON_VALUE(value, '$.type'),
+               CAST(JSON_VALUE(value, '$.nullable') AS BIT), JSON_VALUE(value, '$.default'),
+               JSON_VALUE(value, '$.defaultName'), JSON_VALUE(value, '$.mode'),
+               JSON_VALUE(value, '$.refTable'), JSON_VALUE(value, '$.refColumn'),
+               JSON_VALUE(value, '$.check'), JSON_VALUE(value, '$.checkName')
+        FROM OPENJSON(@Columns)
+        ORDER BY CAST([key] AS INT);
+    BEGIN TRY
+        OPEN col_cursor;
+        FETCH NEXT FROM col_cursor INTO @Name,@Type,@Nullable,@Default,@DefaultName,@Mode,@RefTable,@RefColumn,@Check,@CheckName;
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id=@Obj AND name=@Name)
+            BEGIN
+                SET @TypeSql = @Type;
+                -- Cột khóa ngoại mới lấy đúng kiểu và collation của khóa đang có trong DB.
+                IF @RefTable IS NOT NULL
+                BEGIN
+                    SET @Actual = NULL;
+                    SELECT @Actual =
+                        CASE
+                          WHEN ty.name IN ('varchar','char','varbinary','binary')
+                            THEN UPPER(ty.name)+'('+CASE WHEN c.max_length=-1 THEN 'MAX' ELSE CAST(c.max_length AS VARCHAR(10)) END+')'
+                          WHEN ty.name IN ('nvarchar','nchar')
+                            THEN UPPER(ty.name)+'('+CASE WHEN c.max_length=-1 THEN 'MAX' ELSE CAST(c.max_length/2 AS VARCHAR(10)) END+')'
+                          WHEN ty.name IN ('decimal','numeric')
+                            THEN UPPER(ty.name)+'('+CAST(c.precision AS VARCHAR(10))+','+CAST(c.scale AS VARCHAR(10))+')'
+                          WHEN ty.name IN ('datetime2','datetimeoffset','time')
+                            THEN UPPER(ty.name)+'('+CAST(c.scale AS VARCHAR(10))+')'
+                          ELSE UPPER(ty.name)
+                        END + CASE WHEN c.collation_name IS NOT NULL THEN N' COLLATE '+c.collation_name ELSE N'' END
+                    FROM sys.columns c
+                    JOIN sys.types ty ON ty.user_type_id=c.system_type_id
+                    WHERE c.object_id=OBJECT_ID(N'dbo.'+QUOTENAME(@RefTable),N'U') AND c.name=@RefColumn;
+                    IF @Actual IS NOT NULL SET @TypeSql=@Actual;
+                END;
+
+                SET @HasRows=0;
+                SET @Sql=N'SELECT @h=CASE WHEN EXISTS(SELECT 1 FROM [dbo].'+QUOTENAME(@Table)+N') THEN 1 ELSE 0 END;';
+                EXEC sys.sp_executesql @Sql,N'@h BIT OUTPUT',@h=@HasRows OUTPUT;
+
+                IF @Mode IN ('computed','identity')
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+QUOTENAME(@Name)+N' '+@Type+N';';
+                ELSE IF @Nullable=1
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+QUOTENAME(@Name)+N' '+@TypeSql+N' NULL'
+                        +CASE WHEN @Default IS NOT NULL THEN N' CONSTRAINT '+QUOTENAME(@DefaultName)+N' DEFAULT '+@Default ELSE N'' END+N';';
+                ELSE IF @Default IS NOT NULL
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+QUOTENAME(@Name)+N' '+@TypeSql+N' NOT NULL CONSTRAINT '
+                        +QUOTENAME(@DefaultName)+N' DEFAULT '+@Default+N' WITH VALUES;';
+                ELSE IF @HasRows=0
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+QUOTENAME(@Name)+N' '+@TypeSql+N' NOT NULL;';
+                ELSE IF @Mode='key'
+                BEGIN
+                    SET @Msg=N'Bảng [dbo].'+QUOTENAME(@Table)+N' đã có dữ liệu nhưng thiếu cột khóa '+QUOTENAME(@Name)
+                        +N'. Cần sao lưu và chuyển đổi thủ công; script không xóa dữ liệu.';
+                    THROW 51000,@Msg,1;
+                END
+                ELSE
+                BEGIN
+                    -- Không tự bịa giá trị cho dữ liệu cũ: thêm cột NULL để bổ sung dữ liệu sau.
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+QUOTENAME(@Name)+N' '+@TypeSql+N' NULL;';
+                    SET @Msg=N'Cảnh báo: đã thêm cột '+QUOTENAME(@Table)+N'.'+QUOTENAME(@Name)
+                        +N' dạng NULL vì bảng cũ có dữ liệu và cột này không có giá trị mặc định.';
+                    PRINT @Msg;
+                END;
+                EXEC sys.sp_executesql @Sql;
+
+                -- Khôi phục ràng buộc CHECK của cột vừa thêm để dữ liệu mới vẫn hợp lệ.
+                IF @Check IS NOT NULL AND @Mode NOT IN ('computed','identity')
+                   AND NOT EXISTS(SELECT 1 FROM sys.check_constraints WHERE parent_object_id=@Obj AND name=@CheckName)
+                BEGIN
+                    SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' WITH CHECK ADD CONSTRAINT '+QUOTENAME(@CheckName)+N' CHECK '+@Check+N';';
+                    EXEC sys.sp_executesql @Sql;
+                END;
+            END;
+            FETCH NEXT FROM col_cursor INTO @Name,@Type,@Nullable,@Default,@DefaultName,@Mode,@RefTable,@RefColumn,@Check,@CheckName;
+        END;
+        CLOSE col_cursor;
+        DEALLOCATE col_cursor;
+    END TRY
+    BEGIN CATCH
+        IF CURSOR_STATUS('local','col_cursor')>=0 CLOSE col_cursor;
+        IF CURSOR_STATUS('local','col_cursor')>=-1 DEALLOCATE col_cursor;
+        THROW;
+    END CATCH;
+END;
+GO
+-- Thêm mới: Đảm bảo khóa ngoại khớp chính xác với kiểu của cột được tham chiếu.
+-- Chỉ đổi kiểu cột tham chiếu khi giữ nguyên được dữ liệu; không sửa khóa chính của bảng gốc.
+CREATE PROCEDURE #ContellationEnsureForeignKey
+    @Table SYSNAME,
+    @Column SYSNAME,
+    @RefTable SYSNAME,
+    @RefColumn SYSNAME,
+    @Constraint SYSNAME
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    DECLARE @Obj INT=OBJECT_ID(N'dbo.'+QUOTENAME(@Table),N'U'),
+            @RefObj INT=OBJECT_ID(N'dbo.'+QUOTENAME(@RefTable),N'U');
+    DECLARE @SrcId INT, @DstId INT, @SrcType INT, @DstType INT,
+            @SrcLen INT,@DstLen INT,@SrcPrec INT,@DstPrec INT,@SrcScale INT,@DstScale INT,
+            @SrcColl SYSNAME,@DstColl SYSNAME,@Nullable BIT,
+            @Target NVARCHAR(256),@Sql NVARCHAR(MAX),@Drop NVARCHAR(MAX)=N'',@Create NVARCHAR(MAX)=N'',
+            @Mismatch BIT=0,@Bad BIT,@Msg NVARCHAR(2048),@FkExists BIT=0,
+            @FkName SYSNAME,@FkObj INT,@IndexId INT;
+
+    SELECT @SrcId=column_id,@SrcType=system_type_id,@SrcLen=max_length,@SrcPrec=precision,
+           @SrcScale=scale,@SrcColl=collation_name,@Nullable=is_nullable
+    FROM sys.columns WHERE object_id=@Obj AND name=@Column;
+    SELECT @DstId=c.column_id,@DstType=c.system_type_id,@DstLen=c.max_length,@DstPrec=c.precision,
+           @DstScale=c.scale,@DstColl=c.collation_name,
+           @Target=
+             CASE
+              WHEN ty.name IN ('varchar','char','varbinary','binary')
+               THEN UPPER(ty.name)+'('+CASE WHEN c.max_length=-1 THEN 'MAX' ELSE CAST(c.max_length AS VARCHAR(10)) END+')'
+              WHEN ty.name IN ('nvarchar','nchar')
+               THEN UPPER(ty.name)+'('+CASE WHEN c.max_length=-1 THEN 'MAX' ELSE CAST(c.max_length/2 AS VARCHAR(10)) END+')'
+              WHEN ty.name IN ('decimal','numeric')
+               THEN UPPER(ty.name)+'('+CAST(c.precision AS VARCHAR(10))+','+CAST(c.scale AS VARCHAR(10))+')'
+              WHEN ty.name IN ('datetime2','datetimeoffset','time')
+               THEN UPPER(ty.name)+'('+CAST(c.scale AS VARCHAR(10))+')'
+              ELSE UPPER(ty.name)
+             END + CASE WHEN c.collation_name IS NOT NULL THEN N' COLLATE '+c.collation_name ELSE N'' END
+    FROM sys.columns c JOIN sys.types ty ON ty.user_type_id=c.system_type_id
+    WHERE c.object_id=@RefObj AND c.name=@RefColumn;
+
+    IF @SrcId IS NULL OR @DstId IS NULL
+    BEGIN
+        SET @Msg=N'Không thể tạo khóa ngoại '+QUOTENAME(@Constraint)+N' vì thiếu bảng hoặc cột liên quan.';
+        THROW 51001,@Msg,1;
+    END;
+
+    SET @Mismatch=CASE WHEN @SrcType<>@DstType OR @SrcLen<>@DstLen
+        OR ISNULL(@SrcColl,N'')<>ISNULL(@DstColl,N'')
+        OR (TYPE_NAME(@DstType) IN ('decimal','numeric') AND (@SrcPrec<>@DstPrec OR @SrcScale<>@DstScale))
+        OR (TYPE_NAME(@DstType) IN ('datetime2','datetimeoffset','time') AND @SrcScale<>@DstScale)
+        THEN 1 ELSE 0 END;
+
+    IF EXISTS (
+        SELECT 1 FROM sys.foreign_key_columns fc
+        WHERE fc.parent_object_id=@Obj AND fc.parent_column_id=@SrcId
+          AND fc.referenced_object_id=@RefObj AND fc.referenced_column_id=@DstId
+    ) SET @FkExists=1;
+
+    IF @Mismatch=0 AND @FkExists=1 RETURN;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        IF @Mismatch=1
+        BEGIN
+            -- Không đổi cột identity, cột tính toán hoặc cột đang được bảng khác tham chiếu.
+            IF EXISTS(SELECT 1 FROM sys.foreign_key_columns WHERE referenced_object_id=@Obj AND referenced_column_id=@SrcId)
+               OR EXISTS(SELECT 1 FROM sys.columns WHERE object_id=@Obj AND column_id=@SrcId AND (is_identity=1 OR is_computed=1))
+            BEGIN
+                SET @Msg=N'Không tự đổi kiểu '+QUOTENAME(@Table)+N'.'+QUOTENAME(@Column)
+                    +N' vì cột này là khóa hoặc có bảng khác tham chiếu. Hãy kiểm tra và chuyển đổi thủ công.';
+                THROW 51002,@Msg,1;
+            END;
+
+            -- Kiểm tra chuyển đổi không làm mất dữ liệu và mọi giá trị đều tồn tại ở bảng được tham chiếu.
+            SET @Sql=N'SELECT @b=CASE WHEN EXISTS (
+                SELECT 1 FROM [dbo].'+QUOTENAME(@Table)+N' s
+                WHERE s.'+QUOTENAME(@Column)+N' IS NOT NULL
+                  AND (
+                    TRY_CONVERT('+CASE WHEN CHARINDEX(N' COLLATE ',@Target)>0 THEN LEFT(@Target,CHARINDEX(N' COLLATE ',@Target)-1) ELSE @Target END
+                    +N', s.'+QUOTENAME(@Column)+N') IS NULL
+                    OR CONVERT(NVARCHAR(MAX),TRY_CONVERT('+CASE WHEN CHARINDEX(N' COLLATE ',@Target)>0 THEN LEFT(@Target,CHARINDEX(N' COLLATE ',@Target)-1) ELSE @Target END
+                    +N', s.'+QUOTENAME(@Column)+N')) COLLATE DATABASE_DEFAULT
+                       <> CONVERT(NVARCHAR(MAX),s.'+QUOTENAME(@Column)+N') COLLATE DATABASE_DEFAULT
+                    OR NOT EXISTS (
+                        SELECT 1 FROM [dbo].'+QUOTENAME(@RefTable)+N' r
+                        WHERE CONVERT(NVARCHAR(MAX),r.'+QUOTENAME(@RefColumn)+N') COLLATE DATABASE_DEFAULT
+                            = CONVERT(NVARCHAR(MAX),s.'+QUOTENAME(@Column)+N') COLLATE DATABASE_DEFAULT
+                    )
+                  )
+            ) THEN 1 ELSE 0 END;';
+            EXEC sys.sp_executesql @Sql,N'@b BIT OUTPUT',@b=@Bad OUTPUT;
+            IF @Bad=1
+            BEGIN
+                SET @Msg=N'Không tự đổi kiểu '+QUOTENAME(@Table)+N'.'+QUOTENAME(@Column)
+                    +N' vì dữ liệu hiện có sẽ bị mất hoặc không khớp bảng được tham chiếu.';
+                THROW 51003,@Msg,1;
+            END;
+
+            -- Nếu có khóa ngoại ghép hoặc phụ thuộc đặc biệt thì dừng để tránh làm mất cấu trúc.
+            IF EXISTS (
+                SELECT 1 FROM sys.foreign_key_columns fc
+                JOIN sys.foreign_key_columns fc2 ON fc2.constraint_object_id=fc.constraint_object_id
+                   AND fc2.constraint_column_id<>fc.constraint_column_id
+                WHERE fc.parent_object_id=@Obj AND fc.parent_column_id=@SrcId
+            )
+            OR EXISTS (
+                SELECT 1 FROM sys.computed_columns cc
+                JOIN sys.sql_expression_dependencies d ON d.referencing_id=cc.object_id
+                WHERE cc.object_id=@Obj AND d.referenced_id=@Obj AND d.referenced_minor_id=@SrcId
+            )
+            OR EXISTS (
+                SELECT 1 FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id
+                WHERE i.object_id=@Obj AND ic.column_id=@SrcId AND (i.type NOT IN (1,2) OR (i.type=1 AND i.is_primary_key=0 AND i.is_unique_constraint=0) OR i.is_hypothetical=1)
+            )
+            BEGIN
+                SET @Msg=N'Cột '+QUOTENAME(@Table)+N'.'+QUOTENAME(@Column)
+                    +N' có phụ thuộc đặc biệt; cần chuyển đổi thủ công.';
+                THROW 51004,@Msg,1;
+            END;
+
+            -- Lưu và gỡ tạm các khóa ngoại đi từ cột này.
+            SELECT @Drop += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' DROP CONSTRAINT '+QUOTENAME(f.name)+N';',
+                   @Create += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' WITH CHECK ADD CONSTRAINT '+QUOTENAME(f.name)
+                     +N' FOREIGN KEY ('+QUOTENAME(@Column)+N') REFERENCES [dbo].'+QUOTENAME(OBJECT_NAME(f.referenced_object_id))
+                     +N' ('+QUOTENAME(rc.name)+N')'
+                     +CASE f.delete_referential_action WHEN 1 THEN N' ON DELETE CASCADE' WHEN 2 THEN N' ON DELETE SET NULL' WHEN 3 THEN N' ON DELETE SET DEFAULT' ELSE N'' END
+                     +CASE f.update_referential_action WHEN 1 THEN N' ON UPDATE CASCADE' WHEN 2 THEN N' ON UPDATE SET NULL' WHEN 3 THEN N' ON UPDATE SET DEFAULT' ELSE N'' END
+                     +N';'
+                     +CASE WHEN f.is_disabled=1 THEN N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' NOCHECK CONSTRAINT '+QUOTENAME(f.name)+N';' ELSE N'' END
+            FROM sys.foreign_keys f
+            JOIN sys.foreign_key_columns fc ON fc.constraint_object_id=f.object_id
+            JOIN sys.columns rc ON rc.object_id=fc.referenced_object_id AND rc.column_id=fc.referenced_column_id
+            WHERE f.parent_object_id=@Obj AND fc.parent_column_id=@SrcId;
+
+            -- Lưu và tạo lại khóa chính/UNIQUE của bảng con nếu cột khóa ngoại cũng nằm trong khóa đó.
+            SELECT @Drop += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' DROP CONSTRAINT '+QUOTENAME(i.name)+N';',
+                   @Create += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD CONSTRAINT '+QUOTENAME(i.name)+N' '
+                     +CASE WHEN i.is_primary_key=1 THEN N'PRIMARY KEY ' ELSE N'UNIQUE ' END
+                     +CASE WHEN i.type=1 THEN N'CLUSTERED (' ELSE N'NONCLUSTERED (' END
+                     +STUFF((SELECT N', '+QUOTENAME(c.name)+CASE WHEN ic.is_descending_key=1 THEN N' DESC' ELSE N' ASC' END
+                             FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+                             WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.is_included_column=0
+                             ORDER BY ic.key_ordinal FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,2,N'')
+                     +N');'
+            FROM sys.indexes i
+            WHERE i.object_id=@Obj AND (i.is_primary_key=1 OR i.is_unique_constraint=1)
+              AND EXISTS(SELECT 1 FROM sys.index_columns ic WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.column_id=@SrcId);
+
+            -- Lưu và gỡ tạm các index phụ thuộc, bao gồm cột INCLUDE và điều kiện lọc.
+            SELECT @Drop += N'DROP INDEX '+QUOTENAME(i.name)+N' ON [dbo].'+QUOTENAME(@Table)+N';',
+                   @Create += N'CREATE '+CASE WHEN i.is_unique=1 THEN N'UNIQUE ' ELSE N'' END+N'NONCLUSTERED INDEX '+QUOTENAME(i.name)
+                     +N' ON [dbo].'+QUOTENAME(@Table)+N' ('
+                     +STUFF((SELECT N', '+QUOTENAME(c.name)+CASE WHEN ic.is_descending_key=1 THEN N' DESC' ELSE N' ASC' END
+                             FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+                             WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.is_included_column=0
+                             ORDER BY ic.key_ordinal FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,2,N'')
+                     +N')'
+                     +ISNULL(N' INCLUDE ('+STUFF((SELECT N', '+QUOTENAME(c.name)
+                             FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+                             WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.is_included_column=1
+                             ORDER BY ic.index_column_id FOR XML PATH(''),TYPE).value('.','nvarchar(max)'),1,2,N'')+N')',N'')
+                     +CASE WHEN i.has_filter=1 THEN N' WHERE '+i.filter_definition ELSE N'' END+N';'
+            FROM sys.indexes i
+            WHERE i.object_id=@Obj AND i.is_primary_key=0 AND i.is_unique_constraint=0 AND EXISTS (
+                SELECT 1 FROM sys.index_columns ic
+                WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.column_id=@SrcId
+            );
+
+            -- Lưu và gỡ tạm các CHECK phụ thuộc vào cột cần đổi kiểu.
+            SELECT @Drop += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' DROP CONSTRAINT '+QUOTENAME(ck.name)+N';',
+                   @Create += N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' WITH '
+                       +CASE WHEN ck.is_not_trusted=1 OR ck.is_disabled=1 THEN N'NOCHECK' ELSE N'CHECK' END
+                       +N' ADD CONSTRAINT '+QUOTENAME(ck.name)+N' CHECK '+ck.definition+N';'
+                       +CASE WHEN ck.is_disabled=1 THEN N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' NOCHECK CONSTRAINT '+QUOTENAME(ck.name)+N';' ELSE N'' END
+            FROM sys.check_constraints ck
+            WHERE ck.parent_object_id=@Obj
+              AND (ck.parent_column_id=@SrcId OR EXISTS (
+                  SELECT 1 FROM sys.sql_expression_dependencies d
+                  WHERE d.referencing_id=ck.object_id AND d.referenced_id=@Obj AND d.referenced_minor_id=@SrcId));
+
+            IF LEN(@Drop)>0 EXEC sys.sp_executesql @Drop;
+
+            SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ALTER COLUMN '+QUOTENAME(@Column)+N' '
+                +@Target+CASE WHEN @Nullable=1 THEN N' NULL;' ELSE N' NOT NULL;' END;
+            EXEC sys.sp_executesql @Sql;
+
+            IF LEN(@Create)>0 EXEC sys.sp_executesql @Create;
+        END;
+
+        -- Thêm khóa ngoại nếu bảng cũ chưa có; WITH CHECK bảo đảm không nhận dữ liệu mồ côi.
+        IF NOT EXISTS (
+            SELECT 1 FROM sys.foreign_key_columns fc
+            WHERE fc.parent_object_id=@Obj AND fc.parent_column_id=@SrcId
+              AND fc.referenced_object_id=@RefObj AND fc.referenced_column_id=@DstId
+        )
+        BEGIN
+            SET @Sql=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' WITH CHECK ADD CONSTRAINT '+QUOTENAME(@Constraint)
+                +N' FOREIGN KEY ('+QUOTENAME(@Column)+N') REFERENCES [dbo].'+QUOTENAME(@RefTable)+N' ('+QUOTENAME(@RefColumn)+N');';
+            EXEC sys.sp_executesql @Sql;
+        END;
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH;
+END;
+GO
+
+-- Thêm mới: Tạo lại index còn thiếu trên bảng đã tồn tại từ các phiên bản trước.
+CREATE PROCEDURE #ContellationEnsureIndex
+    @Table SYSNAME,
+    @Index SYSNAME,
+    @Sql NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF OBJECT_ID(N'dbo.'+QUOTENAME(@Table),N'U') IS NOT NULL
+       AND NOT EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=OBJECT_ID(N'dbo.'+QUOTENAME(@Table),N'U') AND name=@Index)
+        EXEC sys.sp_executesql @Sql;
+END;
+GO
+
+-- Thêm mới: Khôi phục khóa chính và ràng buộc UNIQUE bị thiếu trên các bảng cũ.
+CREATE PROCEDURE #ContellationEnsureKey
+    @Table SYSNAME,
+    @Constraint SYSNAME,
+    @Kind NVARCHAR(20),
+    @Columns NVARCHAR(1000),
+    @Definition NVARCHAR(2000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    DECLARE @Obj INT=OBJECT_ID(N'dbo.'+QUOTENAME(@Table),N'U');
+    IF @Obj IS NULL RETURN;
+    IF @Kind=N'PRIMARY KEY' AND EXISTS(SELECT 1 FROM sys.key_constraints WHERE parent_object_id=@Obj AND type='PK') RETURN;
+    IF EXISTS(SELECT 1 FROM sys.key_constraints WHERE parent_object_id=@Obj AND name=@Constraint) RETURN;
+
+    -- Nhận diện index/ràng buộc tương đương có tên khác để không tạo trùng.
+    DECLARE @Wanted NVARCHAR(1000)=(SELECT STRING_AGG(CAST(value AS NVARCHAR(MAX)),N',') WITHIN GROUP(ORDER BY CAST([key] AS INT)) FROM OPENJSON(@Columns));
+    IF EXISTS (
+        SELECT 1 FROM sys.indexes i
+        WHERE i.object_id=@Obj AND i.is_unique=1 AND i.has_filter=0
+          AND (SELECT STRING_AGG(CAST(c.name AS NVARCHAR(MAX)),N',') WITHIN GROUP(ORDER BY ic.key_ordinal)
+               FROM sys.index_columns ic JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+               WHERE ic.object_id=i.object_id AND ic.index_id=i.index_id AND ic.is_included_column=0)=@Wanted
+    ) RETURN;
+
+    -- Nếu bảng đã có clustered index thì tạo khóa chính mới dạng nonclustered.
+    IF @Kind=N'PRIMARY KEY' AND EXISTS(SELECT 1 FROM sys.indexes WHERE object_id=@Obj AND type=1)
+    BEGIN
+        SET @Definition=REPLACE(@Definition,N'PRIMARY KEY CLUSTERED',N'PRIMARY KEY NONCLUSTERED');
+        IF CHARINDEX(N'NONCLUSTERED',@Definition)=0
+            SET @Definition=REPLACE(@Definition,N'PRIMARY KEY',N'PRIMARY KEY NONCLUSTERED');
+    END;
+    DECLARE @Sql NVARCHAR(MAX)=N'ALTER TABLE [dbo].'+QUOTENAME(@Table)+N' ADD '+@Definition+N';';
+    EXEC sys.sp_executesql @Sql;
+END;
+GO
+
+
 -- ============================================================================
 -- PHẦN 1: TẠO CÁC VAI TRÒ GỐC CỦA SQL SERVER (NATIVE DATABASE ROLES)
 -- Lý do thêm mới: Phân loại các cấp quyền quản lý HRM trực tiếp trên cơ chế
@@ -87,19 +463,48 @@ BEGIN
     );
 
     -- Thêm mới: Ràng buộc duy nhất có lọc để đảm bảo 1 nhân viên HRM chỉ gắn tối đa 1 tài khoản đang hoạt động.
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_Users_EmployeeId]
-        ON [dbo].[Users] ([EmployeeId])
-        WHERE [EmployeeId] IS NOT NULL AND [IsDeleted] = 0;
 
-    CREATE UNIQUE NONCLUSTERED INDEX [UX_Users_Email]
-        ON [dbo].[Users] ([Email])
-        WHERE [Email] IS NOT NULL AND [IsDeleted] = 0;
 
-    CREATE NONCLUSTERED INDEX [IX_Users_SqlDatabaseUserName]
-        ON [dbo].[Users] ([SqlDatabaseUserName])
-        WHERE [SqlDatabaseUserName] IS NOT NULL;
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [Users] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'Users', @Columns=N'[
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "key", "default": "(NEWSEQUENTIALID())", "defaultName": "DF_Users_UserId"},
+{"column": "Username", "type": "NVARCHAR(64)", "nullable": 0, "mode": "normal"},
+{"column": "Email", "type": "NVARCHAR(150)", "nullable": 1, "mode": "normal"},
+{"column": "EmployeeId", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "PasswordHash", "type": "VARBINARY(64)", "nullable": 0, "mode": "normal"},
+{"column": "PasswordSalt", "type": "VARBINARY(32)", "nullable": 0, "mode": "normal"},
+{"column": "PasswordAlgorithm", "type": "NVARCHAR(30)", "nullable": 0, "mode": "normal", "default": "(N''PBKDF2-HMAC-SHA512'')", "defaultName": "DF_Users_PasswordAlgo"},
+{"column": "PasswordIterations", "type": "INT", "nullable": 0, "mode": "normal", "default": "(100000)", "defaultName": "DF_Users_PasswordIter"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_Users_IsActive"},
+{"column": "IsLocked", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Users_IsLocked"},
+{"column": "FailedLoginCount", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Users_FailedCount"},
+{"column": "LockoutEndUtc", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "MustChangePassword", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Users_MustChangePwd"},
+{"column": "LastLoginAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "PasswordChangedAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "SqlLoginName", "type": "SYSNAME", "nullable": 1, "mode": "normal"},
+{"column": "SqlDatabaseUserName", "type": "SYSNAME", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME", "nullable": 0, "mode": "normal", "default": "(GETDATE())", "defaultName": "DF_Users_CreateTime"},
+{"column": "UpdateTime", "type": "DATETIME", "nullable": 1, "mode": "normal"},
+{"column": "UpdateBy", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Users_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [Users].
+EXEC #ContellationEnsureKey @Table=N'Users', @Constraint=N'PK_Users', @Kind=N'PRIMARY KEY', @Columns=N'["UserId"]', @Definition=N'CONSTRAINT [PK_Users] PRIMARY KEY CLUSTERED ([UserId] ASC)';
+EXEC #ContellationEnsureKey @Table=N'Users', @Constraint=N'UQ_Users_Username', @Kind=N'UNIQUE', @Columns=N'["Username"]', @Definition=N'CONSTRAINT [UQ_Users_Username] UNIQUE ([Username])';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [Users] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'Users', @Index=N'UX_Users_EmployeeId', @Sql=N'CREATE UNIQUE NONCLUSTERED INDEX [UX_Users_EmployeeId] ON [dbo].[Users] ([EmployeeId]) WHERE [EmployeeId] IS NOT NULL AND [IsDeleted] = 0;';
+EXEC #ContellationEnsureIndex @Table=N'Users', @Index=N'UX_Users_Email', @Sql=N'CREATE UNIQUE NONCLUSTERED INDEX [UX_Users_Email] ON [dbo].[Users] ([Email]) WHERE [Email] IS NOT NULL AND [IsDeleted] = 0;';
+EXEC #ContellationEnsureIndex @Table=N'Users', @Index=N'IX_Users_SqlDatabaseUserName', @Sql=N'CREATE NONCLUSTERED INDEX [IX_Users_SqlDatabaseUserName] ON [dbo].[Users] ([SqlDatabaseUserName]) WHERE [SqlDatabaseUserName] IS NOT NULL;';
+GO
+
 
 -- Thêm mới: Bảng [UserSessions] quản lý phiên đăng nhập / Refresh Token cho tầng HRM API (JWT/Session).
 IF OBJECT_ID(N'[dbo].[UserSessions]', N'U') IS NULL
@@ -114,15 +519,38 @@ BEGIN
         [ExpiresAt]        DATETIME2(0)     NOT NULL,
         [RevokedAt]        DATETIME2(0)     NULL,
         [RevokedReason]    NVARCHAR(200)    NULL,
-        CONSTRAINT [PK_UserSessions] PRIMARY KEY CLUSTERED ([SessionId] ASC),
-        CONSTRAINT [FK_UserSessions_Users] FOREIGN KEY ([UserId]) REFERENCES [dbo].[Users] ([UserId])
+        CONSTRAINT [PK_UserSessions] PRIMARY KEY CLUSTERED ([SessionId] ASC)
     );
 
-    CREATE NONCLUSTERED INDEX [IX_UserSessions_UserId_ExpiresAt]
-        ON [dbo].[UserSessions] ([UserId], [ExpiresAt])
-        WHERE [RevokedAt] IS NULL;
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [UserSessions] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'UserSessions', @Columns=N'[
+{"column": "SessionId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "key", "default": "(NEWSEQUENTIALID())", "defaultName": "DF_UserSessions_Id"},
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "normal", "refTable": "Users", "refColumn": "UserId"},
+{"column": "RefreshTokenHash", "type": "VARBINARY(64)", "nullable": 0, "mode": "normal"},
+{"column": "DeviceInfo", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "IpAddress", "type": "VARCHAR(45)", "nullable": 1, "mode": "normal"},
+{"column": "IssuedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSUTCDATETIME())", "defaultName": "DF_UserSessions_IssuedAt"},
+{"column": "ExpiresAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal"},
+{"column": "RevokedAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "RevokedReason", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [UserSessions].
+EXEC #ContellationEnsureKey @Table=N'UserSessions', @Constraint=N'PK_UserSessions', @Kind=N'PRIMARY KEY', @Columns=N'["SessionId"]', @Definition=N'CONSTRAINT [PK_UserSessions] PRIMARY KEY CLUSTERED ([SessionId] ASC)';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [UserSessions] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'UserSessions', @Column=N'UserId', @RefTable=N'Users', @RefColumn=N'UserId', @Constraint=N'FK_UserSessions_Users';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [UserSessions] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'UserSessions', @Index=N'IX_UserSessions_UserId_ExpiresAt', @Sql=N'CREATE NONCLUSTERED INDEX [IX_UserSessions_UserId_ExpiresAt] ON [dbo].[UserSessions] ([UserId], [ExpiresAt]) WHERE [RevokedAt] IS NULL;';
+GO
+
 
 -- Thêm mới: Bảng [LoginAuditLogs] ghi nhận toàn bộ lịch sử đăng nhập thành công/thất bại và khóa tài khoản.
 IF OBJECT_ID(N'[dbo].[LoginAuditLogs]', N'U') IS NULL
@@ -143,10 +571,31 @@ BEGIN
         ))
     );
 
-    CREATE NONCLUSTERED INDEX [IX_LoginAuditLogs_User_CreatedAt]
-        ON [dbo].[LoginAuditLogs] ([UserId], [CreatedAt] DESC);
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [LoginAuditLogs] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'LoginAuditLogs', @Columns=N'[
+{"column": "AuditId", "type": "BIGINT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 1, "mode": "normal"},
+{"column": "Username", "type": "NVARCHAR(64)", "nullable": 0, "mode": "normal"},
+{"column": "EmployeeId", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "EventType", "type": "VARCHAR(30)", "nullable": 0, "mode": "normal"},
+{"column": "IpAddress", "type": "VARCHAR(45)", "nullable": 1, "mode": "normal"},
+{"column": "UserAgent", "type": "NVARCHAR(300)", "nullable": 1, "mode": "normal"},
+{"column": "Detail", "type": "NVARCHAR(500)", "nullable": 1, "mode": "normal"},
+{"column": "CreatedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSUTCDATETIME())", "defaultName": "DF_LoginAuditLogs_CreatedAt"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [LoginAuditLogs].
+EXEC #ContellationEnsureKey @Table=N'LoginAuditLogs', @Constraint=N'PK_LoginAuditLogs', @Kind=N'PRIMARY KEY', @Columns=N'["AuditId"]', @Definition=N'CONSTRAINT [PK_LoginAuditLogs] PRIMARY KEY CLUSTERED ([AuditId] ASC)';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [LoginAuditLogs] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'LoginAuditLogs', @Index=N'IX_LoginAuditLogs_User_CreatedAt', @Sql=N'CREATE NONCLUSTERED INDEX [IX_LoginAuditLogs_User_CreatedAt] ON [dbo].[LoginAuditLogs] ([UserId], [CreatedAt] DESC);';
+GO
+
 
 -- Thêm mới: Bảng [SecurityAuditLogs] lưu vết thay đổi vai trò, quyền chi tiết và đồng bộ SQL Server Role.
 IF OBJECT_ID(N'[dbo].[SecurityAuditLogs]', N'U') IS NULL
@@ -163,6 +612,23 @@ BEGIN
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [SecurityAuditLogs] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'SecurityAuditLogs', @Columns=N'[
+{"column": "AuditId", "type": "BIGINT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "ActorUserId", "type": "UNIQUEIDENTIFIER", "nullable": 1, "mode": "normal"},
+{"column": "TargetUserId", "type": "UNIQUEIDENTIFIER", "nullable": 1, "mode": "normal"},
+{"column": "ActionType", "type": "VARCHAR(40)", "nullable": 0, "mode": "normal"},
+{"column": "OldValue", "type": "NVARCHAR(MAX)", "nullable": 1, "mode": "normal"},
+{"column": "NewValue", "type": "NVARCHAR(MAX)", "nullable": 1, "mode": "normal"},
+{"column": "CreatedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSUTCDATETIME())", "defaultName": "DF_SecurityAuditLogs_CreatedAt"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [SecurityAuditLogs].
+EXEC #ContellationEnsureKey @Table=N'SecurityAuditLogs', @Constraint=N'PK_SecurityAuditLogs', @Kind=N'PRIMARY KEY', @Columns=N'["AuditId"]', @Definition=N'CONSTRAINT [PK_SecurityAuditLogs] PRIMARY KEY CLUSTERED ([AuditId] ASC)';
+GO
+
 
 -- ============================================================================
 -- PHẦN 3: BẢNG PHÂN QUYỀN RBAC & ÁNH XẠ VỚI QUYỀN SQL SERVER
@@ -191,6 +657,28 @@ BEGIN
 END
 GO
 
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [Roles] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'Roles', @Columns=N'[
+{"column": "RoleId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key"},
+{"column": "RoleCode", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "DisplayName", "type": "NVARCHAR(100)", "nullable": 0, "mode": "normal"},
+{"column": "Description", "type": "NVARCHAR(300)", "nullable": 1, "mode": "normal"},
+{"column": "ManagementLevel", "type": "TINYINT", "nullable": 0, "mode": "normal"},
+{"column": "ScopeType", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal"},
+{"column": "IsSystemRole", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_Roles_IsSystem"},
+{"column": "CreateTime", "type": "DATETIME", "nullable": 0, "mode": "normal", "default": "(GETDATE())", "defaultName": "DF_Roles_CreateTime"},
+{"column": "UpdateTime", "type": "DATETIME", "nullable": 1, "mode": "normal"},
+{"column": "UpdateBy", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Roles_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [Roles].
+EXEC #ContellationEnsureKey @Table=N'Roles', @Constraint=N'PK_Roles', @Kind=N'PRIMARY KEY', @Columns=N'["RoleId"]', @Definition=N'CONSTRAINT [PK_Roles] PRIMARY KEY CLUSTERED ([RoleId] ASC)';
+EXEC #ContellationEnsureKey @Table=N'Roles', @Constraint=N'UQ_Roles_RoleCode', @Kind=N'UNIQUE', @Columns=N'["RoleCode"]', @Definition=N'CONSTRAINT [UQ_Roles_RoleCode] UNIQUE ([RoleCode])';
+GO
+
+
 -- Thêm mới: Bảng [SqlRoleMappings] là cầu nối trực tiếp giữa vai trò ứng dụng [Roles]
 -- và vai trò gốc của SQL Server (Database Role + Fixed Server/Database Role tương ứng).
 IF OBJECT_ID(N'[dbo].[SqlRoleMappings]', N'U') IS NULL
@@ -206,11 +694,34 @@ BEGIN
         [CreateTime]          DATETIME      NOT NULL CONSTRAINT [DF_SqlRoleMappings_CreateTime] DEFAULT (GETDATE()),
         CONSTRAINT [PK_SqlRoleMappings] PRIMARY KEY CLUSTERED ([MappingId] ASC),
         CONSTRAINT [UQ_SqlRoleMappings_RoleId] UNIQUE ([RoleId]),
-        CONSTRAINT [UQ_SqlRoleMappings_SqlRoleName] UNIQUE ([SqlRoleName]),
-        CONSTRAINT [FK_SqlRoleMappings_Roles] FOREIGN KEY ([RoleId]) REFERENCES [dbo].[Roles] ([RoleId])
+        CONSTRAINT [UQ_SqlRoleMappings_SqlRoleName] UNIQUE ([SqlRoleName])
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [SqlRoleMappings] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'SqlRoleMappings', @Columns=N'[
+{"column": "MappingId", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "RoleId", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "refTable": "Roles", "refColumn": "RoleId"},
+{"column": "SqlRoleName", "type": "SYSNAME", "nullable": 0, "mode": "normal"},
+{"column": "SqlServerFixedRole", "type": "SYSNAME", "nullable": 1, "mode": "normal"},
+{"column": "DefaultSchema", "type": "SYSNAME", "nullable": 0, "mode": "normal", "default": "(N''dbo'')", "defaultName": "DF_SqlRoleMappings_Schema"},
+{"column": "CanExecuteAdminProc", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_SqlRoleMappings_AdminProc"},
+{"column": "Description", "type": "NVARCHAR(300)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME", "nullable": 0, "mode": "normal", "default": "(GETDATE())", "defaultName": "DF_SqlRoleMappings_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [SqlRoleMappings].
+EXEC #ContellationEnsureKey @Table=N'SqlRoleMappings', @Constraint=N'PK_SqlRoleMappings', @Kind=N'PRIMARY KEY', @Columns=N'["MappingId"]', @Definition=N'CONSTRAINT [PK_SqlRoleMappings] PRIMARY KEY CLUSTERED ([MappingId] ASC)';
+EXEC #ContellationEnsureKey @Table=N'SqlRoleMappings', @Constraint=N'UQ_SqlRoleMappings_RoleId', @Kind=N'UNIQUE', @Columns=N'["RoleId"]', @Definition=N'CONSTRAINT [UQ_SqlRoleMappings_RoleId] UNIQUE ([RoleId])';
+EXEC #ContellationEnsureKey @Table=N'SqlRoleMappings', @Constraint=N'UQ_SqlRoleMappings_SqlRoleName', @Kind=N'UNIQUE', @Columns=N'["SqlRoleName"]', @Definition=N'CONSTRAINT [UQ_SqlRoleMappings_SqlRoleName] UNIQUE ([SqlRoleName])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [SqlRoleMappings] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'SqlRoleMappings', @Column=N'RoleId', @RefTable=N'Roles', @RefColumn=N'RoleId', @Constraint=N'FK_SqlRoleMappings_Roles';
+GO
+
 
 -- Thêm mới: Bảng [Permissions] định nghĩa chi tiết từng quyền thao tác theo Module.Resource.Action.
 IF OBJECT_ID(N'[dbo].[Permissions]', N'U') IS NULL
@@ -230,6 +741,25 @@ BEGIN
 END
 GO
 
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [Permissions] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'Permissions', @Columns=N'[
+{"column": "PermissionId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key"},
+{"column": "PermissionCode", "type": "VARCHAR(100)", "nullable": 0, "mode": "normal"},
+{"column": "ModuleName", "type": "NVARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "ResourceName", "type": "NVARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "ActionName", "type": "VARCHAR(30)", "nullable": 0, "mode": "normal"},
+{"column": "Description", "type": "NVARCHAR(250)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME", "nullable": 0, "mode": "normal", "default": "(GETDATE())", "defaultName": "DF_Permissions_CreateTime"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Permissions_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [Permissions].
+EXEC #ContellationEnsureKey @Table=N'Permissions', @Constraint=N'PK_Permissions', @Kind=N'PRIMARY KEY', @Columns=N'["PermissionId"]', @Definition=N'CONSTRAINT [PK_Permissions] PRIMARY KEY CLUSTERED ([PermissionId] ASC)';
+EXEC #ContellationEnsureKey @Table=N'Permissions', @Constraint=N'UQ_Permissions_Code', @Kind=N'UNIQUE', @Columns=N'["PermissionCode"]', @Definition=N'CONSTRAINT [UQ_Permissions_Code] UNIQUE ([PermissionCode])';
+GO
+
+
 -- Thêm mới: Bảng [RolePermissions] gán quyền ALLOW / DENY cho từng Role (tương tự mô hình GRANT/DENY của SQL Server).
 IF OBJECT_ID(N'[dbo].[RolePermissions]', N'U') IS NULL
 BEGIN
@@ -240,12 +770,30 @@ BEGIN
         [CreateTime]   DATETIME    NOT NULL CONSTRAINT [DF_RolePermissions_CreateTime] DEFAULT (GETDATE()),
         [UpdateBy]     VARCHAR(12) NULL,
         CONSTRAINT [PK_RolePermissions] PRIMARY KEY CLUSTERED ([RoleId] ASC, [PermissionId] ASC),
-        CONSTRAINT [FK_RolePermissions_Roles] FOREIGN KEY ([RoleId]) REFERENCES [dbo].[Roles] ([RoleId]),
-        CONSTRAINT [FK_RolePermissions_Permissions] FOREIGN KEY ([PermissionId]) REFERENCES [dbo].[Permissions] ([PermissionId]),
         CONSTRAINT [CK_RolePermissions_GrantType] CHECK ([GrantType] IN ('ALLOW', 'DENY'))
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [RolePermissions] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'RolePermissions', @Columns=N'[
+{"column": "RoleId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key", "refTable": "Roles", "refColumn": "RoleId"},
+{"column": "PermissionId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key", "refTable": "Permissions", "refColumn": "PermissionId"},
+{"column": "GrantType", "type": "VARCHAR(10)", "nullable": 0, "mode": "normal", "default": "(''ALLOW'')", "defaultName": "DF_RolePermissions_Grant"},
+{"column": "CreateTime", "type": "DATETIME", "nullable": 0, "mode": "normal", "default": "(GETDATE())", "defaultName": "DF_RolePermissions_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [RolePermissions].
+EXEC #ContellationEnsureKey @Table=N'RolePermissions', @Constraint=N'PK_RolePermissions', @Kind=N'PRIMARY KEY', @Columns=N'["RoleId","PermissionId"]', @Definition=N'CONSTRAINT [PK_RolePermissions] PRIMARY KEY CLUSTERED ([RoleId] ASC, [PermissionId] ASC)';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [RolePermissions] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'RolePermissions', @Column=N'RoleId', @RefTable=N'Roles', @RefColumn=N'RoleId', @Constraint=N'FK_RolePermissions_Roles';
+EXEC #ContellationEnsureForeignKey @Table=N'RolePermissions', @Column=N'PermissionId', @RefTable=N'Permissions', @RefColumn=N'PermissionId', @Constraint=N'FK_RolePermissions_Permissions';
+GO
+
 
 -- Thêm mới: Bảng [UserRoles] gán vai trò cho người dùng, hỗ trợ giới hạn phạm vi theo phòng ban HRM ([DepartmentScopeId]).
 IF OBJECT_ID(N'[dbo].[UserRoles]', N'U') IS NULL
@@ -257,12 +805,31 @@ BEGIN
         [AssignedAt]        DATETIME2(0)     NOT NULL CONSTRAINT [DF_UserRoles_AssignedAt] DEFAULT (SYSUTCDATETIME()),
         [ExpiresAt]         DATETIME2(0)     NULL,
         [AssignedBy]        VARCHAR(12)      NULL,
-        CONSTRAINT [PK_UserRoles] PRIMARY KEY CLUSTERED ([UserId] ASC, [RoleId] ASC),
-        CONSTRAINT [FK_UserRoles_Users] FOREIGN KEY ([UserId]) REFERENCES [dbo].[Users] ([UserId]),
-        CONSTRAINT [FK_UserRoles_Roles] FOREIGN KEY ([RoleId]) REFERENCES [dbo].[Roles] ([RoleId])
+        CONSTRAINT [PK_UserRoles] PRIMARY KEY CLUSTERED ([UserId] ASC, [RoleId] ASC)
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [UserRoles] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'UserRoles', @Columns=N'[
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "key", "refTable": "Users", "refColumn": "UserId"},
+{"column": "RoleId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key", "refTable": "Roles", "refColumn": "RoleId"},
+{"column": "DepartmentScopeId", "type": "VARCHAR(10)", "nullable": 1, "mode": "normal"},
+{"column": "AssignedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSUTCDATETIME())", "defaultName": "DF_UserRoles_AssignedAt"},
+{"column": "ExpiresAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "AssignedBy", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [UserRoles].
+EXEC #ContellationEnsureKey @Table=N'UserRoles', @Constraint=N'PK_UserRoles', @Kind=N'PRIMARY KEY', @Columns=N'["UserId","RoleId"]', @Definition=N'CONSTRAINT [PK_UserRoles] PRIMARY KEY CLUSTERED ([UserId] ASC, [RoleId] ASC)';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [UserRoles] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'UserRoles', @Column=N'UserId', @RefTable=N'Users', @RefColumn=N'UserId', @Constraint=N'FK_UserRoles_Users';
+EXEC #ContellationEnsureForeignKey @Table=N'UserRoles', @Column=N'RoleId', @RefTable=N'Roles', @RefColumn=N'RoleId', @Constraint=N'FK_UserRoles_Roles';
+GO
+
 
 -- Thêm mới: Bảng [UserPermissionOverrides] cho phép ghi đè quyền riêng lẻ theo từng User (DENY luôn ưu tiên hơn ALLOW).
 IF OBJECT_ID(N'[dbo].[UserPermissionOverrides]', N'U') IS NULL
@@ -276,12 +843,32 @@ BEGIN
         [AssignedAt]   DATETIME2(0)     NOT NULL CONSTRAINT [DF_UserPermOverrides_AssignedAt] DEFAULT (SYSUTCDATETIME()),
         [AssignedBy]   VARCHAR(12)      NULL,
         CONSTRAINT [PK_UserPermissionOverrides] PRIMARY KEY CLUSTERED ([UserId] ASC, [PermissionId] ASC),
-        CONSTRAINT [FK_UserPermOverrides_Users] FOREIGN KEY ([UserId]) REFERENCES [dbo].[Users] ([UserId]),
-        CONSTRAINT [FK_UserPermOverrides_Permissions] FOREIGN KEY ([PermissionId]) REFERENCES [dbo].[Permissions] ([PermissionId]),
         CONSTRAINT [CK_UserPermOverrides_GrantType] CHECK ([GrantType] IN ('ALLOW', 'DENY'))
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [UserPermissionOverrides] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'UserPermissionOverrides', @Columns=N'[
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "key", "refTable": "Users", "refColumn": "UserId"},
+{"column": "PermissionId", "type": "VARCHAR(20)", "nullable": 0, "mode": "key", "refTable": "Permissions", "refColumn": "PermissionId"},
+{"column": "GrantType", "type": "VARCHAR(10)", "nullable": 0, "mode": "normal"},
+{"column": "Reason", "type": "NVARCHAR(250)", "nullable": 1, "mode": "normal"},
+{"column": "ExpiresAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "AssignedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSUTCDATETIME())", "defaultName": "DF_UserPermOverrides_AssignedAt"},
+{"column": "AssignedBy", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [UserPermissionOverrides].
+EXEC #ContellationEnsureKey @Table=N'UserPermissionOverrides', @Constraint=N'PK_UserPermissionOverrides', @Kind=N'PRIMARY KEY', @Columns=N'["UserId","PermissionId"]', @Definition=N'CONSTRAINT [PK_UserPermissionOverrides] PRIMARY KEY CLUSTERED ([UserId] ASC, [PermissionId] ASC)';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [UserPermissionOverrides] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'UserPermissionOverrides', @Column=N'UserId', @RefTable=N'Users', @RefColumn=N'UserId', @Constraint=N'FK_UserPermOverrides_Users';
+EXEC #ContellationEnsureForeignKey @Table=N'UserPermissionOverrides', @Column=N'PermissionId', @RefTable=N'Permissions', @RefColumn=N'PermissionId', @Constraint=N'FK_UserPermOverrides_Permissions';
+GO
+
 
 -- ============================================================================
 -- PHẦN 4: VIEW & STORED PROCEDURES KẾT NỐI TRỰC TIẾP VỚI METADATA SQL SERVER
@@ -826,26 +1413,30 @@ GRANT CONTROL ON SCHEMA::[dbo] TO [db_hrm_sysadmin];
 GO
 
 -- Các vai trò nghiệp vụ được phép thực thi thủ tục đăng nhập và kiểm tra quyền
-GRANT EXECUTE ON OBJECT::[dbo].[sp_LoginUser]           TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserPermission] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT SELECT  ON OBJECT::[dbo].[vw_UserEffectiveSqlRoles] TO [db_hrm_hr_manager], [db_hrm_auditor];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[sp_LoginUser]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_LoginUser]           TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[sp_CheckUserPermission]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserPermission] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[vw_UserEffectiveSqlRoles]') IS NOT NULL GRANT SELECT  ON OBJECT::[dbo].[vw_UserEffectiveSqlRoles] TO [db_hrm_hr_manager], [db_hrm_auditor];
 GO
 
 -- Chỉ SysAdmin được phép đồng bộ thành viên vào SQL Server Database Role
-GRANT EXECUTE ON OBJECT::[dbo].[sp_SyncUserToSqlRole] TO [db_hrm_sysadmin];
-DENY  EXECUTE ON OBJECT::[dbo].[sp_SyncUserToSqlRole] TO [db_hrm_employee], [db_hrm_auditor], [db_hrm_team_lead];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[sp_SyncUserToSqlRole]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_SyncUserToSqlRole] TO [db_hrm_sysadmin];
+IF OBJECT_ID(N'[dbo].[sp_SyncUserToSqlRole]') IS NOT NULL DENY  EXECUTE ON OBJECT::[dbo].[sp_SyncUserToSqlRole] TO [db_hrm_employee], [db_hrm_auditor], [db_hrm_team_lead];
 GO
 
 -- Kiểm toán viên chỉ được phép đọc bảng nhật ký và vai trò, bị chặn mọi thao tác ghi/xóa
-GRANT SELECT ON OBJECT::[dbo].[LoginAuditLogs]    TO [db_hrm_auditor];
-GRANT SELECT ON OBJECT::[dbo].[SecurityAuditLogs] TO [db_hrm_auditor];
-GRANT SELECT ON OBJECT::[dbo].[Roles]             TO [db_hrm_auditor];
-GRANT SELECT ON OBJECT::[dbo].[SqlRoleMappings]   TO [db_hrm_auditor];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[LoginAuditLogs]') IS NOT NULL GRANT SELECT ON OBJECT::[dbo].[LoginAuditLogs]    TO [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[SecurityAuditLogs]') IS NOT NULL GRANT SELECT ON OBJECT::[dbo].[SecurityAuditLogs] TO [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[Roles]') IS NOT NULL GRANT SELECT ON OBJECT::[dbo].[Roles]             TO [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[SqlRoleMappings]') IS NOT NULL GRANT SELECT ON OBJECT::[dbo].[SqlRoleMappings]   TO [db_hrm_auditor];
 DENY  INSERT, UPDATE, DELETE ON SCHEMA::[dbo]     TO [db_hrm_auditor];
 GO
 
 -- Chặn nhân viên thường truy vấn trực tiếp bảng mật khẩu [Users] (chỉ đi qua SP)
-DENY SELECT, INSERT, UPDATE, DELETE ON OBJECT::[dbo].[Users] TO [db_hrm_employee];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[Users]') IS NOT NULL DENY SELECT, INSERT, UPDATE, DELETE ON OBJECT::[dbo].[Users] TO [db_hrm_employee];
 GO
 
 
@@ -864,7 +1455,7 @@ BEGIN
         [Id]               VARCHAR(50)    NOT NULL CONSTRAINT [PK_Company] PRIMARY KEY,
         [CompanyCode]      VARCHAR(50)    NOT NULL CONSTRAINT [UQ_Company_Code] UNIQUE,
         [DisplayName]      NVARCHAR(200)  NOT NULL,
-        [ParentCompanyId]  VARCHAR(50)    NULL     CONSTRAINT [FK_Company_Parent] REFERENCES [dbo].[Company]([Id]),
+        [ParentCompanyId]  VARCHAR(50)    NULL,
         [HierarchyPath]    VARCHAR(500)   NOT NULL CONSTRAINT [DF_Company_Path] DEFAULT '/',
         [HierarchyLevel]   INT            NOT NULL CONSTRAINT [DF_Company_Level] DEFAULT 0,
         [TaxCode]          VARCHAR(50)    NULL,
@@ -875,9 +1466,40 @@ BEGIN
         [UpdateTime]       DATETIME2(0)   NULL,
         [UpdateBy]         VARCHAR(50)    NULL
     );
-    CREATE INDEX [IX_Company_Parent] ON [dbo].[Company]([ParentCompanyId]);
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [Company] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'Company', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(50)", "nullable": 0, "mode": "key"},
+{"column": "CompanyCode", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "DisplayName", "type": "NVARCHAR(200)", "nullable": 0, "mode": "normal"},
+{"column": "ParentCompanyId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal", "refTable": "Company", "refColumn": "Id"},
+{"column": "HierarchyPath", "type": "VARCHAR(500)", "nullable": 0, "mode": "normal", "default": "(''/'')", "defaultName": "DF_Company_Path"},
+{"column": "HierarchyLevel", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Company_Level"},
+{"column": "TaxCode", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "Address", "type": "NVARCHAR(300)", "nullable": 1, "mode": "normal"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_Company_IsActive"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_Company_IsDeleted"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_Company_CreateTime"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [Company].
+EXEC #ContellationEnsureKey @Table=N'Company', @Constraint=N'PK_Company', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_Company] PRIMARY KEY ([Id])';
+EXEC #ContellationEnsureKey @Table=N'Company', @Constraint=N'UQ_Company_Code', @Kind=N'UNIQUE', @Columns=N'["CompanyCode"]', @Definition=N'CONSTRAINT [UQ_Company_Code] UNIQUE ([CompanyCode])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [Company] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'Company', @Column=N'ParentCompanyId', @RefTable=N'Company', @RefColumn=N'Id', @Constraint=N'FK_Company_Parent';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [Company] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'Company', @Index=N'IX_Company_Parent', @Sql=N'CREATE INDEX [IX_Company_Parent] ON [dbo].[Company]([ParentCompanyId]);';
+GO
+
 
 -- 2. Bảng [UserCompanyAccess]: Phân quyền phạm vi công ty cho từng tài khoản
 -- AccessScope = 'Self' (chỉ thấy chính công ty đó) | 'IncludeSubsidiaries' (thấy cả công ty con)
@@ -885,8 +1507,8 @@ IF OBJECT_ID(N'[dbo].[UserCompanyAccess]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[UserCompanyAccess] (
         [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_UserCompanyAccess] PRIMARY KEY,
-        [UserId]           UNIQUEIDENTIFIER  NOT NULL CONSTRAINT [FK_UserCompanyAccess_User] REFERENCES [dbo].[Users]([UserId]),
-        [CompanyId]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_UserCompanyAccess_Company] REFERENCES [dbo].[Company]([Id]),
+        [UserId]           UNIQUEIDENTIFIER  NOT NULL,
+        [CompanyId]        VARCHAR(50)       NOT NULL,
         [AccessScope]      VARCHAR(30)       NOT NULL CONSTRAINT [DF_UserCompanyAccess_Scope] DEFAULT 'Self'
                            CONSTRAINT [CK_UserCompanyAccess_Scope] CHECK ([AccessScope] IN ('Self', 'IncludeSubsidiaries')),
         [IsDefault]        BIT               NOT NULL CONSTRAINT [DF_UserCompanyAccess_IsDefault] DEFAULT 0,
@@ -896,6 +1518,29 @@ BEGIN
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [UserCompanyAccess] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'UserCompanyAccess', @Columns=N'[
+{"column": "Id", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "normal", "refTable": "Users", "refColumn": "UserId"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "Company", "refColumn": "Id"},
+{"column": "AccessScope", "type": "VARCHAR(30)", "nullable": 0, "mode": "normal", "default": "(''Self'')", "defaultName": "DF_UserCompanyAccess_Scope", "check": "([AccessScope] IN (''Self'', ''IncludeSubsidiaries''))", "checkName": "CK_UserCompanyAccess_Scope"},
+{"column": "IsDefault", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_UserCompanyAccess_IsDefault"},
+{"column": "AssignedBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_UserCompanyAccess_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [UserCompanyAccess].
+EXEC #ContellationEnsureKey @Table=N'UserCompanyAccess', @Constraint=N'UQ_UserCompanyAccess_User_Company', @Kind=N'UNIQUE', @Columns=N'["UserId","CompanyId"]', @Definition=N'CONSTRAINT [UQ_UserCompanyAccess_User_Company] UNIQUE ([UserId], [CompanyId])';
+EXEC #ContellationEnsureKey @Table=N'UserCompanyAccess', @Constraint=N'PK_UserCompanyAccess', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_UserCompanyAccess] PRIMARY KEY ([Id])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [UserCompanyAccess] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'UserCompanyAccess', @Column=N'UserId', @RefTable=N'Users', @RefColumn=N'UserId', @Constraint=N'FK_UserCompanyAccess_User';
+EXEC #ContellationEnsureForeignKey @Table=N'UserCompanyAccess', @Column=N'CompanyId', @RefTable=N'Company', @RefColumn=N'Id', @Constraint=N'FK_UserCompanyAccess_Company';
+GO
+
 
 -- 3. Bảng [AppModule]: Danh mục các Shared Project / Module của hệ thống (HRM, CRM...)
 IF OBJECT_ID(N'[dbo].[AppModule]', N'U') IS NULL
@@ -911,13 +1556,30 @@ BEGIN
 END
 GO
 
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [AppModule] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'AppModule', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(50)", "nullable": 0, "mode": "key"},
+{"column": "ModuleCode", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "DisplayName", "type": "NVARCHAR(150)", "nullable": 0, "mode": "normal"},
+{"column": "Description", "type": "NVARCHAR(500)", "nullable": 1, "mode": "normal"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_AppModule_IsActive"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AppModule_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [AppModule].
+EXEC #ContellationEnsureKey @Table=N'AppModule', @Constraint=N'PK_AppModule', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AppModule] PRIMARY KEY ([Id])';
+EXEC #ContellationEnsureKey @Table=N'AppModule', @Constraint=N'UQ_AppModule_Code', @Kind=N'UNIQUE', @Columns=N'["ModuleCode"]', @Definition=N'CONSTRAINT [UQ_AppModule_Code] UNIQUE ([ModuleCode])';
+GO
+
+
 -- 4. Bảng [CompanyModule]: Đăng ký module mà từng công ty được phép sử dụng
 IF OBJECT_ID(N'[dbo].[CompanyModule]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[CompanyModule] (
         [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CompanyModule] PRIMARY KEY,
-        [CompanyId]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_CompanyModule_Company] REFERENCES [dbo].[Company]([Id]),
-        [ModuleId]         VARCHAR(50)       NOT NULL CONSTRAINT [FK_CompanyModule_Module] REFERENCES [dbo].[AppModule]([Id]),
+        [CompanyId]        VARCHAR(50)       NOT NULL,
+        [ModuleId]         VARCHAR(50)       NOT NULL,
         [IsEnabled]        BIT               NOT NULL CONSTRAINT [DF_CompanyModule_Enabled] DEFAULT 1,
         [LicenseExpiresAt] DATETIME2(0)      NULL,
         [CreateTime]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_CompanyModule_CreateTime] DEFAULT SYSDATETIME(),
@@ -926,22 +1588,70 @@ BEGIN
 END
 GO
 
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [CompanyModule] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'CompanyModule', @Columns=N'[
+{"column": "Id", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "Company", "refColumn": "Id"},
+{"column": "ModuleId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppModule", "refColumn": "Id"},
+{"column": "IsEnabled", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_CompanyModule_Enabled"},
+{"column": "LicenseExpiresAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_CompanyModule_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [CompanyModule].
+EXEC #ContellationEnsureKey @Table=N'CompanyModule', @Constraint=N'UQ_CompanyModule_Company_Module', @Kind=N'UNIQUE', @Columns=N'["CompanyId","ModuleId"]', @Definition=N'CONSTRAINT [UQ_CompanyModule_Company_Module] UNIQUE ([CompanyId], [ModuleId])';
+EXEC #ContellationEnsureKey @Table=N'CompanyModule', @Constraint=N'PK_CompanyModule', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_CompanyModule] PRIMARY KEY ([Id])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [CompanyModule] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'CompanyModule', @Column=N'CompanyId', @RefTable=N'Company', @RefColumn=N'Id', @Constraint=N'FK_CompanyModule_Company';
+EXEC #ContellationEnsureForeignKey @Table=N'CompanyModule', @Column=N'ModuleId', @RefTable=N'AppModule', @RefColumn=N'Id', @Constraint=N'FK_CompanyModule_Module';
+GO
+
+
 -- 5. Bảng [UserModuleAccess]: Phân quyền chi tiết ALLOW/DENY module cho từng tài khoản
 IF OBJECT_ID(N'[dbo].[UserModuleAccess]', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[UserModuleAccess] (
         [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_UserModuleAccess] PRIMARY KEY,
-        [UserId]           UNIQUEIDENTIFIER  NOT NULL CONSTRAINT [FK_UserModuleAccess_User] REFERENCES [dbo].[Users]([UserId]),
-        [ModuleId]         VARCHAR(50)       NOT NULL CONSTRAINT [FK_UserModuleAccess_Module] REFERENCES [dbo].[AppModule]([Id]),
-        [CompanyId]        VARCHAR(50)       NULL     CONSTRAINT [FK_UserModuleAccess_Company] REFERENCES [dbo].[Company]([Id]),
+        [UserId]           UNIQUEIDENTIFIER  NOT NULL,
+        [ModuleId]         VARCHAR(50)       NOT NULL,
+        [CompanyId]        VARCHAR(50)       NULL,
         [Effect]           VARCHAR(10)       NOT NULL CONSTRAINT [DF_UserModuleAccess_Effect] DEFAULT 'ALLOW'
                            CONSTRAINT [CK_UserModuleAccess_Effect] CHECK ([Effect] IN ('ALLOW', 'DENY')),
         [AssignedBy]       VARCHAR(50)       NULL,
         [CreateTime]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_UserModuleAccess_CreateTime] DEFAULT SYSDATETIME()
     );
-    CREATE INDEX [IX_UserModuleAccess_User] ON [dbo].[UserModuleAccess]([UserId], [ModuleId]);
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [UserModuleAccess] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'UserModuleAccess', @Columns=N'[
+{"column": "Id", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "UserId", "type": "UNIQUEIDENTIFIER", "nullable": 0, "mode": "normal", "refTable": "Users", "refColumn": "UserId"},
+{"column": "ModuleId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppModule", "refColumn": "Id"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal", "refTable": "Company", "refColumn": "Id"},
+{"column": "Effect", "type": "VARCHAR(10)", "nullable": 0, "mode": "normal", "default": "(''ALLOW'')", "defaultName": "DF_UserModuleAccess_Effect", "check": "([Effect] IN (''ALLOW'', ''DENY''))", "checkName": "CK_UserModuleAccess_Effect"},
+{"column": "AssignedBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_UserModuleAccess_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [UserModuleAccess].
+EXEC #ContellationEnsureKey @Table=N'UserModuleAccess', @Constraint=N'PK_UserModuleAccess', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_UserModuleAccess] PRIMARY KEY ([Id])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [UserModuleAccess] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'UserModuleAccess', @Column=N'UserId', @RefTable=N'Users', @RefColumn=N'UserId', @Constraint=N'FK_UserModuleAccess_User';
+EXEC #ContellationEnsureForeignKey @Table=N'UserModuleAccess', @Column=N'ModuleId', @RefTable=N'AppModule', @RefColumn=N'Id', @Constraint=N'FK_UserModuleAccess_Module';
+EXEC #ContellationEnsureForeignKey @Table=N'UserModuleAccess', @Column=N'CompanyId', @RefTable=N'Company', @RefColumn=N'Id', @Constraint=N'FK_UserModuleAccess_Company';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [UserModuleAccess] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'UserModuleAccess', @Index=N'IX_UserModuleAccess_User', @Sql=N'CREATE INDEX [IX_UserModuleAccess_User] ON [dbo].[UserModuleAccess]([UserId], [ModuleId]);';
+GO
+
 
 -- 6. Hàm Inline Table-Valued Function: Trả danh sách CompanyId mà @UserId được quyền nhìn thấy
 -- Quy tắc: Tổng công ty A (IncludeSubsidiaries) thấy A, AB, AC; Công ty con AB chỉ thấy AB (không thấy AC).
@@ -1134,11 +1844,12 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_AC' 
 GO
 
 -- 11. Cấp quyền thực thi các SP đa công ty & phân quyền module cho các SQL Server Database Roles
-GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAccessibleCompanies] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedModules]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserModuleAccess]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT SELECT  ON OBJECT::[dbo].[Company]                        TO [db_hrm_hr_manager], [db_hrm_auditor];
-GRANT SELECT  ON OBJECT::[dbo].[AppModule]                      TO [db_hrm_hr_manager], [db_hrm_auditor];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[sp_GetUserAccessibleCompanies]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAccessibleCompanies] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[sp_GetUserAllowedModules]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedModules]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[sp_CheckUserModuleAccess]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserModuleAccess]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[Company]') IS NOT NULL GRANT SELECT  ON OBJECT::[dbo].[Company]                        TO [db_hrm_hr_manager], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[AppModule]') IS NOT NULL GRANT SELECT  ON OBJECT::[dbo].[AppModule]                      TO [db_hrm_hr_manager], [db_hrm_auditor];
 GO
 
 /* ============================================================================
@@ -1165,13 +1876,44 @@ BEGIN
         [UpdateTime]   DATETIME2(0)  NULL,
         [IsDeleted]    BIT           NOT NULL CONSTRAINT [DF_AppMenu_IsDeleted] DEFAULT (0),
         CONSTRAINT [PK_AppMenu] PRIMARY KEY CLUSTERED ([Id] ASC),
-        CONSTRAINT [UQ_AppMenu_Code] UNIQUE ([MenuCode]),
-        CONSTRAINT [FK_AppMenu_Module] FOREIGN KEY ([ModuleId])     REFERENCES [dbo].[AppModule]([Id]),
-        CONSTRAINT [FK_AppMenu_Parent] FOREIGN KEY ([ParentMenuId]) REFERENCES [dbo].[AppMenu]([Id])
+        CONSTRAINT [UQ_AppMenu_Code] UNIQUE ([MenuCode])
     );
-    CREATE INDEX [IX_AppMenu_Module_Parent] ON [dbo].[AppMenu]([ModuleId], [ParentMenuId], [SortOrder]);
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [AppMenu] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'AppMenu', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(50)", "nullable": 0, "mode": "key"},
+{"column": "ModuleId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppModule", "refColumn": "Id"},
+{"column": "ParentMenuId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal", "refTable": "AppMenu", "refColumn": "Id"},
+{"column": "MenuCode", "type": "VARCHAR(60)", "nullable": 0, "mode": "normal"},
+{"column": "DisplayName", "type": "NVARCHAR(150)", "nullable": 0, "mode": "normal"},
+{"column": "RoutePath", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "IconKey", "type": "VARCHAR(80)", "nullable": 1, "mode": "normal"},
+{"column": "SortOrder", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AppMenu_Sort"},
+{"column": "IsVisible", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_AppMenu_Vis"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_AppMenu_Act"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AppMenu_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AppMenu_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [AppMenu].
+EXEC #ContellationEnsureKey @Table=N'AppMenu', @Constraint=N'PK_AppMenu', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AppMenu] PRIMARY KEY CLUSTERED ([Id] ASC)';
+EXEC #ContellationEnsureKey @Table=N'AppMenu', @Constraint=N'UQ_AppMenu_Code', @Kind=N'UNIQUE', @Columns=N'["MenuCode"]', @Definition=N'CONSTRAINT [UQ_AppMenu_Code] UNIQUE ([MenuCode])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [AppMenu] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'AppMenu', @Column=N'ModuleId', @RefTable=N'AppModule', @RefColumn=N'Id', @Constraint=N'FK_AppMenu_Module';
+EXEC #ContellationEnsureForeignKey @Table=N'AppMenu', @Column=N'ParentMenuId', @RefTable=N'AppMenu', @RefColumn=N'Id', @Constraint=N'FK_AppMenu_Parent';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [AppMenu] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'AppMenu', @Index=N'IX_AppMenu_Module_Parent', @Sql=N'CREATE INDEX [IX_AppMenu_Module_Parent] ON [dbo].[AppMenu]([ModuleId], [ParentMenuId], [SortOrder]);';
+GO
+
 
 -- 12.2. Bảng danh mục API Endpoint theo phân hệ
 IF OBJECT_ID(N'[dbo].[AppApiEndpoint]', N'U') IS NULL
@@ -1189,11 +1931,36 @@ BEGIN
         [UpdateTime]             DATETIME2(0)  NULL,
         [IsDeleted]              BIT           NOT NULL CONSTRAINT [DF_AppApiEp_IsDeleted] DEFAULT (0),
         CONSTRAINT [PK_AppApiEndpoint] PRIMARY KEY CLUSTERED ([Id] ASC),
-        CONSTRAINT [UQ_AppApiEndpoint_MethodRoute] UNIQUE ([HttpMethod], [RouteTemplate]),
-        CONSTRAINT [FK_AppApiEndpoint_Module] FOREIGN KEY ([ModuleId]) REFERENCES [dbo].[AppModule]([Id])
+        CONSTRAINT [UQ_AppApiEndpoint_MethodRoute] UNIQUE ([HttpMethod], [RouteTemplate])
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [AppApiEndpoint] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'AppApiEndpoint', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(50)", "nullable": 0, "mode": "key"},
+{"column": "ModuleId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppModule", "refColumn": "Id"},
+{"column": "HttpMethod", "type": "VARCHAR(10)", "nullable": 0, "mode": "normal"},
+{"column": "RouteTemplate", "type": "VARCHAR(200)", "nullable": 0, "mode": "normal"},
+{"column": "DisplayName", "type": "NVARCHAR(150)", "nullable": 0, "mode": "normal"},
+{"column": "RequiredPermissionCode", "type": "VARCHAR(100)", "nullable": 1, "mode": "normal"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_AppApiEp_Act"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AppApiEp_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AppApiEp_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [AppApiEndpoint].
+EXEC #ContellationEnsureKey @Table=N'AppApiEndpoint', @Constraint=N'PK_AppApiEndpoint', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AppApiEndpoint] PRIMARY KEY CLUSTERED ([Id] ASC)';
+EXEC #ContellationEnsureKey @Table=N'AppApiEndpoint', @Constraint=N'UQ_AppApiEndpoint_MethodRoute', @Kind=N'UNIQUE', @Columns=N'["HttpMethod","RouteTemplate"]', @Definition=N'CONSTRAINT [UQ_AppApiEndpoint_MethodRoute] UNIQUE ([HttpMethod], [RouteTemplate])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [AppApiEndpoint] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'AppApiEndpoint', @Column=N'ModuleId', @RefTable=N'AppModule', @RefColumn=N'Id', @Constraint=N'FK_AppApiEndpoint_Module';
+GO
+
 
 -- 12.3. Bảng ánh xạ Menu <-> API Endpoint (hành động Read/Create/Update/Delete/Approve)
 IF OBJECT_ID(N'[dbo].[MenuApiMapping]', N'U') IS NULL
@@ -1206,12 +1973,31 @@ BEGIN
                        CONSTRAINT [CK_MenuApiMap_Action] CHECK ([AccessAction] IN ('Read', 'Create', 'Update', 'Delete', 'Approve')),
         [CreateTime]   DATETIME2(0) NOT NULL CONSTRAINT [DF_MenuApiMap_CreateTime] DEFAULT (SYSDATETIME()),
         CONSTRAINT [PK_MenuApiMapping] PRIMARY KEY CLUSTERED ([Id] ASC),
-        CONSTRAINT [UQ_MenuApiMapping_Pair] UNIQUE ([MenuId], [EndpointId]),
-        CONSTRAINT [FK_MenuApiMapping_Menu]     FOREIGN KEY ([MenuId])     REFERENCES [dbo].[AppMenu]([Id]),
-        CONSTRAINT [FK_MenuApiMapping_Endpoint] FOREIGN KEY ([EndpointId]) REFERENCES [dbo].[AppApiEndpoint]([Id])
+        CONSTRAINT [UQ_MenuApiMapping_Pair] UNIQUE ([MenuId], [EndpointId])
     );
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [MenuApiMapping] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'MenuApiMapping', @Columns=N'[
+{"column": "Id", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "MenuId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppMenu", "refColumn": "Id"},
+{"column": "EndpointId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppApiEndpoint", "refColumn": "Id"},
+{"column": "AccessAction", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''Read'')", "defaultName": "DF_MenuApiMap_Action", "check": "([AccessAction] IN (''Read'', ''Create'', ''Update'', ''Delete'', ''Approve''))", "checkName": "CK_MenuApiMap_Action"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_MenuApiMap_CreateTime"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [MenuApiMapping].
+EXEC #ContellationEnsureKey @Table=N'MenuApiMapping', @Constraint=N'PK_MenuApiMapping', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_MenuApiMapping] PRIMARY KEY CLUSTERED ([Id] ASC)';
+EXEC #ContellationEnsureKey @Table=N'MenuApiMapping', @Constraint=N'UQ_MenuApiMapping_Pair', @Kind=N'UNIQUE', @Columns=N'["MenuId","EndpointId"]', @Definition=N'CONSTRAINT [UQ_MenuApiMapping_Pair] UNIQUE ([MenuId], [EndpointId])';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [MenuApiMapping] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'MenuApiMapping', @Column=N'MenuId', @RefTable=N'AppMenu', @RefColumn=N'Id', @Constraint=N'FK_MenuApiMapping_Menu';
+EXEC #ContellationEnsureForeignKey @Table=N'MenuApiMapping', @Column=N'EndpointId', @RefTable=N'AppApiEndpoint', @RefColumn=N'Id', @Constraint=N'FK_MenuApiMapping_Endpoint';
+GO
+
 
 -- 12.4. Bảng cấp quyền Menu cho từng Vai trò (có thể thu hẹp theo CompanyId)
 IF OBJECT_ID(N'[dbo].[RoleMenuAccess]', N'U') IS NULL
@@ -1230,14 +2016,43 @@ BEGIN
         [UpdateBy]   VARCHAR(50)  NULL,
         [UpdateTime] DATETIME2(0) NULL,
         [IsDeleted]  BIT          NOT NULL CONSTRAINT [DF_RoleMenu_IsDeleted] DEFAULT (0),
-        CONSTRAINT [PK_RoleMenuAccess] PRIMARY KEY CLUSTERED ([Id] ASC),
-        CONSTRAINT [FK_RoleMenuAccess_Role]    FOREIGN KEY ([RoleId])    REFERENCES [dbo].[Roles]([RoleId]),
-        CONSTRAINT [FK_RoleMenuAccess_Menu]    FOREIGN KEY ([MenuId])    REFERENCES [dbo].[AppMenu]([Id]),
-        CONSTRAINT [FK_RoleMenuAccess_Company] FOREIGN KEY ([CompanyId]) REFERENCES [dbo].[Company]([Id])
+        CONSTRAINT [PK_RoleMenuAccess] PRIMARY KEY CLUSTERED ([Id] ASC)
     );
-    CREATE INDEX [IX_RoleMenuAccess_Role_Menu] ON [dbo].[RoleMenuAccess]([RoleId], [MenuId], [CompanyId]);
 END
 GO
+
+-- Thêm mới: bổ sung cột còn thiếu trên bảng [RoleMenuAccess] cũ; giữ nguyên dữ liệu và các cột đã có.
+EXEC #ContellationEnsureColumns @Table=N'RoleMenuAccess', @Columns=N'[
+{"column": "Id", "type": "INT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "RoleId", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "refTable": "Roles", "refColumn": "RoleId"},
+{"column": "MenuId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "refTable": "AppMenu", "refColumn": "Id"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal", "refTable": "Company", "refColumn": "Id"},
+{"column": "CanView", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_RoleMenu_View"},
+{"column": "CanCreate", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_RoleMenu_Create"},
+{"column": "CanUpdate", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_RoleMenu_Update"},
+{"column": "CanDelete", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_RoleMenu_Delete"},
+{"column": "CanApprove", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_RoleMenu_Approve"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_RoleMenu_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_RoleMenu_IsDeleted"}
+]';
+GO
+
+-- Thêm mới: khôi phục khóa chính/UNIQUE còn thiếu của [RoleMenuAccess].
+EXEC #ContellationEnsureKey @Table=N'RoleMenuAccess', @Constraint=N'PK_RoleMenuAccess', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_RoleMenuAccess] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+
+-- Chỉnh sửa: tạo khóa ngoại của [RoleMenuAccess] sau bảng để đối chiếu kiểu thực tế và khôi phục khóa ngoại bị thiếu.
+EXEC #ContellationEnsureForeignKey @Table=N'RoleMenuAccess', @Column=N'RoleId', @RefTable=N'Roles', @RefColumn=N'RoleId', @Constraint=N'FK_RoleMenuAccess_Role';
+EXEC #ContellationEnsureForeignKey @Table=N'RoleMenuAccess', @Column=N'MenuId', @RefTable=N'AppMenu', @RefColumn=N'Id', @Constraint=N'FK_RoleMenuAccess_Menu';
+EXEC #ContellationEnsureForeignKey @Table=N'RoleMenuAccess', @Column=N'CompanyId', @RefTable=N'Company', @RefColumn=N'Id', @Constraint=N'FK_RoleMenuAccess_Company';
+GO
+
+-- Chỉnh sửa: tạo index cả khi [RoleMenuAccess] đã tồn tại, nếu index trước đó chưa được tạo.
+EXEC #ContellationEnsureIndex @Table=N'RoleMenuAccess', @Index=N'IX_RoleMenuAccess_Role_Menu', @Sql=N'CREATE INDEX [IX_RoleMenuAccess_Role_Menu] ON [dbo].[RoleMenuAccess]([RoleId], [MenuId], [CompanyId]);';
+GO
+
 
 -- Views cho ma trận Menu - API
 CREATE OR ALTER VIEW [dbo].[vw_AppMenuTree] AS
@@ -1269,7 +2084,7 @@ BEGIN
     DECLARE @IsSysAdmin BIT = CASE WHEN EXISTS (
         SELECT 1 FROM [dbo].[UserRoles] ur
         INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
-        WHERE ur.[UserId] = @UserId AND ur.[IsActive] = 1 AND r.[RoleCode] = 'SYS_ADMIN'
+        WHERE ur.[UserId] = @UserId AND (ur.[ExpiresAt] IS NULL OR ur.[ExpiresAt] > SYSUTCDATETIME()) AND EXISTS (SELECT 1 FROM [dbo].[Roles] activeRole WHERE activeRole.[RoleId] = ur.[RoleId] AND activeRole.[IsDeleted] = 0) /* Đã sửa: [UserRoles] quản lý hiệu lực bằng [ExpiresAt], không có [IsActive]. */ AND r.[RoleCode] = 'SYS_ADMIN'
     ) THEN 1 ELSE 0 END;
 
     IF @IsSysAdmin = 1
@@ -1303,7 +2118,7 @@ BEGIN
     INNER JOIN #AllowedMod am ON am.[Id] = m.[ModuleId]
     INNER JOIN [dbo].[RoleMenuAccess] rma ON rma.[MenuId] = m.[Id] AND rma.[IsDeleted] = 0 AND rma.[CanView] = 1
           AND (rma.[CompanyId] IS NULL OR @CompanyId IS NULL OR rma.[CompanyId] = @CompanyId)
-    INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND ur.[IsActive] = 1
+    INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND (ur.[ExpiresAt] IS NULL OR ur.[ExpiresAt] > SYSUTCDATETIME()) AND EXISTS (SELECT 1 FROM [dbo].[Roles] activeRole WHERE activeRole.[RoleId] = ur.[RoleId] AND activeRole.[IsDeleted] = 0) /* Đã sửa: [UserRoles] quản lý hiệu lực bằng [ExpiresAt], không có [IsActive]. */
     WHERE m.[IsDeleted] = 0 AND m.[IsActive] = 1 AND m.[IsVisible] = 1
       AND (@ModuleCode IS NULL OR am.[ModuleCode] = @ModuleCode)
     GROUP BY m.[Id], m.[ModuleId], am.[ModuleCode], m.[ParentMenuId], m.[MenuCode], m.[DisplayName],
@@ -1327,7 +2142,7 @@ BEGIN
     IF EXISTS (
         SELECT 1 FROM [dbo].[UserRoles] ur
         INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
-        WHERE ur.[UserId] = @UserId AND ur.[IsActive] = 1 AND r.[RoleCode] = 'SYS_ADMIN'
+        WHERE ur.[UserId] = @UserId AND (ur.[ExpiresAt] IS NULL OR ur.[ExpiresAt] > SYSUTCDATETIME()) AND EXISTS (SELECT 1 FROM [dbo].[Roles] activeRole WHERE activeRole.[RoleId] = ur.[RoleId] AND activeRole.[IsDeleted] = 0) /* Đã sửa: [UserRoles] quản lý hiệu lực bằng [ExpiresAt], không có [IsActive]. */ AND r.[RoleCode] = 'SYS_ADMIN'
     )
     BEGIN
         SELECT CAST(1 AS BIT) AS [IsAllowed], N'SYS_ADMIN' AS [Reason];
@@ -1350,7 +2165,7 @@ BEGIN
         INNER JOIN [dbo].[MenuApiMapping] mm ON mm.[EndpointId] = ep.[Id]
         INNER JOIN [dbo].[RoleMenuAccess] rma ON rma.[MenuId] = mm.[MenuId] AND rma.[IsDeleted] = 0
               AND (rma.[CompanyId] IS NULL OR @CompanyId IS NULL OR rma.[CompanyId] = @CompanyId)
-        INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND ur.[IsActive] = 1
+        INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND (ur.[ExpiresAt] IS NULL OR ur.[ExpiresAt] > SYSUTCDATETIME()) AND EXISTS (SELECT 1 FROM [dbo].[Roles] activeRole WHERE activeRole.[RoleId] = ur.[RoleId] AND activeRole.[IsDeleted] = 0) /* Đã sửa: [UserRoles] quản lý hiệu lực bằng [ExpiresAt], không có [IsActive]. */
         WHERE ep.[HttpMethod] = @HttpMethod
           AND ep.[RouteTemplate] = @RouteTemplate
           AND ep.[IsActive] = 1 AND ep.[IsDeleted] = 0
@@ -1393,16 +2208,24 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_PERM')
 GO
 
 -- Cấp quyền 7 SQL Roles cho các bảng, view và SP ma trận Menu - API
-GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppMenu]        TO [db_hrm_sysadmin];
-GRANT SELECT                         ON [dbo].[AppMenu]        TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppApiEndpoint] TO [db_hrm_sysadmin];
-GRANT SELECT                         ON [dbo].[AppApiEndpoint] TO [db_hrm_hr_manager], [db_hrm_auditor];
-GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[MenuApiMapping] TO [db_hrm_sysadmin];
-GRANT SELECT                         ON [dbo].[MenuApiMapping] TO [db_hrm_hr_manager], [db_hrm_auditor];
-GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[RoleMenuAccess] TO [db_hrm_sysadmin];
-GRANT SELECT                         ON [dbo].[RoleMenuAccess] TO [db_hrm_hr_manager], [db_hrm_auditor];
-GRANT SELECT ON [dbo].[vw_AppMenuTree]   TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT SELECT ON [dbo].[vw_MenuApiMatrix] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_auditor];
-GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedMenus]     TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
-GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserEndpointAccess] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+-- Thêm mới: chỉ cấp hoặc từ chối quyền khi đối tượng tồn tại, tránh lỗi dây chuyền.
+IF OBJECT_ID(N'[dbo].[AppMenu]') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppMenu]        TO [db_hrm_sysadmin];
+IF OBJECT_ID(N'[dbo].[AppMenu]') IS NOT NULL GRANT SELECT                         ON [dbo].[AppMenu]        TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[AppApiEndpoint]') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppApiEndpoint] TO [db_hrm_sysadmin];
+IF OBJECT_ID(N'[dbo].[AppApiEndpoint]') IS NOT NULL GRANT SELECT                         ON [dbo].[AppApiEndpoint] TO [db_hrm_hr_manager], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[MenuApiMapping]') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[MenuApiMapping] TO [db_hrm_sysadmin];
+IF OBJECT_ID(N'[dbo].[MenuApiMapping]') IS NOT NULL GRANT SELECT                         ON [dbo].[MenuApiMapping] TO [db_hrm_hr_manager], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[RoleMenuAccess]') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[RoleMenuAccess] TO [db_hrm_sysadmin];
+IF OBJECT_ID(N'[dbo].[RoleMenuAccess]') IS NOT NULL GRANT SELECT                         ON [dbo].[RoleMenuAccess] TO [db_hrm_hr_manager], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[vw_AppMenuTree]') IS NOT NULL GRANT SELECT ON [dbo].[vw_AppMenuTree]   TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[vw_MenuApiMatrix]') IS NOT NULL GRANT SELECT ON [dbo].[vw_MenuApiMatrix] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[sp_GetUserAllowedMenus]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedMenus]     TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+IF OBJECT_ID(N'[dbo].[sp_CheckUserEndpointAccess]') IS NOT NULL GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserEndpointAccess] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GO
+
+-- Thêm mới: xóa các thủ tục tạm vì đã hoàn tất nâng cấp.
+DROP PROCEDURE IF EXISTS #ContellationEnsureColumns;
+DROP PROCEDURE IF EXISTS #ContellationEnsureForeignKey;
+DROP PROCEDURE IF EXISTS #ContellationEnsureIndex;
+DROP PROCEDURE IF EXISTS #ContellationEnsureKey;
 GO
