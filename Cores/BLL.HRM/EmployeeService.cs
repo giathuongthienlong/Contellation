@@ -1,4 +1,6 @@
-﻿using BLL.Exceptions;
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
+using BLL.Exceptions;
 using BLL.Heplers;
 using BLL.Interfaces;
 using DAL.Interfaces;
@@ -15,24 +17,24 @@ namespace BLL.HRM
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
         }
 
-        public Task<List<EmployeeProfileDto>> GetEmployeesAsync(string? departmentId = null, string? keyword = null, CancellationToken ct = default)
+        public Task<List<In_EmployeeProfile>> GetEmployeesAsync(string? departmentId = null, string? keyword = null, CancellationToken ct = default)
             => _repo.GetEmployeeProfilesAsync(departmentId, keyword, ct);
 
-        public async Task<EmployeeProfileDto> GetEmployeeByIdAsync(string employeeId, CancellationToken ct = default)
+        public async Task<In_EmployeeProfile> GetEmployeeByIdAsync(string employeeId, CancellationToken ct = default)
         {
-            EmployeeProfileDto? profile = await _repo.GetEmployeeProfileByIdAsync(employeeId, ct).ConfigureAwait(false);
+            In_EmployeeProfile? profile = await _repo.GetEmployeeProfileByIdAsync(employeeId, ct).ConfigureAwait(false);
             if (profile is null)
                 throw new HrmBusinessException($"Không tìm thấy nhân sự có mã '{employeeId}'.", 404, "EMPLOYEE_NOT_FOUND");
             return profile;
         }
 
-        public async Task CreateEmployeeAsync(CreateEmployeeRequestDto request, string? updatedBy, CancellationToken ct = default)
+        public async Task CreateEmployeeAsync(In_CreateEmployeeRequest request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             await _repo.CreateEmployeeAsync(request, updatedBy, ct).ConfigureAwait(false);
         }
 
-        public async Task UpdateEmployeeAsync(string employeeId, UpdateEmployeeRequestDto request, string? updatedBy, CancellationToken ct = default)
+        public async Task UpdateEmployeeAsync(string employeeId, In_UpdateEmployeeRequest request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             int affected = await _repo.UpdateEmployeeAsync(employeeId, request, updatedBy, ct).ConfigureAwait(false);
@@ -47,25 +49,25 @@ namespace BLL.HRM
                 throw new HrmBusinessException($"Không tìm thấy nhân sự '{employeeId}' để xóa.", 404, "EMPLOYEE_NOT_FOUND");
         }
 
-        public Task<List<EmployeeAddressDto>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default)
+        public Task<List<In_EmployeeAddress>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default)
             => _repo.GetEmployeeAddressesAsync(employeeId, ct);
 
-        public async Task<int> AddEmployeeAddressAsync(string employeeId, CreateEmployeeAddressRequestDto request, CancellationToken ct = default)
+        public async Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             return await _repo.AddEmployeeAddressAsync(employeeId, request, ct).ConfigureAwait(false);
         }
 
-        public async Task<int> AddEmployeeContactAsync(EmployeeContactDto request, string? updatedBy, CancellationToken ct = default)
+        public async Task<int> AddEmployeeContactAsync(In_EmployeeContact request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             return await _repo.UpsertEmployeeContactAsync(request, updatedBy, ct).ConfigureAwait(false);
         }
 
-        public Task<List<VnProvinceDto>> GetProvincesAsync(CancellationToken ct = default) => _repo.GetProvincesAsync(ct);
-        public Task<List<VnDistrictDto>> GetDistrictsByProvinceAsync(int provinceId, CancellationToken ct = default) => _repo.GetDistrictsByProvinceAsync(provinceId, ct);
-        public Task<List<VnWardDto>> GetWardsByDistrictAsync(int districtId, CancellationToken ct = default) => _repo.GetWardsByDistrictAsync(districtId, ct);
-        public Task<List<DepartmentDto>> GetDepartmentsAsync(CancellationToken ct = default) => _repo.GetDepartmentsAsync(ct);
-        public Task<List<CompanyPositionDto>> GetPositionsAsync(CancellationToken ct = default) => _repo.GetPositionsAsync(ct);
+        public Task<List<In_VnProvince>> GetProvincesAsync(CancellationToken ct = default) => _repo.GetProvincesAsync(ct);
+        public Task<List<In_VnDistrict>> GetDistrictsByProvinceAsync(int provinceId, CancellationToken ct = default) => _repo.GetDistrictsByProvinceAsync(provinceId, ct);
+        public Task<List<In_VnWard>> GetWardsByDistrictAsync(int districtId, CancellationToken ct = default) => _repo.GetWardsByDistrictAsync(districtId, ct);
+        public Task<List<In_Department>> GetDepartmentsAsync(CancellationToken ct = default) => _repo.GetDepartmentsAsync(ct);
+        public Task<List<In_CompanyPosition>> GetPositionsAsync(CancellationToken ct = default) => _repo.GetPositionsAsync(ct);
     }
 }

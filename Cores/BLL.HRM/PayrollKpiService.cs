@@ -1,4 +1,6 @@
-﻿using BLL.Exceptions;
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
+using BLL.Exceptions;
 using BLL.Heplers;
 using BLL.Interfaces;
 using DAL.Interfaces;
@@ -16,9 +18,9 @@ namespace BLL.HRM
             _repo = repo ?? throw new ArgumentNullException(nameof(repo));
         }
 
-        public Task<List<PayrollPeriodDto>> GetPeriodsAsync(CancellationToken ct = default) => _repo.GetPeriodsAsync(ct);
+        public Task<List<In_PayrollPeriod>> GetPeriodsAsync(CancellationToken ct = default) => _repo.GetPeriodsAsync(ct);
 
-        public async Task CreatePeriodAsync(PayrollPeriodDto request, CancellationToken ct = default)
+        public async Task CreatePeriodAsync(In_PayrollPeriod request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             if (request.ToDate.Date < request.FromDate.Date)
@@ -26,22 +28,22 @@ namespace BLL.HRM
             await _repo.CreatePeriodAsync(request, ct).ConfigureAwait(false);
         }
 
-        public async Task<List<EmployeeKpiDetailDto>> CalculateKpiAsync(CalculateKpiRequestDto request, string? calculatedBy, CancellationToken ct = default)
+        public async Task<List<In_EmployeeKpiDetail>> CalculateKpiAsync(In_PeriodEmployeeRequest request, string? calculatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             return await _repo.CalculateKpiFromTasksAsync(request.PeriodId, request.IdEmployee, calculatedBy, ct).ConfigureAwait(false);
         }
 
-        public Task<List<EmployeeKpiDetailDto>> GetKpiDetailsAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
+        public Task<List<In_EmployeeKpiDetail>> GetKpiDetailsAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
             => _repo.GetKpiDetailsAsync(periodId, employeeId, ct);
 
-        public async Task<List<PayrollSummaryDto>> CalculatePayrollAsync(CalculatePayrollRequestDto request, string? calculatedBy, CancellationToken ct = default)
+        public async Task<List<In_PayrollSummary>> CalculatePayrollAsync(In_PeriodEmployeeRequest request, string? calculatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             return await _repo.CalculateVnPayrollAsync(request.PeriodId, request.IdEmployee, calculatedBy, ct).ConfigureAwait(false);
         }
 
-        public Task<List<PayrollSummaryDto>> GetPayrollSummariesAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
+        public Task<List<In_PayrollSummary>> GetPayrollSummariesAsync(string periodId, string? employeeId = null, CancellationToken ct = default)
             => _repo.GetPayrollSummariesAsync(periodId, employeeId, ct);
     }
 }

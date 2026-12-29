@@ -30,5 +30,16 @@
     <Compile Include="$(MSBuildThisFileDirectory)PerformanceReviewService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)InternalAnnouncementService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HrmAuditLogService.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)EmployeeViolationEvidenceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeViolationAppealService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendancePeriodService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeLeaveBalanceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceRequestService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)WorkRegimeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeWorkRegimeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeFamilyService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeBankAccountService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeRequiredDocumentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeProbationEvaluationService.cs" />
   </ItemGroup>
 </Project>
