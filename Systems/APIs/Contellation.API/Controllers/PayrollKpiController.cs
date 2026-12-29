@@ -1,3 +1,4 @@
+using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller tính KPI tạm tính theo To-do Task và tính lương chuẩn Việt Nam (BHXH/BHYT/BHTN/Thuế TNCN 7 bậc).
 using BLL.HRM;
 using BLL.Interfaces;
@@ -11,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Contellation.API.Controllers
 {
     [ApiController]
+    [ContellationModule("HRM")]
     [Route("api/hrm")]
     public sealed class PayrollKpiController : ControllerBase
     {

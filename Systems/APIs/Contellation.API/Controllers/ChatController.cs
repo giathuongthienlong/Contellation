@@ -1,3 +1,4 @@
+using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller nhắn tin nội bộ trong nền tảng (Direct, Group, Department, Task).
 using BLL.Interfaces;
 using Contellation.API.Extensions.Response;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Contellation.API.Controllers
 {
     [ApiController]
+    [ContellationModule("HRM")]
     [Route("api/hrm/chat")]
     public sealed class ChatController : ControllerBase
     {

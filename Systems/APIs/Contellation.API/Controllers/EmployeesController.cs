@@ -1,3 +1,4 @@
+using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý nhân sự, địa chỉ hành chính 3 cấp Việt Nam (Tỉnh/Quận/Phường), phòng ban và chức vụ.
 using BLL.Interfaces;
 using Contellation.API.Extensions.Response;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Contellation.API.Controllers
 {
     [ApiController]
+    [ContellationModule("HRM")]
     [Route("api/hrm")]
     public sealed class EmployeesController : ControllerBase
     {
