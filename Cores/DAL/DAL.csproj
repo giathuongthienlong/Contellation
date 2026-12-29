@@ -1,4 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Thêm mới: Nạp bộ cờ phân luồng Shared Project (UseContellationHrm, UseContellationCrm) cho tầng DAL. -->
+  <Import Project="..\Contellation.Cores.Packages.props" />
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -11,9 +14,12 @@
   </ItemGroup>
 
   <Import Project="..\DAL.Interfaces\DAL.Interfaces.projitems" Label="Shared" />
-
-  <Import Project="..\DAL.HRM\DAL.HRM.projitems" Label="Shared" />
-
   <Import Project="..\DAL.UM\DAL.UM.projitems" Label="Shared" />
+
+  <!-- Phân luồng Shared Project theo module được bật -->
+  <Import Project="..\DAL.HRM\DAL.HRM.projitems" Label="Shared" Condition="'$(UseContellationHrm)' == 'true'" />
+  <Import Project="..\DAL.CRM\DAL.CRM.projitems" Label="Shared" Condition="'$(UseContellationCrm)' == 'true'" />
+
+  <Import Project="..\Contellation.Cores.Packages.targets" />
 
 </Project>
