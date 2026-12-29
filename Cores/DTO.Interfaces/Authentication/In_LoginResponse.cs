@@ -1,19 +1,24 @@
-﻿using DTO.HRM;
+// Thay đổi: Bổ sung ActiveCompanyId, AccessibleCompanies và AllowedModules để trả đầy đủ phạm vi đa công ty & phân hệ khi đăng nhập.
+using DTO.Authentication;
+using DTO.HRM;
 
 namespace DTO.Interfaces.Authentication
 {
     public interface In_LoginResponse
     {
-        public Guid UserId { get; set; }
-        public string Username { get; set; }
-        public string? Email { get; set; }
-        public string? EmployeeId { get; set; }
-        public bool MustChangePassword { get; set; }
-        public string AccessToken { get; set; }
-        public DateTime AccessTokenExpiresAtUtc { get; set; }
-        public string RefreshToken { get; set; }
-        public DateTime RefreshTokenExpiresAtUtc { get; set; }
-        public List<UserEffectiveRoleDto> Roles { get; set; }
-        public List<string> Permissions { get; set; }
+        Guid UserId { get; set; }
+        string Username { get; set; }
+        string? Email { get; set; }
+        string? EmployeeId { get; set; }
+        bool MustChangePassword { get; set; }
+        string AccessToken { get; set; }
+        DateTime AccessTokenExpiresAtUtc { get; set; }
+        string RefreshToken { get; set; }
+        DateTime RefreshTokenExpiresAtUtc { get; set; }
+        string ActiveCompanyId { get; set; }
+        List<En_Company> AccessibleCompanies { get; set; }
+        List<string> AllowedModules { get; set; }
+        List<UserEffectiveRoleDto> Roles { get; set; }
+        List<string> Permissions { get; set; }
     }
 }

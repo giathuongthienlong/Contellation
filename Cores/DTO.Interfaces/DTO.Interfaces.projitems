@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -19,5 +19,31 @@
     <Compile Include="$(MSBuildThisFileDirectory)Configs\In_JwtOptions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Configs\In_ServerAccess.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)SharedManager\In_ShipLine.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Base\In_AuditableEntity.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Base\In_TenantEntity.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Base\In_PagedResult.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_Company.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_AppModule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_SwitchCompanyRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_RefreshTokenRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_CreateUserRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_UserRoleSync.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_JwtPrincipal.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CRM\In_CrmCustomer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_ViolationType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolation.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_RewardType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeReward.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmploymentContract.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CompanyAsset.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeAssetAssignment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TrainingCourse.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_TrainingEnrollment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_JobPosting.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CandidateApplication.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReviewCycle.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReview.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_InternalAnnouncement.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_HrmAuditLog.cs" />
   </ItemGroup>
 </Project>

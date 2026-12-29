@@ -1,4 +1,7 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Thêm mới: Nạp bộ cờ phân luồng Shared Project (UseContellationHrm, UseContellationCrm) cho tầng DTO. -->
+  <Import Project="..\Contellation.Cores.Packages.props" />
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -11,11 +14,13 @@
   </ItemGroup>
 
   <Import Project="..\DTO.Authentication\DTO.Authentication.projitems" Label="Shared" />
-	
   <Import Project="..\DTO.Enums\DTO.Enums.projitems" Label="Shared" />
-
-  <Import Project="..\DTO.HRM\DTO.HRM.projitems" Label="Shared" />
-	
   <Import Project="..\DTO.Interfaces\DTO.Interfaces.projitems" Label="Shared" />
+
+  <!-- Phân luồng Shared Project theo module được bật -->
+  <Import Project="..\DTO.HRM\DTO.HRM.projitems" Label="Shared" Condition="'$(UseContellationHrm)' == 'true'" />
+  <Import Project="..\DTO.CRM\DTO.CRM.projitems" Label="Shared" Condition="'$(UseContellationCrm)' == 'true'" />
+
+  <Import Project="..\Contellation.Cores.Packages.targets" />
 
 </Project>
