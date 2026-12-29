@@ -1,0 +1,46 @@
+// Thêm mới: Thực thể bảng lương tổng hợp nhân sự ánh xạ [vw_PayrollSummary].
+using Contellation.General.Interfaces.Server;
+using DTO.Interfaces.HRM;
+
+namespace DTO.HRM
+{
+    [SqlTable("Pay", Schema = "dbo", ViewName = "vw_PayrollSummary")]
+    public sealed class En_PayrollSummary : In_PayrollSummary
+    {
+        [SqlKey]
+        public string PayId { get; set; } = string.Empty;
+        public string? PeriodId { get; set; }
+        public string IdEmployee { get; set; } = string.Empty;
+        [SqlColumn("EmployeeName", ReadOnly = true)]
+        public string EmployeeName { get; set; } = string.Empty;
+        [SqlColumn("DepartmentName", ReadOnly = true)]
+        public string? DepartmentName { get; set; }
+        [SqlColumn("PositionName", ReadOnly = true)]
+        public string? PositionName { get; set; }
+        public decimal BaseSalary { get; set; }
+        public decimal InsuranceSalary { get; set; }
+        public decimal TotalWorkDay { get; set; }
+        public decimal ActualBasePay { get; set; }
+        public decimal OvertimePay { get; set; }
+        public decimal Allowance { get; set; }
+        public decimal NonTaxableAllowance { get; set; }
+        public decimal Bonus { get; set; }
+        public decimal KpiBonus { get; set; }
+        [SqlColumn("KpiScore10", ReadOnly = true)]
+        public decimal? KpiScore10 { get; set; }
+        [SqlColumn("KpiStar5", ReadOnly = true)]
+        public decimal? KpiStar5 { get; set; }
+        [SqlColumn("KpiGrade", ReadOnly = true)]
+        public string? KpiGrade { get; set; }
+        public decimal GrossSalary { get; set; }
+        public decimal SocialInsurance { get; set; }
+        public decimal HealthInsurance { get; set; }
+        public decimal UnemploymentInsurance { get; set; }
+        public decimal PersonalDeduction { get; set; }
+        public decimal DependentDeduction { get; set; }
+        public decimal TaxableIncome { get; set; }
+        public decimal PIT { get; set; }
+        public decimal NetSalary { get; set; }
+        public string PayrollStatus { get; set; } = string.Empty;
+    }
+}
