@@ -1,14 +1,15 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<!-- Thay đổi: Nạp thêm HrmDesignStyles và các DataTemplate màn hình 01.1 Login, 01.2 Main Shell & Dashboard. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ResourceDictionary.MergedDictionaries>
-
-
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Contellation.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/LoginView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/DashboardView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/MainShellView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Main.xaml" />
-
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Logins/LoginUser.xaml" />
-
     </ResourceDictionary.MergedDictionaries>
-    
+
 </ResourceDictionary>
