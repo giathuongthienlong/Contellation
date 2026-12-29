@@ -1,0 +1,233 @@
+<!-- Thêm mới: Giao diện 01.1 Login (Multi-Company & Module) bám sát thiết kế Figma node 5:2, tái sử dụng ui:TextBox, ui:PasswordBox (có nút hiện/ẩn), ui:InfoBar và DynamicResource C_*/Col_*. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <DataTemplate x:Key="LoginViewTemplate" DataType="{x:Type vmi:In_LoginViewModel}">
+        <Grid Background="{DynamicResource C_WindowBackgroundBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Cột trái: BrandPanel (C_TitleBarAreaBackgroundBrush) -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource C_TitleBarAreaBackgroundBrush}"
+                    Padding="72,64">
+                <StackPanel VerticalAlignment="Center" MaxWidth="520">
+                    <!-- Logo + Thương hiệu -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,20">
+                        <Border Width="44" Height="44" CornerRadius="10"
+                                Background="{DynamicResource C_AccentBrush}"
+                                Margin="0,0,12,0" />
+                        <TextBlock Text="CONTELLATION HRM"
+                                   VerticalAlignment="Center"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                    </StackPanel>
+
+                    <TextBlock Text="Nền tảng quản trị nhân sự đa công ty chuẩn doanh nghiệp Việt Nam"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               TextWrapping="Wrap"
+                               LineHeight="22"
+                               Foreground="{DynamicResource C_TextPrimaryBrush}"
+                               Margin="0,0,0,18" />
+
+                    <StackPanel>
+                        <TextBlock Text="• Hỗ trợ cấu trúc Tổng công ty → Công ty con (A xem A+AB+AC; AB chỉ xem AB)"
+                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Phân quyền SQL Server Database Roles (db_hrm_*) kết hợp phân quyền Module HRM / CRM"
+                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Chấm công đa ca (Hành chính, Part-time, Ca gãy), To-do Task 3 bước &amp; Tính lương chuẩn VN"
+                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Cột phải: FormPanel + LoginCard -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border Background="{DynamicResource C_WindowBackgroundBrush}" Padding="40">
+                    <Border Width="440"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource C_SurfaceBackgroundBrush}"
+                            BorderBrush="{DynamicResource C_SeparatorBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="32">
+                        <StackPanel>
+                            <TextBlock Text="Đăng nhập tài khoản"
+                                       FontSize="20"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                            <TextBlock Text="Xác thực qua UserManagement (PBKDF2-HMAC-SHA512 + JWT)"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       Margin="0,4,0,16" />
+
+                            <!-- Thông báo lỗi / trạng thái từ API -->
+                            <ui:InfoBar Title="Thông báo"
+                                        Message="{Binding ErrorMessage}"
+                                        IsOpen="{Binding HasError, Mode=TwoWay}"
+                                        Severity="Error"
+                                        IsClosable="True"
+                                        Margin="0,0,0,12" />
+
+                            <!-- Tên đăng nhập / Email -->
+                            <TextBlock Text="Tên đăng nhập / Email"
+                                       FontSize="11"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       Margin="0,0,0,4" />
+                            <ui:TextBox Text="{Binding UsernameOrEmail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ui:Element.Placeholder="admin hoặc admin@contellation.vn"
+                                        Height="34"
+                                        Margin="0,0,0,12" />
+
+                            <!-- Mật khẩu (có sẵn nút hiện/ẩn từ Contellation.Custom.Controls.PasswordBox) -->
+                            <TextBlock Text="Mật khẩu"
+                                       FontSize="11"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       Margin="0,0,0,4" />
+                            <ui:PasswordBox Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            RevealButtonEnabled="True"
+                                            ui:Element.Placeholder="Nhập mật khẩu..."
+                                            Height="34"
+                                            Margin="0,0,0,12" />
+
+                            <!-- Công ty / Đơn vị làm việc (Multi-Company) -->
+                            <TextBlock Text="Công ty / Đơn vị làm việc (Multi-Company)"
+                                       FontSize="11"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding CompanyOptions}"
+                                      SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
+                                      DisplayMemberPath="LoginDisplayText"
+                                      Height="34"
+                                      Margin="0,0,0,14" />
+
+                            <!-- Phân hệ truy cập (theo quyền tài khoản) -->
+                            <TextBlock Text="Phân hệ truy cập (theo quyền tài khoản)"
+                                       FontSize="11"
+                                       FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                       Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding ModuleOptions}" Margin="0,0,0,16">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="2" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                IsEnabled="{Binding IsAllowed}"
+                                                Margin="0,0,8,0"
+                                                Padding="0"
+                                                BorderThickness="0"
+                                                Background="Transparent"
+                                                Cursor="Hand">
+                                            <Border CornerRadius="6" Padding="12,10" Height="56">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource C_SurfaceAltBrush}" />
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
+                                                        <Setter Property="BorderThickness" Value="1" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource Col_SelectionHighlightBrush}" />
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource C_SelectionBackgroundBrush}" />
+                                                                <Setter Property="BorderThickness" Value="1.5" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Medium">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource C_LinkBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="11" Margin="0,2,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Foreground" Value="{DynamicResource C_SuccessBrush}" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource C_LinkBrush}" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsAllowed}" Value="False">
+                                                                        <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Nút đăng nhập chính -->
+                            <Button Style="{StaticResource HrmAccentButtonStyle}"
+                                    Content="{Binding SubmitButtonText}"
+                                    Command="{Binding LoginCommand}"
+                                    IsDefault="True"
+                                    Height="38"
+                                    Margin="0,0,0,14" />
+
+                            <!-- Thanh chân thẻ: Ghi nhớ đăng nhập | Quên mật khẩu? | Giao diện Sáng/Tối -->
+                            <DockPanel LastChildFill="False">
+                                <CheckBox DockPanel.Dock="Left"
+                                          IsChecked="{Binding RememberMe, Mode=TwoWay}"
+                                          Content="Ghi nhớ đăng nhập"
+                                          FontSize="11"
+                                          Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                          VerticalAlignment="Center" />
+
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource HrmLinkButtonStyle}"
+                                            Content="Quên mật khẩu?"
+                                            Command="{Binding ForgotPasswordCommand}" />
+                                    <TextBlock Text="  |  "
+                                               FontSize="11"
+                                               Foreground="{DynamicResource C_SeparatorBrush}"
+                                               VerticalAlignment="Center" />
+                                    <Button Style="{StaticResource HrmLinkButtonStyle}"
+                                            Content="{Binding ThemeToggleText}"
+                                            Command="{Binding ToggleThemeCommand}" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- Hiển thị nhỏ địa chỉ API đang kết nối để dễ kiểm thử -->
+                            <TextBlock Text="{Binding ApiBaseUrl, StringFormat=API: {0}}"
+                                       FontSize="10"
+                                       Foreground="{DynamicResource C_TextTertiaryBrush}"
+                                       HorizontalAlignment="Right"
+                                       Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+    </DataTemplate>
+
+</ResourceDictionary>

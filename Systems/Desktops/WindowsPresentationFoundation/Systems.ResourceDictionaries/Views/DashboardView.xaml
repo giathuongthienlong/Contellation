@@ -1,0 +1,301 @@
+<!-- Thêm mới: Nội dung Dashboard 01.2 (Tổng quan Quản trị Nhân sự) bám sát thiết kế Figma node 5:44 với ui:InfoBar, 4 StatCard, thanh phân bổ đa công ty, bảng phê duyệt nhanh và bảng tóm tắt lương & KPI. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <DataTemplate x:Key="DashboardViewTemplate" DataType="{x:Type vmi:In_DashboardViewModel}">
+        <ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+
+                <!-- Hàng tiêu đề trang + nút thao tác -->
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Tổng quan Quản trị Nhân sự"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="  (Đang tải...)"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}"
+                                   Visibility="{Binding IsLoading, Converter={StaticResource HrmBoolToVis}}" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}"
+                                Content="Làm mới"
+                                Command="{Binding RefreshCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}"
+                                Content="Xuất báo cáo"
+                                Command="{Binding ExportReportCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmAccentButtonStyle}"
+                                Content="+ Thêm nhân sự"
+                                Command="{Binding AddEmployeeCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- InfoBar cảnh báo nhanh (Warning) -->
+                <ui:InfoBar Title=""
+                            Message="{Binding QuickAlertMessage}"
+                            IsOpen="{Binding HasQuickAlert, Mode=TwoWay}"
+                            Severity="Warning"
+                            IsClosable="False"
+                            Margin="0,0,0,12" />
+
+                <!-- InfoBar báo lỗi API (Error) -->
+                <ui:InfoBar Title="Lỗi tải dữ liệu"
+                            Message="{Binding ErrorMessage}"
+                            IsOpen="{Binding HasError, Mode=TwoWay}"
+                            Severity="Error"
+                            IsClosable="True"
+                            Margin="0,0,0,12" />
+
+                <!-- InfoBar thông báo thao tác (Informational) -->
+                <ui:InfoBar Title="Thông báo"
+                            Message="{Binding ActionNoticeMessage}"
+                            IsOpen="{Binding HasActionNotice, Mode=TwoWay}"
+                            Severity="Informational"
+                            IsClosable="True"
+                            Margin="0,0,0,12" />
+
+                <!-- Hàng 4 StatCard -->
+                <UniformGrid Columns="4" Margin="-6,0,-6,16">
+                    <!-- Card 1: Tổng nhân sự -->
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="6,0">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TotalEmployeesTitle}"
+                                       FontSize="11" FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalEmployeesValue}"
+                                       FontSize="24" FontWeight="Bold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,8,0,6" />
+                            <TextBlock Text="{Binding TotalEmployeesSubtext}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource C_SuccessBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 2: Chấm công hôm nay -->
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="6,0">
+                        <StackPanel>
+                            <TextBlock Text="CHẤM CÔNG HÔM NAY"
+                                       FontSize="11" FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TodayAttendanceValue}"
+                                       FontSize="24" FontWeight="Bold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,8,0,6" />
+                            <TextBlock Text="{Binding TodayAttendanceSubtext}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource C_InfoBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 3: To-do Task đang chạy -->
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="6,0">
+                        <StackPanel>
+                            <TextBlock Text="TO-DO TASK ĐANG CHẠY"
+                                       FontSize="11" FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding ActiveTasksValue}"
+                                       FontSize="24" FontWeight="Bold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,8,0,6" />
+                            <TextBlock Text="{Binding ActiveTasksSubtext}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource C_WarningBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 4: Vi phạm tháng này -->
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="6,0">
+                        <StackPanel>
+                            <TextBlock Text="VI PHẠM THÁNG NÀY"
+                                       FontSize="11" FontWeight="Medium"
+                                       Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding MonthlyViolationsValue}"
+                                       FontSize="24" FontWeight="Bold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,8,0,6" />
+                            <TextBlock Text="{Binding MonthlyViolationsSubtext}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource C_ErrorBrush}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Hàng giữa 2 cột: Phân bổ đa công ty | Phê duyệt nhanh -->
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Cột trái: Phân bổ nhân sự & chấm công theo Công ty con -->
+                    <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Phân bổ nhân sự &amp; chấm công theo Công ty con (Multi-Company)"
+                                       FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,0,0,14" />
+
+                            <ItemsControl ItemsSource="{Binding CompanyStats}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,14">
+                                            <DockPanel LastChildFill="False" Margin="0,0,0,6">
+                                                <TextBlock DockPanel.Dock="Left"
+                                                           Text="{Binding CompanyName}"
+                                                           FontSize="12" FontWeight="Medium"
+                                                           Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                                <TextBlock DockPanel.Dock="Right"
+                                                           Text="{Binding SummaryText}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            </DockPanel>
+                                            <ProgressBar Style="{StaticResource HrmCompanyBarStyle}"
+                                                         Value="{Binding ProgressPercent}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cột phải: Phê duyệt nhanh -->
+                    <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Phê duyệt nhanh (Đơn từ · Vi phạm · Kiểm thử Task)"
+                                       FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                       Margin="0,0,0,12" />
+
+                            <Border BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="6">
+                                <StackPanel>
+                                    <!-- Header bảng -->
+                                    <Border Background="{DynamicResource C_SurfaceAltBrush}"
+                                            BorderBrush="{DynamicResource C_SeparatorBrush}"
+                                            BorderThickness="0,0,0,1"
+                                            Padding="12,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="130" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="95" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Loại" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1" Text="Nhân sự / Đơn vị" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="2" Text="Nội dung" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            <TextBlock Grid.Column="3" Text="Trạng thái" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Dữ liệu bảng -->
+                                    <ItemsControl ItemsSource="{Binding QuickApprovals}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,0,1" Padding="12,9">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="90" />
+                                                            <ColumnDefinition Width="130" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="95" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Category}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding EmployeeAndUnit}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding Content}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+                                                        <Border Grid.Column="3" Style="{StaticResource HrmStatusChipBorderStyle}" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource HrmStatusChipTextStyle}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Hàng dưới: Tóm tắt Kỳ lương & KPI -->
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding PeriodLabel, StringFormat=Tóm tắt Kỳ lương &amp; KPI {0} (Chuẩn Việt Nam)}"
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource C_TextPrimaryBrush}"
+                                   Margin="0,0,0,12" />
+
+                        <Border BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="6">
+                            <StackPanel>
+                                <Border Background="{DynamicResource C_SurfaceAltBrush}"
+                                        BorderBrush="{DynamicResource C_SeparatorBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="14,9">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.4*" />
+                                            <ColumnDefinition Width="0.6*" />
+                                            <ColumnDefinition Width="1.2*" />
+                                            <ColumnDefinition Width="1.3*" />
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="1.0*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Đơn vị" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="Số NV" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="2" Text="Quỹ lương Gross" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="3" Text="BHXH/BHYT/BHTN (NV)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="4" Text="Thuế TNCN (7 bậc)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="5" Text="KPI TB (Task)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <TextBlock Grid.Column="6" Text="Trạng thái" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                    </Grid>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding PayrollRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="1.4*" />
+                                                        <ColumnDefinition Width="0.6*" />
+                                                        <ColumnDefinition Width="1.2*" />
+                                                        <ColumnDefinition Width="1.3*" />
+                                                        <ColumnDefinition Width="1.1*" />
+                                                        <ColumnDefinition Width="1.1*" />
+                                                        <ColumnDefinition Width="1.0*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding UnitName}" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding EmployeeCount}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2" Text="{Binding GrossSalaryText}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding InsuranceText}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="4" Text="{Binding PitText}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="5" Text="{Binding AvgKpiText}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                                    <Border Grid.Column="6" Style="{StaticResource HrmStatusChipBorderStyle}" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource HrmStatusChipTextStyle}" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+</ResourceDictionary>
