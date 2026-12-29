@@ -1,13 +1,15 @@
-﻿using DTO.HRM;
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
+using DTO.HRM;
 
 namespace DAL.Interfaces
 {
     public interface In_ChatRepository
     {
-        Task<List<ChatConversationDto>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default);
-        Task<Guid> CreateConversationAsync(CreateConversationRequestDto request, CancellationToken ct = default);
-        Task<List<ChatMessageDto>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default);
-        Task<long> SendMessageAsync(Guid conversationId, SendMessageRequestDto request, CancellationToken ct = default);
-        Task MarkMessageReadAsync(Guid conversationId, MarkMessageReadRequestDto request, CancellationToken ct = default);
+        Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default);
+        Task<Guid> CreateConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default);
+        Task<List<In_ChatMessage>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default);
+        Task<long> SendMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default);
+        Task MarkMessageReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default);
     }
 }

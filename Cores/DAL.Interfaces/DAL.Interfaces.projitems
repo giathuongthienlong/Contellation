@@ -34,5 +34,17 @@
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReviewRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_InternalAnnouncementRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_HrmAuditLogRepository.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolationEvidenceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolationAppealRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceRequestRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendancePeriodRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_WorkRegimeRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeWorkRegimeRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeLeaveBalanceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeFamilyRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeBankAccountRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeRequiredDocumentRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeProbationEvaluationRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UM\In_MenuAuthorizationRepository.cs" />
   </ItemGroup>
 </Project>
