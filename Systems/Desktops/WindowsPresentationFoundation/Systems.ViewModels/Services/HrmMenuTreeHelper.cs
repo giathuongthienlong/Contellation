@@ -1,0 +1,264 @@
+// Thêm mới: Bộ chuyển đổi cây Menu từ API /api/hrm/menus/my sang các nhóm SidebarSection khớp thiết kế Figma 01.2.
+using DTO.Authentication;
+using DTO.Interfaces.Authentication;
+using Systems.Interfaces;
+using Systems.ViewModels.Models;
+
+namespace Systems.ViewModels.Services
+{
+    /// <summary>
+    /// Dựng danh sách nhóm điều hướng thanh bên trái từ kết quả /api/hrm/menus/my.
+    /// </summary>
+    public static class HrmMenuTreeHelper
+    {
+        /// <summary>
+        /// Chuyển cây <see cref="En_UserMenuTreeNode"/> thành danh sách <see cref="In_SidebarSection"/>.
+        /// Nếu API trả về cây có nút cha làm nhóm thì lấy trực tiếp; nếu danh sách phẳng thì tự gom nhóm theo mã/đường dẫn.
+        /// </summary>
+        public static List<In_SidebarSection> BuildSections(IReadOnlyList<En_UserMenuTreeNode> apiNodes, string activeModuleCode)
+        {
+            string module = string.IsNullOrWhiteSpace(activeModuleCode) ? "HRM" : activeModuleCode.Trim().ToUpperInvariant();
+            List<En_UserMenuTreeNode> visible = (apiNodes ?? Array.Empty<En_UserMenuTreeNode>())
+                .Where(n => n.CanView)
+                .OrderBy(n => n.SortOrder)
+                .ToList();
+
+            if (visible.Count == 0)
+                return BuildFallbackSections(module);
+
+            // Trường hợp 1: Cây có nút cha chứa danh sách con (Section -> NavItem).
+            bool hasGroupedChildren = visible.Any(n => n.Children is { Count: > 0 });
+            if (hasGroupedChildren)
+            {
+                var sections = new List<In_SidebarSection>();
+                var standaloneItems = new List<In_SidebarNavItem>();
+
+                foreach (En_UserMenuTreeNode root in visible)
+                {
+                    List<In_SidebarNavItem> children = (root.Children ?? new List<In_UserMenuTreeNode>())
+                        .Where(c => c.CanView)
+                        .OrderBy(c => c.SortOrder)
+                        .Select(ToNavItem)
+                        .ToList();
+
+                    if (children.Count > 0)
+                    {
+                        sections.Add(new En_SidebarSection
+                        {
+                            Title = root.DisplayName.Trim().ToUpperInvariant(),
+                            Items = children
+                        });
+                    }
+                    else
+                    {
+                        standaloneItems.Add(ToNavItem(root));
+                    }
+                }
+
+                if (standaloneItems.Count > 0)
+                {
+                    sections.Insert(0, new En_SidebarSection
+                    {
+                        Title = "TỔNG QUAN",
+                        Items = standaloneItems
+                    });
+                }
+
+                EnsureDashboardFirst(sections, module);
+                return sections;
+            }
+
+            // Trường hợp 2: Danh sách phẳng -> gom vào các nhóm chuẩn theo Figma 01.2.
+            var grouped = new Dictionary<string, List<In_SidebarNavItem>>(StringComparer.OrdinalIgnoreCase);
+            foreach (En_UserMenuTreeNode node in visible)
+            {
+                string groupName = ResolveSectionTitle(node, module);
+                if (!grouped.TryGetValue(groupName, out List<In_SidebarNavItem>? bucket))
+                {
+                    bucket = new List<In_SidebarNavItem>();
+                    grouped[groupName] = bucket;
+                }
+                bucket.Add(ToNavItem(node));
+            }
+
+            string[] preferredOrder =
+            {
+                "TỔNG QUAN",
+                "NHÂN SỰ",
+                "CHẤM CÔNG & CA",
+                "CÔNG VIỆC & LƯƠNG",
+                "QUẢN TRỊ KHÁC",
+                "KHÁCH HÀNG (CRM)",
+                "HỆ THỐNG"
+            };
+
+            var orderedSections = new List<In_SidebarSection>();
+            foreach (string key in preferredOrder)
+            {
+                if (grouped.TryGetValue(key, out List<In_SidebarNavItem>? items) && items.Count > 0)
+                {
+                    orderedSections.Add(new En_SidebarSection { Title = key, Items = items });
+                    grouped.Remove(key);
+                }
+            }
+
+            foreach (KeyValuePair<string, List<In_SidebarNavItem>> rest in grouped)
+            {
+                if (rest.Value.Count > 0)
+                    orderedSections.Add(new En_SidebarSection { Title = rest.Key, Items = rest.Value });
+            }
+
+            EnsureDashboardFirst(orderedSections, module);
+            return orderedSections;
+        }
+
+        private static In_SidebarNavItem ToNavItem(In_UserMenuTreeNode node) => new En_SidebarNavItem
+        {
+            Id = node.Id,
+            MenuCode = node.MenuCode,
+            DisplayName = node.DisplayName,
+            RoutePath = node.RoutePath,
+            IconKey = node.IconKey,
+            CanView = node.CanView,
+            CanCreate = node.CanCreate,
+            CanUpdate = node.CanUpdate,
+            CanDelete = node.CanDelete,
+            CanApprove = node.CanApprove
+        };
+
+        private static string ResolveSectionTitle(En_UserMenuTreeNode node, string module)
+        {
+            string probe = $"{node.MenuCode} {node.RoutePath} {node.DisplayName}".ToUpperInvariant();
+            if (module == "CRM")
+                return probe.Contains("DASHBOARD") || probe.Contains("TỔNG QUAN") ? "TỔNG QUAN" : "KHÁCH HÀNG (CRM)";
+
+            if (probe.Contains("DASHBOARD") || probe.Contains("TRANG CHỦ") || probe.Contains("TỔNG QUAN"))
+                return "TỔNG QUAN";
+            if (probe.Contains("EMP") || probe.Contains("NHÂN SỰ") || probe.Contains("LÝ LỊCH") || probe.Contains("ORG") || probe.Contains("TỔ CHỨC"))
+                return "NHÂN SỰ";
+            if (probe.Contains("SHIFT") || probe.Contains("ATTEND") || probe.Contains("CHẤM CÔNG") || probe.Contains("LEAVE") || probe.Contains("ĐƠN"))
+                return "CHẤM CÔNG & CA";
+            if (probe.Contains("TASK") || probe.Contains("PAYROLL") || probe.Contains("LƯƠNG") || probe.Contains("KPI"))
+                return "CÔNG VIỆC & LƯƠNG";
+            if (probe.Contains("VIOLAT") || probe.Contains("REWARD") || probe.Contains("CONTRACT") || probe.Contains("ASSET") || probe.Contains("TRAIN"))
+                return "QUẢN TRỊ KHÁC";
+            return "HỆ THỐNG";
+        }
+
+        private static void EnsureDashboardFirst(List<In_SidebarSection> sections, string module)
+        {
+            bool hasDashboard = sections.SelectMany(s => s.Items).Any(IsDashboardItem);
+            if (!hasDashboard)
+            {
+                var dash = new En_SidebarNavItem
+                {
+                    Id = $"{module}_DASHBOARD",
+                    MenuCode = $"{module}_DASHBOARD",
+                    DisplayName = module == "CRM" ? "Trang chủ CRM (Dashboard)" : "Trang chủ (Dashboard)",
+                    RoutePath = "/dashboard",
+                    CanView = true
+                };
+
+                sections.Insert(0, new En_SidebarSection
+                {
+                    Title = "TỔNG QUAN",
+                    Items = new List<In_SidebarNavItem> { dash }
+                });
+            }
+        }
+
+        public static bool IsDashboardItem(In_SidebarNavItem? item)
+        {
+            if (item is null) return false;
+            string probe = $"{item.MenuCode} {item.RoutePath} {item.DisplayName}".ToUpperInvariant();
+            return probe.Contains("DASHBOARD") || probe.Contains("TRANG CHỦ");
+        }
+
+        private static List<In_SidebarSection> BuildFallbackSections(string module)
+        {
+            if (module == "CRM")
+            {
+                return new List<In_SidebarSection>
+                {
+                    new En_SidebarSection
+                    {
+                        Title = "TỔNG QUAN",
+                        Items = new List<In_SidebarNavItem>
+                        {
+                            new En_SidebarNavItem { Id = "CRM_DASHBOARD", MenuCode = "CRM_DASHBOARD", DisplayName = "Trang chủ CRM (Dashboard)", RoutePath = "/crm/dashboard", CanView = true }
+                        }
+                    },
+                    new En_SidebarSection
+                    {
+                        Title = "KHÁCH HÀNG (CRM)",
+                        Items = new List<In_SidebarNavItem>
+                        {
+                            new En_SidebarNavItem { Id = "CRM_CUSTOMERS", MenuCode = "CRM_CUSTOMERS", DisplayName = "Danh sách Khách hàng", RoutePath = "/crm/customers", CanView = true }
+                        }
+                    }
+                };
+            }
+
+            return new List<In_SidebarSection>
+            {
+                new En_SidebarSection
+                {
+                    Title = "TỔNG QUAN",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "HRM_DASHBOARD", MenuCode = "HRM_DASHBOARD", DisplayName = "Trang chủ (Dashboard)", RoutePath = "/dashboard", CanView = true }
+                    }
+                },
+                new En_SidebarSection
+                {
+                    Title = "NHÂN SỰ",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "HRM_EMPLOYEES", MenuCode = "HRM_EMPLOYEES", DisplayName = "Hồ sơ nhân sự", RoutePath = "/employees", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_CV", MenuCode = "HRM_CV", DisplayName = "Lý lịch trích ngang", RoutePath = "/employees/cv", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_ORG", MenuCode = "HRM_ORG", DisplayName = "Sơ đồ tổ chức & Công ty", RoutePath = "/org-chart", CanView = true }
+                    }
+                },
+                new En_SidebarSection
+                {
+                    Title = "CHẤM CÔNG & CA",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "HRM_SHIFTS", MenuCode = "HRM_SHIFTS", DisplayName = "Cấu hình Ca làm việc", RoutePath = "/shifts", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_ATTENDANCE", MenuCode = "HRM_ATTENDANCE", DisplayName = "Lịch & Chấm công", RoutePath = "/attendance", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_REQUESTS", MenuCode = "HRM_REQUESTS", DisplayName = "Đơn từ & Biểu mẫu", RoutePath = "/requests", CanView = true }
+                    }
+                },
+                new En_SidebarSection
+                {
+                    Title = "CÔNG VIỆC & LƯƠNG",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "HRM_TASKS", MenuCode = "HRM_TASKS", DisplayName = "To-do Task (3 bước)", RoutePath = "/tasks", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_PAYROLL", MenuCode = "HRM_PAYROLL", DisplayName = "Tính lương chuẩn VN", RoutePath = "/payroll", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_KPI", MenuCode = "HRM_KPI", DisplayName = "Đánh giá KPI", RoutePath = "/kpi", CanView = true }
+                    }
+                },
+                new En_SidebarSection
+                {
+                    Title = "QUẢN TRỊ KHÁC",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "HRM_VIOLATIONS", MenuCode = "HRM_VIOLATIONS", DisplayName = "Vi phạm & Kỷ luật", RoutePath = "/violations", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_REWARDS", MenuCode = "HRM_REWARDS", DisplayName = "Khen thưởng", RoutePath = "/rewards", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_CONTRACTS", MenuCode = "HRM_CONTRACTS", DisplayName = "Hợp đồng · Tài sản · Đào tạo", RoutePath = "/contracts", CanView = true }
+                    }
+                },
+                new En_SidebarSection
+                {
+                    Title = "HỆ THỐNG",
+                    Items = new List<In_SidebarNavItem>
+                    {
+                        new En_SidebarNavItem { Id = "SYS_ROLES", MenuCode = "SYS_ROLES", DisplayName = "Phân quyền (SQL Roles)", RoutePath = "/roles", CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_CHAT", MenuCode = "HRM_CHAT", DisplayName = "Nhắn tin nội bộ", RoutePath = "/chat", CanView = true }
+                    }
+                }
+            };
+        }
+    }
+}
