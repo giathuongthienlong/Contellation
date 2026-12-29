@@ -1,21 +1,40 @@
+<!-- Thay đổi: Cập nhật MainDataTemplate để tự chuyển giữa màn hình 01.1 Login và 01.2 Main Shell & Dashboard theo trạng thái IsAuthenticated. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
                     xmlns:vmi="clr-namespace:Systems.Interfaces">
 
     <DataTemplate x:Key="MainDataTemplate" DataType="{x:Type vmi:In_MainViewModel}">
-        <DockPanel>
-            <Menu DockPanel.Dock="Top">
-                <MenuItem Header="_Người Dùng">
-                    <MenuItem Header="Logout" Command="{Binding Path=LoginCommand}" CommandParameter="true" />
-                </MenuItem>
-                <MenuItem Header="_Hệ thống">
-                    <MenuItem Header="_EDI" Command="{Binding Path=SystemAutoCommand}" CommandParameter="AutoEDI"/>
-                </MenuItem>
-            </Menu>
-            <Grid DockPanel.Dock="Top" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-            </Grid>
-        </DockPanel>
+        <Grid Background="{DynamicResource C_WindowBackgroundBrush}">
+            <!-- Màn hình 01.1 Login khi chưa đăng nhập -->
+            <ContentControl Content="{Binding LoginViewModel}"
+                            ContentTemplate="{StaticResource LoginViewTemplate}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="Visibility" Value="Visible" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+
+            <!-- Màn hình 01.2 Main Shell & Dashboard sau khi đăng nhập -->
+            <ContentControl Content="{Binding MainShellViewModel}"
+                            ContentTemplate="{StaticResource MainShellViewTemplate}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAuthenticated}" Value="True">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </Grid>
     </DataTemplate>
 
 </ResourceDictionary>
