@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -15,5 +15,20 @@
     <Compile Include="$(MSBuildThisFileDirectory)PayrollKpiService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ShiftAttendanceService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)TodoTaskService.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)ViolationTypeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeViolationService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)RewardTypeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeRewardService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmploymentContractService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CompanyAssetService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)EmployeeAssetAssignmentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TrainingCourseService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)TrainingEnrollmentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)JobPostingService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CandidateApplicationService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PerformanceReviewCycleService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)PerformanceReviewService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)InternalAnnouncementService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HrmAuditLogService.cs" />
   </ItemGroup>
 </Project>

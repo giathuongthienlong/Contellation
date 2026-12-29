@@ -1,4 +1,5 @@
-﻿using BLL.Heplers;
+// Thay đổi: Bổ sung claims cmp (ActiveCompanyId), cmps (AllowedCompanyIds) và mods (AllowedModules) vào JWT HS256 thuần .NET BCL.
+using BLL.Heplers;
 using BLL.Interfaces;
 using DTO.HRM;
 using DTO.Interfaces.Configs;
@@ -10,11 +11,9 @@ namespace BLL.HRM
 {
     public sealed class HrmJwtService : In_HrmJwtService
     {
-        //private readonly HrmJwtOptions _options;
         private readonly In_JwtOptions _options;
         private readonly byte[] _secretBytes;
 
-        //public HrmJwtService(HrmJwtOptions options)
         public HrmJwtService(In_JwtOptions options)
         {
             _options = options ?? throw new ArgumentNullException(nameof(options));
@@ -25,6 +24,16 @@ namespace BLL.HRM
         }
 
         public (string Token, DateTime ExpiresAtUtc) GenerateAccessToken(Guid userId, string username, string? employeeId, IEnumerable<string> roles)
+            => GenerateAccessToken(userId, username, employeeId, roles, "CMP_A", new[] { "CMP_A" }, new[] { "HRM" });
+
+        public (string Token, DateTime ExpiresAtUtc) GenerateAccessToken(
+            Guid userId,
+            string username,
+            string? employeeId,
+            IEnumerable<string> roles,
+            string activeCompanyId,
+            IEnumerable<string> allowedCompanyIds,
+            IEnumerable<string> allowedModules)
         {
             DateTime now = DateTime.UtcNow;
             DateTime exp = now.AddMinutes(Math.Max(5, _options.AccessTokenMinutes));
@@ -36,6 +45,9 @@ namespace BLL.HRM
                 unique_name = username,
                 emp_id = employeeId,
                 roles = roles.ToArray(),
+                cmp = activeCompanyId,
+                cmps = allowedCompanyIds.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                mods = allowedModules.Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
                 iss = _options.Issuer,
                 aud = _options.Audience,
                 iat = new DateTimeOffset(now).ToUnixTimeSeconds(),
@@ -89,22 +101,19 @@ namespace BLL.HRM
                 if (!root.TryGetProperty("sub", out JsonElement subEl) || !Guid.TryParse(subEl.GetString(), out Guid userId))
                     return null;
 
-                List<string> roles = new();
-                if (root.TryGetProperty("roles", out JsonElement rolesEl) && rolesEl.ValueKind == JsonValueKind.Array)
-                {
-                    foreach (JsonElement r in rolesEl.EnumerateArray())
-                    {
-                        string? val = r.GetString();
-                        if (!string.IsNullOrWhiteSpace(val)) roles.Add(val);
-                    }
-                }
+                string activeCmp = root.TryGetProperty("cmp", out JsonElement cmpEl) && cmpEl.ValueKind == JsonValueKind.String
+                    ? (cmpEl.GetString() ?? "CMP_A")
+                    : "CMP_A";
 
                 return new HrmJwtPrincipal
                 {
                     UserId = userId,
                     Username = root.TryGetProperty("unique_name", out JsonElement uEl) ? uEl.GetString() ?? string.Empty : string.Empty,
                     EmployeeId = root.TryGetProperty("emp_id", out JsonElement eEl) && eEl.ValueKind == JsonValueKind.String ? eEl.GetString() : null,
-                    Roles = roles,
+                    ActiveCompanyId = activeCmp,
+                    AllowedCompanyIds = ReadStringArray(root, "cmps"),
+                    AllowedModules = ReadStringArray(root, "mods"),
+                    Roles = ReadStringArray(root, "roles"),
                     ExpiresAtUtc = expiresUtc
                 };
             }
@@ -112,6 +121,20 @@ namespace BLL.HRM
             {
                 return null;
             }
+        }
+
+        private static List<string> ReadStringArray(JsonElement root, string name)
+        {
+            var list = new List<string>();
+            if (root.TryGetProperty(name, out JsonElement arr) && arr.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement item in arr.EnumerateArray())
+                {
+                    string? s = item.GetString();
+                    if (!string.IsNullOrWhiteSpace(s)) list.Add(s);
+                }
+            }
+            return list;
         }
     }
 }
