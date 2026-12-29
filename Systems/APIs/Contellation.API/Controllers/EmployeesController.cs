@@ -1,6 +1,7 @@
 using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý nhân sự, địa chỉ hành chính 3 cấp Việt Nam (Tỉnh/Quận/Phường), phòng ban và chức vụ.
 using BLL.Interfaces;
+using Contellation.API.Extensions.Request;
 using Contellation.API.Extensions.Response;
 using Contellation.API.Middleware;
 using DTO.HRM;
@@ -41,8 +42,9 @@ namespace Contellation.API.Controllers
 
         [HttpPost("employees")]
         [HrmAuthorize("HRM.Employee.Write")]
-        public async Task<ActionResult<In_ApiResponse<object>>> Create([FromBody] CreateEmployeeRequestDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<object>>> Create([FromBody] object requestObj, CancellationToken ct)
         {
+            CreateEmployeeRequestDto request = ApiRequestMapper.MapAndValidate<CreateEmployeeRequestDto, CreateEmployeeRequestDto>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             await _service.CreateEmployeeAsync(request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<object>.Ok(new { request.Id }, "Thêm nhân sự thành công."));
@@ -50,8 +52,9 @@ namespace Contellation.API.Controllers
 
         [HttpPut("employees/{id}")]
         [HrmAuthorize("HRM.Employee.Write")]
-        public async Task<ActionResult<In_ApiResponse<object>>> Update(string id, [FromBody] UpdateEmployeeRequestDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<object>>> Update(string id, [FromBody] object requestObj, CancellationToken ct)
         {
+            UpdateEmployeeRequestDto request = ApiRequestMapper.MapAndValidate<UpdateEmployeeRequestDto, UpdateEmployeeRequestDto>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             await _service.UpdateEmployeeAsync(id, request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<object>.Ok(null, "Cập nhật nhân sự thành công."));
@@ -73,13 +76,17 @@ namespace Contellation.API.Controllers
 
         [HttpPost("employees/{id}/addresses")]
         [HrmAuthorize("HRM.Employee.Write")]
-        public async Task<ActionResult<In_ApiResponse<int>>> AddAddress(string id, [FromBody] CreateEmployeeAddressRequestDto request, CancellationToken ct)
-            => Ok(ResponseExtention<int>.Ok(await _service.AddEmployeeAddressAsync(id, request, ct), "Thêm địa chỉ thành công."));
+        public async Task<ActionResult<In_ApiResponse<int>>> AddAddress(string id, [FromBody] object requestObj, CancellationToken ct)
+            {
+            CreateEmployeeAddressRequestDto request = ApiRequestMapper.MapAndValidate<CreateEmployeeAddressRequestDto, CreateEmployeeAddressRequestDto>(requestObj);
+            return  Ok(ResponseExtention<int>.Ok(await _service.AddEmployeeAddressAsync(id, request, ct), "Thêm địa chỉ thành công."));
+        }
 
         [HttpPost("employees/{id}/contacts")]
         [HrmAuthorize("HRM.Employee.Write")]
-        public async Task<ActionResult<In_ApiResponse<int>>> AddContact(string id, [FromBody] EmployeeContactDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<int>>> AddContact(string id, [FromBody] object requestObj, CancellationToken ct)
         {
+            EmployeeContactDto request = ApiRequestMapper.MapAndValidate<EmployeeContactDto, EmployeeContactDto>(requestObj);
             request.IdEmployee = id;
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             int contactId = await _service.AddEmployeeContactAsync(request, principal.EmployeeId ?? principal.Username, ct);

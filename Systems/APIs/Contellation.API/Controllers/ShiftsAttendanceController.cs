@@ -1,6 +1,7 @@
 using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý ca làm việc (Part-time, Ca gãy, Hành chính, Ca đêm), phân ca, chấm công, nghỉ phép và tăng ca.
 using BLL.Interfaces;
+using Contellation.API.Extensions.Request;
 using Contellation.API.Extensions.Response;
 using Contellation.API.Middleware;
 using DTO.HRM;
@@ -34,8 +35,9 @@ namespace Contellation.API.Controllers
 
         [HttpPost("schedules")]
         [HrmAuthorize("HRM.Shift.Manage")]
-        public async Task<ActionResult<In_ApiResponse<long>>> CreateSchedule([FromBody] EmployeeShiftScheduleDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<long>>> CreateSchedule([FromBody] object requestObj, CancellationToken ct)
         {
+            EmployeeShiftScheduleDto request = ApiRequestMapper.MapAndValidate<EmployeeShiftScheduleDto, EmployeeShiftScheduleDto>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             long id = await _service.CreateScheduleAsync(request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<long>.Ok(id, "Phân ca làm việc thành công."));
@@ -43,8 +45,9 @@ namespace Contellation.API.Controllers
 
         [HttpPost("attendance/check-in")]
         [HrmAuthorize("HRM.Attendance.CheckIn")]
-        public async Task<ActionResult<In_ApiResponse<long>>> CheckIn([FromBody] AttendanceCheckRequestDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<long>>> CheckIn([FromBody] object requestObj, CancellationToken ct)
         {
+            AttendanceCheckRequestDto request = ApiRequestMapper.MapAndValidate<AttendanceCheckRequestDto, AttendanceCheckRequestDto>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             long id = await _service.CheckInAsync(request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<long>.Ok(id, "Chấm công vào thành công."));
@@ -52,8 +55,9 @@ namespace Contellation.API.Controllers
 
         [HttpPost("attendance/check-out")]
         [HrmAuthorize("HRM.Attendance.CheckIn")]
-        public async Task<ActionResult<In_ApiResponse<object>>> CheckOut([FromBody] AttendanceCheckRequestDto request, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<object>>> CheckOut([FromBody] object requestObj, CancellationToken ct)
         {
+            AttendanceCheckRequestDto request = ApiRequestMapper.MapAndValidate<AttendanceCheckRequestDto, AttendanceCheckRequestDto>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             await _service.CheckOutAsync(request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<object>.Ok(null, "Chấm công ra thành công."));
@@ -67,12 +71,18 @@ namespace Contellation.API.Controllers
 
         [HttpPost("leaves")]
         [HrmAuthorize("HRM.Attendance.CheckIn")]
-        public async Task<ActionResult<In_ApiResponse<long>>> CreateLeave([FromBody] LeaveRequestDto request, CancellationToken ct)
-            => Ok(ResponseExtention<long>.Ok(await _service.CreateLeaveRequestAsync(request, ct), "Gửi đơn nghỉ phép thành công."));
+        public async Task<ActionResult<In_ApiResponse<long>>> CreateLeave([FromBody] object requestObj, CancellationToken ct)
+            {
+            LeaveRequestDto request = ApiRequestMapper.MapAndValidate<LeaveRequestDto, LeaveRequestDto>(requestObj);
+            return  Ok(ResponseExtention<long>.Ok(await _service.CreateLeaveRequestAsync(request, ct), "Gửi đơn nghỉ phép thành công."));
+        }
 
         [HttpPost("overtimes")]
         [HrmAuthorize("HRM.Attendance.CheckIn")]
-        public async Task<ActionResult<In_ApiResponse<long>>> CreateOvertime([FromBody] OvertimeRequestDto request, CancellationToken ct)
-            => Ok(ResponseExtention<long>.Ok(await _service.CreateOvertimeRequestAsync(request, ct), "Đăng ký tăng ca thành công."));
+        public async Task<ActionResult<In_ApiResponse<long>>> CreateOvertime([FromBody] object requestObj, CancellationToken ct)
+            {
+            OvertimeRequestDto request = ApiRequestMapper.MapAndValidate<OvertimeRequestDto, OvertimeRequestDto>(requestObj);
+            return  Ok(ResponseExtention<long>.Ok(await _service.CreateOvertimeRequestAsync(request, ct), "Đăng ký tăng ca thành công."));
+        }
     }
 }
