@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,6 +9,21 @@
     <Import_RootNamespace>Systems.Interfaces</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Enums\E_BadgeStatusKind.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_CompanyOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_DashboardApprovalItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_DashboardCompanyStat.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_DashboardPayrollRow.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_DashboardSummary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_DashboardViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_HrmApiClient.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_HrmApiConfig.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_HrmSessionStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_LoginViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_MainShellViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_MainViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ModuleOption.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_SidebarNavItem.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_SidebarSection.cs" />
   </ItemGroup>
 </Project>
