@@ -1,0 +1,10 @@
+// Thêm mới: Interface BLL phân hệ RewardType (đa công ty + cache + tự sinh truy vấn).
+using DTO.HRM;
+using DTO.Interfaces.HRM;
+
+namespace BLL.Interfaces.HRM
+{
+    public interface In_RewardTypeService : In_TenantCrudService<In_RewardType, string>
+    {
+    }
+}
