@@ -1,3 +1,4 @@
+using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý To-do Task phân cấp theo phòng ban/cấp bậc, quy trình 3 bước và chấm điểm thang 10 (5 sao).
 using BLL.Interfaces;
 using Contellation.API.Extensions.Response;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Contellation.API.Controllers
 {
     [ApiController]
+    [ContellationModule("HRM")]
     [Route("api/hrm/tasks")]
     public sealed class TodoTasksController : ControllerBase
     {

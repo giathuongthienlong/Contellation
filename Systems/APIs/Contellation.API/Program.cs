@@ -60,7 +60,14 @@ namespace Contellation.API
             var app = builder.Build();
 
             // Middleware xử lý ngoại lệ toàn cục trả về ApiResponse<object> thống nhất.
-            app.UseMiddleware<HrmExceptionMiddleware>();
+            if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+app.UseHttpsRedirection();
+app.UseCors("ContellationCors");
+app.UseMiddleware<HrmExceptionMiddleware>();
+app.UseMiddleware<LoginRateLimitMiddleware>();
 
             if (app.Environment.IsDevelopment())
             {

@@ -1,3 +1,4 @@
+using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý ca làm việc (Part-time, Ca gãy, Hành chính, Ca đêm), phân ca, chấm công, nghỉ phép và tăng ca.
 using BLL.Interfaces;
 using Contellation.API.Extensions.Response;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Contellation.API.Controllers
 {
     [ApiController]
+    [ContellationModule("HRM")]
     [Route("api/hrm")]
     public sealed class ShiftsAttendanceController : ControllerBase
     {
