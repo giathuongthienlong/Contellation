@@ -60,5 +60,49 @@ namespace Contellation.General.Interfaces.Server
         /// Thêm mới: Kiểm tra kết nối và trả kèm chi tiết lỗi (kể cả giai đoạn bắt tay, cổng TCP đã dò và TLS) khi thất bại.
         /// </summary>
         Task<(bool Success, string? ErrorMessage)> TestConnectionWithDetailsAsync(CancellationToken ct = default);
+
+        // Thêm mới: Bộ API tự sinh truy vấn SQL từ lớp hoặc interface (kèm lọc đa công ty và ánh xạ kết quả qua ObjectMapper).
+
+        /// <summary>Tự sinh truy vấn SELECT từ metadata của lớp/interface <typeparamref name="T"/> và ánh xạ kết quả.</summary>
+        Task<List<T>> SelectAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class, new();
+
+        /// <summary>Tự sinh truy vấn SELECT từ <typeparamref name="TClass"/> và trả danh sách dưới dạng interface <typeparamref name="TInterface"/>.</summary>
+        Task<List<TInterface>> SelectAsync<TInterface, TClass>(SqlQueryFilter? filter = null, CancellationToken ct = default) where TClass : class, TInterface, new();
+
+        /// <summary>Tự sinh truy vấn SELECT theo khóa chính (có lọc phạm vi đa công ty) cho <typeparamref name="T"/>.</summary>
+        Task<T?> SelectByIdAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default) where T : class, new();
+
+        /// <summary>Tự sinh truy vấn SELECT theo khóa chính và trả về dưới dạng interface <typeparamref name="TInterface"/>.</summary>
+        Task<TInterface?> SelectByIdAsync<TInterface, TClass>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default) where TClass : class, TInterface, new();
+
+        /// <summary>Tự sinh truy vấn SELECT COUNT(1) với cùng bộ lọc (hỗ trợ phân trang và đa công ty).</summary>
+        Task<int> CountAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class;
+
+        /// <summary>Tự sinh câu lệnh INSERT tham số hóa từ thực thể <paramref name="entity"/>.</summary>
+        Task<int> InsertAsync<T>(T entity, CancellationToken ct = default) where T : class;
+
+        /// <summary>Tự sinh câu lệnh INSERT và trả về khóa tự tăng (SCOPE_IDENTITY).</summary>
+        Task<TKey?> InsertAndGetIdentityAsync<T, TKey>(T entity, CancellationToken ct = default) where T : class;
+
+        /// <summary>Tự sinh câu lệnh UPDATE tham số hóa theo khóa chính (tự bảo vệ phạm vi đa công ty).</summary>
+        Task<int> UpdateAsync<T>(T entity, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class;
+
+        /// <summary>Tự sinh câu lệnh xóa mềm (IsDeleted = 1) theo khóa chính và phạm vi đa công ty.</summary>
+        Task<int> SoftDeleteAsync<T>(object id, string? updatedBy = null, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class;
+
+        /// <summary>Tự sinh câu lệnh DELETE vật lý theo khóa chính và phạm vi đa công ty.</summary>
+        Task<int> HardDeleteAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class;
+
+        /// <summary>Gọi Stored Procedure tham số hóa từ tên thủ tục và đối tượng tham số, ánh xạ kết quả sang danh sách <typeparamref name="TResult"/>.</summary>
+        Task<List<TResult>> ExecuteStoredProcedureAsync<TResult>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default) where TResult : class, new();
+
+        /// <summary>Gọi Stored Procedure tham số hóa và trả danh sách kết quả dưới dạng interface <typeparamref name="TInterface"/>.</summary>
+        Task<List<TInterface>> ExecuteStoredProcedureAsync<TInterface, TClass>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default) where TClass : class, TInterface, new();
+
+        /// <summary>Gọi Stored Procedure tham số hóa không trả bảng dữ liệu (trả số dòng ảnh hưởng).</summary>
+        Task<int> ExecuteStoredProcedureNonQueryAsync(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default);
+
+        /// <summary>Gọi Stored Procedure tham số hóa và trả giá trị đơn (scalar) đầu tiên.</summary>
+        Task<TResult?> ExecuteStoredProcedureScalarAsync<TResult>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default);
     }
 }
