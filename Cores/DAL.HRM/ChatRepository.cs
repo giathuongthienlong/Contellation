@@ -1,155 +1,104 @@
-﻿using DAL.AccessWrappers;
+// Thay đổi: Chuyển toàn bộ ChatRepository sang sử dụng bộ sinh truy vấn tự động In_SqlExecute (không viết tay SQL).
+using Contellation.General.Interfaces.Server;
 using DAL.Interfaces;
 using DTO.HRM;
-using System.Data;
+using DTO.Interfaces.HRM;
 
 namespace DAL.HRM
 {
-    // ========================== PHÂN HỆ 5: NHẮN TIN NỘI BỘ ==========================
     public sealed class ChatRepository : In_ChatRepository
     {
         private readonly In_HrmDbContext _db;
 
         public ChatRepository(In_HrmDbContext db)
         {
-            _db = db ?? throw new ArgumentNullException(nameof(db));
+            _db = db;
         }
 
-        public async Task<List<ChatConversationDto>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default)
+        public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default)
         {
-            const string sql = @"
-SELECT c.[ConversationId], c.[ConversationType], c.[Title], c.[IdDepartment], c.[TaskId], c.[CreatedBy], c.[CreateTime], c.[IsArchived]
-FROM [dbo].[ChatConversation] c
-INNER JOIN [dbo].[ChatParticipant] p ON p.[ConversationId] = c.[ConversationId]
-WHERE p.[IdEmployee] = @IdEmployee AND p.[LeftAt] IS NULL AND c.[IsArchived] = 0
-ORDER BY c.[CreateTime] DESC;";
+            var pFilter = new SqlQueryFilter();
+            pFilter.Equals[nameof(En_ChatParticipant.IdEmployee)] = employeeId;
+            List<En_ChatParticipant> memberships = await _db.HrmDb.SelectAsync<En_ChatParticipant>(pFilter, ct).ConfigureAwait(false);
+            if (memberships.Count == 0) return new List<In_ChatConversation>();
 
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { IdEmployee = employeeId }, ct: ct).ConfigureAwait(false);
-            List<ChatConversationDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
+            var ids = memberships.Select(m => m.ConversationId).Distinct().ToHashSet();
+            List<In_ChatConversation> all = await _db.HrmDb.SelectAsync<In_ChatConversation, En_ChatConversation>(
+                new SqlQueryFilter { OrderBy = nameof(En_ChatConversation.CreateTime), OrderDescending = true }, ct).ConfigureAwait(false);
+            return all.Where(c => ids.Contains(c.ConversationId)).ToList();
+        }
+
+        public async Task<Guid> CreateConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default)
+        {
+            Guid convId = Guid.NewGuid();
+            var conv = new En_ChatConversation
             {
-                list.Add(new ChatConversationDto
-                {
-                    ConversationId = HrmDataMapper.GetGuid(r, "ConversationId"),
-                    ConversationType = HrmDataMapper.GetString(r, "ConversationType"),
-                    Title = HrmDataMapper.GetNullableString(r, "Title"),
-                    IdDepartment = HrmDataMapper.GetNullableString(r, "IdDepartment"),
-                    TaskId = HrmDataMapper.GetNullableGuid(r, "TaskId"),
-                    CreatedBy = HrmDataMapper.GetString(r, "CreatedBy"),
-                    CreateTime = HrmDataMapper.GetDateTime(r, "CreateTime"),
-                    IsArchived = HrmDataMapper.GetBool(r, "IsArchived")
-                });
+                ConversationId = convId,
+                ConversationType = request.ConversationType,
+                Title = request.Title,
+                IdDepartment = request.IdDepartment,
+                TaskId = request.TaskId,
+                CreatedBy = request.CreatedBy,
+                CreateTime = DateTime.Now,
+                IsArchived = false
+            };
+            await _db.HrmDb.InsertAsync(conv, ct).ConfigureAwait(false);
+
+            var members = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { request.CreatedBy };
+            if (request.ParticipantEmployeeIds is not null)
+            {
+                foreach (string id in request.ParticipantEmployeeIds)
+                    if (!string.IsNullOrWhiteSpace(id)) members.Add(id.Trim());
             }
-            return list;
-        }
 
-        public async Task<Guid> CreateConversationAsync(CreateConversationRequestDto request, CancellationToken ct = default)
-        {
-            Guid conversationId = Guid.NewGuid();
-            await _db.HrmDb.ExecuteInTransactionAsync(async tx =>
+            foreach (string empId in members)
             {
-                const string convSql = @"
-INSERT INTO [dbo].[ChatConversation] ([ConversationId], [ConversationType], [Title], [IdDepartment], [TaskId], [CreatedBy])
-VALUES (@ConversationId, @ConversationType, @Title, @IdDepartment, @TaskId, @CreatedBy);";
-
-                await tx.ExecuteNonQueryAsync(convSql, new
+                await _db.HrmDb.InsertAsync(new En_ChatParticipant
                 {
-                    ConversationId = conversationId,
-                    request.ConversationType,
-                    request.Title,
-                    request.IdDepartment,
-                    request.TaskId,
-                    request.CreatedBy
-                }, ct: ct).ConfigureAwait(false);
-
-                HashSet<string> members = new(StringComparer.OrdinalIgnoreCase) { request.CreatedBy };
-                foreach (string memberId in request.ParticipantEmployeeIds)
-                {
-                    if (!string.IsNullOrWhiteSpace(memberId)) members.Add(memberId.Trim());
-                }
-
-                const string partSql = @"
-INSERT INTO [dbo].[ChatParticipant] ([ConversationId], [IdEmployee], [MemberRole])
-VALUES (@ConversationId, @IdEmployee, @MemberRole);";
-
-                foreach (string empId in members)
-                {
-                    string role = string.Equals(empId, request.CreatedBy, StringComparison.OrdinalIgnoreCase) ? "Owner" : "Member";
-                    await tx.ExecuteNonQueryAsync(partSql, new { ConversationId = conversationId, IdEmployee = empId, MemberRole = role }, ct: ct).ConfigureAwait(false);
-                }
-            }, ct: ct).ConfigureAwait(false);
-
-            return conversationId;
-        }
-
-        public async Task<List<ChatMessageDto>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default)
-        {
-            int safeLimit = Math.Clamp(limit, 1, 200);
-            string sql = $@"
-SELECT TOP ({safeLimit}) * FROM [dbo].[vw_ChatMessageDetail]
-WHERE [ConversationId] = @ConversationId
-ORDER BY [SentAt] DESC, [MessageId] DESC;";
-
-            DataTable dt = await _db.HrmDb.GetDataTableAsync(sql, new { ConversationId = conversationId }, ct: ct).ConfigureAwait(false);
-            List<ChatMessageDto> list = new(dt.Rows.Count);
-            foreach (DataRow r in dt.Rows)
-            {
-                list.Add(new ChatMessageDto
-                {
-                    MessageId = HrmDataMapper.GetLong(r, "MessageId"),
-                    ConversationId = HrmDataMapper.GetGuid(r, "ConversationId"),
-                    ConversationType = HrmDataMapper.GetString(r, "ConversationType"),
-                    ConversationTitle = HrmDataMapper.GetNullableString(r, "ConversationTitle"),
-                    SenderEmployeeId = HrmDataMapper.GetString(r, "SenderEmployeeId"),
-                    SenderName = HrmDataMapper.GetString(r, "SenderName"),
-                    MessageType = HrmDataMapper.GetString(r, "MessageType"),
-                    Content = HrmDataMapper.GetNullableString(r, "Content"),
-                    ReplyToMessageId = HrmDataMapper.GetNullableLong(r, "ReplyToMessageId"),
-                    IsEdited = HrmDataMapper.GetBool(r, "IsEdited"),
-                    IsRecalled = HrmDataMapper.GetBool(r, "IsRecalled"),
-                    SentAt = HrmDataMapper.GetDateTime(r, "SentAt"),
-                    AttachmentCount = HrmDataMapper.GetInt(r, "AttachmentCount"),
-                    AttachmentNames = HrmDataMapper.GetNullableString(r, "AttachmentNames"),
-                    LastMessageAt = HrmDataMapper.GetNullableDateTime(r, "LastMessageAt")
-                });
+                    ConversationId = convId,
+                    IdEmployee = empId,
+                    MemberRole = string.Equals(empId, request.CreatedBy, StringComparison.OrdinalIgnoreCase) ? "Owner" : "Member"
+                }, ct).ConfigureAwait(false);
             }
-            return list;
+            return convId;
         }
 
-        public async Task<long> SendMessageAsync(Guid conversationId, SendMessageRequestDto request, CancellationToken ct = default)
+        public Task<List<In_ChatMessage>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default)
         {
-            const string sql = @"
-INSERT INTO [dbo].[ChatMessage] ([ConversationId], [SenderEmployeeId], [MessageType], [Content], [ReplyToMessageId])
-OUTPUT INSERTED.[MessageId]
-VALUES (@ConversationId, @SenderEmployeeId, @MessageType, @Content, @ReplyToMessageId);";
+            var filter = new SqlQueryFilter
+            {
+                UseView = true,
+                OrderBy = nameof(En_ChatMessage.SentAt),
+                OrderDescending = true,
+                PageIndex = 1,
+                PageSize = Math.Clamp(limit, 1, 200)
+            };
+            filter.Equals[nameof(En_ChatMessage.ConversationId)] = conversationId;
+            return _db.HrmDb.SelectAsync<In_ChatMessage, En_ChatMessage>(filter, ct);
+        }
 
-            return await _db.HrmDb.ExecuteScalarAsync<long>(sql, new
+        public Task<long> SendMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default)
+        {
+            var msg = new En_ChatMessage
             {
                 ConversationId = conversationId,
-                request.SenderEmployeeId,
-                request.MessageType,
-                request.Content,
-                request.ReplyToMessageId
-            }, ct: ct).ConfigureAwait(false);
+                SenderEmployeeId = request.SenderEmployeeId,
+                MessageType = request.MessageType,
+                Content = request.Content,
+                ReplyToMessageId = request.ReplyToMessageId,
+                SentAt = DateTime.Now
+            };
+            return _db.HrmDb.InsertAndGetIdentityAsync<En_ChatMessage, long>(msg, ct);
         }
 
-        public async Task MarkMessageReadAsync(Guid conversationId, MarkMessageReadRequestDto request, CancellationToken ct = default)
+        public Task MarkMessageReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default)
         {
-            await _db.HrmDb.ExecuteInTransactionAsync(async tx =>
+            var entity = new En_MarkMessageReadRequest
             {
-                const string readSql = @"
-IF NOT EXISTS (SELECT 1 FROM [dbo].[ChatMessageRead] WHERE [MessageId] = @MessageId AND [IdEmployee] = @IdEmployee)
-    INSERT INTO [dbo].[ChatMessageRead] ([MessageId], [IdEmployee]) VALUES (@MessageId, @IdEmployee);";
-
-                await tx.ExecuteNonQueryAsync(readSql, new { request.MessageId, request.IdEmployee }, ct: ct).ConfigureAwait(false);
-
-                const string partSql = @"
-UPDATE [dbo].[ChatParticipant]
-SET [LastReadMessageId] = @MessageId
-WHERE [ConversationId] = @ConversationId AND [IdEmployee] = @IdEmployee;";
-
-                await tx.ExecuteNonQueryAsync(partSql, new { ConversationId = conversationId, request.IdEmployee, request.MessageId }, ct: ct).ConfigureAwait(false);
-            }, ct: ct).ConfigureAwait(false);
+                MessageId = request.MessageId,
+                IdEmployee = request.IdEmployee
+            };
+            return _db.HrmDb.InsertAsync(entity, ct);
         }
     }
 }

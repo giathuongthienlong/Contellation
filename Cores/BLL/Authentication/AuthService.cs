@@ -39,7 +39,7 @@ namespace BLL.Authentication
             HrmSecurityHelper.EnsureValid(request);
 
             string userKey = request.UsernameOrEmail.Trim();
-            UserCredentialRecordDto? cred = await _repo.GetCredentialByUsernameOrEmailAsync(userKey, ct).ConfigureAwait(false);
+            In_UserCredentialRecord? cred = await _repo.GetCredentialByUsernameOrEmailAsync(userKey, ct).ConfigureAwait(false);
             byte[]? computedHash = cred is null
                 ? null
                 : HrmSecurityHelper.ComputePbkdf2(request.Password, cred.PasswordSalt, cred.PasswordIterations);
@@ -122,15 +122,15 @@ namespace BLL.Authentication
                 () => _companyModuleRepo.GetUserAllowedModulesAsync(userId, companyId, ct),
                 TimeSpan.FromMinutes(2));
 
-        public Task<UserPermissionCheckDto> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default)
+        public Task<In_UserPermissionCheck> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default)
             => _cache.GetOrCreateAsync(
                 $"auth:perm:{userId}:{permissionCode}:{departmentScopeId ?? "any"}",
                 () => _repo.CheckPermissionAsync(userId, permissionCode, departmentScopeId, ct),
                 TimeSpan.FromSeconds(60));
 
-        public async Task<(List<UserEffectiveRoleDto> Roles, List<string> Permissions)> GetMyRolesAndPermissionsAsync(Guid userId, CancellationToken ct = default)
+        public async Task<(List<In_UserEffectiveRole> Roles, List<string> Permissions)> GetMyRolesAndPermissionsAsync(Guid userId, CancellationToken ct = default)
         {
-            List<UserEffectiveRoleDto> roles = await _repo.GetUserEffectiveSqlRolesAsync(userId, ct).ConfigureAwait(false);
+            List<In_UserEffectiveRole> roles = await _repo.GetUserEffectiveSqlRolesAsync(userId, ct).ConfigureAwait(false);
             List<string> perms = await _repo.GetUserEffectivePermissionsAsync(userId, ct).ConfigureAwait(false);
             return (roles, perms);
         }
@@ -139,7 +139,7 @@ namespace BLL.Authentication
         {
             HrmSecurityHelper.EnsureValid(request);
             (byte[] hash, byte[] salt, int iterations) = HrmSecurityHelper.HashPassword(request.Password);
-            var dto = new CreateUserRequestDto
+            var dto = new En_CreateUserRequest
             {
                 Username = request.Username,
                 Email = request.Email,
@@ -169,7 +169,7 @@ namespace BLL.Authentication
             string? ipAddress,
             CancellationToken ct)
         {
-            List<UserEffectiveRoleDto> roles = await _repo.GetUserEffectiveSqlRolesAsync(userId, ct).ConfigureAwait(false);
+            List<In_UserEffectiveRole> roles = await _repo.GetUserEffectiveSqlRolesAsync(userId, ct).ConfigureAwait(false);
             List<string> permissions = await _repo.GetUserEffectivePermissionsAsync(userId, ct).ConfigureAwait(false);
             List<En_Company> companies = await GetAccessibleCompaniesAsync(userId, ct).ConfigureAwait(false);
 
