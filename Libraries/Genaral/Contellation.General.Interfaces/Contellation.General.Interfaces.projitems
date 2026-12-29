@@ -14,5 +14,17 @@
     <Compile Include="$(MSBuildThisFileDirectory)QRCoder\In_QRCode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_Connect.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlExecute.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Server\In_SqlQueryGenerator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlColumnAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlGeneratedCommand.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlIdentityAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlIgnoreAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlKeyAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlQueryFilter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlSoftDeleteColumnAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlStoredProcedureAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTableAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTenantColumnAttribute.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlViewAttribute.cs" />
   </ItemGroup>
 </Project>

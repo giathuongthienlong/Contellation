@@ -126,6 +126,7 @@
     <UseContellationServers Condition="'$(UseContellationServers)' == 'true'">true</UseContellationServers>
     <UseContellationInterfaces Condition="'$(UseContellationServers)' == 'true'">true</UseContellationInterfaces>
     <UseContellationConverters Condition="'$(UseContellationServers)' == 'true'">true</UseContellationConverters>
+    <UseContellationHelpers Condition="'$(UseContellationServers)' == 'true'">true</UseContellationHelpers>
 
     <UseContellationHelpers Condition="'$(UseContellationHelpers)' == 'true'">true</UseContellationHelpers>
     <UseContellationInterfaces Condition="'$(UseContellationHelpers)' == 'true'">true</UseContellationInterfaces>

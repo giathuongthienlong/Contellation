@@ -3,6 +3,8 @@
 // Bổ sung truy vấn có tham số (RPC sp_executesql chống SQL Injection), CancellationToken, connection pooling và giao dịch.
 using Contellation.Genaral.Servers.Tds;
 using Contellation.General.Converters;
+using Contellation.Genaral.Heplers;
+using Contellation.Genaral.Servers.SQLServer;
 using Contellation.General.Interfaces.Server;
 using System.Collections.Concurrent;
 using System.Data;
@@ -314,6 +316,120 @@ namespace Contellation.Genaral.Servers
             var scope = new SqlServerTransactionScope(lease.Connection);
             await work(scope).ConfigureAwait(false);
             await tx.CommitAsync(ct).ConfigureAwait(false);
+        }
+
+        #endregion
+
+        
+        #region API tự sinh truy vấn từ lớp/interface (SqlQueryGenerator + ObjectMapper)
+
+        /// <inheritdoc />
+        public async Task<List<T>> SelectAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(T), filter);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return ObjectMapper.MapObjectsToList<T>(table);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<TInterface>> SelectAsync<TInterface, TClass>(SqlQueryFilter? filter = null, CancellationToken ct = default)
+            where TClass : class, TInterface, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(TClass), filter);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return ObjectMapper.MapObjectsToList<TInterface, TClass>(table);
+        }
+
+        /// <inheritdoc />
+        public async Task<T?> SelectByIdAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default)
+            where T : class, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(T), id, allowedCompanyIds, useView);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return table.Rows.Count == 0 ? null : ObjectMapper.MapObjectToClass<T>(table.Rows[0]);
+        }
+
+        /// <inheritdoc />
+        public async Task<TInterface?> SelectByIdAsync<TInterface, TClass>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default)
+            where TClass : class, TInterface, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(TClass), id, allowedCompanyIds, useView);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return table.Rows.Count == 0 ? default : ObjectMapper.MapObjectToClass<TInterface, TClass>(table.Rows[0]);
+        }
+
+        /// <inheritdoc />
+        public async Task<int> CountAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildCount(typeof(T), filter);
+            return await ExecuteScalarAsync<int>(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc />
+        public Task<int> InsertAsync<T>(T entity, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildInsert(typeof(T), entity, returnIdentity: false);
+            return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public Task<TKey?> InsertAndGetIdentityAsync<T, TKey>(T entity, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildInsert(typeof(T), entity, returnIdentity: true);
+            return ExecuteScalarAsync<TKey>(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public Task<int> UpdateAsync<T>(T entity, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildUpdate(typeof(T), entity, allowedCompanyIds);
+            return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public Task<int> SoftDeleteAsync<T>(object id, string? updatedBy = null, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSoftDelete(typeof(T), id, updatedBy, allowedCompanyIds);
+            return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public Task<int> HardDeleteAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildHardDelete(typeof(T), id, allowedCompanyIds);
+            return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<TResult>> ExecuteStoredProcedureAsync<TResult>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default)
+            where TResult : class, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildStoredProcedure(procedureName, parameters, schema);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return ObjectMapper.MapObjectsToList<TResult>(table);
+        }
+
+        /// <inheritdoc />
+        public async Task<List<TInterface>> ExecuteStoredProcedureAsync<TInterface, TClass>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default)
+            where TClass : class, TInterface, new()
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildStoredProcedure(procedureName, parameters, schema);
+            DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
+            return ObjectMapper.MapObjectsToList<TInterface, TClass>(table);
+        }
+
+        /// <inheritdoc />
+        public Task<int> ExecuteStoredProcedureNonQueryAsync(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default)
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildStoredProcedure(procedureName, parameters, schema);
+            return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
+        }
+
+        /// <inheritdoc />
+        public Task<TResult?> ExecuteStoredProcedureScalarAsync<TResult>(string procedureName, object? parameters = null, string schema = "dbo", CancellationToken ct = default)
+        {
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildStoredProcedure(procedureName, parameters, schema);
+            return ExecuteScalarAsync<TResult>(cmd.Sql, cmd.Parameters, ct);
         }
 
         #endregion

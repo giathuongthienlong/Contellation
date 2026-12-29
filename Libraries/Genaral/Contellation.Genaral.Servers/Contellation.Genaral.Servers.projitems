@@ -25,6 +25,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTokenParser.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tds\TdsTypeSystem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Tds\WindowsSspiAuth.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)SQLServer\SqlColumnMetadata.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SQLServer\SqlEntityMetadata.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SQLServer\SqlEntityMetadataCache.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)SQLServer\SqlQueryGenerator.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
