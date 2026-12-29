@@ -1,4 +1,5 @@
-﻿using BLL.Interfaces;
+using DTO.Interfaces.Authentication;
+using BLL.Interfaces;
 using Contellation.API.Extensions.Response;
 using DTO.HRM;
 using DTO.Response;
@@ -46,7 +47,7 @@ namespace Contellation.API.Middleware
                 return;
             }
 
-            UserPermissionCheckDto check = await authService.CheckPermissionAsync(
+            In_UserPermissionCheck check = await authService.CheckPermissionAsync(
                 principal.UserId, PermissionCode, null, context.HttpContext.RequestAborted);
 
             if (!check.IsAllowed)

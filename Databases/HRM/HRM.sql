@@ -3052,5 +3052,449 @@ END
 GO
 
 -- Mở lại thực thi nếu khối nâng cấp [EmployeeAddress] đã dừng script do bảng cũ còn dữ liệu.
+
+/* ============================================================================
+ * BỔ SUNG ĐỢT 2 (A1 - A6): BẰNG CHỨNG & KHIẾU NẠI VI PHẠM, ĐƠN TỪ CHẤM CÔNG MỞ RỘNG,
+ * KHÓA KỲ CÔNG, CHẾ ĐỘ CÔNG, PHÉP NĂM, QUAN HỆ GIA ĐÌNH, NGÂN HÀNG, GIẤY TỜ HẸN NỘP, THỬ VIỆC
+ * (Đa công ty qua CompanyId, hỗ trợ xóa mềm IsDeleted, idempotent 100%)
+ * ============================================================================ */
+
+-- A1.1. Bảng bằng chứng vi phạm (đính kèm ảnh/tài liệu/biên bản)
+IF OBJECT_ID(N'[dbo].[EmployeeViolationEvidence]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeViolationEvidence] (
+        [Id]           INT            IDENTITY(1,1) NOT NULL,
+        [CompanyId]    VARCHAR(50)    NOT NULL CONSTRAINT [DF_EmpViolEvid_Company] DEFAULT ('CMP_A'),
+        [ViolationId]  INT            NOT NULL,
+        [FileName]     NVARCHAR(255)  NOT NULL,
+        [FileUrl]      NVARCHAR(500)  NOT NULL,
+        [FileType]     VARCHAR(50)    NULL,
+        [Description]  NVARCHAR(500)  NULL,
+        [UploadedBy]   VARCHAR(50)    NULL,
+        [CreateTime]   DATETIME2(0)   NOT NULL CONSTRAINT [DF_EmpViolEvid_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]     VARCHAR(50)    NULL,
+        [UpdateTime]   DATETIME2(0)   NULL,
+        [IsDeleted]    BIT            NOT NULL CONSTRAINT [DF_EmpViolEvid_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeViolationEvidence] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeViolationEvidence_Violation] FOREIGN KEY ([ViolationId]) REFERENCES [dbo].[EmployeeViolation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeViolationEvidence_Company_Viol] ON [dbo].[EmployeeViolationEvidence]([CompanyId], [ViolationId]);
+END
+GO
+
+-- A1.2. Bảng khiếu nại vi phạm (quy trình: Submitted -> UnderReview -> Approved/Rejected)
+IF OBJECT_ID(N'[dbo].[EmployeeViolationAppeal]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeViolationAppeal] (
+        [Id]                    INT            IDENTITY(1,1) NOT NULL,
+        [CompanyId]             VARCHAR(50)    NOT NULL CONSTRAINT [DF_EmpViolAppeal_Company] DEFAULT ('CMP_A'),
+        [ViolationId]           INT            NOT NULL,
+        [IdEmployee]            VARCHAR(12)    NOT NULL,
+        [AppealReason]          NVARCHAR(1000) NOT NULL,
+        [EvidenceUrl]           NVARCHAR(500)  NULL,
+        [Status]                VARCHAR(20)    NOT NULL CONSTRAINT [DF_EmpViolAppeal_Status] DEFAULT ('Submitted')
+                                CONSTRAINT [CK_EmpViolAppeal_Status] CHECK ([Status] IN ('Submitted', 'UnderReview', 'Approved', 'Rejected')),
+        [ReviewedBy]            VARCHAR(50)    NULL,
+        [ReviewedAt]            DATETIME2(0)   NULL,
+        [ResolutionNote]        NVARCHAR(1000) NULL,
+        [AdjustedPenaltyAmount] DECIMAL(18, 2) NULL,
+        [AdjustedKpiPoints]     DECIMAL(5, 2)  NULL,
+        [CreateTime]            DATETIME2(0)   NOT NULL CONSTRAINT [DF_EmpViolAppeal_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]              VARCHAR(50)    NULL,
+        [UpdateTime]            DATETIME2(0)   NULL,
+        [IsDeleted]             BIT            NOT NULL CONSTRAINT [DF_EmpViolAppeal_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeViolationAppeal] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeViolationAppeal_Violation] FOREIGN KEY ([ViolationId]) REFERENCES [dbo].[EmployeeViolation]([Id]),
+        CONSTRAINT [FK_EmployeeViolationAppeal_Employee]  FOREIGN KEY ([IdEmployee])  REFERENCES [dbo].[EmployeeInformation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeViolationAppeal_Company_Viol] ON [dbo].[EmployeeViolationAppeal]([CompanyId], [ViolationId], [Status]);
+END
+GO
+
+-- A3. Bảng kỳ công (mở / khóa / đóng — khi đã khóa hoặc đóng sẽ chặn ghi chấm công & đơn từ)
+IF OBJECT_ID(N'[dbo].[AttendancePeriod]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendancePeriod] (
+        [Id]           VARCHAR(20)    NOT NULL,
+        [CompanyId]    VARCHAR(50)    NOT NULL CONSTRAINT [DF_AttPeriod_Company] DEFAULT ('CMP_A'),
+        [PeriodName]   NVARCHAR(100)  NOT NULL,
+        [PeriodYear]   INT            NOT NULL,
+        [PeriodMonth]  INT            NOT NULL CONSTRAINT [CK_AttPeriod_Month] CHECK ([PeriodMonth] BETWEEN 1 AND 12),
+        [FromDate]     DATE           NOT NULL,
+        [ToDate]       DATE           NOT NULL,
+        [Status]       VARCHAR(20)    NOT NULL CONSTRAINT [DF_AttPeriod_Status] DEFAULT ('Open')
+                       CONSTRAINT [CK_AttPeriod_Status] CHECK ([Status] IN ('Open', 'Locked', 'Closed')),
+        [LockedBy]     VARCHAR(50)    NULL,
+        [LockedAt]     DATETIME2(0)   NULL,
+        [LockNote]     NVARCHAR(500)  NULL,
+        [CreateTime]   DATETIME2(0)   NOT NULL CONSTRAINT [DF_AttPeriod_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]     VARCHAR(50)    NULL,
+        [UpdateTime]   DATETIME2(0)   NULL,
+        [IsDeleted]    BIT            NOT NULL CONSTRAINT [DF_AttPeriod_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendancePeriod] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+    CREATE INDEX [IX_AttendancePeriod_Company_Date] ON [dbo].[AttendancePeriod]([CompanyId], [FromDate], [ToDate], [Status]);
+END
+GO
+
+-- A2. Bảng đơn từ chấm công hợp nhất mở rộng (đi muộn, về sớm, WFH/Online, công tác, xác nhận công, nghỉ luân phiên, nghỉ việc, tạm hoãn...)
+IF OBJECT_ID(N'[dbo].[AttendanceRequest]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendanceRequest] (
+        [Id]            BIGINT         IDENTITY(1,1) NOT NULL,
+        [CompanyId]     VARCHAR(50)    NOT NULL CONSTRAINT [DF_AttReq_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]    VARCHAR(12)    NOT NULL,
+        [RequestType]   VARCHAR(30)    NOT NULL
+                        CONSTRAINT [CK_AttReq_Type] CHECK ([RequestType] IN (
+                            'LATE_ARRIVAL', 'EARLY_LEAVE', 'ONLINE_WFH', 'BUSINESS_TRIP',
+                            'ATTENDANCE_CONFIRM', 'ROTATIONAL_LEAVE', 'RESIGNATION', 'WORK_SUSPENSION',
+                            'LEAVE', 'OVERTIME'
+                        )),
+        [LeaveTypeId]   VARCHAR(10)    NULL,
+        [FromDateTime]  DATETIME2(0)   NOT NULL,
+        [ToDateTime]    DATETIME2(0)   NOT NULL,
+        [DurationHours] DECIMAL(6, 2)  NOT NULL CONSTRAINT [DF_AttReq_Duration] DEFAULT (0),
+        [TotalDays]     DECIMAL(5, 2)  NOT NULL CONSTRAINT [DF_AttReq_TotalDays] DEFAULT (0),
+        [Location]      NVARCHAR(200)  NULL,
+        [Reason]        NVARCHAR(500)  NOT NULL,
+        [AttachmentUrl] NVARCHAR(500)  NULL,
+        [Status]        VARCHAR(20)    NOT NULL CONSTRAINT [DF_AttReq_Status] DEFAULT ('Pending')
+                        CONSTRAINT [CK_AttReq_Status] CHECK ([Status] IN ('Pending', 'Approved', 'Rejected', 'Cancelled')),
+        [ApprovedBy]    VARCHAR(12)    NULL,
+        [ApprovedAt]    DATETIME2(0)   NULL,
+        [ApprovalNote]  NVARCHAR(500)  NULL,
+        [PeriodId]      VARCHAR(20)    NULL,
+        [CreateTime]    DATETIME2(0)   NOT NULL CONSTRAINT [DF_AttReq_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]      VARCHAR(50)    NULL,
+        [UpdateTime]    DATETIME2(0)   NULL,
+        [IsDeleted]     BIT            NOT NULL CONSTRAINT [DF_AttReq_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendanceRequest] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_AttendanceRequest_Employee]  FOREIGN KEY ([IdEmployee])  REFERENCES [dbo].[EmployeeInformation]([Id]),
+        CONSTRAINT [FK_AttendanceRequest_LeaveType] FOREIGN KEY ([LeaveTypeId]) REFERENCES [dbo].[LeaveType]([LeaveTypeId]),
+        CONSTRAINT [FK_AttendanceRequest_Period]    FOREIGN KEY ([PeriodId])    REFERENCES [dbo].[AttendancePeriod]([Id])
+    );
+    CREATE INDEX [IX_AttendanceRequest_Company_Emp] ON [dbo].[AttendanceRequest]([CompanyId], [IdEmployee], [RequestType], [Status]);
+END
+GO
+
+-- A4.1. Bảng chế độ công theo công ty
+IF OBJECT_ID(N'[dbo].[WorkRegime]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[WorkRegime] (
+        [Id]                       VARCHAR(20)   NOT NULL,
+        [CompanyId]                VARCHAR(50)   NOT NULL CONSTRAINT [DF_WorkRegime_Company] DEFAULT ('CMP_A'),
+        [RegimeCode]               VARCHAR(30)   NOT NULL,
+        [DisplayName]              NVARCHAR(150) NOT NULL,
+        [StandardHoursPerDay]      DECIMAL(4, 2) NOT NULL CONSTRAINT [DF_WorkRegime_Hours] DEFAULT (8.00),
+        [StandardDaysPerMonth]     DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_WorkRegime_Days]  DEFAULT (22.00),
+        [AllowedLateMinutes]       INT           NOT NULL CONSTRAINT [DF_WorkRegime_Late]  DEFAULT (0),
+        [AllowedEarlyLeaveMinutes] INT           NOT NULL CONSTRAINT [DF_WorkRegime_Early] DEFAULT (0),
+        [WorkDaysOfWeek]           VARCHAR(30)   NOT NULL CONSTRAINT [DF_WorkRegime_Week]  DEFAULT ('Mon,Tue,Wed,Thu,Fri'),
+        [Description]              NVARCHAR(500) NULL,
+        [IsDefault]                BIT           NOT NULL CONSTRAINT [DF_WorkRegime_Default] DEFAULT (0),
+        [CreateTime]               DATETIME2(0)  NOT NULL CONSTRAINT [DF_WorkRegime_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]                 VARCHAR(50)   NULL,
+        [UpdateTime]               DATETIME2(0)  NULL,
+        [IsDeleted]                BIT           NOT NULL CONSTRAINT [DF_WorkRegime_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_WorkRegime] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+    CREATE INDEX [IX_WorkRegime_Company] ON [dbo].[WorkRegime]([CompanyId], [RegimeCode]);
+END
+GO
+
+-- A4.2. Bảng gán chế độ công cho từng nhân viên theo hiệu lực thời gian
+IF OBJECT_ID(N'[dbo].[EmployeeWorkRegime]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeWorkRegime] (
+        [Id]            INT           IDENTITY(1,1) NOT NULL,
+        [CompanyId]     VARCHAR(50)   NOT NULL CONSTRAINT [DF_EmpWorkRegime_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]    VARCHAR(12)   NOT NULL,
+        [WorkRegimeId]  VARCHAR(20)   NOT NULL,
+        [EffectiveFrom] DATE          NOT NULL,
+        [EffectiveTo]   DATE          NULL,
+        [Note]          NVARCHAR(300) NULL,
+        [CreateTime]    DATETIME2(0)  NOT NULL CONSTRAINT [DF_EmpWorkRegime_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]      VARCHAR(50)   NULL,
+        [UpdateTime]    DATETIME2(0)  NULL,
+        [IsDeleted]     BIT           NOT NULL CONSTRAINT [DF_EmpWorkRegime_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeWorkRegime] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeWorkRegime_Employee] FOREIGN KEY ([IdEmployee])   REFERENCES [dbo].[EmployeeInformation]([Id]),
+        CONSTRAINT [FK_EmployeeWorkRegime_Regime]   FOREIGN KEY ([WorkRegimeId]) REFERENCES [dbo].[WorkRegime]([Id])
+    );
+    CREATE INDEX [IX_EmployeeWorkRegime_Company_Emp] ON [dbo].[EmployeeWorkRegime]([CompanyId], [IdEmployee], [EffectiveFrom]);
+END
+GO
+
+-- A5. Bảng số dư phép năm theo nhân viên & năm (tự động cập nhật khi duyệt đơn nghỉ phép)
+IF OBJECT_ID(N'[dbo].[EmployeeLeaveBalance]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeLeaveBalance] (
+        [Id]              INT           IDENTITY(1,1) NOT NULL,
+        [CompanyId]       VARCHAR(50)   NOT NULL CONSTRAINT [DF_EmpLeaveBal_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]      VARCHAR(12)   NOT NULL,
+        [LeaveTypeId]     VARCHAR(10)   NOT NULL,
+        [LeaveYear]       INT           NOT NULL,
+        [EntitlementDays] DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_EmpLeaveBal_Ent] DEFAULT (12.00),
+        [CarriedOverDays] DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_EmpLeaveBal_Carry] DEFAULT (0.00),
+        [UsedDays]        DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_EmpLeaveBal_Used] DEFAULT (0.00),
+        [RemainingDays]   DECIMAL(5, 2) NOT NULL CONSTRAINT [DF_EmpLeaveBal_Rem] DEFAULT (12.00),
+        [Note]            NVARCHAR(300) NULL,
+        [CreateTime]      DATETIME2(0)  NOT NULL CONSTRAINT [DF_EmpLeaveBal_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]        VARCHAR(50)   NULL,
+        [UpdateTime]      DATETIME2(0)  NULL,
+        [IsDeleted]       BIT           NOT NULL CONSTRAINT [DF_EmpLeaveBal_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeLeaveBalance] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeLeaveBalance_Employee]  FOREIGN KEY ([IdEmployee])  REFERENCES [dbo].[EmployeeInformation]([Id]),
+        CONSTRAINT [FK_EmployeeLeaveBalance_LeaveType] FOREIGN KEY ([LeaveTypeId]) REFERENCES [dbo].[LeaveType]([LeaveTypeId]),
+        CONSTRAINT [UQ_EmployeeLeaveBalance_EmpYear]   UNIQUE ([CompanyId], [IdEmployee], [LeaveTypeId], [LeaveYear])
+    );
+END
+GO
+
+-- A6.1. Bảng quan hệ gia đình / người phụ thuộc / liên hệ khẩn cấp của nhân sự
+IF OBJECT_ID(N'[dbo].[EmployeeFamily]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeFamily] (
+        [Id]                 INT           IDENTITY(1,1) NOT NULL,
+        [CompanyId]          VARCHAR(50)   NOT NULL CONSTRAINT [DF_EmpFamily_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]         VARCHAR(12)   NOT NULL,
+        [FullName]           NVARCHAR(100) NOT NULL,
+        [Relationship]       VARCHAR(30)   NOT NULL,
+        [DateOfBirth]        DATE          NULL,
+        [Phone]              VARCHAR(20)   NULL,
+        [CitizenId]          VARCHAR(20)   NULL,
+        [Occupation]         NVARCHAR(100) NULL,
+        [IsDependent]        BIT           NOT NULL CONSTRAINT [DF_EmpFamily_Dep] DEFAULT (0),
+        [IsEmergencyContact] BIT           NOT NULL CONSTRAINT [DF_EmpFamily_Emerg] DEFAULT (0),
+        [Address]            NVARCHAR(250) NULL,
+        [CreateTime]         DATETIME2(0)  NOT NULL CONSTRAINT [DF_EmpFamily_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]           VARCHAR(50)   NULL,
+        [UpdateTime]         DATETIME2(0)  NULL,
+        [IsDeleted]          BIT           NOT NULL CONSTRAINT [DF_EmpFamily_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeFamily] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeFamily_Employee] FOREIGN KEY ([IdEmployee]) REFERENCES [dbo].[EmployeeInformation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeFamily_Company_Emp] ON [dbo].[EmployeeFamily]([CompanyId], [IdEmployee]);
+END
+GO
+
+-- A6.2. Bảng tài khoản ngân hàng nhân sự (hỗ trợ nhiều tài khoản & tài khoản nhận lương chính)
+IF OBJECT_ID(N'[dbo].[EmployeeBankAccount]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeBankAccount] (
+        [Id]                INT           IDENTITY(1,1) NOT NULL,
+        [CompanyId]         VARCHAR(50)   NOT NULL CONSTRAINT [DF_EmpBank_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]        VARCHAR(12)   NOT NULL,
+        [BankName]          NVARCHAR(120) NOT NULL,
+        [BankCode]          VARCHAR(30)   NULL,
+        [BranchName]        NVARCHAR(120) NULL,
+        [AccountNumber]     VARCHAR(40)   NOT NULL,
+        [AccountHolderName] NVARCHAR(120) NOT NULL,
+        [IsPrimary]         BIT           NOT NULL CONSTRAINT [DF_EmpBank_Primary] DEFAULT (0),
+        [Note]              NVARCHAR(300) NULL,
+        [CreateTime]        DATETIME2(0)  NOT NULL CONSTRAINT [DF_EmpBank_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]          VARCHAR(50)   NULL,
+        [UpdateTime]        DATETIME2(0)  NULL,
+        [IsDeleted]         BIT           NOT NULL CONSTRAINT [DF_EmpBank_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeBankAccount] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeBankAccount_Employee] FOREIGN KEY ([IdEmployee]) REFERENCES [dbo].[EmployeeInformation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeBankAccount_Company_Emp] ON [dbo].[EmployeeBankAccount]([CompanyId], [IdEmployee]);
+END
+GO
+
+-- A6.3. Bảng hồ sơ giấy tờ hẹn nộp & cảnh báo quá hạn
+IF OBJECT_ID(N'[dbo].[EmployeeRequiredDocument]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeRequiredDocument] (
+        [Id]            INT           IDENTITY(1,1) NOT NULL,
+        [CompanyId]     VARCHAR(50)   NOT NULL CONSTRAINT [DF_EmpReqDoc_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]    VARCHAR(12)   NOT NULL,
+        [DocumentType]  VARCHAR(50)   NOT NULL,
+        [DocumentName]  NVARCHAR(150) NOT NULL,
+        [IsMandatory]   BIT           NOT NULL CONSTRAINT [DF_EmpReqDoc_Mand] DEFAULT (1),
+        [DueDate]       DATE          NOT NULL,
+        [SubmittedDate] DATE          NULL,
+        [Status]        VARCHAR(20)   NOT NULL CONSTRAINT [DF_EmpReqDoc_Status] DEFAULT ('Pending')
+                        CONSTRAINT [CK_EmpReqDoc_Status] CHECK ([Status] IN ('Pending', 'Submitted', 'Verified', 'Overdue', 'Waived')),
+        [FileUrl]       NVARCHAR(500) NULL,
+        [VerifiedBy]    VARCHAR(50)   NULL,
+        [Note]          NVARCHAR(500) NULL,
+        [CreateTime]    DATETIME2(0)  NOT NULL CONSTRAINT [DF_EmpReqDoc_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]      VARCHAR(50)   NULL,
+        [UpdateTime]    DATETIME2(0)  NULL,
+        [IsDeleted]     BIT           NOT NULL CONSTRAINT [DF_EmpReqDoc_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeRequiredDocument] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeRequiredDocument_Employee] FOREIGN KEY ([IdEmployee]) REFERENCES [dbo].[EmployeeInformation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeRequiredDocument_Company_Due] ON [dbo].[EmployeeRequiredDocument]([CompanyId], [Status], [DueDate]);
+END
+GO
+
+-- A6.4. Bảng đánh giá thử việc nhân sự
+IF OBJECT_ID(N'[dbo].[EmployeeProbationEvaluation]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeProbationEvaluation] (
+        [Id]                 INT            IDENTITY(1,1) NOT NULL,
+        [CompanyId]          VARCHAR(50)    NOT NULL CONSTRAINT [DF_EmpProb_Company] DEFAULT ('CMP_A'),
+        [IdEmployee]         VARCHAR(12)    NOT NULL,
+        [EvaluatorId]        VARCHAR(12)    NOT NULL,
+        [ProbationStartDate] DATE           NOT NULL,
+        [ProbationEndDate]   DATE           NOT NULL,
+        [EvaluationDate]     DATE           NOT NULL,
+        [SkillScore]         DECIMAL(5, 2)  NOT NULL CONSTRAINT [DF_EmpProb_Skill] DEFAULT (0),
+        [AttitudeScore]      DECIMAL(5, 2)  NOT NULL CONSTRAINT [DF_EmpProb_Att] DEFAULT (0),
+        [CultureFitScore]    DECIMAL(5, 2)  NOT NULL CONSTRAINT [DF_EmpProb_Cult] DEFAULT (0),
+        [OverallScore]       DECIMAL(5, 2)  NOT NULL CONSTRAINT [DF_EmpProb_Over] DEFAULT (0),
+        [Result]             VARCHAR(20)    NOT NULL CONSTRAINT [DF_EmpProb_Res] DEFAULT ('Pending')
+                             CONSTRAINT [CK_EmpProb_Res] CHECK ([Result] IN ('Pending', 'Passed', 'Extended', 'Failed')),
+        [Comments]           NVARCHAR(1000) NULL,
+        [ApprovedBy]         VARCHAR(50)    NULL,
+        [ApprovedAt]         DATETIME2(0)   NULL,
+        [CreateTime]         DATETIME2(0)   NOT NULL CONSTRAINT [DF_EmpProb_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]           VARCHAR(50)    NULL,
+        [UpdateTime]         DATETIME2(0)   NULL,
+        [IsDeleted]          BIT            NOT NULL CONSTRAINT [DF_EmpProb_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_EmployeeProbationEvaluation] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_EmployeeProbationEvaluation_Employee]  FOREIGN KEY ([IdEmployee])  REFERENCES [dbo].[EmployeeInformation]([Id]),
+        CONSTRAINT [FK_EmployeeProbationEvaluation_Evaluator] FOREIGN KEY ([EvaluatorId]) REFERENCES [dbo].[EmployeeInformation]([Id])
+    );
+    CREATE INDEX [IX_EmployeeProbationEvaluation_Company_Emp] ON [dbo].[EmployeeProbationEvaluation]([CompanyId], [IdEmployee], [Result]);
+END
+GO
+
+-- ============================================================================
+-- VIEWS MÔ HÌNH ĐỌC (READ MODELS) CHO CÁC BẢNG MỚI (A1 - A6)
+-- ============================================================================
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeViolationEvidenceDetail] AS
+SELECT e.*, v.[IdEmployee], emp.[DisplayName] AS [EmployeeName], v.[ViolationDate]
+FROM [dbo].[EmployeeViolationEvidence] e
+INNER JOIN [dbo].[EmployeeViolation] v ON v.[Id] = e.[ViolationId]
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = v.[IdEmployee]
+WHERE e.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeViolationAppealDetail] AS
+SELECT a.*, emp.[DisplayName] AS [EmployeeName], v.[ViolationDate], v.[PenaltyAmount] AS [OriginalPenaltyAmount], v.[KpiPenaltyPoints] AS [OriginalKpiPenaltyPoints]
+FROM [dbo].[EmployeeViolationAppeal] a
+INNER JOIN [dbo].[EmployeeViolation] v ON v.[Id] = a.[ViolationId]
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = a.[IdEmployee]
+WHERE a.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_AttendanceRequestDetail] AS
+SELECT r.*, emp.[DisplayName] AS [EmployeeName], emp.[IdDepartment], lt.[DisplayName] AS [LeaveTypeName]
+FROM [dbo].[AttendanceRequest] r
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = r.[IdEmployee]
+LEFT JOIN [dbo].[LeaveType] lt ON lt.[LeaveTypeId] = r.[LeaveTypeId]
+WHERE r.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_AttendancePeriodDetail] AS
+SELECT p.*
+FROM [dbo].[AttendancePeriod] p
+WHERE p.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeWorkRegimeDetail] AS
+SELECT er.*, emp.[DisplayName] AS [EmployeeName], wr.[RegimeCode], wr.[DisplayName] AS [RegimeName], wr.[StandardHoursPerDay], wr.[StandardDaysPerMonth]
+FROM [dbo].[EmployeeWorkRegime] er
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = er.[IdEmployee]
+INNER JOIN [dbo].[WorkRegime] wr ON wr.[Id] = er.[WorkRegimeId]
+WHERE er.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeLeaveBalanceDetail] AS
+SELECT lb.*, emp.[DisplayName] AS [EmployeeName], lt.[DisplayName] AS [LeaveTypeName]
+FROM [dbo].[EmployeeLeaveBalance] lb
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = lb.[IdEmployee]
+INNER JOIN [dbo].[LeaveType] lt ON lt.[LeaveTypeId] = lb.[LeaveTypeId]
+WHERE lb.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeFamilyDetail] AS
+SELECT f.*, emp.[DisplayName] AS [EmployeeName]
+FROM [dbo].[EmployeeFamily] f
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = f.[IdEmployee]
+WHERE f.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeBankAccountDetail] AS
+SELECT b.*, emp.[DisplayName] AS [EmployeeName]
+FROM [dbo].[EmployeeBankAccount] b
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = b.[IdEmployee]
+WHERE b.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeRequiredDocumentDetail] AS
+SELECT d.*, emp.[DisplayName] AS [EmployeeName],
+       CAST(CASE WHEN d.[SubmittedDate] IS NULL AND d.[Status] NOT IN ('Verified', 'Waived') AND d.[DueDate] < CAST(GETDATE() AS DATE) THEN 1 ELSE 0 END AS BIT) AS [IsOverdue]
+FROM [dbo].[EmployeeRequiredDocument] d
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = d.[IdEmployee]
+WHERE d.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeProbationEvaluationDetail] AS
+SELECT pe.*, emp.[DisplayName] AS [EmployeeName], ev.[DisplayName] AS [EvaluatorName]
+FROM [dbo].[EmployeeProbationEvaluation] pe
+INNER JOIN [dbo].[EmployeeInformation] emp ON emp.[Id] = pe.[IdEmployee]
+INNER JOIN [dbo].[EmployeeInformation] ev  ON ev.[Id]  = pe.[EvaluatorId]
+WHERE pe.[IsDeleted] = 0;
+GO
+
+-- ============================================================================
+-- PHÂN QUYỀN 7 SQL SERVER ROLES CHO CÁC BẢNG & VIEW MỚI (A1 - A6)
+-- ============================================================================
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeViolationEvidence]   TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT                 ON [dbo].[EmployeeViolationEvidence]   TO [db_hrm_dept_manager], [db_hrm_team_lead];
+GRANT SELECT                         ON [dbo].[EmployeeViolationEvidence]   TO [db_hrm_employee], [db_hrm_auditor], [db_hrm_payroll_officer];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeViolationAppeal]     TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT, UPDATE         ON [dbo].[EmployeeViolationAppeal]     TO [db_hrm_dept_manager], [db_hrm_employee];
+GRANT SELECT                         ON [dbo].[EmployeeViolationAppeal]     TO [db_hrm_team_lead], [db_hrm_auditor], [db_hrm_payroll_officer];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AttendancePeriod]            TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer];
+GRANT SELECT                         ON [dbo].[AttendancePeriod]            TO [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AttendanceRequest]           TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT, UPDATE         ON [dbo].[AttendanceRequest]           TO [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee];
+GRANT SELECT                         ON [dbo].[AttendanceRequest]           TO [db_hrm_payroll_officer], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[WorkRegime]                  TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT                         ON [dbo].[WorkRegime]                  TO [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeWorkRegime]          TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT                         ON [dbo].[EmployeeWorkRegime]          TO [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeLeaveBalance]        TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer];
+GRANT SELECT                         ON [dbo].[EmployeeLeaveBalance]        TO [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeFamily]              TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT, UPDATE         ON [dbo].[EmployeeFamily]              TO [db_hrm_employee];
+GRANT SELECT                         ON [dbo].[EmployeeFamily]              TO [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeBankAccount]         TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer];
+GRANT SELECT                         ON [dbo].[EmployeeBankAccount]         TO [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeRequiredDocument]    TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT                 ON [dbo].[EmployeeRequiredDocument]    TO [db_hrm_employee];
+GRANT SELECT                         ON [dbo].[EmployeeRequiredDocument]    TO [db_hrm_dept_manager], [db_hrm_auditor];
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[EmployeeProbationEvaluation] TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GRANT SELECT, INSERT, UPDATE         ON [dbo].[EmployeeProbationEvaluation] TO [db_hrm_dept_manager], [db_hrm_team_lead];
+GRANT SELECT                         ON [dbo].[EmployeeProbationEvaluation] TO [db_hrm_employee], [db_hrm_auditor];
+
+GRANT SELECT ON [dbo].[vw_EmployeeViolationEvidenceDetail]   TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeViolationAppealDetail]     TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_AttendanceRequestDetail]           TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_AttendancePeriodDetail]            TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeWorkRegimeDetail]          TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeLeaveBalanceDetail]        TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeFamilyDetail]              TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeBankAccountDetail]         TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeRequiredDocumentDetail]    TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_EmployeeProbationEvaluationDetail] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GO
+
 SET NOEXEC OFF;
 GO

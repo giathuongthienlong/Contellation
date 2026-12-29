@@ -11,5 +11,6 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)Attribute\HrmAuthorizeAttribute.cs" />
       <Compile Include="$(MSBuildThisFileDirectory)Attribute\ContellationModuleAttribute.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Attribute\ContellationEndpointAuthorizeAttribute.cs" />
   </ItemGroup>
 </Project>

@@ -1140,3 +1140,269 @@ GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserModuleAccess]       TO [db_hrm_hr_ma
 GRANT SELECT  ON OBJECT::[dbo].[Company]                        TO [db_hrm_hr_manager], [db_hrm_auditor];
 GRANT SELECT  ON OBJECT::[dbo].[AppModule]                      TO [db_hrm_hr_manager], [db_hrm_auditor];
 GO
+
+/* ============================================================================
+ * BỔ SUNG ĐỢT 2 (A7): MA TRẬN PHÂN QUYỀN MENU - API THEO PHÂN HỆ & VAI TRÒ
+ * (AppMenu dạng cây theo Module, AppApiEndpoint, MenuApiMapping, RoleMenuAccess)
+ * ============================================================================ */
+
+-- 12.1. Bảng cây Menu ứng dụng theo từng phân hệ (HRM, CRM...)
+IF OBJECT_ID(N'[dbo].[AppMenu]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AppMenu] (
+        [Id]           VARCHAR(50)   NOT NULL,
+        [ModuleId]     VARCHAR(50)   NOT NULL,
+        [ParentMenuId] VARCHAR(50)   NULL,
+        [MenuCode]     VARCHAR(60)   NOT NULL,
+        [DisplayName]  NVARCHAR(150) NOT NULL,
+        [RoutePath]    NVARCHAR(200) NULL,
+        [IconKey]      VARCHAR(80)   NULL,
+        [SortOrder]    INT           NOT NULL CONSTRAINT [DF_AppMenu_Sort] DEFAULT (0),
+        [IsVisible]    BIT           NOT NULL CONSTRAINT [DF_AppMenu_Vis] DEFAULT (1),
+        [IsActive]     BIT           NOT NULL CONSTRAINT [DF_AppMenu_Act] DEFAULT (1),
+        [CreateTime]   DATETIME2(0)  NOT NULL CONSTRAINT [DF_AppMenu_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]     VARCHAR(50)   NULL,
+        [UpdateTime]   DATETIME2(0)  NULL,
+        [IsDeleted]    BIT           NOT NULL CONSTRAINT [DF_AppMenu_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AppMenu] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_AppMenu_Code] UNIQUE ([MenuCode]),
+        CONSTRAINT [FK_AppMenu_Module] FOREIGN KEY ([ModuleId])     REFERENCES [dbo].[AppModule]([Id]),
+        CONSTRAINT [FK_AppMenu_Parent] FOREIGN KEY ([ParentMenuId]) REFERENCES [dbo].[AppMenu]([Id])
+    );
+    CREATE INDEX [IX_AppMenu_Module_Parent] ON [dbo].[AppMenu]([ModuleId], [ParentMenuId], [SortOrder]);
+END
+GO
+
+-- 12.2. Bảng danh mục API Endpoint theo phân hệ
+IF OBJECT_ID(N'[dbo].[AppApiEndpoint]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AppApiEndpoint] (
+        [Id]                     VARCHAR(50)   NOT NULL,
+        [ModuleId]               VARCHAR(50)   NOT NULL,
+        [HttpMethod]             VARCHAR(10)   NOT NULL,
+        [RouteTemplate]          VARCHAR(200)  NOT NULL,
+        [DisplayName]            NVARCHAR(150) NOT NULL,
+        [RequiredPermissionCode] VARCHAR(100)  NULL,
+        [IsActive]               BIT           NOT NULL CONSTRAINT [DF_AppApiEp_Act] DEFAULT (1),
+        [CreateTime]             DATETIME2(0)  NOT NULL CONSTRAINT [DF_AppApiEp_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]               VARCHAR(50)   NULL,
+        [UpdateTime]             DATETIME2(0)  NULL,
+        [IsDeleted]              BIT           NOT NULL CONSTRAINT [DF_AppApiEp_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AppApiEndpoint] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_AppApiEndpoint_MethodRoute] UNIQUE ([HttpMethod], [RouteTemplate]),
+        CONSTRAINT [FK_AppApiEndpoint_Module] FOREIGN KEY ([ModuleId]) REFERENCES [dbo].[AppModule]([Id])
+    );
+END
+GO
+
+-- 12.3. Bảng ánh xạ Menu <-> API Endpoint (hành động Read/Create/Update/Delete/Approve)
+IF OBJECT_ID(N'[dbo].[MenuApiMapping]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[MenuApiMapping] (
+        [Id]           INT          IDENTITY(1,1) NOT NULL,
+        [MenuId]       VARCHAR(50)  NOT NULL,
+        [EndpointId]   VARCHAR(50)  NOT NULL,
+        [AccessAction] VARCHAR(20)  NOT NULL CONSTRAINT [DF_MenuApiMap_Action] DEFAULT ('Read')
+                       CONSTRAINT [CK_MenuApiMap_Action] CHECK ([AccessAction] IN ('Read', 'Create', 'Update', 'Delete', 'Approve')),
+        [CreateTime]   DATETIME2(0) NOT NULL CONSTRAINT [DF_MenuApiMap_CreateTime] DEFAULT (SYSDATETIME()),
+        CONSTRAINT [PK_MenuApiMapping] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [UQ_MenuApiMapping_Pair] UNIQUE ([MenuId], [EndpointId]),
+        CONSTRAINT [FK_MenuApiMapping_Menu]     FOREIGN KEY ([MenuId])     REFERENCES [dbo].[AppMenu]([Id]),
+        CONSTRAINT [FK_MenuApiMapping_Endpoint] FOREIGN KEY ([EndpointId]) REFERENCES [dbo].[AppApiEndpoint]([Id])
+    );
+END
+GO
+
+-- 12.4. Bảng cấp quyền Menu cho từng Vai trò (có thể thu hẹp theo CompanyId)
+IF OBJECT_ID(N'[dbo].[RoleMenuAccess]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[RoleMenuAccess] (
+        [Id]         INT          IDENTITY(1,1) NOT NULL,
+        [RoleId]     VARCHAR(20)  NOT NULL,
+        [MenuId]     VARCHAR(50)  NOT NULL,
+        [CompanyId]  VARCHAR(50)  NULL,
+        [CanView]    BIT          NOT NULL CONSTRAINT [DF_RoleMenu_View] DEFAULT (1),
+        [CanCreate]  BIT          NOT NULL CONSTRAINT [DF_RoleMenu_Create] DEFAULT (0),
+        [CanUpdate]  BIT          NOT NULL CONSTRAINT [DF_RoleMenu_Update] DEFAULT (0),
+        [CanDelete]  BIT          NOT NULL CONSTRAINT [DF_RoleMenu_Delete] DEFAULT (0),
+        [CanApprove] BIT          NOT NULL CONSTRAINT [DF_RoleMenu_Approve] DEFAULT (0),
+        [CreateTime] DATETIME2(0) NOT NULL CONSTRAINT [DF_RoleMenu_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]   VARCHAR(50)  NULL,
+        [UpdateTime] DATETIME2(0) NULL,
+        [IsDeleted]  BIT          NOT NULL CONSTRAINT [DF_RoleMenu_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_RoleMenuAccess] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_RoleMenuAccess_Role]    FOREIGN KEY ([RoleId])    REFERENCES [dbo].[Roles]([RoleId]),
+        CONSTRAINT [FK_RoleMenuAccess_Menu]    FOREIGN KEY ([MenuId])    REFERENCES [dbo].[AppMenu]([Id]),
+        CONSTRAINT [FK_RoleMenuAccess_Company] FOREIGN KEY ([CompanyId]) REFERENCES [dbo].[Company]([Id])
+    );
+    CREATE INDEX [IX_RoleMenuAccess_Role_Menu] ON [dbo].[RoleMenuAccess]([RoleId], [MenuId], [CompanyId]);
+END
+GO
+
+-- Views cho ma trận Menu - API
+CREATE OR ALTER VIEW [dbo].[vw_AppMenuTree] AS
+SELECT m.*, am.[ModuleCode], am.[DisplayName] AS [ModuleName]
+FROM [dbo].[AppMenu] m
+INNER JOIN [dbo].[AppModule] am ON am.[Id] = m.[ModuleId]
+WHERE m.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_MenuApiMatrix] AS
+SELECT mm.[Id], mm.[MenuId], m.[MenuCode], m.[DisplayName] AS [MenuName],
+       mm.[EndpointId], ep.[HttpMethod], ep.[RouteTemplate], ep.[DisplayName] AS [EndpointName],
+       mm.[AccessAction], am.[ModuleCode]
+FROM [dbo].[MenuApiMapping] mm
+INNER JOIN [dbo].[AppMenu] m ON m.[Id] = mm.[MenuId] AND m.[IsDeleted] = 0
+INNER JOIN [dbo].[AppApiEndpoint] ep ON ep.[Id] = mm.[EndpointId] AND ep.[IsDeleted] = 0
+INNER JOIN [dbo].[AppModule] am ON am.[Id] = m.[ModuleId];
+GO
+
+-- 12.5. SP: Lấy danh sách Menu người dùng được phép xem (lọc theo Module + Vai trò + Công ty)
+CREATE OR ALTER PROCEDURE [dbo].[sp_GetUserAllowedMenus]
+    @UserId     UNIQUEIDENTIFIER,
+    @CompanyId  VARCHAR(50) = NULL,
+    @ModuleCode VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @IsSysAdmin BIT = CASE WHEN EXISTS (
+        SELECT 1 FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = @UserId AND ur.[IsActive] = 1 AND r.[RoleCode] = 'SYS_ADMIN'
+    ) THEN 1 ELSE 0 END;
+
+    IF @IsSysAdmin = 1
+    BEGIN
+        SELECT m.[Id], m.[ModuleId], am.[ModuleCode], m.[ParentMenuId], m.[MenuCode], m.[DisplayName],
+               m.[RoutePath], m.[IconKey], m.[SortOrder], m.[IsVisible],
+               CAST(1 AS BIT) AS [CanView], CAST(1 AS BIT) AS [CanCreate], CAST(1 AS BIT) AS [CanUpdate],
+               CAST(1 AS BIT) AS [CanDelete], CAST(1 AS BIT) AS [CanApprove]
+        FROM [dbo].[AppMenu] m
+        INNER JOIN [dbo].[AppModule] am ON am.[Id] = m.[ModuleId]
+        WHERE m.[IsDeleted] = 0 AND m.[IsActive] = 1 AND m.[IsVisible] = 1
+          AND (@ModuleCode IS NULL OR am.[ModuleCode] = @ModuleCode)
+        ORDER BY am.[ModuleCode], m.[SortOrder], m.[MenuCode];
+        RETURN;
+    END
+
+    CREATE TABLE #AllowedMod (
+        [Id] VARCHAR(50), [ModuleCode] VARCHAR(50), [DisplayName] NVARCHAR(150), [Description] NVARCHAR(500), [IsActive] BIT
+    );
+    INSERT INTO #AllowedMod EXEC [dbo].[sp_GetUserAllowedModules] @UserId = @UserId, @CompanyId = @CompanyId;
+
+    SELECT
+        m.[Id], m.[ModuleId], am.[ModuleCode], m.[ParentMenuId], m.[MenuCode], m.[DisplayName],
+        m.[RoutePath], m.[IconKey], m.[SortOrder], m.[IsVisible],
+        CAST(MAX(CAST(rma.[CanView] AS INT)) AS BIT)    AS [CanView],
+        CAST(MAX(CAST(rma.[CanCreate] AS INT)) AS BIT)  AS [CanCreate],
+        CAST(MAX(CAST(rma.[CanUpdate] AS INT)) AS BIT)  AS [CanUpdate],
+        CAST(MAX(CAST(rma.[CanDelete] AS INT)) AS BIT)  AS [CanDelete],
+        CAST(MAX(CAST(rma.[CanApprove] AS INT)) AS BIT) AS [CanApprove]
+    FROM [dbo].[AppMenu] m
+    INNER JOIN #AllowedMod am ON am.[Id] = m.[ModuleId]
+    INNER JOIN [dbo].[RoleMenuAccess] rma ON rma.[MenuId] = m.[Id] AND rma.[IsDeleted] = 0 AND rma.[CanView] = 1
+          AND (rma.[CompanyId] IS NULL OR @CompanyId IS NULL OR rma.[CompanyId] = @CompanyId)
+    INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND ur.[IsActive] = 1
+    WHERE m.[IsDeleted] = 0 AND m.[IsActive] = 1 AND m.[IsVisible] = 1
+      AND (@ModuleCode IS NULL OR am.[ModuleCode] = @ModuleCode)
+    GROUP BY m.[Id], m.[ModuleId], am.[ModuleCode], m.[ParentMenuId], m.[MenuCode], m.[DisplayName],
+             m.[RoutePath], m.[IconKey], m.[SortOrder], m.[IsVisible]
+    ORDER BY am.[ModuleCode], m.[SortOrder], m.[MenuCode];
+
+    DROP TABLE #AllowedMod;
+END
+GO
+
+-- 12.6. SP: Kiểm tra quyền truy cập ở mức Endpoint dựa trên ma trận MenuApiMapping + RoleMenuAccess
+CREATE OR ALTER PROCEDURE [dbo].[sp_CheckUserEndpointAccess]
+    @UserId        UNIQUEIDENTIFIER,
+    @HttpMethod    VARCHAR(10),
+    @RouteTemplate VARCHAR(200),
+    @CompanyId     VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1 FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = @UserId AND ur.[IsActive] = 1 AND r.[RoleCode] = 'SYS_ADMIN'
+    )
+    BEGIN
+        SELECT CAST(1 AS BIT) AS [IsAllowed], N'SYS_ADMIN' AS [Reason];
+        RETURN;
+    END
+
+    -- Nếu endpoint chưa được khai báo trong AppApiEndpoint thì mặc định cho qua (không khóa nhầm endpoint nội bộ).
+    IF NOT EXISTS (
+        SELECT 1 FROM [dbo].[AppApiEndpoint]
+        WHERE [HttpMethod] = @HttpMethod AND [RouteTemplate] = @RouteTemplate AND [IsActive] = 1 AND [IsDeleted] = 0
+    )
+    BEGIN
+        SELECT CAST(1 AS BIT) AS [IsAllowed], N'UNREGISTERED_ENDPOINT' AS [Reason];
+        RETURN;
+    END
+
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[AppApiEndpoint] ep
+        INNER JOIN [dbo].[MenuApiMapping] mm ON mm.[EndpointId] = ep.[Id]
+        INNER JOIN [dbo].[RoleMenuAccess] rma ON rma.[MenuId] = mm.[MenuId] AND rma.[IsDeleted] = 0
+              AND (rma.[CompanyId] IS NULL OR @CompanyId IS NULL OR rma.[CompanyId] = @CompanyId)
+        INNER JOIN [dbo].[UserRoles] ur ON ur.[RoleId] = rma.[RoleId] AND ur.[UserId] = @UserId AND ur.[IsActive] = 1
+        WHERE ep.[HttpMethod] = @HttpMethod
+          AND ep.[RouteTemplate] = @RouteTemplate
+          AND ep.[IsActive] = 1 AND ep.[IsDeleted] = 0
+          AND (
+              (mm.[AccessAction] = 'Read'    AND rma.[CanView] = 1) OR
+              (mm.[AccessAction] = 'Create'  AND rma.[CanCreate] = 1) OR
+              (mm.[AccessAction] = 'Update'  AND rma.[CanUpdate] = 1) OR
+              (mm.[AccessAction] = 'Delete'  AND rma.[CanDelete] = 1) OR
+              (mm.[AccessAction] = 'Approve' AND rma.[CanApprove] = 1)
+          )
+    )
+    BEGIN
+        SELECT CAST(1 AS BIT) AS [IsAllowed], N'ROLE_MENU_GRANTED' AS [Reason];
+        RETURN;
+    END
+
+    SELECT CAST(0 AS BIT) AS [IsAllowed], N'MENU_API_DENIED' AS [Reason];
+END
+GO
+
+-- 12.7. Dữ liệu mẫu Menu HRM mặc định (idempotent)
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_ROOT')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_ROOT', 'MOD_HRM', NULL, 'HRM_ROOT', N'Quản trị Nhân sự', '/hrm', 'People', 1);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_EMP')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_EMP', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_EMPLOYEES', N'Hồ sơ nhân sự', '/hrm/employees', 'Badge', 10);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_ATT')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_ATT', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_ATTENDANCE', N'Chấm công & Đơn từ', '/hrm/attendance', 'CalendarClock', 20);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_VIOL')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_VIOL', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_VIOLATIONS', N'Vi phạm & Khiếu nại', '/hrm/violations', 'ShieldAlert', 30);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_PAY')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_PAY', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_PAYROLL', N'KPI & Lương VN', '/hrm/payroll', 'Wallet', 40);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_PERM')
+    INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
+    VALUES ('MENU_HRM_PERM', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_PERMISSIONS', N'Phân quyền Menu - API', '/hrm/menus', 'Lock', 50);
+GO
+
+-- Cấp quyền 7 SQL Roles cho các bảng, view và SP ma trận Menu - API
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppMenu]        TO [db_hrm_sysadmin];
+GRANT SELECT                         ON [dbo].[AppMenu]        TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[AppApiEndpoint] TO [db_hrm_sysadmin];
+GRANT SELECT                         ON [dbo].[AppApiEndpoint] TO [db_hrm_hr_manager], [db_hrm_auditor];
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[MenuApiMapping] TO [db_hrm_sysadmin];
+GRANT SELECT                         ON [dbo].[MenuApiMapping] TO [db_hrm_hr_manager], [db_hrm_auditor];
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[RoleMenuAccess] TO [db_hrm_sysadmin];
+GRANT SELECT                         ON [dbo].[RoleMenuAccess] TO [db_hrm_hr_manager], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_AppMenuTree]   TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON [dbo].[vw_MenuApiMatrix] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_auditor];
+GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedMenus]     TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserEndpointAccess] TO [db_hrm_sysadmin], [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GO
