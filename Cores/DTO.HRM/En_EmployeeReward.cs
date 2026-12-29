@@ -14,7 +14,8 @@ namespace DTO.HRM
         public override int Id { get; set; }
 
         [Required]
-        [StringLength(50)]
+        // Sửa: giới hạn 12 ký tự để khớp độ dài khóa [EmployeeInformation].[Id] trong SQL Server.
+        [StringLength(12)]
         public string IdEmployee { get; set; } = string.Empty;
 
         [Required]

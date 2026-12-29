@@ -18,7 +18,8 @@ namespace DTO.HRM
         public string IdAsset { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(50)]
+        // Sửa: giới hạn 12 ký tự để khớp độ dài khóa [EmployeeInformation].[Id] trong SQL Server.
+        [StringLength(12)]
         public string IdEmployee { get; set; } = string.Empty;
 
         public DateTime AssignedDate { get; set; } = DateTime.Today;
