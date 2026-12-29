@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -9,5 +9,14 @@
     <Import_RootNamespace>Contellation.API.HRM</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+      <Compile Include="$(MSBuildThisFileDirectory)Controllers\ViolationsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\RewardsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\ContractsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AssetsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\TrainingController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\RecruitmentController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\PerformanceReviewsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AnnouncementsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AuditLogsController.cs" />
   </ItemGroup>
 </Project>

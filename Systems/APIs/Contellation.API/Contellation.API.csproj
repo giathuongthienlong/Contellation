@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- Thêm mới: Nạp bộ cờ phân luồng Shared Project (UseContellationHrm, UseContellationCrm) cho tầng API. -->
+  <Import Project="..\..\..\Cores\Contellation.Cores.Packages.props" />
+
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -18,16 +21,14 @@
     <ProjectReference Include="..\..\..\Cores\BLL\BLL.csproj" />
   </ItemGroup>
 
-  <!-- Thêm mới: Tham chiếu tầng BLL (kéo theo DAL, DTO và Contellation.Genaral) — không thêm thư viện NuGet ngoài. -->
+  <Import Project="..\Contellation.API.Authentication\Contellation.API.Authentication.projitems" Label="Shared" />
+  <Import Project="..\Contellation.API.Exceptions\Contellation.API.Exceptions.projitems" Label="Shared" />
+  <Import Project="..\Contellation.API.Extensions\Contellation.API.Extensions.projitems" Label="Shared" />
 
-	<Import Project="..\Contellation.API.Authentication\Contellation.API.Authentication.projitems" Label="Shared" />
+  <!-- Phân luồng Shared Project Controller theo từng phân hệ được bật -->
+  <Import Project="..\Contellation.API.HRM\Contellation.API.HRM.projitems" Label="Shared" Condition="'$(UseContellationHrm)' == 'true'" />
+  <Import Project="..\Contellation.API.CRM\Contellation.API.CRM.projitems" Label="Shared" Condition="'$(UseContellationCrm)' == 'true'" />
 
-	<Import Project="..\Contellation.API.Exceptions\Contellation.API.Exceptions.projitems" Label="Shared" />
-	
-	<Import Project="..\Contellation.API.Extensions\Contellation.API.Extensions.projitems" Label="Shared" />
-
-	<Import Project="..\Contellation.API.HRM\Contellation.API.HRM.projitems" Label="Shared" />
-
-
+  <Import Project="..\..\..\Cores\Contellation.Cores.Packages.targets" />
 
 </Project>
