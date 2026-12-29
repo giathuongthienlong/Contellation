@@ -36,5 +36,17 @@
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_PerformanceReviewService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_InternalAnnouncementService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_HrmAuditLogService.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolationEvidenceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeViolationAppealService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendancePeriodService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceRequestService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_WorkRegimeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeWorkRegimeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeLeaveBalanceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeFamilyService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeBankAccountService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeRequiredDocumentService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeProbationEvaluationService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_MenuAuthorizationService.cs" />
   </ItemGroup>
 </Project>

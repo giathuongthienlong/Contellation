@@ -13,8 +13,8 @@ namespace BLL.Interfaces
         Task<In_LoginResponse> SwitchCompanyAsync(HrmJwtPrincipal principal, In_SwitchCompanyRequest request, string? ipAddress, CancellationToken ct = default);
         Task<List<En_Company>> GetAccessibleCompaniesAsync(Guid userId, CancellationToken ct = default);
         Task<List<En_AppModule>> GetAllowedModulesAsync(Guid userId, string? companyId = null, CancellationToken ct = default);
-        Task<UserPermissionCheckDto> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default);
-        Task<(List<UserEffectiveRoleDto> Roles, List<string> Permissions)> GetMyRolesAndPermissionsAsync(Guid userId, CancellationToken ct = default);
+        Task<In_UserPermissionCheck> CheckPermissionAsync(Guid userId, string permissionCode, string? departmentScopeId = null, CancellationToken ct = default);
+        Task<(List<In_UserEffectiveRole> Roles, List<string> Permissions)> GetMyRolesAndPermissionsAsync(Guid userId, CancellationToken ct = default);
         Task<Guid> CreateUserAsync(In_CreateUserRequest request, string? createdBy, CancellationToken ct = default);
         Task SyncUserToSqlRoleAsync(In_UserRoleSync request, Guid? actorUserId, CancellationToken ct = default);
     }

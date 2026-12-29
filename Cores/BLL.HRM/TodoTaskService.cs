@@ -1,4 +1,6 @@
-﻿using BLL.Exceptions;
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
+using BLL.Exceptions;
 using BLL.Heplers;
 using BLL.Interfaces;
 using DAL.Interfaces;
@@ -31,18 +33,18 @@ namespace BLL.HRM
             return false; // Nhiệm vụ đã Completed không tự ý chuyển ngược trạng thái.
         }
 
-        public Task<List<TodoTaskDto>> GetTasksAsync(string? assignedToId = null, string? departmentId = null, string? status = null, CancellationToken ct = default)
+        public Task<List<In_TodoTask>> GetTasksAsync(string? assignedToId = null, string? departmentId = null, string? status = null, CancellationToken ct = default)
             => _repo.GetTasksAsync(assignedToId, departmentId, status, ct);
 
-        public async Task<TodoTaskDto> GetTaskByIdAsync(Guid taskId, CancellationToken ct = default)
+        public async Task<In_TodoTask> GetTaskByIdAsync(Guid taskId, CancellationToken ct = default)
         {
-            TodoTaskDto? task = await _repo.GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            In_TodoTask? task = await _repo.GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
             if (task is null)
                 throw new HrmBusinessException($"Không tìm thấy nhiệm vụ '{taskId}'.", 404, "TASK_NOT_FOUND");
             return task;
         }
 
-        public async Task<Guid> CreateTaskAsync(CreateTodoTaskRequestDto request, string? updatedBy, CancellationToken ct = default)
+        public async Task<Guid> CreateTaskAsync(In_TodoTaskCore request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             if (string.IsNullOrWhiteSpace(request.AssignedToEmployeeId) && string.IsNullOrWhiteSpace(request.AssignedDepartmentId))
@@ -51,10 +53,10 @@ namespace BLL.HRM
             return await _repo.CreateTaskAsync(request, updatedBy, ct).ConfigureAwait(false);
         }
 
-        public async Task TransitionStageAsync(Guid taskId, UpdateTaskStageRequestDto request, CancellationToken ct = default)
+        public async Task TransitionStageAsync(Guid taskId, In_UpdateTaskStageRequest request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
-            TodoTaskDto task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            In_TodoTask task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
 
             if (!IsValidStageTransition(task.Status, request.TargetStatus))
             {
@@ -67,10 +69,10 @@ namespace BLL.HRM
             await _repo.TransitionStageAsync(taskId, task.Status, request, ct).ConfigureAwait(false);
         }
 
-        public async Task EvaluateTaskAsync(Guid taskId, EvaluateTaskRequestDto request, CancellationToken ct = default)
+        public async Task EvaluateTaskAsync(Guid taskId, In_EvaluateTaskRequest request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
-            TodoTaskDto task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            In_TodoTask task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
 
             if (string.Equals(task.Status, "Assigned", StringComparison.OrdinalIgnoreCase))
             {
@@ -83,7 +85,7 @@ namespace BLL.HRM
             await _repo.EvaluateTaskAsync(taskId, request, ct).ConfigureAwait(false);
         }
 
-        public async Task<long> AddCommentAsync(Guid taskId, TodoTaskCommentDto request, CancellationToken ct = default)
+        public async Task<long> AddCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
             return await _repo.AddCommentAsync(taskId, request, ct).ConfigureAwait(false);
