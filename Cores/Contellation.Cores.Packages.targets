@@ -1,0 +1,7 @@
+<!-- Thêm mới: Gắn symbol biên dịch CONTELLATION_CORE_HRM / CONTELLATION_CORE_CRM theo cờ module để DI và API chỉ nạp phân hệ được bật. -->
+<Project>
+  <PropertyGroup>
+    <DefineConstants Condition="'$(UseContellationHrm)' == 'true'">$(DefineConstants);CONTELLATION_CORE_HRM</DefineConstants>
+    <DefineConstants Condition="'$(UseContellationCrm)' == 'true'">$(DefineConstants);CONTELLATION_CORE_CRM</DefineConstants>
+  </PropertyGroup>
+</Project>

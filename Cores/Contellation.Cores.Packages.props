@@ -1,0 +1,8 @@
+<!-- Thêm mới: Bộ cờ phân luồng Shared Project cho các module nghiệp vụ (HRM, CRM...) tương tự Contellation.Genaral.Packages.props.
+     Ví dụ: Công ty A chỉ dùng HRM -> truyền -p:UseContellationCrm=false; Công ty B dùng cả HRM + CRM -> giữ mặc định true. -->
+<Project>
+  <PropertyGroup>
+    <UseContellationHrm Condition="'$(UseContellationHrm)' == ''">true</UseContellationHrm>
+    <UseContellationCrm Condition="'$(UseContellationCrm)' == ''">true</UseContellationCrm>
+  </PropertyGroup>
+</Project>
