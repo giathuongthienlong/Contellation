@@ -18,7 +18,7 @@ namespace DTO.Authentication
         public string ActiveCompanyId { get; set; } = "CMP_A";
         public List<En_Company> AccessibleCompanies { get; set; } = new();
         public List<string> AllowedModules { get; set; } = new();
-        public List<UserEffectiveRoleDto> Roles { get; set; } = new();
+        public List<In_UserEffectiveRole> Roles { get; set; } = new();
         public List<string> Permissions { get; set; } = new();
     }
 }

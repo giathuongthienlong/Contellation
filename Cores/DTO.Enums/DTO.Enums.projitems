@@ -16,5 +16,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)E_AssetStatus.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)E_TaskWorkflowStep.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)E_AnnouncementPriority.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)E_AttendanceRequestType.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)E_AttendancePeriodStatus.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)E_ViolationAppealStatus.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)E_ProbationResult.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)E_DocumentStatus.cs" />
   </ItemGroup>
 </Project>

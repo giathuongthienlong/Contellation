@@ -17,5 +17,14 @@
     <Compile Include="$(MSBuildThisFileDirectory)En_RefreshTokenRequest.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_CreateUserRequest.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_UserRoleSync.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_UserEffectiveRole.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_UserPermissionCheck.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_UserCredentialRecord.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_AppMenu.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AppApiEndpoint.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_MenuApiMapping.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_RoleMenuAccess.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_UserMenuTreeNode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_EndpointAccessCheck.cs" />
   </ItemGroup>
 </Project>

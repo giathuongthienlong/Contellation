@@ -33,5 +33,7 @@ namespace DTO.Authentication
 
         [StringLength(30)]
         public string AccessScope { get; set; } = "Self";
+            public string? SqlLoginName { get; set; }
+        public string? SqlDatabaseUserName { get; set; }
     }
 }
