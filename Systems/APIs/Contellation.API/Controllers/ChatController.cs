@@ -1,3 +1,5 @@
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
 using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller nhắn tin nội bộ trong nền tảng (Direct, Group, Department, Task).
 using BLL.Interfaces;
@@ -24,27 +26,27 @@ namespace Contellation.API.Controllers
 
         [HttpGet("conversations")]
         [HrmAuthorize("HRM.Chat.Send")]
-        public async Task<ActionResult<In_ApiResponse<List<ChatConversationDto>>>> GetConversations([FromQuery] string employeeId, CancellationToken ct)
-            => Ok(ResponseExtention<List<ChatConversationDto>>.Ok(await _service.GetEmployeeConversationsAsync(employeeId, ct)));
+        public async Task<ActionResult<In_ApiResponse<List<In_ChatConversation>>>> GetConversations([FromQuery] string employeeId, CancellationToken ct)
+            => Ok(ResponseExtention<List<In_ChatConversation>>.Ok(await _service.GetEmployeeConversationsAsync(employeeId, ct)));
 
         [HttpPost("conversations")]
         [HrmAuthorize("HRM.Chat.Send")]
         public async Task<ActionResult<In_ApiResponse<Guid>>> CreateConversation([FromBody] object requestObj, CancellationToken ct)
             {
-            CreateConversationRequestDto request = ApiRequestMapper.MapAndValidate<CreateConversationRequestDto, CreateConversationRequestDto>(requestObj);
+            In_CreateConversationRequest request = ApiRequestMapper.MapAndValidate<In_CreateConversationRequest, En_CreateConversationRequest>(requestObj);
             return  Ok(ResponseExtention<Guid>.Ok(await _service.CreateConversationAsync(request, ct), "Tạo cuộc hội thoại thành công."));
         }
 
         [HttpGet("conversations/{conversationId:guid}/messages")]
         [HrmAuthorize("HRM.Chat.Send")]
-        public async Task<ActionResult<In_ApiResponse<List<ChatMessageDto>>>> GetMessages(Guid conversationId, [FromQuery] int limit = 50, CancellationToken ct = default)
-            => Ok(ResponseExtention<List<ChatMessageDto>>.Ok(await _service.GetMessagesAsync(conversationId, limit, ct)));
+        public async Task<ActionResult<In_ApiResponse<List<In_ChatMessage>>>> GetMessages(Guid conversationId, [FromQuery] int limit = 50, CancellationToken ct = default)
+            => Ok(ResponseExtention<List<In_ChatMessage>>.Ok(await _service.GetMessagesAsync(conversationId, limit, ct)));
 
         [HttpPost("conversations/{conversationId:guid}/messages")]
         [HrmAuthorize("HRM.Chat.Send")]
         public async Task<ActionResult<In_ApiResponse<long>>> SendMessage(Guid conversationId, [FromBody] object requestObj, CancellationToken ct)
             {
-            SendMessageRequestDto request = ApiRequestMapper.MapAndValidate<SendMessageRequestDto, SendMessageRequestDto>(requestObj);
+            In_SendMessageRequest request = ApiRequestMapper.MapAndValidate<In_SendMessageRequest, En_SendMessageRequest>(requestObj);
             return  Ok(ResponseExtention<long>.Ok(await _service.SendMessageAsync(conversationId, request, ct), "Gửi tin nhắn thành công."));
         }
 
@@ -52,7 +54,7 @@ namespace Contellation.API.Controllers
         [HrmAuthorize("HRM.Chat.Send")]
         public async Task<ActionResult<In_ApiResponse<object>>> MarkRead(Guid conversationId, [FromBody] object requestObj, CancellationToken ct)
         {
-            MarkMessageReadRequestDto request = ApiRequestMapper.MapAndValidate<MarkMessageReadRequestDto, MarkMessageReadRequestDto>(requestObj);
+            In_MarkMessageReadRequest request = ApiRequestMapper.MapAndValidate<In_MarkMessageReadRequest, En_MarkMessageReadRequest>(requestObj);
             await _service.MarkMessageReadAsync(conversationId, request, ct);
             return Ok(ResponseExtention<object>.Ok(null, "Đã đánh dấu đã đọc."));
         }

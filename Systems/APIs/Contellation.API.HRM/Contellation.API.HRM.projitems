@@ -18,5 +18,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\PerformanceReviewsController.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\AnnouncementsController.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\AuditLogsController.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Controllers\ViolationAppealsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AttendanceRequestsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AttendancePeriodsController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\WorkRegimesController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\LeaveBalancesController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\EmployeeRecordsController.cs" />
   </ItemGroup>
 </Project>

@@ -1,3 +1,5 @@
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
 using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller tính KPI tạm tính theo To-do Task và tính lương chuẩn Việt Nam (BHXH/BHYT/BHTN/Thuế TNCN 7 bậc).
 using BLL.HRM;
@@ -26,48 +28,48 @@ namespace Contellation.API.Controllers
 
         [HttpGet("periods")]
         [HrmAuthorize("HRM.KPI.Read")]
-        public async Task<ActionResult<In_ApiResponse<List<PayrollPeriodDto>>>> GetPeriods(CancellationToken ct)
-            => Ok(ResponseExtention<List<PayrollPeriodDto>>.Ok(await _service.GetPeriodsAsync(ct)));
+        public async Task<ActionResult<In_ApiResponse<List<In_PayrollPeriod>>>> GetPeriods(CancellationToken ct)
+            => Ok(ResponseExtention<List<In_PayrollPeriod>>.Ok(await _service.GetPeriodsAsync(ct)));
 
         [HttpPost("periods")]
         [HrmAuthorize("HRM.Payroll.Calculate")]
         public async Task<ActionResult<In_ApiResponse<object>>> CreatePeriod([FromBody] object requestObj, CancellationToken ct)
         {
-            PayrollPeriodDto request = ApiRequestMapper.MapAndValidate<PayrollPeriodDto, PayrollPeriodDto>(requestObj);
+            In_PayrollPeriod request = ApiRequestMapper.MapAndValidate<In_PayrollPeriod, En_PayrollPeriod>(requestObj);
             await _service.CreatePeriodAsync(request, ct);
             return Ok(ResponseExtention<object>.Ok(new { request.PeriodId }, "Tạo kỳ lương thành công."));
         }
 
         [HttpPost("kpi/calculate")]
         [HrmAuthorize("HRM.KPI.Calculate")]
-        public async Task<ActionResult<In_ApiResponse<List<EmployeeKpiDetailDto>>>> CalculateKpi([FromBody] object requestObj, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<List<In_EmployeeKpiDetail>>>> CalculateKpi([FromBody] object requestObj, CancellationToken ct)
         {
-            CalculateKpiRequestDto request = ApiRequestMapper.MapAndValidate<CalculateKpiRequestDto, CalculateKpiRequestDto>(requestObj);
+            In_PeriodEmployeeRequest request = ApiRequestMapper.MapAndValidate<In_PeriodEmployeeRequest, En_CalculateKpiRequest>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
-            List<EmployeeKpiDetailDto> data = await _service.CalculateKpiAsync(request, principal.EmployeeId ?? principal.Username, ct);
-            return Ok(ResponseExtention<List<EmployeeKpiDetailDto>>.Ok(data, "Tính KPI từ To-do Task thành công."));
+            List<In_EmployeeKpiDetail> data = await _service.CalculateKpiAsync(request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ResponseExtention<List<In_EmployeeKpiDetail>>.Ok(data, "Tính KPI từ To-do Task thành công."));
         }
 
         [HttpGet("kpi")]
         [HrmAuthorize("HRM.KPI.Read")]
-        public async Task<ActionResult<In_ApiResponse<List<EmployeeKpiDetailDto>>>> GetKpi(
+        public async Task<ActionResult<In_ApiResponse<List<In_EmployeeKpiDetail>>>> GetKpi(
             [FromQuery] string periodId, [FromQuery] string? employeeId, CancellationToken ct)
-            => Ok(ResponseExtention<List<EmployeeKpiDetailDto>>.Ok(await _service.GetKpiDetailsAsync(periodId, employeeId, ct)));
+            => Ok(ResponseExtention<List<In_EmployeeKpiDetail>>.Ok(await _service.GetKpiDetailsAsync(periodId, employeeId, ct)));
 
         [HttpPost("payroll/calculate")]
         [HrmAuthorize("HRM.Payroll.Calculate")]
-        public async Task<ActionResult<In_ApiResponse<List<PayrollSummaryDto>>>> CalculatePayroll([FromBody] object requestObj, CancellationToken ct)
+        public async Task<ActionResult<In_ApiResponse<List<In_PayrollSummary>>>> CalculatePayroll([FromBody] object requestObj, CancellationToken ct)
         {
-            CalculatePayrollRequestDto request = ApiRequestMapper.MapAndValidate<CalculatePayrollRequestDto, CalculatePayrollRequestDto>(requestObj);
+            In_PeriodEmployeeRequest request = ApiRequestMapper.MapAndValidate<In_PeriodEmployeeRequest, En_CalculateKpiRequest>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
-            List<PayrollSummaryDto> data = await _service.CalculatePayrollAsync(request, principal.EmployeeId ?? principal.Username, ct);
-            return Ok(ResponseExtention<List<PayrollSummaryDto>>.Ok(data, "Tính lương chuẩn Việt Nam thành công."));
+            List<In_PayrollSummary> data = await _service.CalculatePayrollAsync(request, principal.EmployeeId ?? principal.Username, ct);
+            return Ok(ResponseExtention<List<In_PayrollSummary>>.Ok(data, "Tính lương chuẩn Việt Nam thành công."));
         }
 
         [HttpGet("payroll")]
         [HrmAuthorize("HRM.Payroll.ReadOwn")]
-        public async Task<ActionResult<In_ApiResponse<List<PayrollSummaryDto>>>> GetPayroll(
+        public async Task<ActionResult<In_ApiResponse<List<In_PayrollSummary>>>> GetPayroll(
             [FromQuery] string periodId, [FromQuery] string? employeeId, CancellationToken ct)
-            => Ok(ResponseExtention<List<PayrollSummaryDto>>.Ok(await _service.GetPayrollSummariesAsync(periodId, employeeId, ct)));
+            => Ok(ResponseExtention<List<In_PayrollSummary>>.Ok(await _service.GetPayrollSummariesAsync(periodId, employeeId, ct)));
     }
 }
