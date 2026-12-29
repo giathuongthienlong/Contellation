@@ -165,6 +165,58 @@ namespace Contellation.Genaral.Heplers
             }
         }
 
+        // Thêm mới: Cho phép nhận kết quả dưới dạng interface bằng cách chỉ định rõ class cài đặt interface đó.
+        /// <summary>Chuyển đối tượng nguồn sang <typeparamref name="TClass"/> và trả về dưới dạng <typeparamref name="TInterface"/>.</summary>
+        /// <typeparam name="TInterface">Interface (hoặc lớp cơ sở) muốn nhận về.</typeparam>
+        /// <typeparam name="TClass">Class cụ thể cài đặt <typeparamref name="TInterface"/> và có constructor không tham số.</typeparam>
+        /// <param name="source">Dữ liệu nguồn.</param>
+        /// <returns>Đối tượng <typeparamref name="TClass"/> được trả về theo kiểu <typeparamref name="TInterface"/>.</returns>
+        /// <example>
+        /// <code>
+        /// In_Login login = ObjectMapper.MapObjectToClass&lt;In_Login, En_Login&gt;(request);
+        /// </code>
+        /// </example>
+        public static TInterface MapObjectToClass<TInterface, TClass>(object? source) where TClass : class, TInterface, new()
+            => MapObjectToClass<TClass>(source);
+
+        // Thêm mới: Trả về danh sách theo interface để bên gọi không phụ thuộc vào class cụ thể.
+        /// <summary>Chuyển một tập dữ liệu sang danh sách <typeparamref name="TInterface"/>, mỗi phần tử là <typeparamref name="TClass"/>.</summary>
+        /// <typeparam name="TInterface">Interface (hoặc lớp cơ sở) muốn nhận về.</typeparam>
+        /// <typeparam name="TClass">Class cụ thể cài đặt <typeparamref name="TInterface"/> và có constructor không tham số.</typeparam>
+        /// <param name="source">Tập dữ liệu; có thể là mảng JSON dưới dạng JsonElement.</param>
+        /// <returns>Danh sách kết quả theo kiểu <typeparamref name="TInterface"/>.</returns>
+        public static List<TInterface> MapObjectsToList<TInterface, TClass>(IEnumerable? source) where TClass : class, TInterface, new()
+            => MapObjectsToList<TClass>(source).Cast<TInterface>().ToList();
+
+        // Thêm mới: DataTable không phải IEnumerable nên cần overload riêng để chuyển trực tiếp các dòng dữ liệu.
+        /// <summary>Chuyển toàn bộ dòng của <see cref="DataTable"/> sang danh sách <typeparamref name="TInterface"/>.</summary>
+        /// <typeparam name="TInterface">Interface (hoặc lớp cơ sở) muốn nhận về.</typeparam>
+        /// <typeparam name="TClass">Class cụ thể cài đặt <typeparamref name="TInterface"/> và có constructor không tham số.</typeparam>
+        /// <param name="source">Bảng dữ liệu nguồn.</param>
+        /// <returns>Danh sách kết quả theo kiểu <typeparamref name="TInterface"/>.</returns>
+        public static List<TInterface> MapObjectsToList<TInterface, TClass>(DataTable source) where TClass : class, TInterface, new()
+            => MapObjectsToList<TClass>(source).Cast<TInterface>().ToList();
+
+        // Thêm mới: Thử ánh xạ sang interface mà không làm gián đoạn luồng xử lý khi dữ liệu không hợp lệ.
+        /// <summary>Thử chuyển đối tượng sang <typeparamref name="TClass"/> và trả về <typeparamref name="TInterface"/> mà không ném ngoại lệ ra ngoài.</summary>
+        /// <typeparam name="TInterface">Interface (hoặc lớp cơ sở) muốn nhận về.</typeparam>
+        /// <typeparam name="TClass">Class cụ thể cài đặt <typeparamref name="TInterface"/> và có constructor không tham số.</typeparam>
+        /// <param name="source">Dữ liệu nguồn.</param>
+        /// <param name="result">Kết quả khi thành công; ngược lại là null.</param>
+        /// <param name="error">Thông báo lỗi tiếng Việt khi thất bại; ngược lại là null.</param>
+        /// <returns>True nếu chuyển đổi thành công.</returns>
+        public static bool TryMapObjectToClass<TInterface, TClass>(object? source, [MaybeNullWhen(false)] out TInterface? result, out string? error) where TClass : class, TInterface, new()
+        {
+            if (TryMapObjectToClass<TClass>(source, out TClass? mapped, out error))
+            {
+                result = mapped;
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+
         private static object? ConvertValue(object? value, Type targetType, MappingContext context, string path, int depth)
         {
             if (depth > MaxDepth)
@@ -269,7 +321,17 @@ namespace Contellation.Genaral.Heplers
                 return collection;
             }
 
-            if (underlying.IsAbstract || underlying.IsInterface || underlying == typeof(object))
+            // Sửa: Báo lỗi rõ và gợi ý overload chỉ định class cài đặt khi đích là interface hoặc lớp trừu tượng.
+            // Đặt sau các nhánh xử lý tập hợp và trả về nguồn cùng kiểu để giữ nguyên các chuyển đổi đang hoạt động.
+            // Ném InvalidCastException để lớp ngoài bổ sung tên thuộc tính lồng nhau rồi bọc thành ObjectMappingException như trước.
+            if (underlying.IsAbstract || underlying.IsInterface)
+            {
+                string kind = underlying.IsInterface ? "interface" : "lớp trừu tượng";
+                throw new InvalidCastException(
+                    $"Không thể khởi tạo trực tiếp {kind} '{underlying.Name}'. " +
+                    "Hãy dùng MapObjectToClass<TInterface, TClass>(source), trong đó TClass là class cụ thể cài đặt hoặc kế thừa TInterface.");
+            }
+            if (underlying == typeof(object))
                 throw Unsupported(source, underlying);
 
             Dictionary<string, object?> fields = ReadFields(source);

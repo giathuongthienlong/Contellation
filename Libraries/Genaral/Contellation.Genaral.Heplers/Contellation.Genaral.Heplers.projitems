@@ -15,6 +15,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Mapping\MapFromAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Mapping\MapIgnoreAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Mapping\ObjectMappingException.cs" />
+    <!-- Thêm mới: Biên dịch interface và dịch vụ ánh xạ cùng Shared Project Helpers để dùng được với DI trên mọi hồ sơ có Helpers. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\In_ObjectMapper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Mapping\ObjectMapperService.cs" />
     <None Include="$(MSBuildThisFileDirectory)ReadMe.md" />
     <None Include="$(MSBuildThisFileDirectory)Config\ReadMe.md" />
   </ItemGroup>
