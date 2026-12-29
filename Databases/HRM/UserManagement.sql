@@ -847,3 +847,296 @@ GO
 -- Chặn nhân viên thường truy vấn trực tiếp bảng mật khẩu [Users] (chỉ đi qua SP)
 DENY SELECT, INSERT, UPDATE, DELETE ON OBJECT::[dbo].[Users] TO [db_hrm_employee];
 GO
+
+
+-- ============================================================================
+-- PHẦN MỞ RỘNG: ĐA CÔNG TY (MULTI-COMPANY) & PHÂN QUYỀN MODULE (SHARED PROJECT)
+-- Thêm mới: Hỗ trợ cây công ty mẹ - con (A thấy A, AB, AC; AB chỉ thấy AB),
+-- và phân quyền sử dụng các module API (HRM, CRM...) ngay khi đăng nhập.
+-- ============================================================================
+USE [UserManagement];
+GO
+
+-- 1. Bảng [Company]: Cây tổng công ty và công ty con
+IF OBJECT_ID(N'[dbo].[Company]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[Company] (
+        [Id]               VARCHAR(50)    NOT NULL CONSTRAINT [PK_Company] PRIMARY KEY,
+        [CompanyCode]      VARCHAR(50)    NOT NULL CONSTRAINT [UQ_Company_Code] UNIQUE,
+        [DisplayName]      NVARCHAR(200)  NOT NULL,
+        [ParentCompanyId]  VARCHAR(50)    NULL     CONSTRAINT [FK_Company_Parent] REFERENCES [dbo].[Company]([Id]),
+        [HierarchyPath]    VARCHAR(500)   NOT NULL CONSTRAINT [DF_Company_Path] DEFAULT '/',
+        [HierarchyLevel]   INT            NOT NULL CONSTRAINT [DF_Company_Level] DEFAULT 0,
+        [TaxCode]          VARCHAR(50)    NULL,
+        [Address]          NVARCHAR(300)  NULL,
+        [IsActive]         BIT            NOT NULL CONSTRAINT [DF_Company_IsActive] DEFAULT 1,
+        [IsDeleted]        BIT            NOT NULL CONSTRAINT [DF_Company_IsDeleted] DEFAULT 0,
+        [CreateTime]       DATETIME2(0)   NOT NULL CONSTRAINT [DF_Company_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]       DATETIME2(0)   NULL,
+        [UpdateBy]         VARCHAR(50)    NULL
+    );
+    CREATE INDEX [IX_Company_Parent] ON [dbo].[Company]([ParentCompanyId]);
+END
+GO
+
+-- 2. Bảng [UserCompanyAccess]: Phân quyền phạm vi công ty cho từng tài khoản
+-- AccessScope = 'Self' (chỉ thấy chính công ty đó) | 'IncludeSubsidiaries' (thấy cả công ty con)
+IF OBJECT_ID(N'[dbo].[UserCompanyAccess]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[UserCompanyAccess] (
+        [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_UserCompanyAccess] PRIMARY KEY,
+        [UserId]           UNIQUEIDENTIFIER  NOT NULL CONSTRAINT [FK_UserCompanyAccess_User] REFERENCES [dbo].[Users]([UserId]),
+        [CompanyId]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_UserCompanyAccess_Company] REFERENCES [dbo].[Company]([Id]),
+        [AccessScope]      VARCHAR(30)       NOT NULL CONSTRAINT [DF_UserCompanyAccess_Scope] DEFAULT 'Self'
+                           CONSTRAINT [CK_UserCompanyAccess_Scope] CHECK ([AccessScope] IN ('Self', 'IncludeSubsidiaries')),
+        [IsDefault]        BIT               NOT NULL CONSTRAINT [DF_UserCompanyAccess_IsDefault] DEFAULT 0,
+        [AssignedBy]       VARCHAR(50)       NULL,
+        [CreateTime]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_UserCompanyAccess_CreateTime] DEFAULT SYSDATETIME(),
+        CONSTRAINT [UQ_UserCompanyAccess_User_Company] UNIQUE ([UserId], [CompanyId])
+    );
+END
+GO
+
+-- 3. Bảng [AppModule]: Danh mục các Shared Project / Module của hệ thống (HRM, CRM...)
+IF OBJECT_ID(N'[dbo].[AppModule]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AppModule] (
+        [Id]               VARCHAR(50)    NOT NULL CONSTRAINT [PK_AppModule] PRIMARY KEY,
+        [ModuleCode]       VARCHAR(50)    NOT NULL CONSTRAINT [UQ_AppModule_Code] UNIQUE,
+        [DisplayName]      NVARCHAR(150)  NOT NULL,
+        [Description]      NVARCHAR(500)  NULL,
+        [IsActive]         BIT            NOT NULL CONSTRAINT [DF_AppModule_IsActive] DEFAULT 1,
+        [CreateTime]       DATETIME2(0)   NOT NULL CONSTRAINT [DF_AppModule_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+-- 4. Bảng [CompanyModule]: Đăng ký module mà từng công ty được phép sử dụng
+IF OBJECT_ID(N'[dbo].[CompanyModule]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[CompanyModule] (
+        [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CompanyModule] PRIMARY KEY,
+        [CompanyId]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_CompanyModule_Company] REFERENCES [dbo].[Company]([Id]),
+        [ModuleId]         VARCHAR(50)       NOT NULL CONSTRAINT [FK_CompanyModule_Module] REFERENCES [dbo].[AppModule]([Id]),
+        [IsEnabled]        BIT               NOT NULL CONSTRAINT [DF_CompanyModule_Enabled] DEFAULT 1,
+        [LicenseExpiresAt] DATETIME2(0)      NULL,
+        [CreateTime]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_CompanyModule_CreateTime] DEFAULT SYSDATETIME(),
+        CONSTRAINT [UQ_CompanyModule_Company_Module] UNIQUE ([CompanyId], [ModuleId])
+    );
+END
+GO
+
+-- 5. Bảng [UserModuleAccess]: Phân quyền chi tiết ALLOW/DENY module cho từng tài khoản
+IF OBJECT_ID(N'[dbo].[UserModuleAccess]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[UserModuleAccess] (
+        [Id]               INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_UserModuleAccess] PRIMARY KEY,
+        [UserId]           UNIQUEIDENTIFIER  NOT NULL CONSTRAINT [FK_UserModuleAccess_User] REFERENCES [dbo].[Users]([UserId]),
+        [ModuleId]         VARCHAR(50)       NOT NULL CONSTRAINT [FK_UserModuleAccess_Module] REFERENCES [dbo].[AppModule]([Id]),
+        [CompanyId]        VARCHAR(50)       NULL     CONSTRAINT [FK_UserModuleAccess_Company] REFERENCES [dbo].[Company]([Id]),
+        [Effect]           VARCHAR(10)       NOT NULL CONSTRAINT [DF_UserModuleAccess_Effect] DEFAULT 'ALLOW'
+                           CONSTRAINT [CK_UserModuleAccess_Effect] CHECK ([Effect] IN ('ALLOW', 'DENY')),
+        [AssignedBy]       VARCHAR(50)       NULL,
+        [CreateTime]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_UserModuleAccess_CreateTime] DEFAULT SYSDATETIME()
+    );
+    CREATE INDEX [IX_UserModuleAccess_User] ON [dbo].[UserModuleAccess]([UserId], [ModuleId]);
+END
+GO
+
+-- 6. Hàm Inline Table-Valued Function: Trả danh sách CompanyId mà @UserId được quyền nhìn thấy
+-- Quy tắc: Tổng công ty A (IncludeSubsidiaries) thấy A, AB, AC; Công ty con AB chỉ thấy AB (không thấy AC).
+CREATE OR ALTER FUNCTION [dbo].[fn_UserVisibleCompanies](@UserId UNIQUEIDENTIFIER)
+RETURNS TABLE
+AS
+RETURN
+(
+    WITH DirectAccess AS (
+        SELECT uca.[CompanyId], uca.[AccessScope], uca.[IsDefault]
+        FROM [dbo].[UserCompanyAccess] uca
+        INNER JOIN [dbo].[Company] c ON c.[Id] = uca.[CompanyId] AND c.[IsActive] = 1 AND c.[IsDeleted] = 0
+        WHERE uca.[UserId] = @UserId
+    ),
+    CompanyTree AS (
+        -- Nút gốc mà người dùng được gán trực tiếp
+        SELECT da.[CompanyId], da.[AccessScope], da.[IsDefault]
+        FROM DirectAccess da
+        UNION ALL
+        -- Đệ quy xuống công ty con chỉ khi AccessScope = 'IncludeSubsidiaries'
+        SELECT child.[Id] AS [CompanyId], ct.[AccessScope], CAST(0 AS BIT) AS [IsDefault]
+        FROM CompanyTree ct
+        INNER JOIN [dbo].[Company] child ON child.[ParentCompanyId] = ct.[CompanyId]
+        WHERE ct.[AccessScope] = 'IncludeSubsidiaries'
+          AND child.[IsActive] = 1
+          AND child.[IsDeleted] = 0
+    )
+    SELECT
+        [CompanyId],
+        CAST(MAX(CAST([IsDefault] AS INT)) AS BIT) AS [IsDefault]
+    FROM CompanyTree
+    GROUP BY [CompanyId]
+);
+GO
+
+-- 7. Stored Procedure: Lấy danh sách công ty người dùng được phép truy cập
+CREATE OR ALTER PROCEDURE [dbo].[sp_GetUserAccessibleCompanies]
+    @UserId UNIQUEIDENTIFIER
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- SYS_ADMIN thấy toàn bộ công ty đang hoạt động
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = @UserId AND r.[RoleCode] = 'SYS_ADMIN'
+    )
+    BEGIN
+        SELECT
+            c.[Id],
+            c.[CompanyCode],
+            c.[DisplayName],
+            c.[ParentCompanyId],
+            c.[HierarchyPath],
+            c.[HierarchyLevel],
+            c.[TaxCode],
+            c.[Address],
+            c.[IsActive],
+            CAST(CASE WHEN c.[ParentCompanyId] IS NULL THEN 1 ELSE 0 END AS BIT) AS [IsDefault]
+        FROM [dbo].[Company] c
+        WHERE c.[IsActive] = 1 AND c.[IsDeleted] = 0
+        ORDER BY c.[HierarchyLevel], c.[CompanyCode];
+        RETURN;
+    END
+
+    SELECT
+        c.[Id],
+        c.[CompanyCode],
+        c.[DisplayName],
+        c.[ParentCompanyId],
+        c.[HierarchyPath],
+        c.[HierarchyLevel],
+        c.[TaxCode],
+        c.[Address],
+        c.[IsActive],
+        v.[IsDefault]
+    FROM [dbo].[fn_UserVisibleCompanies](@UserId) v
+    INNER JOIN [dbo].[Company] c ON c.[Id] = v.[CompanyId]
+    ORDER BY v.[IsDefault] DESC, c.[HierarchyLevel], c.[CompanyCode];
+END
+GO
+
+-- 8. Stored Procedure: Lấy danh sách Module (Shared Project) được phép dùng khi đăng nhập
+CREATE OR ALTER PROCEDURE [dbo].[sp_GetUserAllowedModules]
+    @UserId    UNIQUEIDENTIFIER,
+    @CompanyId VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- SYS_ADMIN được quyền truy cập toàn bộ Module đang bật
+    IF EXISTS (
+        SELECT 1
+        FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = @UserId AND r.[RoleCode] = 'SYS_ADMIN'
+    )
+    BEGIN
+        SELECT m.[Id], m.[ModuleCode], m.[DisplayName], m.[Description], m.[IsActive]
+        FROM [dbo].[AppModule] m
+        WHERE m.[IsActive] = 1
+        ORDER BY m.[ModuleCode];
+        RETURN;
+    END
+
+    SELECT DISTINCT m.[Id], m.[ModuleCode], m.[DisplayName], m.[Description], m.[IsActive]
+    FROM [dbo].[AppModule] m
+    INNER JOIN [dbo].[UserModuleAccess] uma
+        ON uma.[ModuleId] = m.[Id]
+       AND uma.[UserId] = @UserId
+       AND uma.[Effect] = 'ALLOW'
+       AND (uma.[CompanyId] IS NULL OR @CompanyId IS NULL OR uma.[CompanyId] = @CompanyId)
+    WHERE m.[IsActive] = 1
+      -- Phải được bật ở cấp công ty (nếu có truyền @CompanyId)
+      AND (
+          @CompanyId IS NULL
+          OR EXISTS (
+              SELECT 1 FROM [dbo].[CompanyModule] cm
+              WHERE cm.[CompanyId] = @CompanyId
+                AND cm.[ModuleId] = m.[Id]
+                AND cm.[IsEnabled] = 1
+                AND (cm.[LicenseExpiresAt] IS NULL OR cm.[LicenseExpiresAt] >= SYSDATETIME())
+          )
+      )
+      -- Nguyên tắc DENY luôn thắng ALLOW
+      AND NOT EXISTS (
+          SELECT 1 FROM [dbo].[UserModuleAccess] d
+          WHERE d.[UserId] = @UserId
+            AND d.[ModuleId] = m.[Id]
+            AND d.[Effect] = 'DENY'
+            AND (d.[CompanyId] IS NULL OR @CompanyId IS NULL OR d.[CompanyId] = @CompanyId)
+      )
+    ORDER BY m.[ModuleCode];
+END
+GO
+
+-- 9. Stored Procedure: Kiểm tra nhanh 1 tài khoản có quyền dùng Module hay không
+CREATE OR ALTER PROCEDURE [dbo].[sp_CheckUserModuleAccess]
+    @UserId     UNIQUEIDENTIFIER,
+    @ModuleCode VARCHAR(50),
+    @CompanyId  VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    CREATE TABLE #Allowed (
+        [Id] VARCHAR(50), [ModuleCode] VARCHAR(50), [DisplayName] NVARCHAR(150), [Description] NVARCHAR(500), [IsActive] BIT
+    );
+    INSERT INTO #Allowed EXEC [dbo].[sp_GetUserAllowedModules] @UserId = @UserId, @CompanyId = @CompanyId;
+
+    SELECT CAST(CASE WHEN EXISTS (SELECT 1 FROM #Allowed WHERE [ModuleCode] = @ModuleCode) THEN 1 ELSE 0 END AS BIT) AS [IsAllowed];
+    DROP TABLE #Allowed;
+END
+GO
+
+-- 10. Dữ liệu mẫu công ty (A -> AB, AC) và Module (HRM, CRM)
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Company] WHERE [Id] = 'CMP_A')
+    INSERT INTO [dbo].[Company] ([Id], [CompanyCode], [DisplayName], [ParentCompanyId], [HierarchyPath], [HierarchyLevel])
+    VALUES ('CMP_A', 'A', N'Tổng Công ty A', NULL, '/CMP_A/', 0);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Company] WHERE [Id] = 'CMP_AB')
+    INSERT INTO [dbo].[Company] ([Id], [CompanyCode], [DisplayName], [ParentCompanyId], [HierarchyPath], [HierarchyLevel])
+    VALUES ('CMP_AB', 'AB', N'Công ty con AB', 'CMP_A', '/CMP_A/CMP_AB/', 1);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[Company] WHERE [Id] = 'CMP_AC')
+    INSERT INTO [dbo].[Company] ([Id], [CompanyCode], [DisplayName], [ParentCompanyId], [HierarchyPath], [HierarchyLevel])
+    VALUES ('CMP_AC', 'AC', N'Công ty con AC', 'CMP_A', '/CMP_A/CMP_AC/', 1);
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppModule] WHERE [Id] = 'MOD_HRM')
+    INSERT INTO [dbo].[AppModule] ([Id], [ModuleCode], [DisplayName], [Description])
+    VALUES ('MOD_HRM', 'HRM', N'Quản trị Nhân sự (HRM)', N'Phân hệ nhân sự, chấm công, KPI, lương, vi phạm, hợp đồng và nhắn tin nội bộ');
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AppModule] WHERE [Id] = 'MOD_CRM')
+    INSERT INTO [dbo].[AppModule] ([Id], [ModuleCode], [DisplayName], [Description])
+    VALUES ('MOD_CRM', 'CRM', N'Quản trị Khách hàng (CRM)', N'Phân hệ quản lý khách hàng, cơ hội bán hàng và chăm sóc sau bán');
+
+-- Công ty A & AC dùng HRM + CRM; Công ty AB chỉ dùng HRM
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_A' AND [ModuleId] = 'MOD_HRM')
+    INSERT INTO [dbo].[CompanyModule] ([CompanyId], [ModuleId], [IsEnabled]) VALUES ('CMP_A', 'MOD_HRM', 1);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_A' AND [ModuleId] = 'MOD_CRM')
+    INSERT INTO [dbo].[CompanyModule] ([CompanyId], [ModuleId], [IsEnabled]) VALUES ('CMP_A', 'MOD_CRM', 1);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_AB' AND [ModuleId] = 'MOD_HRM')
+    INSERT INTO [dbo].[CompanyModule] ([CompanyId], [ModuleId], [IsEnabled]) VALUES ('CMP_AB', 'MOD_HRM', 1);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_AC' AND [ModuleId] = 'MOD_HRM')
+    INSERT INTO [dbo].[CompanyModule] ([CompanyId], [ModuleId], [IsEnabled]) VALUES ('CMP_AC', 'MOD_HRM', 1);
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyModule] WHERE [CompanyId] = 'CMP_AC' AND [ModuleId] = 'MOD_CRM')
+    INSERT INTO [dbo].[CompanyModule] ([CompanyId], [ModuleId], [IsEnabled]) VALUES ('CMP_AC', 'MOD_CRM', 1);
+GO
+
+-- 11. Cấp quyền thực thi các SP đa công ty & phân quyền module cho các SQL Server Database Roles
+GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAccessibleCompanies] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT EXECUTE ON OBJECT::[dbo].[sp_GetUserAllowedModules]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT EXECUTE ON OBJECT::[dbo].[sp_CheckUserModuleAccess]       TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT  ON OBJECT::[dbo].[Company]                        TO [db_hrm_hr_manager], [db_hrm_auditor];
+GRANT SELECT  ON OBJECT::[dbo].[AppModule]                      TO [db_hrm_hr_manager], [db_hrm_auditor];
+GO

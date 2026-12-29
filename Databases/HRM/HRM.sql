@@ -2252,6 +2252,426 @@ GRANT SELECT ON OBJECT::[dbo].[vw_PayrollSummary]        TO [db_hrm_payroll_offi
 GRANT SELECT ON OBJECT::[dbo].[vw_ChatMessageDetail]     TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee];
 GO
 
+
+-- ============================================================================
+-- PHẦN MỞ RỘNG: ĐA CÔNG TY (CompanyId) & CÁC PHÂN HỆ HRM BỔ SUNG
+-- Thêm mới: Vi phạm & Kỷ luật, Khen thưởng, Hợp đồng lao động, Tài sản cấp phát,
+-- Đào tạo, Tuyển dụng cơ bản, Đánh giá định kỳ, Thông báo nội bộ, Nhật ký thay đổi.
+-- ============================================================================
+USE [HRM];
+GO
+
+-- 1. Nâng cấp tương thích ngược: bổ sung cột [CompanyId] cho các bảng nghiệp vụ cốt lõi nếu chưa có
+IF COL_LENGTH(N'dbo.Department', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[Department] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_Department_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.CompanyPosition', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[CompanyPosition] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_CompanyPosition_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.EmployeeInformation', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[EmployeeInformation] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_EmployeeInformation_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.WorkShift', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[WorkShift] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_WorkShift_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.EmployeeShiftAssignment', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[EmployeeShiftAssignment] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_EmployeeShiftAssignment_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.AttendanceLog', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[AttendanceLog] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_AttendanceLog_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.AttendanceDailySummary', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[AttendanceDailySummary] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_AttendanceDailySummary_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.TodoTask', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[TodoTask] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_TodoTask_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.EmployeeKpi', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[EmployeeKpi] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_EmployeeKpi_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.PayrollPeriod', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[PayrollPeriod] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_PayrollPeriod_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.PayrollSlip', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[PayrollSlip] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_PayrollSlip_CompanyId] DEFAULT 'CMP_A';
+IF COL_LENGTH(N'dbo.ChatConversation', N'CompanyId') IS NULL
+    ALTER TABLE [dbo].[ChatConversation] ADD [CompanyId] VARCHAR(50) NOT NULL CONSTRAINT [DF_ChatConversation_CompanyId] DEFAULT 'CMP_A';
+GO
+
+-- 2. Phân hệ Vi phạm & Kỷ luật (liên kết trừ lương và trừ điểm KPI khi được duyệt)
+IF OBJECT_ID(N'[dbo].[ViolationType]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[ViolationType] (
+        [Id]                      VARCHAR(50)    NOT NULL CONSTRAINT [PK_ViolationType] PRIMARY KEY,
+        [CompanyId]               VARCHAR(50)    NOT NULL CONSTRAINT [DF_ViolationType_CompanyId] DEFAULT 'CMP_A',
+        [Code]                    VARCHAR(50)    NOT NULL,
+        [DisplayName]             NVARCHAR(150)  NOT NULL,
+        [SeverityLevel]           INT            NOT NULL CONSTRAINT [DF_ViolationType_Severity] DEFAULT 1,
+        [DefaultPenaltyAmount]    DECIMAL(18,2)  NOT NULL CONSTRAINT [DF_ViolationType_Penalty] DEFAULT 0,
+        [DefaultKpiPenaltyPoints] DECIMAL(5,2)   NOT NULL CONSTRAINT [DF_ViolationType_KpiPts] DEFAULT 0,
+        [IsDeleted]               BIT            NOT NULL CONSTRAINT [DF_ViolationType_IsDeleted] DEFAULT 0,
+        [CreateTime]              DATETIME2(0)   NOT NULL CONSTRAINT [DF_ViolationType_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[EmployeeViolation]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeViolation] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_EmployeeViolation] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_EmployeeViolation_CompanyId] DEFAULT 'CMP_A',
+        [IdEmployee]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeViolation_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [IdViolationType]   VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeViolation_Type] REFERENCES [dbo].[ViolationType]([Id]),
+        [ViolationDate]     DATE              NOT NULL,
+        [Description]       NVARCHAR(500)     NULL,
+        [EvidenceUrl]       NVARCHAR(500)     NULL,
+        [PenaltyAmount]     DECIMAL(18,2)     NOT NULL CONSTRAINT [DF_EmployeeViolation_Penalty] DEFAULT 0,
+        [KpiPenaltyPoints]  DECIMAL(5,2)      NOT NULL CONSTRAINT [DF_EmployeeViolation_KpiPts] DEFAULT 0,
+        [ApprovalStatus]    VARCHAR(20)       NOT NULL CONSTRAINT [DF_EmployeeViolation_Status] DEFAULT 'Pending'
+                            CONSTRAINT [CK_EmployeeViolation_Status] CHECK ([ApprovalStatus] IN ('Pending', 'Approved', 'Rejected')),
+        [ApprovedBy]        VARCHAR(50)       NULL,
+        [ApprovedAt]        DATETIME2(0)      NULL,
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_EmployeeViolation_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_EmployeeViolation_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]        DATETIME2(0)      NULL,
+        [UpdateBy]          VARCHAR(50)       NULL
+    );
+    CREATE INDEX [IX_EmployeeViolation_Company_Emp] ON [dbo].[EmployeeViolation]([CompanyId], [IdEmployee], [ViolationDate]);
+END
+GO
+
+-- 3. Phân hệ Khen thưởng (liên kết cộng thưởng lương và cộng điểm KPI khi được duyệt)
+IF OBJECT_ID(N'[dbo].[RewardType]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[RewardType] (
+        [Id]                     VARCHAR(50)    NOT NULL CONSTRAINT [PK_RewardType] PRIMARY KEY,
+        [CompanyId]              VARCHAR(50)    NOT NULL CONSTRAINT [DF_RewardType_CompanyId] DEFAULT 'CMP_A',
+        [Code]                   VARCHAR(50)    NOT NULL,
+        [DisplayName]            NVARCHAR(150)  NOT NULL,
+        [DefaultBonusAmount]     DECIMAL(18,2)  NOT NULL CONSTRAINT [DF_RewardType_Bonus] DEFAULT 0,
+        [DefaultKpiBonusPoints]  DECIMAL(5,2)   NOT NULL CONSTRAINT [DF_RewardType_KpiPts] DEFAULT 0,
+        [IsDeleted]              BIT            NOT NULL CONSTRAINT [DF_RewardType_IsDeleted] DEFAULT 0,
+        [CreateTime]             DATETIME2(0)   NOT NULL CONSTRAINT [DF_RewardType_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[EmployeeReward]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeReward] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_EmployeeReward] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_EmployeeReward_CompanyId] DEFAULT 'CMP_A',
+        [IdEmployee]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeReward_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [IdRewardType]      VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeReward_Type] REFERENCES [dbo].[RewardType]([Id]),
+        [RewardDate]        DATE              NOT NULL,
+        [Reason]            NVARCHAR(500)     NULL,
+        [BonusAmount]       DECIMAL(18,2)     NOT NULL CONSTRAINT [DF_EmployeeReward_Bonus] DEFAULT 0,
+        [KpiBonusPoints]    DECIMAL(5,2)      NOT NULL CONSTRAINT [DF_EmployeeReward_KpiPts] DEFAULT 0,
+        [ApprovalStatus]    VARCHAR(20)       NOT NULL CONSTRAINT [DF_EmployeeReward_Status] DEFAULT 'Pending'
+                            CONSTRAINT [CK_EmployeeReward_Status] CHECK ([ApprovalStatus] IN ('Pending', 'Approved', 'Rejected')),
+        [ApprovedBy]        VARCHAR(50)       NULL,
+        [ApprovedAt]        DATETIME2(0)      NULL,
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_EmployeeReward_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_EmployeeReward_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]        DATETIME2(0)      NULL,
+        [UpdateBy]          VARCHAR(50)       NULL
+    );
+    CREATE INDEX [IX_EmployeeReward_Company_Emp] ON [dbo].[EmployeeReward]([CompanyId], [IdEmployee], [RewardDate]);
+END
+GO
+
+-- 4. Phân hệ Hợp đồng lao động (vòng đời & cảnh báo gia hạn)
+IF OBJECT_ID(N'[dbo].[EmploymentContract]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmploymentContract] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_EmploymentContract] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_EmploymentContract_CompanyId] DEFAULT 'CMP_A',
+        [IdEmployee]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmploymentContract_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [ContractNumber]    VARCHAR(60)       NOT NULL,
+        [ContractType]      VARCHAR(40)       NOT NULL,
+        [StartDate]         DATE              NOT NULL,
+        [EndDate]           DATE              NULL,
+        [BaseSalary]        DECIMAL(18,2)     NOT NULL DEFAULT 0,
+        [InsuranceSalary]   DECIMAL(18,2)     NOT NULL DEFAULT 0,
+        [ContractStatus]    VARCHAR(20)       NOT NULL CONSTRAINT [DF_EmploymentContract_Status] DEFAULT 'Active'
+                            CONSTRAINT [CK_EmploymentContract_Status] CHECK ([ContractStatus] IN ('Draft', 'Active', 'ExpiringSoon', 'Expired', 'Terminated', 'Renewed')),
+        [SignedDate]        DATE              NULL,
+        [RenewalAlertDays]  INT               NOT NULL CONSTRAINT [DF_EmploymentContract_Alert] DEFAULT 30,
+        [Note]              NVARCHAR(500)     NULL,
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_EmploymentContract_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_EmploymentContract_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]        DATETIME2(0)      NULL,
+        [UpdateBy]          VARCHAR(50)       NULL
+    );
+    CREATE INDEX [IX_EmploymentContract_Company_EndDate] ON [dbo].[EmploymentContract]([CompanyId], [EndDate]);
+END
+GO
+
+-- 5. Phân hệ Tài sản cấp phát & thu hồi
+IF OBJECT_ID(N'[dbo].[CompanyAsset]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[CompanyAsset] (
+        [Id]                VARCHAR(50)    NOT NULL CONSTRAINT [PK_CompanyAsset] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)    NOT NULL CONSTRAINT [DF_CompanyAsset_CompanyId] DEFAULT 'CMP_A',
+        [AssetCode]         VARCHAR(50)    NOT NULL,
+        [DisplayName]       NVARCHAR(150)  NOT NULL,
+        [Category]          NVARCHAR(80)   NULL,
+        [SerialNumber]      VARCHAR(100)   NULL,
+        [PurchaseDate]      DATE           NULL,
+        [AssetStatus]       VARCHAR(20)    NOT NULL CONSTRAINT [DF_CompanyAsset_Status] DEFAULT 'Available'
+                            CONSTRAINT [CK_CompanyAsset_Status] CHECK ([AssetStatus] IN ('Available', 'Assigned', 'Maintenance', 'Retired')),
+        [IsDeleted]         BIT            NOT NULL CONSTRAINT [DF_CompanyAsset_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)   NOT NULL CONSTRAINT [DF_CompanyAsset_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]        DATETIME2(0)   NULL,
+        [UpdateBy]          VARCHAR(50)    NULL
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[EmployeeAssetAssignment]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[EmployeeAssetAssignment] (
+        [Id]                  INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_EmployeeAssetAssignment] PRIMARY KEY,
+        [CompanyId]           VARCHAR(50)       NOT NULL CONSTRAINT [DF_EmployeeAssetAssignment_CompanyId] DEFAULT 'CMP_A',
+        [IdAsset]             VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeAssetAssignment_Asset] REFERENCES [dbo].[CompanyAsset]([Id]),
+        [IdEmployee]          VARCHAR(50)       NOT NULL CONSTRAINT [FK_EmployeeAssetAssignment_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [AssignedDate]        DATE              NOT NULL,
+        [ExpectedReturnDate]  DATE              NULL,
+        [ReturnedDate]        DATE              NULL,
+        [ConditionOnAssign]   NVARCHAR(200)     NULL,
+        [ConditionOnReturn]   NVARCHAR(200)     NULL,
+        [Status]              VARCHAR(20)       NOT NULL CONSTRAINT [DF_EmployeeAssetAssignment_Status] DEFAULT 'Assigned',
+        [IsDeleted]           BIT               NOT NULL CONSTRAINT [DF_EmployeeAssetAssignment_IsDeleted] DEFAULT 0,
+        [CreateTime]          DATETIME2(0)      NOT NULL CONSTRAINT [DF_EmployeeAssetAssignment_CreateTime] DEFAULT SYSDATETIME(),
+        [UpdateTime]          DATETIME2(0)      NULL,
+        [UpdateBy]            VARCHAR(50)       NULL
+    );
+END
+GO
+
+-- 6. Phân hệ Đào tạo (khóa học & ghi danh)
+IF OBJECT_ID(N'[dbo].[TrainingCourse]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[TrainingCourse] (
+        [Id]                VARCHAR(50)    NOT NULL CONSTRAINT [PK_TrainingCourse] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)    NOT NULL CONSTRAINT [DF_TrainingCourse_CompanyId] DEFAULT 'CMP_A',
+        [CourseCode]        VARCHAR(50)    NOT NULL,
+        [DisplayName]       NVARCHAR(200)  NOT NULL,
+        [Trainer]           NVARCHAR(150)  NULL,
+        [StartDate]         DATE           NOT NULL,
+        [EndDate]           DATE           NULL,
+        [Status]            VARCHAR(20)    NOT NULL CONSTRAINT [DF_TrainingCourse_Status] DEFAULT 'Planned',
+        [IsDeleted]         BIT            NOT NULL CONSTRAINT [DF_TrainingCourse_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)   NOT NULL CONSTRAINT [DF_TrainingCourse_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[TrainingEnrollment]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[TrainingEnrollment] (
+        [Id]                 INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_TrainingEnrollment] PRIMARY KEY,
+        [CompanyId]          VARCHAR(50)       NOT NULL CONSTRAINT [DF_TrainingEnrollment_CompanyId] DEFAULT 'CMP_A',
+        [IdCourse]           VARCHAR(50)       NOT NULL CONSTRAINT [FK_TrainingEnrollment_Course] REFERENCES [dbo].[TrainingCourse]([Id]),
+        [IdEmployee]         VARCHAR(50)       NOT NULL CONSTRAINT [FK_TrainingEnrollment_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [EnrollmentStatus]   VARCHAR(20)       NOT NULL CONSTRAINT [DF_TrainingEnrollment_Status] DEFAULT 'Enrolled',
+        [Score]              DECIMAL(5,2)      NULL,
+        [CertificateIssued]  BIT               NOT NULL CONSTRAINT [DF_TrainingEnrollment_Cert] DEFAULT 0,
+        [CompletedAt]        DATETIME2(0)      NULL,
+        [IsDeleted]          BIT               NOT NULL CONSTRAINT [DF_TrainingEnrollment_IsDeleted] DEFAULT 0,
+        [CreateTime]         DATETIME2(0)      NOT NULL CONSTRAINT [DF_TrainingEnrollment_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+-- 7. Phân hệ Tuyển dụng cơ bản
+IF OBJECT_ID(N'[dbo].[JobPosting]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[JobPosting] (
+        [Id]                VARCHAR(50)    NOT NULL CONSTRAINT [PK_JobPosting] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)    NOT NULL CONSTRAINT [DF_JobPosting_CompanyId] DEFAULT 'CMP_A',
+        [IdDepartment]      VARCHAR(50)    NULL     CONSTRAINT [FK_JobPosting_Dept] REFERENCES [dbo].[Department]([Id]),
+        [IdPosition]        VARCHAR(50)    NULL     CONSTRAINT [FK_JobPosting_Pos] REFERENCES [dbo].[CompanyPosition]([Id]),
+        [Title]             NVARCHAR(200)  NOT NULL,
+        [Headcount]         INT            NOT NULL CONSTRAINT [DF_JobPosting_Headcount] DEFAULT 1,
+        [Status]            VARCHAR(20)    NOT NULL CONSTRAINT [DF_JobPosting_Status] DEFAULT 'Open',
+        [OpenDate]          DATE           NOT NULL,
+        [CloseDate]         DATE           NULL,
+        [IsDeleted]         BIT            NOT NULL CONSTRAINT [DF_JobPosting_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)   NOT NULL CONSTRAINT [DF_JobPosting_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[CandidateApplication]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[CandidateApplication] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_CandidateApplication] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_CandidateApplication_CompanyId] DEFAULT 'CMP_A',
+        [IdJobPosting]      VARCHAR(50)       NOT NULL CONSTRAINT [FK_CandidateApplication_Job] REFERENCES [dbo].[JobPosting]([Id]),
+        [FullName]          NVARCHAR(150)     NOT NULL,
+        [Email]             NVARCHAR(150)     NULL,
+        [Phone]             VARCHAR(30)       NULL,
+        [Stage]             VARCHAR(30)       NOT NULL CONSTRAINT [DF_CandidateApplication_Stage] DEFAULT 'Applied',
+        [InterviewScore]    DECIMAL(5,2)      NULL,
+        [Note]              NVARCHAR(500)     NULL,
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_CandidateApplication_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_CandidateApplication_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+-- 8. Phân hệ Đánh giá định kỳ
+IF OBJECT_ID(N'[dbo].[PerformanceReviewCycle]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[PerformanceReviewCycle] (
+        [Id]                VARCHAR(50)    NOT NULL CONSTRAINT [PK_PerformanceReviewCycle] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)    NOT NULL CONSTRAINT [DF_PerformanceReviewCycle_CompanyId] DEFAULT 'CMP_A',
+        [CycleName]         NVARCHAR(150)  NOT NULL,
+        [StartDate]         DATE           NOT NULL,
+        [EndDate]           DATE           NOT NULL,
+        [Status]            VARCHAR(20)    NOT NULL CONSTRAINT [DF_PerformanceReviewCycle_Status] DEFAULT 'Open',
+        [IsDeleted]         BIT            NOT NULL CONSTRAINT [DF_PerformanceReviewCycle_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)   NOT NULL CONSTRAINT [DF_PerformanceReviewCycle_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[PerformanceReview]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[PerformanceReview] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_PerformanceReview] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_PerformanceReview_CompanyId] DEFAULT 'CMP_A',
+        [IdCycle]           VARCHAR(50)       NOT NULL CONSTRAINT [FK_PerformanceReview_Cycle] REFERENCES [dbo].[PerformanceReviewCycle]([Id]),
+        [IdEmployee]        VARCHAR(50)       NOT NULL CONSTRAINT [FK_PerformanceReview_Emp] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [ReviewerId]        VARCHAR(50)       NULL     CONSTRAINT [FK_PerformanceReview_Reviewer] REFERENCES [dbo].[EmployeeInformation]([Id]),
+        [SelfScore]         DECIMAL(5,2)      NULL,
+        [ManagerScore]      DECIMAL(5,2)      NULL,
+        [FinalScore]        DECIMAL(5,2)      NULL,
+        [Summary]           NVARCHAR(1000)    NULL,
+        [Status]            VARCHAR(20)       NOT NULL CONSTRAINT [DF_PerformanceReview_Status] DEFAULT 'Draft',
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_PerformanceReview_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_PerformanceReview_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+-- 9. Thông báo nội bộ & Nhật ký thay đổi (Audit)
+IF OBJECT_ID(N'[dbo].[InternalAnnouncement]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[InternalAnnouncement] (
+        [Id]                INT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_InternalAnnouncement] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)       NOT NULL CONSTRAINT [DF_InternalAnnouncement_CompanyId] DEFAULT 'CMP_A',
+        [Title]             NVARCHAR(200)     NOT NULL,
+        [Content]           NVARCHAR(MAX)     NOT NULL,
+        [Priority]          VARCHAR(20)       NOT NULL CONSTRAINT [DF_InternalAnnouncement_Priority] DEFAULT 'Normal',
+        [PublishedBy]       VARCHAR(50)       NULL,
+        [PublishedAt]       DATETIME2(0)      NOT NULL CONSTRAINT [DF_InternalAnnouncement_PublishedAt] DEFAULT SYSDATETIME(),
+        [ExpiresAt]         DATETIME2(0)      NULL,
+        [IsPinned]          BIT               NOT NULL CONSTRAINT [DF_InternalAnnouncement_IsPinned] DEFAULT 0,
+        [IsDeleted]         BIT               NOT NULL CONSTRAINT [DF_InternalAnnouncement_IsDeleted] DEFAULT 0,
+        [CreateTime]        DATETIME2(0)      NOT NULL CONSTRAINT [DF_InternalAnnouncement_CreateTime] DEFAULT SYSDATETIME()
+    );
+END
+GO
+
+IF OBJECT_ID(N'[dbo].[HrmAuditLog]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[HrmAuditLog] (
+        [Id]                BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_HrmAuditLog] PRIMARY KEY,
+        [CompanyId]         VARCHAR(50)          NOT NULL CONSTRAINT [DF_HrmAuditLog_CompanyId] DEFAULT 'CMP_A',
+        [TableName]         VARCHAR(100)         NOT NULL,
+        [RecordId]          VARCHAR(100)         NOT NULL,
+        [Action]            VARCHAR(30)          NOT NULL,
+        [ActorUserId]       UNIQUEIDENTIFIER     NULL,
+        [OldValuesJson]     NVARCHAR(MAX)        NULL,
+        [NewValuesJson]     NVARCHAR(MAX)        NULL,
+        [CreateTime]        DATETIME2(0)         NOT NULL CONSTRAINT [DF_HrmAuditLog_CreateTime] DEFAULT SYSDATETIME()
+    );
+    CREATE INDEX [IX_HrmAuditLog_Company_Table] ON [dbo].[HrmAuditLog]([CompanyId], [TableName], [CreateTime] DESC);
+END
+GO
+
+-- 10. Bộ View tổng hợp cho các phân hệ mới (gắn sẵn CompanyId phục vụ bộ tự sinh truy vấn)
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeViolationDetail] AS
+SELECT
+    v.[Id], v.[CompanyId], v.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    v.[IdViolationType], vt.[Code] AS [ViolationCode], vt.[DisplayName] AS [ViolationTypeName],
+    vt.[SeverityLevel], v.[ViolationDate], v.[Description], v.[EvidenceUrl],
+    v.[PenaltyAmount], v.[KpiPenaltyPoints], v.[ApprovalStatus], v.[ApprovedBy], v.[ApprovedAt],
+    v.[IsDeleted], v.[CreateTime]
+FROM [dbo].[EmployeeViolation] v
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = v.[IdEmployee]
+INNER JOIN [dbo].[ViolationType] vt ON vt.[Id] = v.[IdViolationType];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeRewardDetail] AS
+SELECT
+    r.[Id], r.[CompanyId], r.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    r.[IdRewardType], rt.[Code] AS [RewardCode], rt.[DisplayName] AS [RewardTypeName],
+    r.[RewardDate], r.[Reason], r.[BonusAmount], r.[KpiBonusPoints],
+    r.[ApprovalStatus], r.[ApprovedBy], r.[ApprovedAt], r.[IsDeleted], r.[CreateTime]
+FROM [dbo].[EmployeeReward] r
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = r.[IdEmployee]
+INNER JOIN [dbo].[RewardType] rt ON rt.[Id] = r.[IdRewardType];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmploymentContractDetail] AS
+SELECT
+    c.[Id], c.[CompanyId], c.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    c.[ContractNumber], c.[ContractType], c.[StartDate], c.[EndDate],
+    c.[BaseSalary], c.[InsuranceSalary], c.[ContractStatus], c.[SignedDate],
+    c.[RenewalAlertDays], c.[Note],
+    DATEDIFF(DAY, CAST(GETDATE() AS DATE), c.[EndDate]) AS [DaysUntilExpiry],
+    c.[IsDeleted], c.[CreateTime]
+FROM [dbo].[EmploymentContract] c
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = c.[IdEmployee];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeAssetDetail] AS
+SELECT
+    a.[Id], a.[CompanyId], a.[IdAsset], ca.[AssetCode], ca.[DisplayName] AS [AssetName], ca.[Category],
+    a.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    a.[AssignedDate], a.[ExpectedReturnDate], a.[ReturnedDate], a.[Status], a.[IsDeleted], a.[CreateTime]
+FROM [dbo].[EmployeeAssetAssignment] a
+INNER JOIN [dbo].[CompanyAsset] ca ON ca.[Id] = a.[IdAsset]
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_TrainingEnrollmentDetail] AS
+SELECT
+    te.[Id], te.[CompanyId], te.[IdCourse], tc.[CourseCode], tc.[DisplayName] AS [CourseName],
+    te.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    te.[EnrollmentStatus], te.[Score], te.[CertificateIssued], te.[CompletedAt], te.[IsDeleted], te.[CreateTime]
+FROM [dbo].[TrainingEnrollment] te
+INNER JOIN [dbo].[TrainingCourse] tc ON tc.[Id] = te.[IdCourse]
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = te.[IdEmployee];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_RecruitmentDetail] AS
+SELECT
+    ca.[Id], ca.[CompanyId], ca.[IdJobPosting], jp.[Title] AS [JobTitle],
+    ca.[FullName], ca.[Email], ca.[Phone], ca.[Stage], ca.[InterviewScore], ca.[Note],
+    ca.[IsDeleted], ca.[CreateTime]
+FROM [dbo].[CandidateApplication] ca
+INNER JOIN [dbo].[JobPosting] jp ON jp.[Id] = ca.[IdJobPosting];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_PerformanceReviewDetail] AS
+SELECT
+    pr.[Id], pr.[CompanyId], pr.[IdCycle], rc.[CycleName],
+    pr.[IdEmployee], e.[DisplayName] AS [EmployeeName],
+    pr.[ReviewerId], rv.[DisplayName] AS [ReviewerName],
+    pr.[SelfScore], pr.[ManagerScore], pr.[FinalScore], pr.[Summary], pr.[Status],
+    pr.[IsDeleted], pr.[CreateTime]
+FROM [dbo].[PerformanceReview] pr
+INNER JOIN [dbo].[PerformanceReviewCycle] rc ON rc.[Id] = pr.[IdCycle]
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = pr.[IdEmployee]
+LEFT JOIN [dbo].[EmployeeInformation] rv ON rv.[Id] = pr.[ReviewerId];
+GO
+
+-- 11. Cấp quyền SELECT trên các View mở rộng cho các vai trò SQL Server
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeViolationDetail]  TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeRewardDetail]     TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_EmploymentContractDetail] TO [db_hrm_hr_manager], [db_hrm_payroll_officer], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_EmployeeAssetDetail]      TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_TrainingEnrollmentDetail] TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_RecruitmentDetail]        TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[vw_PerformanceReviewDetail]  TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[InternalAnnouncement]        TO [db_hrm_hr_manager], [db_hrm_dept_manager], [db_hrm_team_lead], [db_hrm_employee], [db_hrm_auditor];
+GRANT SELECT ON OBJECT::[dbo].[HrmAuditLog]                 TO [db_hrm_auditor], [db_hrm_hr_manager];
+GO
+
 -- Mở lại thực thi nếu khối nâng cấp [EmployeeAddress] đã dừng script do bảng cũ còn dữ liệu.
 SET NOEXEC OFF;
 GO
