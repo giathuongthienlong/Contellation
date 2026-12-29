@@ -1,3 +1,5 @@
+// Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
+using DTO.Interfaces.HRM;
 using Contellation.API.Authentication.Attribute;
 // Thêm mới: Controller quản lý To-do Task phân cấp theo phòng ban/cấp bậc, quy trình 3 bước và chấm điểm thang 10 (5 sao).
 using BLL.Interfaces;
@@ -25,20 +27,20 @@ namespace Contellation.API.Controllers
 
         [HttpGet]
         [HrmAuthorize("HRM.Task.Read")]
-        public async Task<ActionResult<In_ApiResponse<List<TodoTaskDto>>>> GetTasks(
+        public async Task<ActionResult<In_ApiResponse<List<In_TodoTask>>>> GetTasks(
             [FromQuery] string? assignedToId, [FromQuery] string? departmentId, [FromQuery] string? status, CancellationToken ct)
-            => Ok(ResponseExtention<List<TodoTaskDto>>.Ok(await _service.GetTasksAsync(assignedToId, departmentId, status, ct)));
+            => Ok(ResponseExtention<List<In_TodoTask>>.Ok(await _service.GetTasksAsync(assignedToId, departmentId, status, ct)));
 
         [HttpGet("{taskId:guid}")]
         [HrmAuthorize("HRM.Task.Read")]
-        public async Task<ActionResult<In_ApiResponse<TodoTaskDto>>> GetById(Guid taskId, CancellationToken ct)
-            => Ok(ResponseExtention<TodoTaskDto>.Ok(await _service.GetTaskByIdAsync(taskId, ct)));
+        public async Task<ActionResult<In_ApiResponse<In_TodoTask>>> GetById(Guid taskId, CancellationToken ct)
+            => Ok(ResponseExtention<In_TodoTask>.Ok(await _service.GetTaskByIdAsync(taskId, ct)));
 
         [HttpPost]
         [HrmAuthorize("HRM.Task.Assign")]
         public async Task<ActionResult<In_ApiResponse<Guid>>> Create([FromBody] object requestObj, CancellationToken ct)
         {
-            CreateTodoTaskRequestDto request = ApiRequestMapper.MapAndValidate<CreateTodoTaskRequestDto, CreateTodoTaskRequestDto>(requestObj);
+            In_TodoTaskCore request = ApiRequestMapper.MapAndValidate<In_TodoTaskCore, En_CreateTodoTaskRequest>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             Guid id = await _service.CreateTaskAsync(request, principal.EmployeeId ?? principal.Username, ct);
             return Ok(ResponseExtention<Guid>.Ok(id, "Giao nhiệm vụ thành công."));
@@ -48,7 +50,7 @@ namespace Contellation.API.Controllers
         [HrmAuthorize("HRM.Task.Test")]
         public async Task<ActionResult<In_ApiResponse<object>>> TransitionStage(Guid taskId, [FromBody] object requestObj, CancellationToken ct)
         {
-            UpdateTaskStageRequestDto request = ApiRequestMapper.MapAndValidate<UpdateTaskStageRequestDto, UpdateTaskStageRequestDto>(requestObj);
+            In_UpdateTaskStageRequest request = ApiRequestMapper.MapAndValidate<In_UpdateTaskStageRequest, En_UpdateTaskStageRequest>(requestObj);
             await _service.TransitionStageAsync(taskId, request, ct);
             return Ok(ResponseExtention<object>.Ok(null, $"Đã chuyển trạng thái nhiệm vụ sang '{request.TargetStatus}'."));
         }
@@ -57,7 +59,7 @@ namespace Contellation.API.Controllers
         [HrmAuthorize("HRM.Task.Evaluate")]
         public async Task<ActionResult<In_ApiResponse<object>>> Evaluate(Guid taskId, [FromBody] object requestObj, CancellationToken ct)
         {
-            EvaluateTaskRequestDto request = ApiRequestMapper.MapAndValidate<EvaluateTaskRequestDto, EvaluateTaskRequestDto>(requestObj);
+            In_EvaluateTaskRequest request = ApiRequestMapper.MapAndValidate<In_EvaluateTaskRequest, En_EvaluateTaskRequest>(requestObj);
             await _service.EvaluateTaskAsync(taskId, request, ct);
             decimal starRating = Math.Round(request.Score10 / 2.0m, 2);
             return Ok(ResponseExtention<object>.Ok(new { request.Score10, StarRating = starRating }, "Đã hoàn thành và đánh giá nhiệm vụ."));
@@ -67,7 +69,7 @@ namespace Contellation.API.Controllers
         [HrmAuthorize("HRM.Task.Read")]
         public async Task<ActionResult<In_ApiResponse<long>>> AddComment(Guid taskId, [FromBody] object requestObj, CancellationToken ct)
             {
-            TodoTaskCommentDto request = ApiRequestMapper.MapAndValidate<TodoTaskCommentDto, TodoTaskCommentDto>(requestObj);
+            In_TodoTaskComment request = ApiRequestMapper.MapAndValidate<In_TodoTaskComment, En_TodoTaskComment>(requestObj);
             return  Ok(ResponseExtention<long>.Ok(await _service.AddCommentAsync(taskId, request, ct), "Đã thêm bình luận."));
         }
     }

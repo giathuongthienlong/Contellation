@@ -31,6 +31,10 @@ namespace Contellation.API
             // Đăng ký BLL (bảo mật PBKDF2/JWT HS256 thuần BCL + kiểm tra DTO bằng ClassValidator).
             HandleService.ConfigureServices(builder.Services);
 
+            // Bổ sung cấu hình CORS theo appsettings (ContellationCors) để khớp với app.UseCors("ContellationCors").
+            string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "https://localhost:5001", "http://localhost:5000" };
+            builder.Services.AddCors(opt => opt.AddPolicy("ContellationCors", p => p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
