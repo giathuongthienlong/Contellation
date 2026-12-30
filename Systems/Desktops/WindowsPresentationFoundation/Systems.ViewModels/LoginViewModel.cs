@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 01.1 Đăng nhập (Multi-Company & Module), nối thẳng API POST /api/hrm/auth/login, me/companies, switch-company và me/modules.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Themes;
 using Contellation.Custom.Extensions.Inputs;
@@ -21,6 +23,8 @@ namespace Systems.ViewModels
         private readonly In_HrmApiClient _apiClient;
         private readonly In_HrmSessionStore _session;
         private readonly In_HrmApiConfig _config;
+        // Thêm mới: Dịch vụ Toast để thay thế InfoBar lỗi trên màn hình Đăng nhập.
+        private readonly In_ToastService _toast;
         private readonly RelayCommand<object> _loginCommand;
 
         private string _usernameOrEmail = string.Empty;
@@ -130,11 +134,12 @@ namespace Systems.ViewModels
 
         public event EventHandler? LoginSucceeded;
 
-        public LoginViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_HrmApiConfig config)
+        public LoginViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_HrmApiConfig config, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
             _session = session;
             _config = config;
+            _toast = toastService ?? ToastService.Default;
 
             _loginCommand = new RelayCommand<object>(_ => _ = ExecuteLoginAsync(), _ => !IsLoading);
             SelectModuleCommand = new RelayCommand<object>(OnSelectModule);
@@ -316,6 +321,9 @@ namespace Systems.ViewModels
                 }
 
                 SavePreferences();
+                // Thêm mới: Hiện Toast thành công khi đăng nhập hợp lệ.
+                _toast.Clear();
+                _toast.Success($"Đăng nhập thành công ({_session.Username}).", "Contellation HRM");
                 LoginSucceeded?.Invoke(this, EventArgs.Empty);
             }
             catch (HrmApiException ex)
@@ -348,6 +356,8 @@ namespace Systems.ViewModels
         {
             ErrorMessage = message;
             HasError = true;
+            // Thay đổi: Hiển thị thông báo lỗi đăng nhập bằng Toast nổi thay vì InfoBar inline.
+            _toast.Show(message, ToastType.Error, "Thông báo", TimeSpan.FromSeconds(5));
         }
 
         private void ClearError()

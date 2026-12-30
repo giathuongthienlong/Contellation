@@ -22,6 +22,18 @@
                 </Style>
             </ContentControl.Style>
         </ContentControl>
+
+        <!-- Thêm mới: Vùng hiển thị Toast nổi ở góc trên bên phải toàn ứng dụng, chồng lên mọi màn hình (Login, Dashboard, 02.x, 03.x). -->
+        <ScrollViewer HorizontalAlignment="Right"
+                      VerticalAlignment="Top"
+                      VerticalScrollBarVisibility="Hidden"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Margin="0,48,16,0"
+                      Panel.ZIndex="9999">
+            <StackPanel ui:Toast.Token="MainToastHost"
+                        VerticalAlignment="Top"
+                        HorizontalAlignment="Right" />
+        </ScrollViewer>
     </Grid>
 
     <ui:Window.TrayIcon>

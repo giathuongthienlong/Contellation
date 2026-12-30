@@ -1,4 +1,7 @@
 // Thay đổi: Đăng ký cấu hình API, bộ lưu phiên JWT, HTTP client thuần BCL, bộ tổng hợp Dashboard và các ViewModel cho màn hình 01.1 & 01.2.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Enums.Control;
+using Contellation.Custom.Interfaces.Control;
 using Microsoft.Extensions.DependencyInjection;
 using Systems.Interfaces;
 using Systems.ViewModels;
@@ -18,6 +21,12 @@ namespace Systems.Services
             services.AddSingleton<In_HrmSessionStore, HrmSessionStore>();
             services.AddSingleton<In_HrmApiClient, HrmApiClient>();
             services.AddSingleton<HrmDashboardAggregator>();
+            // Thêm mới: Đăng ký dịch vụ Toast từ Contellation.Custom cho toàn bộ ViewModel, hiện góc trên phải qua host MainToastHost.
+            services.AddSingleton<In_ToastService>(_ => new ToastService
+            {
+                Token = "MainToastHost",
+                Position = ToastPosition.TopRight
+            });
 
             services.AddSingleton<In_LoginViewModel, LoginViewModel>();
             services.AddSingleton<In_DashboardViewModel, DashboardViewModel>();

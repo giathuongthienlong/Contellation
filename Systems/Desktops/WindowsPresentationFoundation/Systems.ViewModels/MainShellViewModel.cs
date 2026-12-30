@@ -1,3 +1,5 @@
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Systems.Interfaces.Enums;
 // Thêm mới: ViewModel khung chính 01.2 Main Shell — điều hướng cây menu từ /api/hrm/menus/my, chuyển đổi đa công ty qua switch-company, chuyển đổi phân hệ HRM/CRM và đăng xuất.
 using Contellation.Custom.Enums.Control;
@@ -21,6 +23,8 @@ namespace Systems.ViewModels
     {
         private readonly In_HrmApiClient _apiClient;
         private readonly In_HrmSessionStore _session;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar thông báo hệ thống ở khung chính.
+        private readonly In_ToastService _toast;
 
         private bool _isInitializing;
         private bool _isBusy;
@@ -155,10 +159,12 @@ namespace Systems.ViewModels
             In_OrgChartViewModel orgChart,
             In_ShiftSetupViewModel shiftSetup,
             In_ScheduleAttendanceViewModel scheduleAttendance,
-            In_AttendanceRequestViewModel attendanceRequests)
+            In_AttendanceRequestViewModel attendanceRequests,
+            In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
             _session = session;
+            _toast = toastService ?? ToastService.Default;
             Dashboard = dashboard;
             EmployeeList = employeeList;
             EmployeeDetail = employeeDetail;
@@ -215,13 +221,11 @@ namespace Systems.ViewModels
             }
             catch (HrmApiException ex)
             {
-                ShellErrorMessage = ex.Message;
-                HasShellError = true;
+                ShowShellError(ex.Message);
             }
             catch (Exception ex)
             {
-                ShellErrorMessage = $"Lỗi khởi tạo giao diện chính: {ex.Message}";
-                HasShellError = true;
+                ShowShellError($"Lỗi khởi tạo giao diện chính: {ex.Message}");
             }
             finally
             {
@@ -308,8 +312,7 @@ namespace Systems.ViewModels
             }
             catch (HrmApiException ex)
             {
-                ShellErrorMessage = $"Không tải được cây menu từ API: {ex.Message}";
-                HasShellError = true;
+                ShowShellError($"Không tải được cây menu từ API: {ex.Message}");
             }
 
             List<In_SidebarSection> sections = HrmMenuTreeHelper.BuildSections(apiNodes, moduleCode);
@@ -331,11 +334,12 @@ namespace Systems.ViewModels
                 await LoadMenusAsync(_session.ActiveModuleCode, CancellationToken.None);
                 await LoadActiveScreenAsync(ActiveScreen);
                 UpdateBreadcrumb();
+                // Thêm mới: Hiện Toast xác nhận đã chuyển ngữ cảnh công ty thành công.
+                _toast.Success($"Đã chuyển công ty làm việc sang {SelectedCompany?.DisplayName ?? companyId}.", "Đổi công ty");
             }
             catch (HrmApiException ex)
             {
-                ShellErrorMessage = ex.Message;
-                HasShellError = true;
+                ShowShellError(ex.Message);
             }
             finally
             {
@@ -353,8 +357,11 @@ namespace Systems.ViewModels
 
             if (!target.IsAllowed)
             {
-                ShellErrorMessage = $"Tài khoản hiện tại không được cấp quyền truy cập phân hệ {target.ShortName}.";
+                string msg = $"Tài khoản hiện tại không được cấp quyền truy cập phân hệ {target.ShortName}.";
+                ShellErrorMessage = msg;
                 HasShellError = true;
+                // Thay đổi: Báo thiếu quyền truy cập phân hệ bằng Toast cảnh báo.
+                _toast.Warning(msg, "Phân quyền phân hệ");
                 return;
             }
 
@@ -484,6 +491,14 @@ namespace Systems.ViewModels
             ActiveScreen = E_HrmScreenKey.EmployeeResume;
             BreadcrumbText = $"Trang chủ / Nhân sự / Lý lịch trích ngang {employeeId}";
             await EmployeeResume.LoadAsync(employeeId);
+        }
+
+        // Thêm mới: Hiển thị lỗi cấp khung chính qua Toast nổi thay cho InfoBar inline.
+        private void ShowShellError(string message)
+        {
+            ShellErrorMessage = message;
+            HasShellError = true;
+            _toast.Error(message, "Thông báo hệ thống");
         }
     }
 }
