@@ -25,6 +25,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Server\SqlStoredProcedureAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTableAttribute.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTenantColumnAttribute.cs" />
+    <!-- Thêm mới: Phạm vi công ty theo request để tự lọc đa công ty trong bộ sinh truy vấn. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTenantScope.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Server\SqlTenantScopeAccessor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Server\SqlViewAttribute.cs" />
   </ItemGroup>
 </Project>

@@ -327,7 +327,8 @@ namespace Contellation.Genaral.Servers
         /// <inheritdoc />
         public async Task<List<T>> SelectAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class, new()
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(T), filter);
+            // Sửa: Áp phạm vi công ty của request vào bộ lọc trước khi sinh SELECT.
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(T), ApplyTenantReadScope(filter));
             DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
             return ObjectMapper.MapObjectsToList<T>(table);
         }
@@ -336,7 +337,8 @@ namespace Contellation.Genaral.Servers
         public async Task<List<TInterface>> SelectAsync<TInterface, TClass>(SqlQueryFilter? filter = null, CancellationToken ct = default)
             where TClass : class, TInterface, new()
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(TClass), filter);
+            // Sửa: Áp phạm vi công ty của request vào bộ lọc trước khi sinh SELECT.
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelect(typeof(TClass), ApplyTenantReadScope(filter));
             DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
             return ObjectMapper.MapObjectsToList<TInterface, TClass>(table);
         }
@@ -345,7 +347,7 @@ namespace Contellation.Genaral.Servers
         public async Task<T?> SelectByIdAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default)
             where T : class, new()
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(T), id, allowedCompanyIds, useView);
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(T), id, ResolveTenantReadScope(allowedCompanyIds), useView);
             DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
             return table.Rows.Count == 0 ? null : ObjectMapper.MapObjectToClass<T>(table.Rows[0]);
         }
@@ -354,7 +356,7 @@ namespace Contellation.Genaral.Servers
         public async Task<TInterface?> SelectByIdAsync<TInterface, TClass>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, bool useView = false, CancellationToken ct = default)
             where TClass : class, TInterface, new()
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(TClass), id, allowedCompanyIds, useView);
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSelectById(typeof(TClass), id, ResolveTenantReadScope(allowedCompanyIds), useView);
             DataTable table = await GetDataTableAsync(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
             return table.Rows.Count == 0 ? default : ObjectMapper.MapObjectToClass<TInterface, TClass>(table.Rows[0]);
         }
@@ -362,7 +364,8 @@ namespace Contellation.Genaral.Servers
         /// <inheritdoc />
         public async Task<int> CountAsync<T>(SqlQueryFilter? filter = null, CancellationToken ct = default) where T : class
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildCount(typeof(T), filter);
+            // Sửa: Đếm cũng phải theo phạm vi công ty của request giống SELECT.
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildCount(typeof(T), ApplyTenantReadScope(filter));
             return await ExecuteScalarAsync<int>(cmd.Sql, cmd.Parameters, ct).ConfigureAwait(false);
         }
 
@@ -383,21 +386,21 @@ namespace Contellation.Genaral.Servers
         /// <inheritdoc />
         public Task<int> UpdateAsync<T>(T entity, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildUpdate(typeof(T), entity, allowedCompanyIds);
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildUpdate(typeof(T), entity, ResolveTenantWriteScope(allowedCompanyIds));
             return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
         }
 
         /// <inheritdoc />
         public Task<int> SoftDeleteAsync<T>(object id, string? updatedBy = null, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSoftDelete(typeof(T), id, updatedBy, allowedCompanyIds);
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildSoftDelete(typeof(T), id, updatedBy, ResolveTenantWriteScope(allowedCompanyIds));
             return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
         }
 
         /// <inheritdoc />
         public Task<int> HardDeleteAsync<T>(object id, IReadOnlyCollection<string>? allowedCompanyIds = null, CancellationToken ct = default) where T : class
         {
-            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildHardDelete(typeof(T), id, allowedCompanyIds);
+            SqlGeneratedCommand cmd = SqlQueryGenerator.Default.BuildHardDelete(typeof(T), id, ResolveTenantWriteScope(allowedCompanyIds));
             return ExecuteNonQueryAsync(cmd.Sql, cmd.Parameters, ct);
         }
 
@@ -528,5 +531,54 @@ namespace Contellation.Genaral.Servers
         }
 
         #endregion
+
+        // Thêm mới: Giao danh sách công ty nơi gọi truyền với phạm vi đọc của request; không có request thì giữ nguyên hành vi cũ.
+        private static IReadOnlyCollection<string>? ResolveTenantReadScope(IReadOnlyCollection<string>? requested)
+        {
+            SqlTenantScope? scope = SqlTenantScopeAccessor.Current;
+            if (scope is null) return requested;
+            return IntersectCompanies(requested, scope.ReadCompanyIds);
+        }
+
+        // Thêm mới: Giao danh sách công ty nơi gọi truyền với phạm vi ghi của request (chỉ công ty đang làm việc).
+        private static IReadOnlyCollection<string>? ResolveTenantWriteScope(IReadOnlyCollection<string>? requested)
+        {
+            SqlTenantScope? scope = SqlTenantScopeAccessor.Current;
+            if (scope is null) return requested;
+            return IntersectCompanies(requested, scope.WriteCompanyIds);
+        }
+
+        // Thêm mới: Tính giao hai danh sách CompanyId, so sánh không phân biệt hoa thường.
+        private static IReadOnlyCollection<string> IntersectCompanies(IReadOnlyCollection<string>? requested, IReadOnlyCollection<string> scope)
+        {
+            if (requested is null) return scope;
+            var allowed = new HashSet<string>(scope, StringComparer.OrdinalIgnoreCase);
+            return requested.Where(c => !string.IsNullOrWhiteSpace(c) && allowed.Contains(c.Trim())).ToArray();
+        }
+
+        // Thêm mới: Sao chép bộ lọc và gắn phạm vi đọc của request để không làm thay đổi đối tượng lọc mà nơi gọi đang giữ (có thể dùng lại cho cache).
+        private static SqlQueryFilter? ApplyTenantReadScope(SqlQueryFilter? filter)
+        {
+            SqlTenantScope? scope = SqlTenantScopeAccessor.Current;
+            if (scope is null) return filter;
+            if (filter is null) return new SqlQueryFilter { AllowedCompanyIds = scope.ReadCompanyIds };
+
+            return new SqlQueryFilter
+            {
+                Equals = filter.Equals,
+                Contains = filter.Contains,
+                GreaterThanOrEqual = filter.GreaterThanOrEqual,
+                LessThanOrEqual = filter.LessThanOrEqual,
+                SearchKeyword = filter.SearchKeyword,
+                SearchColumns = filter.SearchColumns,
+                AllowedCompanyIds = IntersectCompanies(filter.AllowedCompanyIds, scope.ReadCompanyIds),
+                IncludeDeleted = filter.IncludeDeleted,
+                UseView = filter.UseView,
+                OrderBy = filter.OrderBy,
+                OrderDescending = filter.OrderDescending,
+                PageIndex = filter.PageIndex,
+                PageSize = filter.PageSize
+            };
+        }
     }
 }
