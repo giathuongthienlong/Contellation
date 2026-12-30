@@ -8,6 +8,14 @@
         <!-- Sửa lỗi không tìm thấy DashboardViewTemplate và style Hrm*: các {StaticResource} trong DataTemplate này không thấy dictionary anh em trong Themes/Generic.xaml, nên merge trực tiếp HrmDesignStyles và DashboardView vào đây. -->
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/DashboardView.xaml" />
+        <!-- Thêm mới: Merge trực tiếp 7 màn hình Core HRM để {StaticResource} phân giải chắc chắn trong dictionary lồng nhau. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/EmployeeListView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/EmployeeDetailView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/EmployeeResumeView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/OrgChartView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ShiftSetupView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ScheduleAttendanceView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/AttendanceRequestView.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="MainShellViewTemplate" DataType="{x:Type vmi:In_MainShellViewModel}">
@@ -243,25 +251,38 @@
                             IsClosable="True"
                             Margin="24,12,24,0" />
 
-                <!-- Vùng nội dung chính: Dashboard 01.2 hoặc thông tin mục menu đang chọn -->
+                <!-- Vùng nội dung chính: Dashboard 01.2 + 7 màn hình Core HRM (02.1–02.4, 03.1–03.3) + màn hình phân quyền dự phòng -->
                 <Grid>
                     <ContentControl Content="{Binding Dashboard}"
                                     ContentTemplate="{StaticResource DashboardViewTemplate}"
                                     Visibility="{Binding IsDashboardSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding EmployeeList}"
+                                    ContentTemplate="{StaticResource EmployeeListViewTemplate}"
+                                    Visibility="{Binding IsEmployeeListSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding EmployeeDetail}"
+                                    ContentTemplate="{StaticResource EmployeeDetailViewTemplate}"
+                                    Visibility="{Binding IsEmployeeDetailSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding EmployeeResume}"
+                                    ContentTemplate="{StaticResource EmployeeResumeViewTemplate}"
+                                    Visibility="{Binding IsEmployeeResumeSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding OrgChart}"
+                                    ContentTemplate="{StaticResource OrgChartViewTemplate}"
+                                    Visibility="{Binding IsOrgChartSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding ShiftSetup}"
+                                    ContentTemplate="{StaticResource ShiftSetupViewTemplate}"
+                                    Visibility="{Binding IsShiftSetupSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding ScheduleAttendance}"
+                                    ContentTemplate="{StaticResource ScheduleAttendanceViewTemplate}"
+                                    Visibility="{Binding IsScheduleAttendanceSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding AttendanceRequests}"
+                                    ContentTemplate="{StaticResource AttendanceRequestViewTemplate}"
+                                    Visibility="{Binding IsAttendanceRequestsSelected, Converter={StaticResource HrmBoolToVis}}" />
 
-                    <!-- Màn hình thông tin phân quyền cho các mục menu khác (để test ma trận Menu - API) -->
+                    <!-- Màn hình thông tin phân quyền cho các mục menu ngoài Core HRM (Vi phạm, Lương, Phân quyền...) -->
                     <Border Margin="24"
-                            VerticalAlignment="Top">
-                        <Border.Style>
-                            <Style TargetType="Border" BasedOn="{StaticResource HrmCardBorderStyle}">
-                                <Setter Property="Visibility" Value="Visible" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsDashboardSelected}" Value="True">
-                                        <Setter Property="Visibility" Value="Collapsed" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Border.Style>
+                            VerticalAlignment="Top"
+                            Style="{StaticResource HrmCardBorderStyle}"
+                            Visibility="{Binding IsPermissionsFallbackSelected, Converter={StaticResource HrmBoolToVis}}">
                         <StackPanel>
                             <TextBlock Text="{Binding SelectedMenuItem.DisplayName}"
                                        FontSize="18" FontWeight="Bold"

@@ -1,3 +1,4 @@
+using Systems.Interfaces.Enums;
 // Thêm mới: ViewModel khung chính 01.2 Main Shell — điều hướng cây menu từ /api/hrm/menus/my, chuyển đổi đa công ty qua switch-company, chuyển đổi phân hệ HRM/CRM và đăng xuất.
 using Contellation.Custom.Enums.Control;
 using Contellation.Custom.Themes;
@@ -29,6 +30,8 @@ namespace Systems.ViewModels
         private string _currentUserDisplayText = string.Empty;
         private string _userInitials = "AD";
         private bool _isDashboardSelected = true;
+        // Thêm mới: Trạng thái màn hình Core HRM đang mở trong vùng nội dung chính.
+        private E_HrmScreenKey _activeScreen = E_HrmScreenKey.Dashboard;
         private In_ModuleOption? _selectedModule;
         private In_CompanyOption? _selectedCompany;
         private In_SidebarNavItem? _selectedMenuItem;
@@ -40,6 +43,33 @@ namespace Systems.ViewModels
         public string CurrentUserDisplayText { get => _currentUserDisplayText; set => SetProperty(ref _currentUserDisplayText, value); }
         public string UserInitials { get => _userInitials; set => SetProperty(ref _userInitials, value); }
         public bool IsDashboardSelected { get => _isDashboardSelected; set => SetProperty(ref _isDashboardSelected, value); }
+        public E_HrmScreenKey ActiveScreen
+        {
+            get => _activeScreen;
+            private set
+            {
+                if (SetProperty(ref _activeScreen, value))
+                {
+                    IsDashboardSelected = value == E_HrmScreenKey.Dashboard;
+                    OnPropertyChanged(nameof(IsEmployeeListSelected));
+                    OnPropertyChanged(nameof(IsEmployeeDetailSelected));
+                    OnPropertyChanged(nameof(IsEmployeeResumeSelected));
+                    OnPropertyChanged(nameof(IsOrgChartSelected));
+                    OnPropertyChanged(nameof(IsShiftSetupSelected));
+                    OnPropertyChanged(nameof(IsScheduleAttendanceSelected));
+                    OnPropertyChanged(nameof(IsAttendanceRequestsSelected));
+                    OnPropertyChanged(nameof(IsPermissionsFallbackSelected));
+                }
+            }
+        }
+        public bool IsEmployeeListSelected => ActiveScreen == E_HrmScreenKey.EmployeeList;
+        public bool IsEmployeeDetailSelected => ActiveScreen == E_HrmScreenKey.EmployeeDetail;
+        public bool IsEmployeeResumeSelected => ActiveScreen == E_HrmScreenKey.EmployeeResume;
+        public bool IsOrgChartSelected => ActiveScreen == E_HrmScreenKey.OrgChart;
+        public bool IsShiftSetupSelected => ActiveScreen == E_HrmScreenKey.ShiftSetup;
+        public bool IsScheduleAttendanceSelected => ActiveScreen == E_HrmScreenKey.ScheduleAttendance;
+        public bool IsAttendanceRequestsSelected => ActiveScreen == E_HrmScreenKey.AttendanceRequests;
+        public bool IsPermissionsFallbackSelected => ActiveScreen == E_HrmScreenKey.PermissionsFallback;
 
         public string ThemeToggleText => ThemeManager.CurrentTheme == ApplicationTheme.Dark
             ? "Giao diện: Tối 🌙"
@@ -87,13 +117,26 @@ namespace Systems.ViewModels
                     foreach (In_SidebarNavItem item in SidebarSections.SelectMany(s => s.Items))
                         item.IsSelected = ReferenceEquals(item, value);
 
-                    IsDashboardSelected = HrmMenuTreeHelper.IsDashboardItem(value);
+                    // Thay đổi: Chuyển ActiveScreen theo mục menu, áp dụng quyền từ API và tải dữ liệu màn hình đích.
+                    E_HrmScreenKey target = HrmMenuTreeHelper.ResolveScreenKey(value);
+                    ApplyMenuPermissions(value, target);
+                    ActiveScreen = target;
                     UpdateBreadcrumb();
+                    if (!_isInitializing)
+                        _ = LoadActiveScreenAsync(target);
                 }
             }
         }
 
         public In_DashboardViewModel Dashboard { get; }
+        // Thêm mới: 7 ViewModel chức năng còn lại của trang 01 - Core HRM.
+        public In_EmployeeListViewModel EmployeeList { get; }
+        public In_EmployeeDetailViewModel EmployeeDetail { get; }
+        public In_EmployeeResumeViewModel EmployeeResume { get; }
+        public In_OrgChartViewModel OrgChart { get; }
+        public In_ShiftSetupViewModel ShiftSetup { get; }
+        public In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
+        public In_AttendanceRequestViewModel AttendanceRequests { get; }
 
         public IRelayCommand SelectModuleCommand { get; }
         public IRelayCommand SelectMenuCommand { get; }
@@ -105,11 +148,47 @@ namespace Systems.ViewModels
         public MainShellViewModel(
             In_HrmApiClient apiClient,
             In_HrmSessionStore session,
-            In_DashboardViewModel dashboard)
+            In_DashboardViewModel dashboard,
+            In_EmployeeListViewModel employeeList,
+            In_EmployeeDetailViewModel employeeDetail,
+            In_EmployeeResumeViewModel employeeResume,
+            In_OrgChartViewModel orgChart,
+            In_ShiftSetupViewModel shiftSetup,
+            In_ScheduleAttendanceViewModel scheduleAttendance,
+            In_AttendanceRequestViewModel attendanceRequests)
         {
             _apiClient = apiClient;
             _session = session;
             Dashboard = dashboard;
+            EmployeeList = employeeList;
+            EmployeeDetail = employeeDetail;
+            EmployeeResume = employeeResume;
+            OrgChart = orgChart;
+            ShiftSetup = shiftSetup;
+            ScheduleAttendance = scheduleAttendance;
+            AttendanceRequests = attendanceRequests;
+
+            // Thêm mới: Kết nối luồng điều hướng chéo giữa 02.1 Danh sách -> 02.2 Hồ sơ chi tiết -> 02.3 Lý lịch trích ngang và 02.4 Sơ đồ tổ chức.
+            if (employeeList is EmployeeListViewModel empListVm)
+            {
+                empListVm.AddEmployeeRequested += () => _ = NavigateToEmployeeCreateAsync();
+                empListVm.OpenDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
+                empListVm.OpenResumeRequested += id => _ = NavigateToEmployeeResumeAsync(id);
+            }
+            if (employeeDetail is EmployeeDetailViewModel empDetailVm)
+            {
+                empDetailVm.BackToListRequested += () => _ = NavigateToScreenAsync(E_HrmScreenKey.EmployeeList);
+                empDetailVm.OpenResumeRequested += id => _ = NavigateToEmployeeResumeAsync(id);
+            }
+            if (employeeResume is EmployeeResumeViewModel empResumeVm)
+            {
+                empResumeVm.BackToDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
+            }
+            if (orgChart is OrgChartViewModel orgVm)
+            {
+                orgVm.SwitchCompanyRequested += companyId => _ = SwitchCompanyAsync(companyId);
+                orgVm.OpenEmployeeDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
+            }
 
             SelectModuleCommand = new RelayCommand<object>(p => _ = OnSelectModuleAsync(p));
             SelectMenuCommand = new RelayCommand<object>(OnSelectMenu);
@@ -250,7 +329,7 @@ namespace Systems.ViewModels
             {
                 await _apiClient.SwitchCompanyAsync(companyId);
                 await LoadMenusAsync(_session.ActiveModuleCode, CancellationToken.None);
-                await Dashboard.LoadAsync();
+                await LoadActiveScreenAsync(ActiveScreen);
                 UpdateBreadcrumb();
             }
             catch (HrmApiException ex)
@@ -337,6 +416,74 @@ namespace Systems.ViewModels
             {
                 BreadcrumbText = $"Trang chủ / {module} / {SelectedMenuItem?.DisplayName ?? "Chức năng"}";
             }
+        }
+
+        // Thêm mới: Áp dụng cờ quyền CanView/CanCreate/CanUpdate/CanDelete/CanApprove từ /api/hrm/menus/my xuống ViewModel đích.
+        private void ApplyMenuPermissions(In_SidebarNavItem? item, E_HrmScreenKey screen)
+        {
+            if (item is null) return;
+            switch (screen)
+            {
+                case E_HrmScreenKey.EmployeeList: EmployeeList.ApplyPermissions(item); break;
+                case E_HrmScreenKey.EmployeeDetail: EmployeeDetail.ApplyPermissions(item); break;
+                case E_HrmScreenKey.ShiftSetup: ShiftSetup.ApplyPermissions(item); break;
+                case E_HrmScreenKey.ScheduleAttendance: ScheduleAttendance.ApplyPermissions(item); break;
+                case E_HrmScreenKey.AttendanceRequests: AttendanceRequests.ApplyPermissions(item); break;
+            }
+        }
+
+        // Thêm mới: Nạp dữ liệu API cho màn hình đang hiển thị trong vùng nội dung.
+        private Task LoadActiveScreenAsync(E_HrmScreenKey screen) => screen switch
+        {
+            E_HrmScreenKey.Dashboard => Dashboard.LoadAsync(),
+            E_HrmScreenKey.EmployeeList => EmployeeList.LoadAsync(),
+            E_HrmScreenKey.EmployeeDetail => string.IsNullOrWhiteSpace(EmployeeDetail.EmployeeId)
+                ? LoadFirstEmployeeDetailAsync()
+                : EmployeeDetail.LoadEmployeeAsync(EmployeeDetail.EmployeeId),
+            E_HrmScreenKey.EmployeeResume => EmployeeResume.LoadAsync(EmployeeResume.Profile?.IdEmployee),
+            E_HrmScreenKey.OrgChart => OrgChart.LoadAsync(),
+            E_HrmScreenKey.ShiftSetup => ShiftSetup.LoadAsync(),
+            E_HrmScreenKey.ScheduleAttendance => ScheduleAttendance.LoadAsync(),
+            E_HrmScreenKey.AttendanceRequests => AttendanceRequests.LoadAsync(),
+            _ => Task.CompletedTask
+        };
+
+        private async Task LoadFirstEmployeeDetailAsync()
+        {
+            try
+            {
+                var list = await _apiClient.GetEmployeesAsync();
+                if (list.Count > 0) await EmployeeDetail.LoadEmployeeAsync(list[0].IdEmployee);
+                else await EmployeeDetail.LoadForCreateAsync();
+            }
+            catch { await EmployeeDetail.LoadForCreateAsync(); }
+        }
+
+        private async Task NavigateToScreenAsync(E_HrmScreenKey screen)
+        {
+            ActiveScreen = screen;
+            await LoadActiveScreenAsync(screen);
+        }
+
+        private async Task NavigateToEmployeeCreateAsync()
+        {
+            ActiveScreen = E_HrmScreenKey.EmployeeDetail;
+            BreadcrumbText = "Trang chủ / Nhân sự / Thêm mới nhân sự";
+            await EmployeeDetail.LoadForCreateAsync();
+        }
+
+        private async Task NavigateToEmployeeDetailAsync(string employeeId)
+        {
+            ActiveScreen = E_HrmScreenKey.EmployeeDetail;
+            BreadcrumbText = $"Trang chủ / Nhân sự / Hồ sơ {employeeId}";
+            await EmployeeDetail.LoadEmployeeAsync(employeeId);
+        }
+
+        private async Task NavigateToEmployeeResumeAsync(string employeeId)
+        {
+            ActiveScreen = E_HrmScreenKey.EmployeeResume;
+            BreadcrumbText = $"Trang chủ / Nhân sự / Lý lịch trích ngang {employeeId}";
+            await EmployeeResume.LoadAsync(employeeId);
         }
     }
 }

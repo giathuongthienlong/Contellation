@@ -21,6 +21,14 @@ namespace Systems.Services
 
             services.AddSingleton<In_LoginViewModel, LoginViewModel>();
             services.AddSingleton<In_DashboardViewModel, DashboardViewModel>();
+            // Thêm mới: Đăng ký 7 ViewModel chức năng còn lại của trang 01 - Core HRM.
+            services.AddSingleton<In_EmployeeListViewModel, EmployeeListViewModel>();
+            services.AddSingleton<In_EmployeeDetailViewModel, EmployeeDetailViewModel>();
+            services.AddSingleton<In_EmployeeResumeViewModel, EmployeeResumeViewModel>();
+            services.AddSingleton<In_OrgChartViewModel, OrgChartViewModel>();
+            services.AddSingleton<In_ShiftSetupViewModel, ShiftSetupViewModel>();
+            services.AddSingleton<In_ScheduleAttendanceViewModel, ScheduleAttendanceViewModel>();
+            services.AddSingleton<In_AttendanceRequestViewModel, AttendanceRequestViewModel>();
             services.AddSingleton<In_MainShellViewModel, MainShellViewModel>();
             services.AddSingleton<In_MainViewModel, MainViewModel>();
         }
