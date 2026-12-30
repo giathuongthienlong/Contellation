@@ -66,6 +66,8 @@ namespace BLL.HRM
                     "INVALID_STAGE_TRANSITION");
             }
 
+            // Thêm mới: Chỉ chuyển bước nhiệm vụ thuộc công ty đang làm việc (kể cả khi đang xem cả công ty con).
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
             await _repo.TransitionStageAsync(taskId, task.Status, request, ct).ConfigureAwait(false);
         }
 
@@ -82,12 +84,17 @@ namespace BLL.HRM
                     "TASK_NOT_TESTED");
             }
 
+            // Thêm mới: Chỉ đánh giá nhiệm vụ thuộc công ty đang làm việc.
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
             await _repo.EvaluateTaskAsync(taskId, request, ct).ConfigureAwait(false);
         }
 
         public async Task<long> AddCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Bình luận không có CompanyId; chỉ cho bình luận nhiệm vụ thuộc công ty đang làm việc.
+            In_TodoTask task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
             return await _repo.AddCommentAsync(taskId, request, ct).ConfigureAwait(false);
         }
     }

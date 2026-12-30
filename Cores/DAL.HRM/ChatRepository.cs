@@ -63,6 +63,13 @@ namespace DAL.HRM
             return convId;
         }
 
+        // Thêm mới: Đọc CompanyId của hội thoại (đã lọc theo phạm vi đọc của request) để kiểm tra quyền xem/gửi tin nhắn.
+        public async Task<string?> GetConversationCompanyIdAsync(Guid conversationId, CancellationToken ct = default)
+        {
+            En_ChatConversation? conv = await _db.HrmDb.SelectByIdAsync<En_ChatConversation>(conversationId, ct: ct).ConfigureAwait(false);
+            return conv?.CompanyId;
+        }
+
         public Task<List<In_ChatMessage>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default)
         {
             var filter = new SqlQueryFilter

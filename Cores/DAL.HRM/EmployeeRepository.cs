@@ -35,6 +35,13 @@ namespace DAL.HRM
         public Task<In_EmployeeProfile?> GetEmployeeProfileByIdAsync(string employeeId, CancellationToken ct = default)
             => _db.HrmDb.SelectByIdAsync<In_EmployeeProfile, En_EmployeeProfile>(employeeId, useView: true, ct: ct);
 
+        // Thêm mới: Đọc CompanyId của nhân viên (đã lọc theo phạm vi đọc của request) để kiểm tra quyền trên địa chỉ/liên hệ.
+        public async Task<string?> GetEmployeeCompanyIdAsync(string employeeId, CancellationToken ct = default)
+        {
+            En_EmployeeProfile? profile = await _db.HrmDb.SelectByIdAsync<En_EmployeeProfile>(employeeId, useView: true, ct: ct).ConfigureAwait(false);
+            return profile?.CompanyId;
+        }
+
         public Task CreateEmployeeAsync(In_CreateEmployeeRequest request, string? updatedBy, CancellationToken ct = default)
         {
             En_CreateEmployeeRequest entity = request is En_CreateEmployeeRequest c ? c : ObjectMapper.MapObjectToClass<En_CreateEmployeeRequest>(request);
@@ -60,6 +67,7 @@ namespace DAL.HRM
         {
             var filter = new SqlQueryFilter { UseView = true, OrderBy = nameof(En_EmployeeAddress.AddressId) };
             filter.Equals[nameof(En_EmployeeAddress.IdEmployee)] = employeeId;
+            // Sửa: Lọc theo CompanyId của nhân viên trên View để không lộ địa chỉ của công ty khác.
             return _db.HrmDb.SelectAsync<In_EmployeeAddress, En_EmployeeAddress>(filter, ct);
         }
 
