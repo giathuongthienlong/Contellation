@@ -17,6 +17,10 @@ namespace Contellation.Genaral.Servers.Tds
         /// <summary>Giá trị tham số (<c>null</c> hoặc <see cref="DBNull.Value"/> sẽ được gửi thành SQL NULL).</summary>
         public object? Value { get; }
 
+        /// <summary>Kiểu CLR khai báo của tham số, dùng để gửi SQL NULL đúng kiểu dữ liệu.</summary>
+        // Thêm mới: Giữ kiểu khai báo vì giá trị null làm mất thông tin kiểu khi đóng gói.
+        public Type? DeclaredType { get; }
+
         /// <summary>Độ dài tối đa tùy chọn cho kiểu chuỗi/nhị phân (để trống sẽ tự suy diễn).</summary>
         public int? Size { get; }
 
@@ -37,6 +41,27 @@ namespace Contellation.Genaral.Servers.Tds
             Size = size;
         }
 
+        /// <summary>Khởi tạo tham số SQL có kèm kiểu CLR khai báo, kể cả khi giá trị là null.</summary>
+        /// <param name="name">Tên tham số.</param>
+        /// <param name="value">Giá trị của tham số.</param>
+        /// <param name="declaredType">Kiểu CLR khai báo của tham số.</param>
+        /// <param name="size">Kích thước tùy chọn.</param>
+        // Thêm mới: Cho phép chỉ định kiểu tham số null mà không thay đổi hàm khởi tạo cũ.
+        public SqlServerParameter(string name, object? value, Type declaredType, int? size = null)
+            : this(name, value, size)
+        {
+            ArgumentNullException.ThrowIfNull(declaredType);
+            DeclaredType = Nullable.GetUnderlyingType(declaredType) ?? declaredType;
+        }
+
+        // Thêm mới: Giữ lại tham số đã định kiểu khi truyền qua từ điển của bộ sinh truy vấn.
+        private static SqlServerParameter FromDictionaryEntry(string name, object? value)
+            => value is SqlServerParameter typed
+                ? (typed.DeclaredType is null
+                    ? new SqlServerParameter(name, typed.Value, typed.Size)
+                    : new SqlServerParameter(name, typed.Value, typed.DeclaredType, typed.Size))
+                : new SqlServerParameter(name, value);
+
         /// <summary>
         /// Chuyển đổi linh hoạt đầu vào tham số từ: <c>null</c>, <see cref="IEnumerable{SqlServerParameter}"/>,
         /// <see cref="IDictionary{String, Object}"/> hoặc object vô danh (<c>new { Id = 1, Name = "A" }</c>).
@@ -56,7 +81,8 @@ namespace Contellation.Genaral.Servers.Tds
             {
                 var list = new List<SqlServerParameter>(dict.Count);
                 foreach (var kv in dict)
-                    list.Add(new SqlServerParameter(kv.Key, kv.Value));
+                    // Sửa: Nhận cả tham số có kiểu tường minh từ từ điển.
+                    list.Add(FromDictionaryEntry(kv.Key, kv.Value));
                 return list;
             }
 
@@ -64,7 +90,8 @@ namespace Contellation.Genaral.Servers.Tds
             {
                 var list = new List<SqlServerParameter>(roDict.Count);
                 foreach (var kv in roDict)
-                    list.Add(new SqlServerParameter(kv.Key, kv.Value));
+                    // Sửa: Nhận cả tham số có kiểu tường minh từ từ điển chỉ đọc.
+                    list.Add(FromDictionaryEntry(kv.Key, kv.Value));
                 return list;
             }
 
@@ -76,7 +103,8 @@ namespace Contellation.Genaral.Servers.Tds
             var result = new List<SqlServerParameter>(props.Length);
             foreach (PropertyInfo prop in props)
             {
-                result.Add(new SqlServerParameter(prop.Name, prop.GetValue(parameters)));
+                // Sửa: Lưu kiểu thuộc tính để tham số null (ví dụ byte[]?) vẫn được khai báo đúng trong SQL Server.
+                result.Add(new SqlServerParameter(prop.Name, prop.GetValue(parameters), prop.PropertyType));
             }
             return result;
         }

@@ -459,9 +459,29 @@ namespace Contellation.Genaral.Servers.Tds
 
         private static string GetSqlParamDeclaration(SqlServerParameter p)
         {
-            object? val = p.Value;
-            if (val is null || val == DBNull.Value) return "nvarchar(4000)";
-            if (val is Enum) val = Convert.ToInt32(val, CultureInfo.InvariantCulture);
+            // Sửa: Chuẩn hóa thêm các kiểu CLR và suy ra kiểu SQL của NULL từ kiểu khai báo.
+            object? val = NormalizeParameterValue(p.Value);
+            if (val is null)
+            {
+                Type? type = NormalizeParameterType(p.DeclaredType);
+                if (type == typeof(byte[]))
+                    return IsMaxBinary(p.Size) ? "varbinary(max)" : $"varbinary({GetBinaryLength(p.Size, 8000)})";
+                if (type == typeof(bool)) return "bit";
+                if (type == typeof(byte)) return "tinyint";
+                if (type == typeof(short)) return "smallint";
+                if (type == typeof(int)) return "int";
+                if (type == typeof(long)) return "bigint";
+                if (type == typeof(float)) return "real";
+                if (type == typeof(double)) return "float";
+                if (type == typeof(decimal)) return "decimal(38,10)";
+                if (type == typeof(Guid)) return "uniqueidentifier";
+                if (type == typeof(DateTime)) return "datetime2(7)";
+                if (type == typeof(DateTimeOffset)) return "datetimeoffset(7)";
+                if (type == typeof(TimeSpan)) return "time(7)";
+                if (type == typeof(DateOnly)) return "date";
+                if (p.Size == -1 || p.Size > 4000) return "nvarchar(max)";
+                return p.Size > 0 ? $"nvarchar({p.Size.Value})" : "nvarchar(4000)";
+            }
 
             return val switch
             {
@@ -475,26 +495,23 @@ namespace Contellation.Genaral.Servers.Tds
                 decimal => "decimal(38,10)",
                 Guid => "uniqueidentifier",
                 DateTime => "datetime2(7)",
+                DateOnly => "date",
                 DateTimeOffset => "datetimeoffset(7)",
                 TimeSpan => "time(7)",
-                byte[] b => (p.Size ?? b.Length) > 8000 ? "varbinary(max)" : $"varbinary({Math.Max(1, p.Size ?? Math.Max(1, b.Length))})",
-                string s => (p.Size ?? s.Length) > 4000 ? "nvarchar(max)" : $"nvarchar({Math.Max(1, p.Size ?? Math.Max(1, s.Length))})",
+                byte[] b => IsMaxBinary(p.Size) || b.Length > 8000 ? "varbinary(max)" : $"varbinary({GetBinaryLength(p.Size, b.Length)})",
+                string s => p.Size == -1 || GetStringLength(p.Size, s.Length) > 4000 ? "nvarchar(max)" : $"nvarchar({GetStringLength(p.Size, s.Length)})",
                 _ => "nvarchar(max)"
             };
         }
 
         private static void WriteTypedRpcParam(MemoryStream ms, SqlServerParameter p)
         {
-            object? val = p.Value;
-            if (val is Enum) val = Convert.ToInt32(val, CultureInfo.InvariantCulture);
+            // Sửa: Dùng cùng bước chuẩn hóa với khai báo tham số và ghi NULL đúng kiểu.
+            object? val = NormalizeParameterValue(p.Value);
 
-            if (val is null || val == DBNull.Value)
+            if (val is null)
             {
-                WriteRpcParamHeader(ms, p.Name);
-                ms.WriteByte(TypeNVarChar);
-                WriteUInt16(ms, 8000);
-                ms.Write(_defaultCollation);
-                WriteUInt16(ms, 0xFFFF); // NULL
+                WriteTypedNullRpcParam(ms, p);
                 return;
             }
 
@@ -572,6 +589,17 @@ namespace Contellation.Genaral.Servers.Tds
                     WriteDateTime2RpcParam(ms, p.Name, dt);
                     break;
 
+                // Thêm mới: Gửi DateOnly dưới dạng DATE của SQL Server.
+                case DateOnly date:
+                    WriteRpcParamHeader(ms, p.Name);
+                    ms.WriteByte(TypeDate);
+                    ms.WriteByte(3);
+                    int dayNumber = date.DayNumber;
+                    ms.WriteByte((byte)(dayNumber & 0xFF));
+                    ms.WriteByte((byte)((dayNumber >> 8) & 0xFF));
+                    ms.WriteByte((byte)((dayNumber >> 16) & 0xFF));
+                    break;
+
                 case DateTimeOffset dto:
                     WriteDateTimeOffsetRpcParam(ms, p.Name, dto);
                     break;
@@ -581,11 +609,13 @@ namespace Contellation.Genaral.Servers.Tds
                     break;
 
                 case byte[] bytes:
-                    WriteVarBinaryRpcParam(ms, p.Name, bytes);
+                    // Sửa: Truyền kích thước để dữ liệu TDS khớp với khai báo varbinary.
+                    WriteVarBinaryRpcParam(ms, p.Name, bytes, p.Size);
                     break;
 
                 case string str:
-                    WriteNVarCharRpcParam(ms, p.Name, str);
+                    // Sửa: Đồng bộ kích thước tùy chọn với khai báo nvarchar.
+                    WriteNVarCharRpcParam(ms, p.Name, str, p.Size);
                     break;
 
                 default:
@@ -593,6 +623,145 @@ namespace Contellation.Genaral.Servers.Tds
                     break;
             }
         }
+
+
+        // Thêm mới: Chuẩn hóa các kiểu CLR tương đương để khai báo SQL và dữ liệu TDS luôn dùng cùng một kiểu.
+        private static object? NormalizeParameterValue(object? val)
+        {
+            switch (val)
+            {
+                case null:
+                case DBNull:
+                    return null;
+                case Enum e:
+                    Type underlying = Enum.GetUnderlyingType(e.GetType());
+                    if (underlying == typeof(long) || underlying == typeof(ulong))
+                    {
+                        return underlying == typeof(ulong)
+                            ? (object)(decimal)Convert.ToUInt64(e, CultureInfo.InvariantCulture)
+                            : Convert.ToInt64(e, CultureInfo.InvariantCulture);
+                    }
+                    return Convert.ToInt32(e, CultureInfo.InvariantCulture);
+                case ReadOnlyMemory<byte> readOnlyMemory:
+                    return readOnlyMemory.ToArray();
+                case Memory<byte> memory:
+                    return memory.ToArray();
+                case ArraySegment<byte> segment:
+                    return segment.Array is null ? Array.Empty<byte>() : segment.ToArray();
+                case sbyte i8:
+                    return (short)i8;
+                case ushort u16:
+                    return (int)u16;
+                case uint u32:
+                    return (long)u32;
+                case ulong u64:
+                    return (decimal)u64;
+                case char ch:
+                    return ch.ToString();
+                case TimeOnly time:
+                    return time.ToTimeSpan();
+                case System.Text.Json.JsonElement json:
+                    return json.ValueKind switch
+                    {
+                        System.Text.Json.JsonValueKind.Null or System.Text.Json.JsonValueKind.Undefined => null,
+                        System.Text.Json.JsonValueKind.String => json.GetString(),
+                        System.Text.Json.JsonValueKind.True => true,
+                        System.Text.Json.JsonValueKind.False => false,
+                        System.Text.Json.JsonValueKind.Number => json.TryGetInt32(out int number) ? (object)number
+                            : json.TryGetInt64(out long longNumber) ? (object)longNumber
+                            : json.TryGetDecimal(out decimal decimalNumber) ? (object)decimalNumber
+                            : json.GetDouble(),
+                        _ => json.GetRawText()
+                    };
+                default:
+                    return val;
+            }
+        }
+
+        // Thêm mới: Đổi kiểu khai báo sang kiểu CLR đã chuẩn hóa để xác định kiểu SQL của giá trị NULL.
+        private static Type? NormalizeParameterType(Type? type)
+        {
+            if (type is null) return null;
+            type = Nullable.GetUnderlyingType(type) ?? type;
+            if (type.IsEnum)
+            {
+                Type underlying = Enum.GetUnderlyingType(type);
+                if (underlying == typeof(long)) return typeof(long);
+                if (underlying == typeof(ulong)) return typeof(decimal);
+                return typeof(int);
+            }
+            if (type == typeof(ReadOnlyMemory<byte>) || type == typeof(Memory<byte>) || type == typeof(ArraySegment<byte>))
+                return typeof(byte[]);
+            if (type == typeof(sbyte)) return typeof(short);
+            if (type == typeof(ushort)) return typeof(int);
+            if (type == typeof(uint)) return typeof(long);
+            if (type == typeof(ulong)) return typeof(decimal);
+            if (type == typeof(char)) return typeof(string);
+            if (type == typeof(TimeOnly)) return typeof(TimeSpan);
+            return type;
+        }
+
+        // Thêm mới: Mã hóa SQL NULL theo đúng kiểu dữ liệu, tránh SQL Server tự chuyển nvarchar sang varbinary.
+        private static void WriteTypedNullRpcParam(MemoryStream ms, SqlServerParameter p)
+        {
+            WriteRpcParamHeader(ms, p.Name);
+            Type? type = NormalizeParameterType(p.DeclaredType);
+
+            if (type == typeof(byte[]))
+            {
+                ms.WriteByte(TypeBigVarBinary);
+                WriteUInt16(ms, IsMaxBinary(p.Size) ? (ushort)0xFFFF : (ushort)GetBinaryLength(p.Size, 8000));
+                WriteUInt16(ms, 0xFFFF);
+            }
+            else if (type == typeof(bool))
+            {
+                ms.WriteByte(TypeBitN); ms.WriteByte(1); ms.WriteByte(0);
+            }
+            else if (type == typeof(byte) || type == typeof(short) || type == typeof(int) || type == typeof(long))
+            {
+                ms.WriteByte(TypeIntN);
+                ms.WriteByte((byte)(type == typeof(byte) ? 1 : type == typeof(short) ? 2 : type == typeof(int) ? 4 : 8));
+                ms.WriteByte(0);
+            }
+            else if (type == typeof(float) || type == typeof(double))
+            {
+                ms.WriteByte(TypeFloatN); ms.WriteByte((byte)(type == typeof(float) ? 4 : 8)); ms.WriteByte(0);
+            }
+            else if (type == typeof(decimal))
+            {
+                ms.WriteByte(TypeDecimalN); ms.WriteByte(17); ms.WriteByte(38); ms.WriteByte(10); ms.WriteByte(0);
+            }
+            else if (type == typeof(Guid))
+            {
+                ms.WriteByte(TypeGuid); ms.WriteByte(16); ms.WriteByte(0);
+            }
+            else if (type == typeof(DateTime) || type == typeof(DateTimeOffset) || type == typeof(TimeSpan))
+            {
+                ms.WriteByte(type == typeof(DateTime) ? TypeDateTime2 : type == typeof(DateTimeOffset) ? TypeDateTimeOffset : TypeTime);
+                ms.WriteByte(7); ms.WriteByte(0);
+            }
+            else if (type == typeof(DateOnly))
+            {
+                ms.WriteByte(TypeDate); ms.WriteByte(0);
+            }
+            else
+            {
+                // Giữ hành vi cũ cho NULL không có kiểu khai báo.
+                ms.WriteByte(TypeNVarChar);
+                bool isMax = p.Size == -1 || p.Size > 4000;
+                WriteUInt16(ms, isMax ? (ushort)0xFFFF : (ushort)(p.Size > 0 ? p.Size.Value * 2 : 8000));
+                ms.Write(_defaultCollation);
+                if (isMax) WriteUInt64(ms, ulong.MaxValue);
+                else WriteUInt16(ms, 0xFFFF);
+            }
+        }
+
+        // Thêm mới: Kích thước -1 biểu thị kiểu MAX; không cho khai báo ngắn hơn dữ liệu thực tế.
+        private static bool IsMaxBinary(int? size) => size == -1 || size > 8000;
+        private static int GetBinaryLength(int? size, int actualLength)
+            => size is > 0 ? Math.Max(size.Value, actualLength) : Math.Max(1, actualLength);
+        private static int GetStringLength(int? size, int actualLength)
+            => size is > 0 ? Math.Max(size.Value, actualLength) : Math.Max(1, actualLength);
 
         private static void WriteRpcParamHeader(MemoryStream ms, string? name)
         {
@@ -611,13 +780,14 @@ namespace Contellation.Genaral.Servers.Tds
             ms.WriteByte(0x00); // StatusFlags: Input parameter
         }
 
-        private static void WriteNVarCharRpcParam(MemoryStream ms, string? name, string value)
+        // Sửa: Hỗ trợ kích thước tùy chọn để đồng nhất khai báo và dữ liệu gửi đi.
+        private static void WriteNVarCharRpcParam(MemoryStream ms, string? name, string value, int? size = null)
         {
             WriteRpcParamHeader(ms, name);
             byte[] utf16 = Encoding.Unicode.GetBytes(value);
             ms.WriteByte(TypeNVarChar);
 
-            if (value.Length > 4000)
+            if (value.Length > 4000 || size == -1 || size > 4000)
             {
                 // Dùng định dạng PLP cho NVARCHAR(MAX)
                 WriteUInt16(ms, 0xFFFF);
@@ -626,7 +796,8 @@ namespace Contellation.Genaral.Servers.Tds
             }
             else
             {
-                ushort maxByteLen = (ushort)Math.Max(2, utf16.Length);
+                // Sửa: Dùng độ dài đã khai báo nếu người gọi chỉ định kích thước lớn hơn.
+                ushort maxByteLen = (ushort)(GetStringLength(size, value.Length) * 2);
                 WriteUInt16(ms, maxByteLen);
                 ms.Write(_defaultCollation);
                 WriteUInt16(ms, (ushort)utf16.Length);
@@ -634,18 +805,20 @@ namespace Contellation.Genaral.Servers.Tds
             }
         }
 
-        private static void WriteVarBinaryRpcParam(MemoryStream ms, string name, byte[] value)
+        // Sửa: Hỗ trợ kích thước tùy chọn và VARBINARY(MAX) cho dữ liệu nhị phân.
+        private static void WriteVarBinaryRpcParam(MemoryStream ms, string name, byte[] value, int? size = null)
         {
             WriteRpcParamHeader(ms, name);
             ms.WriteByte(TypeBigVarBinary);
-            if (value.Length > 8000)
+            if (value.Length > 8000 || IsMaxBinary(size))
             {
                 WriteUInt16(ms, 0xFFFF);
                 WritePlpValue(ms, value);
             }
             else
             {
-                WriteUInt16(ms, (ushort)Math.Max(1, value.Length));
+                // Sửa: Đồng bộ độ dài TDS với khai báo của sp_executesql.
+                WriteUInt16(ms, (ushort)GetBinaryLength(size, value.Length));
                 WriteUInt16(ms, (ushort)value.Length);
                 ms.Write(value);
             }
