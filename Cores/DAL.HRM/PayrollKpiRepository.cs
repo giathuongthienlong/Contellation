@@ -31,7 +31,8 @@ namespace DAL.HRM
             // Gọi Stored Procedure tính KPI qua bộ sinh lời gọi SP tham số hóa của In_SqlExecute.
             await _db.HrmDb.ExecuteStoredProcedureNonQueryAsync(
                 "sp_CalculateEmployeeKpiFromTasks",
-                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy },
+                // Sửa: Truyền phạm vi công ty được ghi để SP không tính KPI cho nhân viên công ty khác.
+                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy, CompanyIds = SqlTenantScopeAccessor.Current is { } scope ? string.Join(",", scope.WriteCompanyIds) : null },
                 ct: ct).ConfigureAwait(false);
             return await GetKpiDetailsAsync(periodId, employeeId, ct).ConfigureAwait(false);
         }
@@ -50,7 +51,8 @@ namespace DAL.HRM
             // Gọi Stored Procedure tính lương VN qua bộ sinh lời gọi SP tham số hóa của In_SqlExecute.
             await _db.HrmDb.ExecuteStoredProcedureNonQueryAsync(
                 "sp_CalculateVnPayroll",
-                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy },
+                // Sửa: Truyền phạm vi công ty được ghi để SP không tính lương cho nhân viên công ty khác.
+                new { PeriodId = periodId, IdEmployee = employeeId, CalculatedBy = calculatedBy, CompanyIds = SqlTenantScopeAccessor.Current is { } scope ? string.Join(",", scope.WriteCompanyIds) : null },
                 ct: ct).ConfigureAwait(false);
             return await GetPayrollSummariesAsync(periodId, employeeId, ct).ConfigureAwait(false);
         }

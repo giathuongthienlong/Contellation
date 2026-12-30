@@ -8,6 +8,8 @@ namespace DAL.Interfaces
     {
         Task<List<In_EmployeeProfile>> GetEmployeeProfilesAsync(string? departmentId = null, string? keyword = null, CancellationToken ct = default);
         Task<In_EmployeeProfile?> GetEmployeeProfileByIdAsync(string employeeId, CancellationToken ct = default);
+        // Thêm mới: Lấy CompanyId của nhân viên trong phạm vi đọc của request (null nếu không thấy) để kiểm tra quyền ghi lên dữ liệu con.
+        Task<string?> GetEmployeeCompanyIdAsync(string employeeId, CancellationToken ct = default);
         Task CreateEmployeeAsync(In_CreateEmployeeRequest request, string? updatedBy, CancellationToken ct = default);
         Task<int> UpdateEmployeeAsync(string employeeId, In_UpdateEmployeeRequest request, string? updatedBy, CancellationToken ct = default);
         Task<int> SoftDeleteEmployeeAsync(string employeeId, string? updatedBy, CancellationToken ct = default);

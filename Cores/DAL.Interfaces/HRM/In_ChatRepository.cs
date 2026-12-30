@@ -8,6 +8,8 @@ namespace DAL.Interfaces
     {
         Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default);
         Task<Guid> CreateConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default);
+        // Thêm mới: Lấy CompanyId của hội thoại trong phạm vi đọc của request (null nếu không thấy).
+        Task<string?> GetConversationCompanyIdAsync(Guid conversationId, CancellationToken ct = default);
         Task<List<In_ChatMessage>> GetMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default);
         Task<long> SendMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default);
         Task MarkMessageReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default);

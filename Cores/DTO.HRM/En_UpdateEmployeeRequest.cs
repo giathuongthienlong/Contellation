@@ -48,5 +48,11 @@ namespace DTO.HRM
         public string? UpdateBy { get; set; }
 
         public DateTime? UpdateTime { get; set; }
+    
+        // Thêm mới: Cột CompanyId của bảng để bộ sinh truy vấn tự lọc theo phạm vi công ty của request và ép công ty khi thêm mới.
+        [SqlTenantColumn]
+        [StringLength(50)]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }
