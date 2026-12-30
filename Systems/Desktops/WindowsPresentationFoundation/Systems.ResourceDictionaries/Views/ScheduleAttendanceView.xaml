@@ -65,8 +65,9 @@
                 </Border>
 
                 <!-- 2 Tab: Danh sách Phân ca & Bảng Chấm công chi tiết -->
+                <!-- Sửa: Dùng ui:TabItem của Contellation.Custom để tiêu đề tab theo chủ đề Sáng/Tối và không bị cắt như TabItem gốc của Windows. -->
                 <ui:TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
-                    <TabItem Header="1. Lịch phân ca nhân sự">
+                    <ui:TabItem Header="1. Lịch phân ca nhân sự">
                         <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
                             <ItemsControl ItemsSource="{Binding Schedules}">
                                 <ItemsControl.ItemTemplate>
@@ -87,9 +88,9 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                    </TabItem>
+                    </ui:TabItem>
 
-                    <TabItem Header="2. Bảng chấm công chi tiết">
+                    <ui:TabItem Header="2. Bảng chấm công chi tiết">
                         <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
                             <ItemsControl ItemsSource="{Binding AttendanceRows}">
                                 <ItemsControl.ItemTemplate>
@@ -112,7 +113,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </Border>
-                    </TabItem>
+                    </ui:TabItem>
                 </ui:TabControl>
             </StackPanel>
         </ui:ScrollViewer>

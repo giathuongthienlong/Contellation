@@ -117,10 +117,17 @@ namespace Systems.ViewModels
             try
             {
                 List<En_EmployeeProfile> emps = await _apiClient.GetEmployeesAsync(null, null, ct);
+                // Sửa: Nhớ nhân viên đang chọn trước khi nạp lại danh sách, vì xóa ItemsSource làm ComboBox mất chữ đã chọn.
+                string? keepEmployeeId = NewEmployeeId;
                 Employees.Clear();
                 foreach (En_EmployeeProfile e in emps) Employees.Add(e);
-                if (string.IsNullOrWhiteSpace(NewEmployeeId) && Employees.Count > 0)
-                    NewEmployeeId = Employees[0].IdEmployee;
+                // Sửa: Nếu nhân viên đang chọn không thuộc công ty vừa chuyển sang thì chọn nhân viên đầu danh sách mới.
+                if ((string.IsNullOrWhiteSpace(keepEmployeeId) || !Employees.Any(e => string.Equals(e.IdEmployee, keepEmployeeId, StringComparison.OrdinalIgnoreCase))) && Employees.Count > 0)
+                    keepEmployeeId = Employees[0].IdEmployee;
+                else if (!string.IsNullOrWhiteSpace(keepEmployeeId) && !Employees.Any(e => string.Equals(e.IdEmployee, keepEmployeeId, StringComparison.OrdinalIgnoreCase)))
+                    keepEmployeeId = null;
+                _newEmployeeId = keepEmployeeId;
+                OnPropertyChanged(nameof(NewEmployeeId));
 
                 await LoadRequestsAndBalancesAsync(ct);
             }

@@ -118,7 +118,12 @@ namespace Systems.ViewModels
                 En_EmployeeProfile? target = !string.IsNullOrWhiteSpace(employeeId)
                     ? list.FirstOrDefault(e => string.Equals(e.IdEmployee, employeeId, StringComparison.OrdinalIgnoreCase))
                     : list.FirstOrDefault();
+                // Sửa: Sau khi đổi công ty, hồ sơ cũ có thể không còn trong danh sách. Chọn nhân viên đầu tiên để ComboBox không bị trống chữ.
+                if (target is null && list.Count > 0)
+                    target = list[0];
                 SelectedEmployeeChoice = target;
+                // Sửa: Báo lại lựa chọn sau khi nạp lại danh sách, vì xóa ItemsSource làm ComboBox mất chữ dù SelectedItem không đổi.
+                OnPropertyChanged(nameof(SelectedEmployeeChoice));
                 _suppressSelectionLoad = false;
 
                 if (target is not null)

@@ -28,7 +28,8 @@ namespace Systems.ViewModels
         private string _statusMessage = string.Empty;
         private bool _isErrorStatus;
         private string _searchKeyword = string.Empty;
-        private string? _selectedDepartmentId;
+        // Sửa: Mặc định lọc "Tất cả phòng ban" để ComboBox phòng ban có mục được chọn và hiện chữ ngay khi mở trang.
+        private string? _selectedDepartmentId = "__ALL__";
         private string _selectedStatusFilter = "Tất cả";
         private int _currentPage = 1;
         private int _totalPages = 1;
@@ -139,17 +140,27 @@ namespace Systems.ViewModels
             IsLoading = true;
             try
             {
-                string? deptFilter = string.IsNullOrWhiteSpace(SelectedDepartmentId) || SelectedDepartmentId == "__ALL__" ? null : SelectedDepartmentId;
-                Task<List<En_Department>> deptTask = _apiClient.GetDepartmentsAsync(ct);
-                Task<List<En_EmployeeProfile>> empTask = _apiClient.GetEmployeesAsync(deptFilter, SearchKeyword, ct);
-                await Task.WhenAll(deptTask, empTask);
+                // Sửa: Nạp phòng ban trước để bỏ mã phòng ban của công ty cũ sau khi đổi công ty.
+                // Mã cũ không còn trong danh sách làm ComboBox trống chữ và lọc nhân sự về 0 dòng.
+                List<En_Department> loadedDepartments = await _apiClient.GetDepartmentsAsync(ct);
+                string? keepDepartmentId = string.IsNullOrWhiteSpace(_selectedDepartmentId) ? "__ALL__" : _selectedDepartmentId;
+                if (keepDepartmentId != "__ALL__" && !loadedDepartments.Any(d => string.Equals(d.Id, keepDepartmentId, StringComparison.OrdinalIgnoreCase)))
+                    keepDepartmentId = "__ALL__";
+                _selectedDepartmentId = keepDepartmentId;
 
+                string? deptFilter = string.IsNullOrWhiteSpace(keepDepartmentId) || keepDepartmentId == "__ALL__" ? null : keepDepartmentId;
+                List<En_EmployeeProfile> loadedEmployees = await _apiClient.GetEmployeesAsync(deptFilter, SearchKeyword, ct);
+
+                // Sửa: Giữ mã phòng ban đang lọc trước khi xóa danh sách. ComboBox bị xóa ItemsSource sẽ mất SelectedValue,
+                // và nếu đẩy null ngược về nguồn thì bộ lọc bị xóa hoặc tải lại vòng lặp, còn ô chọn thì trống chữ.
                 Departments.Clear();
                 Departments.Add(new En_Department { Id = "__ALL__", DisplayName = "Tất cả phòng ban" });
-                foreach (En_Department d in deptTask.Result)
+                foreach (En_Department d in loadedDepartments)
                     Departments.Add(d);
+                _selectedDepartmentId = keepDepartmentId;
+                OnPropertyChanged(nameof(SelectedDepartmentId));
 
-                _rawEmployees = empTask.Result;
+                _rawEmployees = loadedEmployees;
                 CurrentPage = 1;
                 ApplyClientFilterAndPaging();
             }
