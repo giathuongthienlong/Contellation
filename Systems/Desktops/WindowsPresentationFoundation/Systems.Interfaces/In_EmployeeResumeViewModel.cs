@@ -32,6 +32,8 @@ namespace Systems.Interfaces
 
         ICommand RefreshCommand { get; }
         ICommand BackToDetailCommand { get; }
+        // Thêm mới: Lệnh đóng hộp thoại 02.3 Lý lịch trích ngang.
+        ICommand CloseDialogCommand { get; }
         ICommand PrintResumeCommand { get; }
 
         Task LoadAsync(string? employeeId = null, CancellationToken ct = default);

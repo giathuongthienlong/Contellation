@@ -16,6 +16,8 @@ namespace Systems.Interfaces
         bool IsErrorStatus { get; }
         bool CanCreate { get; }
         bool CanApprove { get; }
+        // Thêm mới: Mã công ty đang làm việc để ẩn nút Duyệt/Từ chối với đơn từ thuộc công ty con.
+        string ActiveCompanyId { get; }
 
         string FilterRequestType { get; set; }
         string FilterStatus { get; set; }
