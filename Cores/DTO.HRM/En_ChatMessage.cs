@@ -46,5 +46,11 @@ namespace DTO.HRM
 
         [SqlColumn("LastMessageAt", ReadOnly = true, ViewOnly = true)]
         public DateTime? LastMessageAt { get; set; }
+    
+        // Thêm mới: CompanyId của nhân viên/hội thoại cha, chỉ có trên View, dùng để lọc theo phạm vi công ty; không ghi xuống bảng gốc.
+        [SqlTenantColumn]
+        [SqlColumn("CompanyId", ReadOnly = true, ViewOnly = true)]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }

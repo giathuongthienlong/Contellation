@@ -30,5 +30,11 @@ namespace DTO.HRM
 
         public DateTime CreateTime { get; set; } = DateTime.Now;
         public bool IsArchived { get; set; }
+    
+        // Thêm mới: Cột CompanyId của bảng để bộ sinh truy vấn tự lọc theo phạm vi công ty của request và ép công ty khi thêm mới.
+        [SqlTenantColumn]
+        [StringLength(50)]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }
