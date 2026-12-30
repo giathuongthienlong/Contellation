@@ -66,3 +66,7 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 
 - Nút con mắt dùng `Contellation.Icons` qua `RevealIconConverter` (nay trả về chuỗi Kind `fa:Eye` / `fa:EyeSlash`, không còn emoji).
 - Style mặc định kế thừa `DefaultTextBoxBaseStyle` (không có `OverridesDefaultStyle`, xem [ReadMe tổng](../../ReadMe.md)).
+
+## Thay đổi
+
+- **Sửa lỗi không hiện ký tự mật khẩu:** PART_ContentHost dùng PassiveScrollViewer với DefaultTextBoxScrollViewerStyle giống ui:TextBox. Padding chỉ áp dụng một lần ở Grid ngoài, nên ký tự che và mật khẩu khi hiện đều đọc được trong ô thấp.

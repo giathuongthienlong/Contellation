@@ -5,6 +5,30 @@
 
     <BooleanToVisibilityConverter x:Key="HrmBoolToVis" />
 
+    <!-- Thêm mới: Nút phẳng cho nút chọn phân hệ và menu; khung Border bên trong tự vẽ màu chủ đề thay cho viền mặc định của Windows. -->
+    <Style x:Key="HrmFlatButtonStyle" TargetType="Button">
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" BorderThickness="0" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Thẻ nổi chuẩn Contellation (StatCard, SectionCard) -->
     <Style x:Key="HrmCardBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}" />
@@ -148,6 +172,17 @@
 
     <!-- Thanh tiến độ phân bổ đa công ty (0: Xanh chọn, 1: Đỏ nhấn, 2: Xanh lá) -->
     <Style x:Key="HrmCompanyBarStyle" TargetType="ProgressBar">
+        <!-- Sửa: Dùng template đơn giản theo màu chủ đề, bỏ khung và hiệu ứng mặc định của Windows. -->
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid x:Name="PART_Track" Background="{TemplateBinding Background}">
+                        <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}"
+                                HorizontalAlignment="Left" CornerRadius="4" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Height" Value="8" />
         <Setter Property="Minimum" Value="0" />
         <Setter Property="Maximum" Value="100" />
