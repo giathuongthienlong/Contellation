@@ -1,4 +1,4 @@
-// Thêm mới: Kiểm tra bản ghi cha (nhân viên, nhiệm vụ, hội thoại) có thuộc công ty được phép ghi của request hay không, dùng cho các bảng con không có cột CompanyId.
+// Thay đổi: Trả lỗi 403 rõ ràng khi công ty mẹ cố gắng thêm/sửa/xóa/duyệt dữ liệu thuộc công ty con (vốn nằm trong phạm vi đọc nhưng ngoài phạm vi ghi).
 using BLL.Exceptions;
 using Contellation.General.Interfaces.Server;
 
@@ -9,13 +9,26 @@ namespace BLL.Heplers
     /// </summary>
     public static class HrmTenantGuard
     {
-        /// <summary>Ném lỗi 404 nếu CompanyId không thuộc phạm vi ghi của request (chỉ công ty đang làm việc).</summary>
+        /// <summary>Thông báo chuẩn khi công ty mẹ thao tác ghi trên dữ liệu công ty con.</summary>
+        public const string SubsidiaryWriteForbiddenMessage = "Công ty mẹ chỉ được xem dữ liệu của công ty con, không được phép thêm, sửa hoặc xóa.";
+
+        /// <summary>
+        /// Kiểm tra quyền ghi trên bản ghi: ném 403 nếu bản ghi thuộc công ty con (được đọc nhưng không được ghi),
+        /// hoặc 404 nếu ngoài phạm vi truy cập.
+        /// </summary>
         public static void EnsureWritable(string? companyId, string notFoundMessage, string errorCode = "NOT_FOUND_OR_FORBIDDEN")
         {
             SqlTenantScope? scope = SqlTenantScopeAccessor.Current;
             if (scope is null) return;
-            if (string.IsNullOrWhiteSpace(companyId) || !scope.WriteCompanyIds.Contains(companyId.Trim(), StringComparer.OrdinalIgnoreCase))
-                throw new HrmBusinessException(notFoundMessage, 404, errorCode);
+            string normalized = companyId?.Trim() ?? string.Empty;
+            if (normalized.Length > 0 && scope.WriteCompanyIds.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+                return;
+
+            // Sửa: Nếu thuộc phạm vi đọc (công ty con của công ty mẹ) nhưng không thuộc phạm vi ghi -> trả 403 thay vì 404.
+            if (normalized.Length > 0 && scope.ReadCompanyIds.Contains(normalized, StringComparer.OrdinalIgnoreCase))
+                throw new HrmBusinessException(SubsidiaryWriteForbiddenMessage, 403, "FORBIDDEN_SUBSIDIARY_WRITE");
+
+            throw new HrmBusinessException(notFoundMessage, 404, errorCode);
         }
 
         /// <summary>Ném lỗi 404 nếu CompanyId không thuộc phạm vi đọc của request.</summary>

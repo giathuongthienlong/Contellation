@@ -64,9 +64,16 @@ namespace BLL.Services
         public async Task<int> UpdateAsync(HrmJwtPrincipal principal, TInterface entity, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(entity);
+            // Sửa: Kiểm tra bản ghi hiện tại theo phạm vi đọc rồi chặn ghi (403) nếu thuộc công ty con; chỉ ghi trong phạm vi WriteCompanyIds.
+            TInterface? existing = await _repo.GetByIdAsync(entity.Id, ResolveAllowedCompanies(principal), useView: false, ct).ConfigureAwait(false);
+            if (existing is null)
+                throw new HrmBusinessException("Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.", 404, "NOT_FOUND_OR_FORBIDDEN");
+            HrmTenantGuard.EnsureWritable(existing.CompanyId, "Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.");
+
+            entity.CompanyId = existing.CompanyId;
             entity.UpdateTime = DateTime.Now;
             entity.UpdateBy = principal.EmployeeId ?? principal.Username;
-            int rows = await _repo.UpdateAsync(entity, ResolveAllowedCompanies(principal), ct).ConfigureAwait(false);
+            int rows = await _repo.UpdateAsync(entity, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             if (rows == 0)
                 throw new HrmBusinessException("Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.", 404, "NOT_FOUND_OR_FORBIDDEN");
             _cache.RemoveByPrefix(CacheScope);
@@ -75,11 +82,29 @@ namespace BLL.Services
 
         public async Task<int> DeleteAsync(HrmJwtPrincipal principal, TKey id, CancellationToken ct = default)
         {
-            int rows = await _repo.SoftDeleteAsync(id, principal.EmployeeId ?? principal.Username, ResolveAllowedCompanies(principal), ct).ConfigureAwait(false);
+            // Sửa: Kiểm tra bản ghi hiện tại theo phạm vi đọc rồi chặn xóa (403) nếu thuộc công ty con; chỉ xóa trong phạm vi WriteCompanyIds.
+            TInterface? existing = await _repo.GetByIdAsync(id, ResolveAllowedCompanies(principal), useView: false, ct).ConfigureAwait(false);
+            if (existing is null)
+                throw new HrmBusinessException("Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.", 404, "NOT_FOUND_OR_FORBIDDEN");
+            HrmTenantGuard.EnsureWritable(existing.CompanyId, "Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.");
+
+            int rows = await _repo.SoftDeleteAsync(id, principal.EmployeeId ?? principal.Username, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             if (rows == 0)
                 throw new HrmBusinessException("Không tìm thấy bản ghi hoặc không thuộc phạm vi công ty được phép.", 404, "NOT_FOUND_OR_FORBIDDEN");
             _cache.RemoveByPrefix(CacheScope);
             return rows;
+        }
+
+        /// <summary>Trả phạm vi công ty được phép ghi (chỉ công ty đang làm việc của phiên hiện tại).</summary>
+        protected static IReadOnlyCollection<string> ResolveWriteCompanies(HrmJwtPrincipal principal)
+        {
+            // Thêm mới: Tách rõ phạm vi ghi chỉ gồm ActiveCompanyId để công ty mẹ không thể sửa/xóa dữ liệu công ty con.
+            SqlTenantScope? tenantScope = SqlTenantScopeAccessor.Current;
+            if (tenantScope is not null)
+                return tenantScope.WriteCompanyIds;
+            return string.IsNullOrWhiteSpace(principal.ActiveCompanyId)
+                ? Array.Empty<string>()
+                : new[] { principal.ActiveCompanyId };
         }
 
         protected static IReadOnlyCollection<string> ResolveAllowedCompanies(HrmJwtPrincipal principal)

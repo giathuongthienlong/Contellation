@@ -38,6 +38,8 @@ namespace BLL.HRM
         public async Task UpdateEmployeeAsync(string employeeId, In_UpdateEmployeeRequest request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Chặn công ty mẹ sửa hồ sơ nhân sự thuộc công ty con (trả 403 rõ ràng thay vì 404).
+            await EnsureEmployeeWritableAsync(employeeId, ct).ConfigureAwait(false);
             int affected = await _repo.UpdateEmployeeAsync(employeeId, request, updatedBy, ct).ConfigureAwait(false);
             if (affected == 0)
                 throw new HrmBusinessException($"Không tìm thấy nhân sự '{employeeId}' để cập nhật.", 404, "EMPLOYEE_NOT_FOUND");
@@ -45,6 +47,8 @@ namespace BLL.HRM
 
         public async Task DeleteEmployeeAsync(string employeeId, string? updatedBy, CancellationToken ct = default)
         {
+            // Thêm mới: Chặn công ty mẹ xóa hồ sơ nhân sự thuộc công ty con (trả 403 rõ ràng thay vì 404).
+            await EnsureEmployeeWritableAsync(employeeId, ct).ConfigureAwait(false);
             int affected = await _repo.SoftDeleteEmployeeAsync(employeeId, updatedBy, ct).ConfigureAwait(false);
             if (affected == 0)
                 throw new HrmBusinessException($"Không tìm thấy nhân sự '{employeeId}' để xóa.", 404, "EMPLOYEE_NOT_FOUND");

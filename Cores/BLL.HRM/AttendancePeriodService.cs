@@ -1,5 +1,6 @@
 // Thêm mới: Service quản lý kỳ công (mở/khóa/đóng) và chặn ghi dữ liệu chấm công/đơn từ khi kỳ công đã khóa (A3).
 using BLL.Exceptions;
+using BLL.Heplers;
 using BLL.Interfaces.Caching;
 using BLL.Interfaces.HRM;
 using BLL.Services;
@@ -22,6 +23,8 @@ namespace BLL.HRM
             In_AttendancePeriod? period = await _repo.GetByIdAsync(periodId, scope, ct: ct).ConfigureAwait(false);
             if (period is null)
                 throw new HrmBusinessException("Không tìm thấy kỳ công.", 404, "PERIOD_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ khóa kỳ công của công ty con (403).
+            HrmTenantGuard.EnsureWritable(period.CompanyId, "Không tìm thấy kỳ công.", "PERIOD_NOT_FOUND");
             if (string.Equals(period.Status, "Closed", StringComparison.OrdinalIgnoreCase))
                 throw new HrmBusinessException("Kỳ công đã đóng vĩnh viễn, không thể thay đổi.", 409, "PERIOD_CLOSED");
 
@@ -31,7 +34,7 @@ namespace BLL.HRM
             period.LockNote = note;
             period.UpdateBy = period.LockedBy;
             period.UpdateTime = DateTime.Now;
-            await _repo.UpdateAsync(period, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(period, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
         }
 
@@ -41,13 +44,15 @@ namespace BLL.HRM
             In_AttendancePeriod? period = await _repo.GetByIdAsync(periodId, scope, ct: ct).ConfigureAwait(false);
             if (period is null)
                 throw new HrmBusinessException("Không tìm thấy kỳ công.", 404, "PERIOD_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ mở khóa kỳ công của công ty con (403).
+            HrmTenantGuard.EnsureWritable(period.CompanyId, "Không tìm thấy kỳ công.", "PERIOD_NOT_FOUND");
             if (string.Equals(period.Status, "Closed", StringComparison.OrdinalIgnoreCase))
                 throw new HrmBusinessException("Kỳ công đã đóng vĩnh viễn, không thể mở khóa.", 409, "PERIOD_CLOSED");
 
             period.Status = "Open";
             period.UpdateBy = principal.EmployeeId ?? principal.Username;
             period.UpdateTime = DateTime.Now;
-            await _repo.UpdateAsync(period, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(period, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
         }
 
@@ -57,6 +62,8 @@ namespace BLL.HRM
             In_AttendancePeriod? period = await _repo.GetByIdAsync(periodId, scope, ct: ct).ConfigureAwait(false);
             if (period is null)
                 throw new HrmBusinessException("Không tìm thấy kỳ công.", 404, "PERIOD_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ đóng kỳ công của công ty con (403).
+            HrmTenantGuard.EnsureWritable(period.CompanyId, "Không tìm thấy kỳ công.", "PERIOD_NOT_FOUND");
 
             period.Status = "Closed";
             period.LockedBy ??= principal.EmployeeId ?? principal.Username;
@@ -64,7 +71,7 @@ namespace BLL.HRM
             period.LockNote = note ?? period.LockNote;
             period.UpdateBy = principal.EmployeeId ?? principal.Username;
             period.UpdateTime = DateTime.Now;
-            await _repo.UpdateAsync(period, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(period, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
         }
 
