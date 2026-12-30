@@ -10,6 +10,7 @@ using Contellation.General;
 using DTO.Authentication;
 using DTO.Interfaces.Authentication;
 using System.Collections.ObjectModel;
+using System.IO;
 using Systems.Interfaces;
 using Systems.ViewModels.Models;
 using Systems.ViewModels.Services;
@@ -38,6 +39,8 @@ namespace Systems.ViewModels
         private E_HrmScreenKey _activeScreen = E_HrmScreenKey.Dashboard;
         private In_ModuleOption? _selectedModule;
         private In_CompanyOption? _selectedCompany;
+        // Thêm mới: Trạng thái thu gọn thanh menu trái, được nhớ trong phiên và lưu lại cho lần mở sau.
+        private bool _isSidebarCollapsed;
         private In_SidebarNavItem? _selectedMenuItem;
 
         public bool IsBusy { get => _isBusy; set => SetProperty(ref _isBusy, value); }
@@ -93,6 +96,35 @@ namespace Systems.ViewModels
                 }
             }
         }
+
+
+        /// <summary>True khi thanh menu trái đang thu gọn thành dải hẹp.</summary>
+        public bool IsSidebarCollapsed
+        {
+            get => _isSidebarCollapsed;
+            set
+            {
+                if (SetProperty(ref _isSidebarCollapsed, value))
+                {
+                    OnPropertyChanged(nameof(SidebarWidth));
+                    OnPropertyChanged(nameof(SidebarToggleText));
+                    OnPropertyChanged(nameof(IsSidebarExpanded));
+                    WriteSidebarCollapsed(value);
+                }
+            }
+        }
+
+        /// <summary>True khi thanh menu trái đang mở rộng.</summary>
+        public bool IsSidebarExpanded => !IsSidebarCollapsed;
+
+        /// <summary>Độ rộng thanh menu trái: 224 khi mở, 56 khi thu gọn.</summary>
+        public double SidebarWidth => IsSidebarCollapsed ? 56 : 224;
+
+        /// <summary>Ký hiệu nút ẩn/hiện menu.</summary>
+        public string SidebarToggleText => IsSidebarCollapsed ? "»" : "«";
+
+        /// <summary>Lệnh ẩn hoặc hiện thanh menu trái.</summary>
+        public IRelayCommand ToggleSidebarCommand { get; }
 
         public ObservableCollection<In_CompanyOption> Companies { get; } = new();
 
@@ -199,6 +231,9 @@ namespace Systems.ViewModels
             SelectModuleCommand = new RelayCommand<object>(p => _ = OnSelectModuleAsync(p));
             SelectMenuCommand = new RelayCommand<object>(OnSelectMenu);
             ToggleThemeCommand = new RelayCommand<object>(_ => ToggleTheme());
+            // Thêm mới: Nút ẩn/hiện thanh menu trái.
+            ToggleSidebarCommand = new RelayCommand<object>(_ => IsSidebarCollapsed = !IsSidebarCollapsed);
+            _isSidebarCollapsed = ReadSidebarCollapsed();
             LogoutCommand = new RelayCommand<object>(_ => _ = ExecuteLogoutAsync());
 
             ThemeManager.ThemeChanged += (_, _) => OnPropertyChanged(nameof(ThemeToggleText));
@@ -388,6 +423,40 @@ namespace Systems.ViewModels
             if (parameter is In_SidebarNavItem item)
                 SelectedMenuItem = item;
         }
+
+
+        /// <summary>Đọc trạng thái thu gọn menu đã lưu. Lỗi đọc thì mở rộng như mặc định.</summary>
+        private static bool ReadSidebarCollapsed()
+        {
+            try
+            {
+                string path = SidebarSettingsPath();
+                return File.Exists(path) && string.Equals(File.ReadAllText(path).Trim(), "1", StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Lưu trạng thái thu gọn menu vào thư mục dữ liệu cục bộ của người dùng.</summary>
+        private static void WriteSidebarCollapsed(bool collapsed)
+        {
+            try
+            {
+                string path = SidebarSettingsPath();
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, collapsed ? "1" : "0");
+            }
+            catch
+            {
+                // Bỏ qua nếu không ghi được, trạng thái vẫn giữ trong phiên hiện tại.
+            }
+        }
+
+        /// <summary>Đường dẫn tệp lưu trạng thái ẩn/hiện menu trái.</summary>
+        private static string SidebarSettingsPath()
+            => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Contellation", "hrm-sidebar.txt");
 
         private void ToggleTheme()
         {

@@ -118,20 +118,38 @@ namespace Systems.ViewModels
                 Task<List<En_AttendanceDetail>> attTask = _apiClient.GetAttendanceDetailsAsync(empFilter, from, to, ct);
                 await Task.WhenAll(empTask, shiftTask, perTask, schedTask, attTask);
 
+                // Sửa: Giữ lựa chọn nhân viên, ca và kỳ công trước khi xóa ItemsSource để ComboBox hiện lại chữ sau khi làm mới.
+                string? keepEmployeeId = AssignEmployeeId;
+                string? keepShiftId = AssignShiftId;
+                En_AttendancePeriod? keepPeriod = SelectedPeriod;
                 Employees.Clear();
                 foreach (En_EmployeeProfile e in empTask.Result) Employees.Add(e);
-                if (string.IsNullOrWhiteSpace(AssignEmployeeId) && Employees.Count > 0)
-                    AssignEmployeeId = Employees[0].IdEmployee;
+                // Sửa: Nếu nhân viên đang chọn không thuộc công ty vừa chuyển sang thì chọn nhân viên đầu danh sách mới, tránh ComboBox trống chữ.
+                if ((string.IsNullOrWhiteSpace(keepEmployeeId) || !Employees.Any(e => string.Equals(e.IdEmployee, keepEmployeeId, StringComparison.OrdinalIgnoreCase))) && Employees.Count > 0)
+                    keepEmployeeId = Employees[0].IdEmployee;
+                else if (!string.IsNullOrWhiteSpace(keepEmployeeId) && !Employees.Any(e => string.Equals(e.IdEmployee, keepEmployeeId, StringComparison.OrdinalIgnoreCase)))
+                    keepEmployeeId = null;
+                _assignEmployeeId = keepEmployeeId;
+                OnPropertyChanged(nameof(AssignEmployeeId));
 
                 Shifts.Clear();
-                foreach (En_WorkShift s in shiftTask.Result) Shifts.Add(s);
-                if (string.IsNullOrWhiteSpace(AssignShiftId) && Shifts.Count > 0)
-                    AssignShiftId = Shifts[0].ShiftId;
+                foreach (En_WorkShift sh in shiftTask.Result) Shifts.Add(sh);
+                // Sửa: Nếu ca đang chọn không còn trong danh sách ca của công ty hiện tại thì chọn ca đầu tiên.
+                if ((string.IsNullOrWhiteSpace(keepShiftId) || !Shifts.Any(sh => string.Equals(sh.ShiftId, keepShiftId, StringComparison.OrdinalIgnoreCase))) && Shifts.Count > 0)
+                    keepShiftId = Shifts[0].ShiftId;
+                else if (!string.IsNullOrWhiteSpace(keepShiftId) && !Shifts.Any(sh => string.Equals(sh.ShiftId, keepShiftId, StringComparison.OrdinalIgnoreCase)))
+                    keepShiftId = null;
+                _assignShiftId = keepShiftId;
+                OnPropertyChanged(nameof(AssignShiftId));
 
                 Periods.Clear();
                 foreach (En_AttendancePeriod p in perTask.Result) Periods.Add(p);
-                if (SelectedPeriod is null && Periods.Count > 0)
-                    SelectedPeriod = Periods[0];
+                if (keepPeriod is not null)
+                    keepPeriod = Periods.FirstOrDefault(p => string.Equals(p.Id, keepPeriod.Id, StringComparison.OrdinalIgnoreCase)) ?? keepPeriod;
+                if (keepPeriod is null && Periods.Count > 0)
+                    keepPeriod = Periods[0];
+                _selectedPeriod = keepPeriod;
+                OnPropertyChanged(nameof(SelectedPeriod));
 
                 Schedules.Clear();
                 foreach (En_EmployeeShiftSchedule sc in schedTask.Result) Schedules.Add(sc);

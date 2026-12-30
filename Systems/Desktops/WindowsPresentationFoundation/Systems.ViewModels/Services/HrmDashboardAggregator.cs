@@ -83,9 +83,12 @@ namespace Systems.ViewModels.Services
 
             // 2. Thẻ 1: Tổng nhân sự
             IReadOnlyList<In_Company> companies = _session.AccessibleCompanies;
-            string scopeCodes = companies.Count > 1
-                ? string.Join(" + ", companies.Select(c => ShortCompanyCode(c)))
-                : ShortCompanyCode(companies.FirstOrDefault());
+            // Sửa: Tiêu đề và phân bổ theo công ty đang làm việc, không lấy toàn bộ công ty tài khoản được phép chuyển.
+            // Đọc mặc định chỉ thuộc công ty đang chọn; công ty con chỉ hiện khi dữ liệu trả về thực sự có CompanyId của công ty con.
+            List<In_Company> scopeCompanies = ResolveScopeCompanies(companies, _session.ActiveCompanyId, employees, payrolls);
+            string scopeCodes = scopeCompanies.Count > 1
+                ? string.Join(" + ", scopeCompanies.Select(c => ShortCompanyCode(c)))
+                : ShortCompanyCode(scopeCompanies.FirstOrDefault() ?? companies.FirstOrDefault());
 
             int newThisMonth = employees.Count(e => e.HireDate.HasValue && e.HireDate.Value.Year == today.Year && e.HireDate.Value.Month == today.Month);
 
@@ -114,13 +117,13 @@ namespace Systems.ViewModels.Services
             int monthPendingViolations = monthViolations.Count(v => string.Equals(v.ApprovalStatus, "Pending", StringComparison.OrdinalIgnoreCase));
 
             // 6. Phân bổ theo Công ty con (Multi-Company)
-            List<In_DashboardCompanyStat> companyStats = BuildCompanyStats(companies, employees, attendances);
+            List<In_DashboardCompanyStat> companyStats = BuildCompanyStats(scopeCompanies, employees, attendances);
 
             // 7. Phê duyệt nhanh (Vi phạm, Đơn từ, Task chờ kiểm thử)
             List<In_DashboardApprovalItem> quickApprovals = BuildQuickApprovals(violations, requests, tasks, employees);
 
             // 8. Tóm tắt Kỳ lương & KPI
-            List<In_DashboardPayrollRow> payrollRows = BuildPayrollRows(companies, payrolls, kpis, latestPeriod);
+            List<In_DashboardPayrollRow> payrollRows = BuildPayrollRows(scopeCompanies, payrolls, kpis, latestPeriod);
 
             return new En_DashboardSummary
             {
@@ -188,11 +191,13 @@ namespace Systems.ViewModels.Services
                 return result;
             }
 
-            // Nếu hồ sơ nhân sự chưa tách cột CompanyId trong view cũ thì phân bổ đều hoặc gắn vào công ty đang chọn.
+            // Sửa: Đếm nhân sự theo CompanyId của từng hồ sơ, không dồn toàn bộ vào công ty đầu danh sách.
             for (int i = 0; i < companies.Count; i++)
             {
                 In_Company comp = companies[i];
-                int count = companies.Count == 1 ? employees.Count : (i == 0 ? employees.Count : 0);
+                int count = employees.Count(e => string.Equals(e.CompanyId, comp.Id, StringComparison.OrdinalIgnoreCase));
+                if (companies.Count == 1 && count == 0 && employees.Count > 0 && employees.All(e => string.IsNullOrWhiteSpace(e.CompanyId)))
+                    count = employees.Count;
                 double pct = Math.Clamp(count * 100.0 / total, count > 0 ? 18 : 0, 100);
                 result.Add(new En_DashboardCompanyStat
                 {
@@ -291,19 +296,32 @@ namespace Systems.ViewModels.Services
                 decimal pit = payrolls.Sum(p => p.PIT);
                 decimal avgKpi10 = kpis.Count > 0 ? Math.Round(kpis.Average(k => k.KpiScore10), 1) : 0m;
                 decimal avgStar = kpis.Count > 0 ? Math.Round(kpis.Average(k => k.KpiStar5), 1) : 0m;
-                string unitName = companies.FirstOrDefault()?.DisplayName ?? "Đơn vị hiện tại";
-
-                rows.Add(new En_DashboardPayrollRow
+                // Sửa: Tách dòng lương theo CompanyId thay vì ghi tất cả vào tên công ty đầu tiên.
+                IEnumerable<IGrouping<string, En_PayrollSummary>> groups = payrolls.GroupBy(p => p.CompanyId ?? string.Empty, StringComparer.OrdinalIgnoreCase);
+                foreach (IGrouping<string, En_PayrollSummary> group in groups)
                 {
-                    UnitName = unitName,
-                    EmployeeCount = payrolls.Count,
-                    GrossSalaryText = $"{gross.ToString("N0", _viCulture)} đ",
-                    InsuranceText = $"{ins.ToString("N0", _viCulture)} đ",
-                    PitText = $"{pit.ToString("N0", _viCulture)} đ",
-                    AvgKpiText = kpis.Count > 0 ? $"{avgKpi10:0.0} / 10 ({avgStar:0.0}★)" : "—",
-                    StatusText = statusText,
-                    StatusKind = statusKind
-                });
+                    List<En_PayrollSummary> part = group.ToList();
+                    decimal partGross = part.Sum(p => p.GrossSalary);
+                    decimal partIns = part.Sum(p => p.SocialInsurance + p.HealthInsurance + p.UnemploymentInsurance);
+                    decimal partPit = part.Sum(p => p.PIT);
+                    In_Company? comp = companies.FirstOrDefault(c => string.Equals(c.Id, group.Key, StringComparison.OrdinalIgnoreCase));
+                    string unitName = comp?.DisplayName ?? (string.IsNullOrWhiteSpace(group.Key) ? (companies.FirstOrDefault()?.DisplayName ?? "Đơn vị hiện tại") : group.Key);
+                    HashSet<string> empIds = part.Select(p => p.IdEmployee).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    List<En_EmployeeKpiDetail> partKpis = kpis.Where(k => empIds.Contains(k.IdEmployee)).ToList();
+                    decimal partAvgKpi10 = partKpis.Count > 0 ? Math.Round(partKpis.Average(k => k.KpiScore10), 1) : 0m;
+                    decimal partAvgStar = partKpis.Count > 0 ? Math.Round(partKpis.Average(k => k.KpiStar5), 1) : 0m;
+                    rows.Add(new En_DashboardPayrollRow
+                    {
+                        UnitName = unitName,
+                        EmployeeCount = part.Count,
+                        GrossSalaryText = $"{partGross.ToString("N0", _viCulture)} đ",
+                        InsuranceText = $"{partIns.ToString("N0", _viCulture)} đ",
+                        PitText = $"{partPit.ToString("N0", _viCulture)} đ",
+                        AvgKpiText = partKpis.Count > 0 ? $"{partAvgKpi10:0.0} / 10 ({partAvgStar:0.0}★)" : "—",
+                        StatusText = statusText,
+                        StatusKind = statusKind
+                    });
+                }
             }
             else
             {
@@ -324,6 +342,45 @@ namespace Systems.ViewModels.Services
             }
 
             return rows;
+        }
+
+
+        /// <summary>
+        /// Công ty thuộc phạm vi đang xem: công ty đang làm việc, cộng công ty con chỉ khi dữ liệu trả về có nhân sự hoặc lương của công ty con đó.
+        /// </summary>
+        private static List<In_Company> ResolveScopeCompanies(
+            IReadOnlyList<In_Company> companies,
+            string activeCompanyId,
+            List<En_EmployeeProfile> employees,
+            List<En_PayrollSummary> payrolls)
+        {
+            In_Company? active = companies.FirstOrDefault(c => string.Equals(c.Id, activeCompanyId, StringComparison.OrdinalIgnoreCase));
+            var result = new List<In_Company>();
+            if (active is not null)
+                result.Add(active);
+
+            HashSet<string> present = employees.Select(e => e.CompanyId)
+                .Concat(payrolls.Select(p => p.CompanyId))
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            foreach (In_Company comp in companies)
+            {
+                if (active is not null && string.Equals(comp.Id, active.Id, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!present.Contains(comp.Id))
+                    continue;
+                // Chỉ nhận công ty con của công ty đang chọn, không đưa công ty cha hoặc công ty anh em vào phạm vi.
+                bool child = active is not null && (
+                    string.Equals(comp.ParentCompanyId, active.Id, StringComparison.OrdinalIgnoreCase)
+                    || (!string.IsNullOrWhiteSpace(comp.HierarchyPath) && !string.IsNullOrWhiteSpace(active.HierarchyPath) && comp.HierarchyPath.StartsWith(active.HierarchyPath.TrimEnd('/') + "/", StringComparison.OrdinalIgnoreCase)));
+                if (child)
+                    result.Add(comp);
+            }
+
+            if (result.Count == 0 && companies.Count > 0)
+                result.Add(companies[0]);
+            return result;
         }
 
         private static string ShortCompanyCode(In_Company? comp)
