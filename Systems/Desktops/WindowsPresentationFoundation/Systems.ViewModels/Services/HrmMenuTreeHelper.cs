@@ -1,3 +1,4 @@
+using Systems.Interfaces.Enums;
 // Thêm mới: Bộ chuyển đổi cây Menu từ API /api/hrm/menus/my sang các nhóm SidebarSection khớp thiết kế Figma 01.2.
 using DTO.Authentication;
 using DTO.Interfaces.Authentication;
@@ -38,7 +39,8 @@ namespace Systems.ViewModels.Services
                     List<In_SidebarNavItem> children = (root.Children ?? new List<In_UserMenuTreeNode>())
                         .Where(c => c.CanView)
                         .OrderBy(c => c.SortOrder)
-                        .Select(ToNavItem)
+                        // Thay đổi: Mở rộng HRM_EMPLOYEES thành 4 màn hình 02.1–02.4 và HRM_ATTENDANCE thành 3 màn hình 03.1–03.3, kế thừa nguyên vẹn cờ quyền từ API.
+                        .SelectMany(c => ExpandNavItems(c))
                         .ToList();
 
                     if (children.Count > 0)
@@ -78,7 +80,7 @@ namespace Systems.ViewModels.Services
                     bucket = new List<In_SidebarNavItem>();
                     grouped[groupName] = bucket;
                 }
-                bucket.Add(ToNavItem(node));
+                bucket.AddRange(ExpandNavItems(node));
             }
 
             string[] preferredOrder =
@@ -173,6 +175,66 @@ namespace Systems.ViewModels.Services
             string probe = $"{item.MenuCode} {item.RoutePath} {item.DisplayName}".ToUpperInvariant();
             return probe.Contains("DASHBOARD") || probe.Contains("TRANG CHỦ");
         }
+
+        // Thêm mới: Ánh xạ mục menu được chọn sang khóa màn hình Core HRM tương ứng.
+        public static E_HrmScreenKey ResolveScreenKey(In_SidebarNavItem? item)
+        {
+            if (item is null || IsDashboardItem(item)) return E_HrmScreenKey.Dashboard;
+            string code = (item.MenuCode ?? string.Empty).Trim().ToUpperInvariant();
+            string route = (item.RoutePath ?? string.Empty).Trim().ToLowerInvariant();
+
+            if (code == "HRM_EMP_LIST" || code == "HRM_EMPLOYEES" || route == "/hrm/employees")
+                return E_HrmScreenKey.EmployeeList;
+            if (code == "HRM_EMP_DETAIL" || route == "/hrm/employees/detail")
+                return E_HrmScreenKey.EmployeeDetail;
+            if (code == "HRM_EMP_RESUME" || route == "/hrm/employees/resume")
+                return E_HrmScreenKey.EmployeeResume;
+            if (code == "HRM_ORG_CHART" || route == "/hrm/org-chart")
+                return E_HrmScreenKey.OrgChart;
+            if (code == "HRM_SHIFT_SETUP" || route == "/hrm/shifts")
+                return E_HrmScreenKey.ShiftSetup;
+            if (code == "HRM_SCHEDULE_ATTENDANCE" || code == "HRM_ATTENDANCE" || route == "/hrm/attendance")
+                return E_HrmScreenKey.ScheduleAttendance;
+            if (code == "HRM_ATTENDANCE_REQUESTS" || route == "/hrm/attendance-requests")
+                return E_HrmScreenKey.AttendanceRequests;
+
+            return E_HrmScreenKey.PermissionsFallback;
+        }
+
+        // Thêm mới: Mở rộng mục menu cha từ API thành các màn hình Core HRM chi tiết với cùng cờ quyền CanView/CanCreate/CanUpdate/CanDelete/CanApprove.
+        private static IEnumerable<In_SidebarNavItem> ExpandNavItems(In_UserMenuTreeNode node)
+        {
+            string code = (node.MenuCode ?? string.Empty).Trim().ToUpperInvariant();
+            if (code == "HRM_EMPLOYEES")
+            {
+                yield return CloneWith(node, "HRM_EMP_LIST", "02.1 Danh sách nhân sự", "/hrm/employees");
+                yield return CloneWith(node, "HRM_EMP_DETAIL", "02.2 Hồ sơ chi tiết (8 tab)", "/hrm/employees/detail");
+                yield return CloneWith(node, "HRM_EMP_RESUME", "02.3 Lý lịch trích ngang", "/hrm/employees/resume");
+                yield return CloneWith(node, "HRM_ORG_CHART", "02.4 Sơ đồ tổ chức", "/hrm/org-chart");
+                yield break;
+            }
+            if (code == "HRM_ATTENDANCE")
+            {
+                yield return CloneWith(node, "HRM_SHIFT_SETUP", "03.1 Cấu hình Ca làm việc", "/hrm/shifts");
+                yield return CloneWith(node, "HRM_SCHEDULE_ATTENDANCE", "03.2 Phân ca & Chấm công", "/hrm/attendance");
+                yield return CloneWith(node, "HRM_ATTENDANCE_REQUESTS", "03.3 Đơn từ & Phép năm", "/hrm/attendance-requests");
+                yield break;
+            }
+            yield return ToNavItem(node);
+        }
+
+        private static En_SidebarNavItem CloneWith(In_UserMenuTreeNode source, string menuCode, string displayName, string routePath) => new()
+        {
+            Id = menuCode,
+            MenuCode = menuCode,
+            DisplayName = displayName,
+            RoutePath = routePath,
+            CanView = source.CanView,
+            CanCreate = source.CanCreate,
+            CanUpdate = source.CanUpdate,
+            CanDelete = source.CanDelete,
+            CanApprove = source.CanApprove
+        };
 
         private static List<In_SidebarSection> BuildFallbackSections(string module)
         {

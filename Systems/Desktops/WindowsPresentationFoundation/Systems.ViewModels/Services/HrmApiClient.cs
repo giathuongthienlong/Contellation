@@ -153,22 +153,13 @@ namespace Systems.ViewModels.Services
             return nodes;
         }
 
-        public async Task<List<En_EmployeeProfile>> GetEmployeesAsync(CancellationToken ct = default)
-        {
-            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/employees", null, requireAuth: true, allowRefreshRetry: true, ct);
-            return MapList<In_EmployeeProfile, En_EmployeeProfile>(data);
-        }
+        // Thay đổi: Hỗ trợ lọc theo phòng ban và từ khóa cho màn hình 02.1 Danh sách nhân sự.
+        // Giữ nguyên chữ ký gốc tương thích HrmDashboardAggregator.
+        public Task<List<En_EmployeeProfile>> GetEmployeesAsync(CancellationToken ct = default)
+            => GetEmployeesAsync(null, null, ct);
 
-        public async Task<List<En_AttendanceDetail>> GetAttendanceAsync(DateTime? fromDate = null, DateTime? toDate = null, CancellationToken ct = default)
-        {
-            List<string> qs = new();
-            if (fromDate.HasValue) qs.Add($"fromDate={Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd"))}");
-            if (toDate.HasValue) qs.Add($"toDate={Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd"))}");
-            string url = qs.Count == 0 ? "api/hrm/attendance" : "api/hrm/attendance?" + string.Join("&", qs);
-
-            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
-            return MapList<In_AttendanceDetail, En_AttendanceDetail>(data);
-        }
+        public Task<List<En_AttendanceDetail>> GetAttendanceAsync(DateTime? fromDate = null, DateTime? toDate = null, CancellationToken ct = default)
+            => GetAttendanceDetailsAsync(null, fromDate, toDate, ct);
 
         public async Task<List<En_TodoTask>> GetTasksAsync(CancellationToken ct = default)
         {
@@ -182,22 +173,389 @@ namespace Systems.ViewModels.Services
             return MapPagedOrArray<In_EmployeeViolation, En_EmployeeViolation>(data);
         }
 
-        public async Task<List<En_AttendanceRequest>> GetAttendanceRequestsAsync(int pageSize = 50, CancellationToken ct = default)
+        public async Task<List<En_EmployeeProfile>> GetEmployeesAsync(string? departmentId, string? keyword, CancellationToken ct = default)
         {
-            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/attendance-requests?page=1&pageSize={pageSize}", null, requireAuth: true, allowRefreshRetry: true, ct);
-            return MapPagedOrArray<In_AttendanceRequest, En_AttendanceRequest>(data);
+            List<string> q = new();
+            if (!string.IsNullOrWhiteSpace(departmentId)) q.Add("departmentId=" + Uri.EscapeDataString(departmentId.Trim()));
+            if (!string.IsNullOrWhiteSpace(keyword)) q.Add("keyword=" + Uri.EscapeDataString(keyword.Trim()));
+            string path = q.Count > 0 ? "api/hrm/employees?" + string.Join("&", q) : "api/hrm/employees";
+            JsonElement data = await SendAsync(HttpMethod.Get, path, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_EmployeeProfile, En_EmployeeProfile>(data);
         }
 
-        public async Task<List<En_EmploymentContract>> GetContractsAsync(int pageSize = 50, CancellationToken ct = default)
+        // Thêm mới: Lấy chi tiết một hồ sơ nhân sự theo mã cho màn hình 02.2 & 02.3.
+        public async Task<En_EmployeeProfile> GetEmployeeByIdAsync(string employeeId, CancellationToken ct = default)
         {
-            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/contracts?page=1&pageSize={pageSize}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return (En_EmployeeProfile)ObjectMapper.MapObjectToClass<In_EmployeeProfile, En_EmployeeProfile>(data);
+        }
+
+        // Thêm mới: Tạo hồ sơ nhân sự mới qua API.
+        public async Task<string> CreateEmployeeAsync(In_CreateEmployeeRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/employees", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return GetStringProperty(data, "id") ?? request.Id;
+        }
+
+        // Thêm mới: Cập nhật hồ sơ nhân sự qua API.
+        public async Task UpdateEmployeeAsync(string employeeId, In_UpdateEmployeeRequest request, CancellationToken ct = default)
+        {
+            await SendAsync(HttpMethod.Put, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}", request, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thêm mới: Xóa mềm nhân sự qua API.
+        public async Task DeleteEmployeeAsync(string employeeId, CancellationToken ct = default)
+        {
+            await SendAsync(HttpMethod.Delete, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}", null, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thêm mới: Lấy danh sách địa chỉ 3 cấp Việt Nam của nhân sự.
+        public async Task<List<En_EmployeeAddress>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}/addresses", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_EmployeeAddress, En_EmployeeAddress>(data);
+        }
+
+        // Thêm mới: Thêm địa chỉ mới theo WardId (Tỉnh/Quận/Phường) cho nhân sự.
+        public async Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}/addresses", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.Number && data.TryGetInt32(out int id) ? id : 0;
+        }
+
+        // Thêm mới: Lấy danh sách thông tin liên hệ của nhân sự.
+        public async Task<List<En_EmployeeContact>> GetEmployeeContactsAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}/contacts", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_EmployeeContact, En_EmployeeContact>(data);
+        }
+
+        // Thêm mới: Lưu thông tin liên hệ và người liên hệ khẩn cấp cho nhân sự.
+        public async Task<int> AddEmployeeContactAsync(string employeeId, In_EmployeeContact request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}/contacts", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.Number && data.TryGetInt32(out int id) ? id : 0;
+        }
+
+        // Thêm mới: Lấy danh mục Tỉnh/Thành phố Việt Nam.
+        public async Task<List<En_VnProvince>> GetProvincesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/locations/provinces", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_VnProvince, En_VnProvince>(data);
+        }
+
+        // Thêm mới: Lấy danh mục Quận/Huyện theo Tỉnh/Thành phố.
+        public async Task<List<En_VnDistrict>> GetDistrictsAsync(int provinceId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/locations/districts?provinceId={provinceId}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_VnDistrict, En_VnDistrict>(data);
+        }
+
+        // Thêm mới: Lấy danh mục Phường/Xã theo Quận/Huyện.
+        public async Task<List<En_VnWard>> GetWardsAsync(int districtId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/locations/wards?districtId={districtId}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_VnWard, En_VnWard>(data);
+        }
+
+        public async Task<List<En_Department>> GetDepartmentsAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/departments", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_Department, En_Department>(data);
+        }
+
+        // Thêm mới: Lấy danh mục chức vụ phục vụ hồ sơ nhân sự và sơ đồ tổ chức 02.4.
+        public async Task<List<En_CompanyPosition>> GetPositionsAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/positions", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_CompanyPosition, En_CompanyPosition>(data);
+        }
+
+        // Thêm mới: Lấy danh sách quan hệ gia đình / người phụ thuộc.
+        public async Task<List<En_EmployeeFamily>> GetEmployeeFamilyAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employee-records/family?employeeId={Uri.EscapeDataString(employeeId)}&page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeFamily, En_EmployeeFamily>(data);
+        }
+
+        // Thêm mới: Thêm thành viên gia đình / người phụ thuộc.
+        public async Task<int> AddEmployeeFamilyAsync(In_EmployeeFamily request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/employee-records/family", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thêm mới: Lấy danh sách tài khoản ngân hàng của nhân sự.
+        public async Task<List<En_EmployeeBankAccount>> GetEmployeeBankAccountsAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employee-records/bank-accounts?employeeId={Uri.EscapeDataString(employeeId)}&page=1&pageSize=50", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeBankAccount, En_EmployeeBankAccount>(data);
+        }
+
+        // Thêm mới: Thêm tài khoản ngân hàng nhận lương.
+        public async Task<int> AddEmployeeBankAccountAsync(In_EmployeeBankAccount request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/employee-records/bank-accounts", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thay đổi: Hỗ trợ lọc hợp đồng theo mã nhân sự cho tab Hợp đồng lao động.
+        public Task<List<En_EmploymentContract>> GetContractsAsync(int pageSize = 50, CancellationToken ct = default)
+            => GetContractsAsync(pageSize, null, ct);
+
+        public async Task<List<En_EmploymentContract>> GetContractsAsync(int pageSize, string? employeeId, CancellationToken ct = default)
+        {
+            string url = $"api/hrm/contracts?page=1&pageSize={pageSize}";
+            if (!string.IsNullOrWhiteSpace(employeeId))
+                url += "&employeeId=" + Uri.EscapeDataString(employeeId.Trim());
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
             return MapPagedOrArray<In_EmploymentContract, En_EmploymentContract>(data);
+        }
+
+        // Thêm mới: Tạo hợp đồng lao động mới cho nhân sự.
+        public async Task<int> CreateContractAsync(In_EmploymentContract request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/contracts", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thêm mới: Lấy danh sách giấy tờ hẹn nộp của nhân sự.
+        public async Task<List<En_EmployeeRequiredDocument>> GetEmployeeRequiredDocumentsAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employee-records/required-documents?employeeId={Uri.EscapeDataString(employeeId)}&page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeRequiredDocument, En_EmployeeRequiredDocument>(data);
+        }
+
+        // Thêm mới: Thêm giấy tờ cần nộp / hẹn nộp cho nhân sự.
+        public async Task<int> AddEmployeeRequiredDocumentAsync(In_EmployeeRequiredDocument request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/employee-records/required-documents", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
         }
 
         public async Task<List<En_EmployeeRequiredDocument>> GetOverdueDocumentsAsync(CancellationToken ct = default)
         {
             JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/employee-records/required-documents/overdue", null, requireAuth: true, allowRefreshRetry: true, ct);
             return MapPagedOrArray<In_EmployeeRequiredDocument, En_EmployeeRequiredDocument>(data);
+        }
+
+        // Thêm mới: Lấy danh sách phiếu đánh giá thử việc của nhân sự.
+        public async Task<List<En_EmployeeProbationEvaluation>> GetEmployeeProbationEvaluationsAsync(string employeeId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/employee-records/probation-evaluations?employeeId={Uri.EscapeDataString(employeeId)}&page=1&pageSize=50", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeProbationEvaluation, En_EmployeeProbationEvaluation>(data);
+        }
+
+        // Thêm mới: Thêm phiếu đánh giá thử việc.
+        public async Task<int> AddEmployeeProbationEvaluationAsync(In_EmployeeProbationEvaluation request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/employee-records/probation-evaluations", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thêm mới: Lấy danh mục loại ca (Hành chính, Part-time, Ca gãy...).
+        public async Task<List<En_ShiftType>> GetShiftTypesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/shifts/types", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_ShiftType, En_ShiftType>(data);
+        }
+
+        // Thêm mới: Lấy danh sách ca làm việc kèm các khung giờ ca gãy (segments).
+        public async Task<List<En_WorkShift>> GetWorkShiftsAsync(string? shiftTypeId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(shiftTypeId)
+                ? "api/hrm/shifts"
+                : $"api/hrm/shifts?shiftTypeId={Uri.EscapeDataString(shiftTypeId.Trim())}";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            List<En_WorkShift> result = new();
+            if (data.ValueKind == JsonValueKind.Array)
+            {
+                foreach (JsonElement item in data.EnumerateArray())
+                {
+                    // Sửa: Tách thuộc tính "segments" (kiểu interface List<In_WorkShiftSegment>) trước khi ánh xạ En_WorkShift để ObjectMapper không lỗi khởi tạo interface.
+                    Dictionary<string, JsonElement> scalarOnly = new(StringComparer.OrdinalIgnoreCase);
+                    List<In_WorkShiftSegment> segs = new();
+                    if (item.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (JsonProperty prop in item.EnumerateObject())
+                        {
+                            if (string.Equals(prop.Name, "segments", StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (prop.Value.ValueKind == JsonValueKind.Array)
+                                {
+                                    foreach (JsonElement segEl in prop.Value.EnumerateArray())
+                                        segs.Add(ObjectMapper.MapObjectToClass<In_WorkShiftSegment, En_WorkShiftSegment>(segEl));
+                                }
+                            }
+                            else
+                            {
+                                scalarOnly[prop.Name] = prop.Value;
+                            }
+                        }
+                    }
+                    En_WorkShift shift = (En_WorkShift)ObjectMapper.MapObjectToClass<In_WorkShift, En_WorkShift>(scalarOnly);
+                    shift.Segments = segs;
+                    result.Add(shift);
+                }
+            }
+            return result;
+        }
+
+        // Thêm mới: Tạo ca làm việc mới kèm danh sách khung giờ ca gãy.
+        public async Task<string> CreateWorkShiftAsync(In_WorkShift shift, CancellationToken ct = default)
+        {
+            object payload = new
+            {
+                shiftId = shift.ShiftId,
+                shiftCode = shift.ShiftCode,
+                shiftName = shift.ShiftName,
+                shiftTypeId = shift.ShiftTypeId,
+                startTime = shift.StartTime,
+                endTime = shift.EndTime,
+                standardHours = shift.StandardHours,
+                workDayCredit = shift.WorkDayCredit,
+                graceLateMinutes = shift.GraceLateMinutes,
+                graceEarlyMinutes = shift.GraceEarlyMinutes,
+                isOvernight = shift.IsOvernight,
+                nightShiftBonusRate = shift.NightShiftBonusRate,
+                segments = shift.Segments.Select(s => new
+                {
+                    segmentOrder = s.SegmentOrder,
+                    startTime = s.StartTime,
+                    endTime = s.EndTime,
+                    isOvernight = s.IsOvernight
+                }).ToList()
+            };
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/shifts", payload, requireAuth: true, allowRefreshRetry: true, ct);
+            return GetStringProperty(data, "shiftId") ?? shift.ShiftId;
+        }
+
+        // Thêm mới: Lấy danh sách chế độ công WorkRegime.
+        public async Task<List<En_WorkRegime>> GetWorkRegimesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/work-regimes?page=1&pageSize=50", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_WorkRegime, En_WorkRegime>(data);
+        }
+
+        // Thêm mới: Lấy danh sách phân ca nhân sự theo khoảng ngày.
+        public async Task<List<En_EmployeeShiftSchedule>> GetSchedulesAsync(string? employeeId = null, DateTime? fromDate = null, DateTime? toDate = null, CancellationToken ct = default)
+        {
+            List<string> q = new();
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            if (fromDate.HasValue) q.Add("fromDate=" + Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd")));
+            if (toDate.HasValue) q.Add("toDate=" + Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd")));
+            string url = q.Count > 0 ? "api/hrm/schedules?" + string.Join("&", q) : "api/hrm/schedules";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_EmployeeShiftSchedule, En_EmployeeShiftSchedule>(data);
+        }
+
+        // Thêm mới: Gán lịch ca cho nhân sự.
+        public async Task<long> CreateScheduleAsync(In_EmployeeShiftSchedule request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/schedules", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.Number && data.TryGetInt64(out long id) ? id : ExtractLongId(data);
+        }
+
+        // Thêm mới: Lấy bảng chấm công chi tiết theo nhân sự và khoảng ngày.
+        public async Task<List<En_AttendanceDetail>> GetAttendanceDetailsAsync(string? employeeId = null, DateTime? fromDate = null, DateTime? toDate = null, CancellationToken ct = default)
+        {
+            List<string> q = new();
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            if (fromDate.HasValue) q.Add("fromDate=" + Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd")));
+            if (toDate.HasValue) q.Add("toDate=" + Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd")));
+            string url = q.Count > 0 ? "api/hrm/attendance?" + string.Join("&", q) : "api/hrm/attendance";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_AttendanceDetail, En_AttendanceDetail>(data);
+        }
+
+        // Thêm mới: Ghi nhận chấm công vào (Check-in).
+        public async Task<long> CheckInAsync(In_AttendanceCheckRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/attendance/check-in", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.Number && data.TryGetInt64(out long id) ? id : ExtractLongId(data);
+        }
+
+        // Thêm mới: Ghi nhận chấm công ra (Check-out).
+        public async Task CheckOutAsync(In_AttendanceCheckRequest request, CancellationToken ct = default)
+        {
+            await SendAsync(HttpMethod.Post, "api/hrm/attendance/check-out", request, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thêm mới: Lấy danh sách kỳ công để hiển thị và kiểm tra trạng thái Mở/Khóa/Đóng.
+        public async Task<List<En_AttendancePeriod>> GetAttendancePeriodsAsync(int? year = null, CancellationToken ct = default)
+        {
+            string url = year.HasValue
+                ? $"api/hrm/attendance-periods?year={year.Value}&page=1&pageSize=24"
+                : "api/hrm/attendance-periods?page=1&pageSize=24";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_AttendancePeriod, En_AttendancePeriod>(data);
+        }
+
+        // Thêm mới: Khóa kỳ công để chặn ghi/duyệt chấm công và đơn từ.
+        public async Task LockAttendancePeriodAsync(string periodId, string? note = null, CancellationToken ct = default)
+        {
+            string url = $"api/hrm/attendance-periods/{Uri.EscapeDataString(periodId)}/lock";
+            if (!string.IsNullOrWhiteSpace(note)) url += "?note=" + Uri.EscapeDataString(note);
+            await SendAsync(HttpMethod.Post, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thêm mới: Mở khóa kỳ công.
+        public async Task UnlockAttendancePeriodAsync(string periodId, CancellationToken ct = default)
+        {
+            await SendAsync(HttpMethod.Post, $"api/hrm/attendance-periods/{Uri.EscapeDataString(periodId)}/unlock", null, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thay đổi: Hỗ trợ lọc đơn từ theo nhân sự, loại đơn và trạng thái.
+        public Task<List<En_AttendanceRequest>> GetAttendanceRequestsAsync(int pageSize = 50, CancellationToken ct = default)
+            => GetAttendanceRequestsAsync(pageSize, null, null, null, ct);
+
+        public async Task<List<En_AttendanceRequest>> GetAttendanceRequestsAsync(int pageSize, string? employeeId, string? requestType, string? status, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", $"pageSize={pageSize}" };
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            if (!string.IsNullOrWhiteSpace(requestType)) q.Add("requestType=" + Uri.EscapeDataString(requestType.Trim()));
+            if (!string.IsNullOrWhiteSpace(status)) q.Add("status=" + Uri.EscapeDataString(status.Trim()));
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/attendance-requests?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_AttendanceRequest, En_AttendanceRequest>(data);
+        }
+
+        // Thêm mới: Nộp đơn từ chấm công (nghỉ phép, OT, đi muộn, về sớm, WFH, công tác, xác nhận công...).
+        public async Task<long> SubmitAttendanceRequestAsync(In_AttendanceRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/attendance-requests", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractLongId(data);
+        }
+
+        // Thêm mới: Phê duyệt hoặc từ chối đơn từ (tự trừ phép năm khi duyệt đơn nghỉ phép).
+        public async Task ApproveAttendanceRequestAsync(long id, bool approve, string? note = null, CancellationToken ct = default)
+        {
+            string url = $"api/hrm/attendance-requests/{id}/approve?approve={(approve ? "true" : "false")}";
+            if (!string.IsNullOrWhiteSpace(note)) url += "&note=" + Uri.EscapeDataString(note);
+            await SendAsync(HttpMethod.Post, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+        }
+
+        // Thêm mới: Lấy số dư phép năm theo nhân sự và năm.
+        public async Task<List<En_EmployeeLeaveBalance>> GetLeaveBalancesAsync(string? employeeId = null, int? year = null, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", "pageSize=100" };
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            if (year.HasValue) q.Add("year=" + year.Value);
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/leave-balances?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeLeaveBalance, En_EmployeeLeaveBalance>(data);
+        }
+
+        private static int ExtractIntId(JsonElement data)
+        {
+            if (data.ValueKind == JsonValueKind.Number && data.TryGetInt32(out int v)) return v;
+            if (TryGetPropertyIgnoreCase(data, "id", out JsonElement idEl) && idEl.ValueKind == JsonValueKind.Number && idEl.TryGetInt32(out int id)) return id;
+            return 0;
+        }
+
+        private static long ExtractLongId(JsonElement data)
+        {
+            if (data.ValueKind == JsonValueKind.Number && data.TryGetInt64(out long v)) return v;
+            if (TryGetPropertyIgnoreCase(data, "id", out JsonElement idEl) && idEl.ValueKind == JsonValueKind.Number && idEl.TryGetInt64(out long id)) return id;
+            return 0;
         }
 
         public async Task<List<En_PayrollPeriod>> GetPayrollPeriodsAsync(CancellationToken ct = default)
