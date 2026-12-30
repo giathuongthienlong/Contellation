@@ -10,9 +10,12 @@ namespace DTO.HRM
         [SqlKey]
         public string ShiftId { get; set; } = string.Empty;
         public string ShiftCode { get; set; } = string.Empty;
+        // Sửa: View dùng tên ShiftName, còn bảng gốc dùng tên cột DisplayName.
+        [SqlColumn("ShiftName", TableName = "DisplayName")]
         public string ShiftName { get; set; } = string.Empty;
         public string ShiftTypeId { get; set; } = string.Empty;
-        [SqlColumn("ShiftTypeName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("ShiftTypeName", ReadOnly = true, ViewOnly = true)]
         public string ShiftTypeName { get; set; } = string.Empty;
         public TimeSpan StartTime { get; set; }
         public TimeSpan EndTime { get; set; }
@@ -22,9 +25,11 @@ namespace DTO.HRM
         public int GraceEarlyMinutes { get; set; }
         public bool IsOvernight { get; set; }
         public decimal NightShiftBonusRate { get; set; }
-        [SqlColumn("SegmentCount", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("SegmentCount", ReadOnly = true, ViewOnly = true)]
         public int SegmentCount { get; set; }
-        [SqlColumn("SegmentTimes", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("SegmentTimes", ReadOnly = true, ViewOnly = true)]
         public string? SegmentTimes { get; set; }
         [SqlIgnore]
         public List<In_WorkShiftSegment> Segments { get; set; } = new();
