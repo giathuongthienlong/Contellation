@@ -42,6 +42,50 @@ namespace DAL.HRM
             return shifts;
         }
 
+        // Thêm mới: Tạo ca làm việc mới và các khung giờ ca gãy bằng In_SqlExecute.InsertAsync (không viết tay SQL).
+        public async Task<string> CreateWorkShiftAsync(In_WorkShift shift, CancellationToken ct = default)
+        {
+            En_WorkShift entity = shift is En_WorkShift c ? c : ObjectMapper.MapObjectToClass<En_WorkShift>(shift);
+            if (string.IsNullOrWhiteSpace(entity.ShiftId))
+            {
+                string raw = string.IsNullOrWhiteSpace(entity.ShiftCode) ? "SH" + DateTime.UtcNow.Ticks.ToString().Substring(12) : entity.ShiftCode.Trim().ToUpperInvariant();
+                entity.ShiftId = raw.Length > 10 ? raw.Substring(0, 10) : raw;
+            }
+            await _db.HrmDb.InsertAsync(entity, ct).ConfigureAwait(false);
+
+            if (shift.Segments is { Count: > 0 })
+            {
+                byte order = 1;
+                foreach (In_WorkShiftSegment seg in shift.Segments)
+                {
+                    En_WorkShiftSegment segEntity = new()
+                    {
+                        ShiftId = entity.ShiftId,
+                        SegmentOrder = seg.SegmentOrder > 0 ? seg.SegmentOrder : order,
+                        StartTime = seg.StartTime,
+                        EndTime = seg.EndTime,
+                        IsOvernight = seg.IsOvernight
+                    };
+                    await _db.HrmDb.InsertAsync(segEntity, ct).ConfigureAwait(false);
+                    order++;
+                }
+            }
+            return entity.ShiftId;
+        }
+
+        // Thêm mới: Lấy danh sách phân ca nhân sự lọc theo nhân viên và khoảng ngày, tự động lọc CompanyId theo phạm vi công ty.
+        public Task<List<In_EmployeeShiftSchedule>> GetSchedulesAsync(string? employeeId, DateTime? fromDate, DateTime? toDate, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_EmployeeShiftSchedule.WorkDate), OrderDescending = true };
+            if (!string.IsNullOrWhiteSpace(employeeId))
+                filter.Equals[nameof(En_EmployeeShiftSchedule.IdEmployee)] = employeeId.Trim();
+            if (fromDate.HasValue)
+                filter.GreaterThanOrEqual[nameof(En_EmployeeShiftSchedule.WorkDate)] = fromDate.Value.Date;
+            if (toDate.HasValue)
+                filter.LessThanOrEqual[nameof(En_EmployeeShiftSchedule.WorkDate)] = toDate.Value.Date;
+            return _db.HrmDb.SelectAsync<In_EmployeeShiftSchedule, En_EmployeeShiftSchedule>(filter, ct);
+        }
+
         public Task<long> CreateScheduleAsync(In_EmployeeShiftSchedule request, string? updatedBy, CancellationToken ct = default)
         {
             En_EmployeeShiftSchedule entity = request is En_EmployeeShiftSchedule c ? c : ObjectMapper.MapObjectToClass<En_EmployeeShiftSchedule>(request);
