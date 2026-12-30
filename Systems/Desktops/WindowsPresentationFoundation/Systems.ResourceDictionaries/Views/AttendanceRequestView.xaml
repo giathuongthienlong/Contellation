@@ -113,14 +113,31 @@
                                             <TextBlock Grid.Column="4" Text="{Binding TotalDays, StringFormat={}{0:N1} ngày}" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
                                             <TextBlock Grid.Column="5" Text="{Binding Reason}" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="6" Text="{Binding Status}" FontWeight="Bold" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
-                                            <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center"
-                                                        Visibility="{Binding DataContext.CanApprove, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource HrmBoolToVis}}">
-                                                <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Duyệt" Margin="0,0,10,0"
-                                                        Command="{Binding DataContext.ApproveRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}" />
-                                                <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Từ chối"
-                                                        Command="{Binding DataContext.RejectRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}" />
+                                            <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <!-- Sửa: Ẩn nút Duyệt/Từ chối với đơn từ thuộc công ty con khi công ty mẹ đang xem dữ liệu gộp. -->
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <StackPanel.Visibility>
+                                                        <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}">
+                                                            <Binding Path="CompanyId" />
+                                                            <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                            <Binding Path="DataContext.CanApprove" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                        </MultiBinding>
+                                                    </StackPanel.Visibility>
+                                                    <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Duyệt" Margin="0,0,10,0"
+                                                            Command="{Binding DataContext.ApproveRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Từ chối"
+                                                            Command="{Binding DataContext.RejectRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <TextBlock Text="Chỉ xem" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center">
+                                                    <TextBlock.Visibility>
+                                                        <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="Invert">
+                                                            <Binding Path="CompanyId" />
+                                                            <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                        </MultiBinding>
+                                                    </TextBlock.Visibility>
+                                                </TextBlock>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
