@@ -25,11 +25,7 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
                 </DockPanel>
 
-                <ui:InfoBar Title="Cấu hình ca làm việc"
-                            Message="{Binding StatusMessage}"
-                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <Grid>
                     <Grid.ColumnDefinitions>

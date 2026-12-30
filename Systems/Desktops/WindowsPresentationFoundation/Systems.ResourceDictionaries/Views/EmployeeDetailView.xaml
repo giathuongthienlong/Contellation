@@ -30,11 +30,7 @@
                     </StackPanel>
                 </DockPanel>
 
-                <ui:InfoBar Title="Trạng thái hồ sơ"
-                            Message="{Binding StatusMessage}"
-                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- 8 Tab hồ sơ nhân sự -->
                 <ui:TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
