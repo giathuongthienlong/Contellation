@@ -16,6 +16,8 @@ namespace Systems.ViewModels.Models
         public string DisplayName { get; set; } = string.Empty;
         public string? RoutePath { get; set; }
         public string? IconKey { get; set; }
+        // Thêm mới: Biểu tượng mặc định cho mục menu trên thanh điều hướng trái.
+        public string IconKind { get; set; } = "fa:CircleCheck";
 
         public bool IsSelected
         {

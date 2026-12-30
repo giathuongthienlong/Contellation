@@ -121,6 +121,8 @@ namespace Systems.ViewModels.Services
             DisplayName = node.DisplayName,
             RoutePath = node.RoutePath,
             IconKey = node.IconKey,
+            // Thêm mới: Ánh xạ mã menu / IconKey sang chuỗi biểu tượng Contellation.Icons (fa:...) để hiện khi menu mở rộng lẫn thu gọn.
+            IconKind = ResolveIconKind(node.MenuCode, node.IconKey, node.RoutePath),
             CanView = node.CanView,
             CanCreate = node.CanCreate,
             CanUpdate = node.CanUpdate,
@@ -158,6 +160,8 @@ namespace Systems.ViewModels.Services
                     MenuCode = $"{module}_DASHBOARD",
                     DisplayName = module == "CRM" ? "Trang chủ CRM (Dashboard)" : "Trang chủ (Dashboard)",
                     RoutePath = "/dashboard",
+                    // Thêm mới: Biểu tượng trang chủ cho mục Dashboard.
+                    IconKind = "fa:House",
                     CanView = true
                 };
 
@@ -208,8 +212,6 @@ namespace Systems.ViewModels.Services
             if (code == "HRM_EMPLOYEES")
             {
                 yield return CloneWith(node, "HRM_EMP_LIST", "02.1 Danh sách nhân sự", "/hrm/employees");
-                yield return CloneWith(node, "HRM_EMP_DETAIL", "02.2 Hồ sơ chi tiết (8 tab)", "/hrm/employees/detail");
-                yield return CloneWith(node, "HRM_EMP_RESUME", "02.3 Lý lịch trích ngang", "/hrm/employees/resume");
                 yield return CloneWith(node, "HRM_ORG_CHART", "02.4 Sơ đồ tổ chức", "/hrm/org-chart");
                 yield break;
             }
@@ -229,12 +231,45 @@ namespace Systems.ViewModels.Services
             MenuCode = menuCode,
             DisplayName = displayName,
             RoutePath = routePath,
+            // Thêm mới: Gán biểu tượng tương ứng cho từng mục menu con mở rộng.
+            IconKind = ResolveIconKind(menuCode, source.IconKey, routePath),
             CanView = source.CanView,
             CanCreate = source.CanCreate,
             CanUpdate = source.CanUpdate,
             CanDelete = source.CanDelete,
             CanApprove = source.CanApprove
         };
+
+        // Thêm mới: Ánh xạ mã menu / IconKey từ AppMenu / RoutePath sang biểu tượng FontAwesome trong Contellation.Icons.Wpf.
+        public static string ResolveIconKind(string? menuCode, string? iconKey, string? routePath)
+        {
+            string code = (menuCode ?? string.Empty).Trim().ToUpperInvariant();
+            string route = (routePath ?? string.Empty).Trim().ToLowerInvariant();
+            string key = (iconKey ?? string.Empty).Trim().ToLowerInvariant();
+
+            if (code.Contains("DASHBOARD") || route.Contains("dashboard")) return "fa:House";
+            if (code == "HRM_EMP_LIST" || code == "HRM_EMPLOYEES" || route == "/hrm/employees") return "fa:Users";
+            if (code == "HRM_ORG_CHART" || code == "HRM_ORG" || route.Contains("org")) return "fa:Sitemap";
+            if (code == "HRM_SHIFT_SETUP" || code == "HRM_SHIFTS" || route.Contains("shift")) return "fa:Clock";
+            if (code == "HRM_SCHEDULE_ATTENDANCE" || code == "HRM_ATTENDANCE" || route == "/hrm/attendance") return "fa:CalendarDays";
+            if (code == "HRM_ATTENDANCE_REQUESTS" || code == "HRM_REQUESTS" || route.Contains("request")) return "fa:FileLines";
+            if (code.Contains("VIOLAT") || route.Contains("violation") || key == "shieldalert") return "fa:ShieldHalved";
+            if (code.Contains("PAYROLL") || route.Contains("payroll") || key == "wallet") return "fa:Wallet";
+            if (code.Contains("PERM") || code.Contains("ROLE") || route.Contains("menu") || route.Contains("role") || key == "lock") return "fa:Lock";
+            if (code.Contains("TASK") || route.Contains("task")) return "fa:ListCheck";
+            if (code.Contains("KPI") || route.Contains("kpi")) return "fa:ChartLine";
+            if (code.Contains("REWARD") || route.Contains("reward")) return "fa:Award";
+            if (code.Contains("CONTRACT") || route.Contains("contract")) return "fa:Briefcase";
+            if (code.Contains("CHAT") || route.Contains("chat")) return "fa:Comments";
+            if (code.Contains("CUSTOMER") || route.Contains("customer")) return "fa:AddressCard";
+
+            return key switch
+            {
+                "people" or "badge" => "fa:Users",
+                "calendarclock" => "fa:CalendarCheck",
+                _ => "fa:Building"
+            };
+        }
 
         private static List<In_SidebarSection> BuildFallbackSections(string module)
         {
@@ -247,7 +282,7 @@ namespace Systems.ViewModels.Services
                         Title = "TỔNG QUAN",
                         Items = new List<In_SidebarNavItem>
                         {
-                            new En_SidebarNavItem { Id = "CRM_DASHBOARD", MenuCode = "CRM_DASHBOARD", DisplayName = "Trang chủ CRM (Dashboard)", RoutePath = "/crm/dashboard", CanView = true }
+                            new En_SidebarNavItem { Id = "CRM_DASHBOARD", MenuCode = "CRM_DASHBOARD", DisplayName = "Trang chủ CRM (Dashboard)", RoutePath = "/crm/dashboard", IconKind = ResolveIconKind("CRM_DASHBOARD", null, "/crm/dashboard"), CanView = true }
                         }
                     },
                     new En_SidebarSection
@@ -255,7 +290,7 @@ namespace Systems.ViewModels.Services
                         Title = "KHÁCH HÀNG (CRM)",
                         Items = new List<In_SidebarNavItem>
                         {
-                            new En_SidebarNavItem { Id = "CRM_CUSTOMERS", MenuCode = "CRM_CUSTOMERS", DisplayName = "Danh sách Khách hàng", RoutePath = "/crm/customers", CanView = true }
+                            new En_SidebarNavItem { Id = "CRM_CUSTOMERS", MenuCode = "CRM_CUSTOMERS", DisplayName = "Danh sách Khách hàng", RoutePath = "/crm/customers", IconKind = ResolveIconKind("CRM_CUSTOMERS", null, "/crm/customers"), CanView = true }
                         }
                     }
                 };
@@ -268,7 +303,7 @@ namespace Systems.ViewModels.Services
                     Title = "TỔNG QUAN",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_DASHBOARD", MenuCode = "HRM_DASHBOARD", DisplayName = "Trang chủ (Dashboard)", RoutePath = "/dashboard", CanView = true }
+                        new En_SidebarNavItem { Id = "HRM_DASHBOARD", MenuCode = "HRM_DASHBOARD", DisplayName = "Trang chủ (Dashboard)", RoutePath = "/dashboard", IconKind = ResolveIconKind("HRM_DASHBOARD", null, "/dashboard"), CanView = true }
                     }
                 },
                 new En_SidebarSection
@@ -276,9 +311,8 @@ namespace Systems.ViewModels.Services
                     Title = "NHÂN SỰ",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_EMPLOYEES", MenuCode = "HRM_EMPLOYEES", DisplayName = "Hồ sơ nhân sự", RoutePath = "/employees", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_CV", MenuCode = "HRM_CV", DisplayName = "Lý lịch trích ngang", RoutePath = "/employees/cv", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_ORG", MenuCode = "HRM_ORG", DisplayName = "Sơ đồ tổ chức & Công ty", RoutePath = "/org-chart", CanView = true }
+                        new En_SidebarNavItem { Id = "HRM_EMPLOYEES", MenuCode = "HRM_EMPLOYEES", DisplayName = "Hồ sơ nhân sự", RoutePath = "/employees", IconKind = ResolveIconKind("HRM_EMPLOYEES", null, "/employees"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_ORG", MenuCode = "HRM_ORG", DisplayName = "Sơ đồ tổ chức & Công ty", RoutePath = "/org-chart", IconKind = ResolveIconKind("HRM_ORG", null, "/org-chart"), CanView = true }
                     }
                 },
                 new En_SidebarSection
@@ -286,9 +320,9 @@ namespace Systems.ViewModels.Services
                     Title = "CHẤM CÔNG & CA",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_SHIFTS", MenuCode = "HRM_SHIFTS", DisplayName = "Cấu hình Ca làm việc", RoutePath = "/shifts", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_ATTENDANCE", MenuCode = "HRM_ATTENDANCE", DisplayName = "Lịch & Chấm công", RoutePath = "/attendance", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_REQUESTS", MenuCode = "HRM_REQUESTS", DisplayName = "Đơn từ & Biểu mẫu", RoutePath = "/requests", CanView = true }
+                        new En_SidebarNavItem { Id = "HRM_SHIFTS", MenuCode = "HRM_SHIFTS", DisplayName = "Cấu hình Ca làm việc", RoutePath = "/shifts", IconKind = ResolveIconKind("HRM_SHIFTS", null, "/shifts"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_ATTENDANCE", MenuCode = "HRM_ATTENDANCE", DisplayName = "Lịch & Chấm công", RoutePath = "/attendance", IconKind = ResolveIconKind("HRM_ATTENDANCE", null, "/attendance"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_REQUESTS", MenuCode = "HRM_REQUESTS", DisplayName = "Đơn từ & Biểu mẫu", RoutePath = "/requests", IconKind = ResolveIconKind("HRM_REQUESTS", null, "/requests"), CanView = true }
                     }
                 },
                 new En_SidebarSection
@@ -296,9 +330,9 @@ namespace Systems.ViewModels.Services
                     Title = "CÔNG VIỆC & LƯƠNG",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_TASKS", MenuCode = "HRM_TASKS", DisplayName = "To-do Task (3 bước)", RoutePath = "/tasks", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_PAYROLL", MenuCode = "HRM_PAYROLL", DisplayName = "Tính lương chuẩn VN", RoutePath = "/payroll", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_KPI", MenuCode = "HRM_KPI", DisplayName = "Đánh giá KPI", RoutePath = "/kpi", CanView = true }
+                        new En_SidebarNavItem { Id = "HRM_TASKS", MenuCode = "HRM_TASKS", DisplayName = "To-do Task (3 bước)", RoutePath = "/tasks", IconKind = ResolveIconKind("HRM_TASKS", null, "/tasks"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_PAYROLL", MenuCode = "HRM_PAYROLL", DisplayName = "Tính lương chuẩn VN", RoutePath = "/payroll", IconKind = ResolveIconKind("HRM_PAYROLL", null, "/payroll"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_KPI", MenuCode = "HRM_KPI", DisplayName = "Đánh giá KPI", RoutePath = "/kpi", IconKind = ResolveIconKind("HRM_KPI", null, "/kpi"), CanView = true }
                     }
                 },
                 new En_SidebarSection
@@ -306,9 +340,9 @@ namespace Systems.ViewModels.Services
                     Title = "QUẢN TRỊ KHÁC",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_VIOLATIONS", MenuCode = "HRM_VIOLATIONS", DisplayName = "Vi phạm & Kỷ luật", RoutePath = "/violations", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_REWARDS", MenuCode = "HRM_REWARDS", DisplayName = "Khen thưởng", RoutePath = "/rewards", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_CONTRACTS", MenuCode = "HRM_CONTRACTS", DisplayName = "Hợp đồng · Tài sản · Đào tạo", RoutePath = "/contracts", CanView = true }
+                        new En_SidebarNavItem { Id = "HRM_VIOLATIONS", MenuCode = "HRM_VIOLATIONS", DisplayName = "Vi phạm & Kỷ luật", RoutePath = "/violations", IconKind = ResolveIconKind("HRM_VIOLATIONS", null, "/violations"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_REWARDS", MenuCode = "HRM_REWARDS", DisplayName = "Khen thưởng", RoutePath = "/rewards", IconKind = ResolveIconKind("HRM_REWARDS", null, "/rewards"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_CONTRACTS", MenuCode = "HRM_CONTRACTS", DisplayName = "Hợp đồng · Tài sản · Đào tạo", RoutePath = "/contracts", IconKind = ResolveIconKind("HRM_CONTRACTS", null, "/contracts"), CanView = true }
                     }
                 },
                 new En_SidebarSection
@@ -316,8 +350,8 @@ namespace Systems.ViewModels.Services
                     Title = "HỆ THỐNG",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "SYS_ROLES", MenuCode = "SYS_ROLES", DisplayName = "Phân quyền (SQL Roles)", RoutePath = "/roles", CanView = true },
-                        new En_SidebarNavItem { Id = "HRM_CHAT", MenuCode = "HRM_CHAT", DisplayName = "Nhắn tin nội bộ", RoutePath = "/chat", CanView = true }
+                        new En_SidebarNavItem { Id = "SYS_ROLES", MenuCode = "SYS_ROLES", DisplayName = "Phân quyền (SQL Roles)", RoutePath = "/roles", IconKind = ResolveIconKind("SYS_ROLES", null, "/roles"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_CHAT", MenuCode = "HRM_CHAT", DisplayName = "Nhắn tin nội bộ", RoutePath = "/chat", IconKind = ResolveIconKind("HRM_CHAT", null, "/chat"), CanView = true }
                     }
                 }
             };
