@@ -14,14 +14,17 @@
            MinWidth="1080"
            WindowStartupLocation="CenterScreen">
 
-    <Grid>
-        <ContentControl Content="{Binding}">
-            <ContentControl.Style>
-                <Style TargetType="ContentControl">
-                    <Setter Property="ContentTemplate" Value="{StaticResource MainDataTemplate}" />
-                </Style>
-            </ContentControl.Style>
-        </ContentControl>
+    <!-- Sửa: Đăng ký vùng chứa Dialog (MainDialogHost) của Contellation.Custom cho hộp thoại 02.2 và 02.3; Toast nằm sau để luôn nổi trên Dialog. -->
+    <Grid ui:Dialog.Token="MainDialogHost">
+        <ui:DialogContainer>
+            <ContentControl Content="{Binding}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Setter Property="ContentTemplate" Value="{StaticResource MainDataTemplate}" />
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
+        </ui:DialogContainer>
 
         <!-- Thêm mới: Vùng hiển thị Toast nổi ở góc trên bên phải toàn ứng dụng, chồng lên mọi màn hình (Login, Dashboard, 02.x, 03.x). -->
         <ScrollViewer HorizontalAlignment="Right"

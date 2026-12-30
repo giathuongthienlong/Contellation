@@ -17,6 +17,8 @@ namespace Systems.ViewModels
     public sealed class AttendanceRequestViewModel : OnChanged, In_AttendanceRequestViewModel
     {
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Đọc công ty đang làm việc để ẩn nút Duyệt/Từ chối cho đơn từ thuộc công ty con.
+        private readonly In_HrmSessionStore? _session;
         // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 03.3 Đơn từ chấm công.
         private readonly In_ToastService _toast;
 
@@ -47,6 +49,8 @@ namespace Systems.ViewModels
         public bool IsErrorStatus { get => _isErrorStatus; private set => SetProperty(ref _isErrorStatus, value); }
         public bool CanCreate { get => _canCreate; private set => SetProperty(ref _canCreate, value); }
         public bool CanApprove { get => _canApprove; private set => SetProperty(ref _canApprove, value); }
+        // Thêm mới: Mã công ty đang làm việc của phiên hiện tại để phân biệt đơn từ công ty mẹ và công ty con.
+        public string ActiveCompanyId => _session?.ActiveCompanyId ?? string.Empty;
 
         public string FilterRequestType
         {
@@ -94,9 +98,10 @@ namespace Systems.ViewModels
         public ICommand ApproveRequestCommand { get; }
         public ICommand RejectRequestCommand { get; }
 
-        public AttendanceRequestViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
+        public AttendanceRequestViewModel(In_HrmApiClient apiClient, In_HrmSessionStore? session = null, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _session = session;
             _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SubmitRequestCommand = new RelayCommand<object>(_ => _ = SubmitRequestAsync());
@@ -116,6 +121,7 @@ namespace Systems.ViewModels
             IsLoading = true;
             try
             {
+                OnPropertyChanged(nameof(ActiveCompanyId));
                 List<En_EmployeeProfile> emps = await _apiClient.GetEmployeesAsync(null, null, ct);
                 // Sửa: Nhớ nhân viên đang chọn trước khi nạp lại danh sách, vì xóa ItemsSource làm ComboBox mất chữ đã chọn.
                 string? keepEmployeeId = NewEmployeeId;

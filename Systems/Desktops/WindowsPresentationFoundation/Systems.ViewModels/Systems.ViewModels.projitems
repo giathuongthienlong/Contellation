@@ -38,5 +38,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)ShiftSetupViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)ScheduleAttendanceViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)AttendanceRequestViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmDialogService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmCompanyWritableConverter.cs" />
   </ItemGroup>
 </Project>
