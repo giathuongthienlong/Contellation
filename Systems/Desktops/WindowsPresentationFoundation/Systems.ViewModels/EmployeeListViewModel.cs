@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 02.1 Danh sách nhân sự — tìm kiếm, lọc theo phòng ban/trạng thái, phân trang, xuất CSV và mở chi tiết/lý lịch.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -17,6 +19,8 @@ namespace Systems.ViewModels
     {
         private const int PageSize = 10;
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.1 Danh sách nhân sự.
+        private readonly In_ToastService _toast;
         private readonly List<En_EmployeeProfile> _allFiltered = new();
 
         private bool _isLoading;
@@ -93,9 +97,10 @@ namespace Systems.ViewModels
 
         private List<En_EmployeeProfile> _rawEmployees = new();
 
-        public EmployeeListViewModel(In_HrmApiClient apiClient)
+        public EmployeeListViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SearchCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             AddEmployeeCommand = new RelayCommand<object>(_ => { if (CanCreate) AddEmployeeRequested?.Invoke(); });
@@ -233,6 +238,9 @@ namespace Systems.ViewModels
             StatusMessage = message;
             IsErrorStatus = isError;
             HasStatusMessage = true;
+            // Thay đổi: Hiện thông báo thao tác danh sách nhân sự bằng Toast nổi.
+            if (isError) _toast.Error(message, "Hồ sơ nhân sự");
+            else _toast.Success(message, "Hồ sơ nhân sự");
         }
     }
 }

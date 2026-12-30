@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 02.2 Hồ sơ nhân sự chi tiết 8 tab — hỗ trợ tạo mới, chỉnh sửa, địa chỉ 3 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, thử việc và công tác.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -16,6 +18,8 @@ namespace Systems.ViewModels
     {
         private readonly In_HrmApiClient _apiClient;
         private readonly In_HrmSessionStore _session;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.2 Hồ sơ nhân sự.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _isCreateMode;
@@ -243,10 +247,11 @@ namespace Systems.ViewModels
         public event Action? BackToListRequested;
         public event Action<string>? OpenResumeRequested;
 
-        public EmployeeDetailViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session)
+        public EmployeeDetailViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
             _session = session;
+            _toast = toastService ?? ToastService.Default;
             BackToListCommand = new RelayCommand<object>(_ => BackToListRequested?.Invoke());
             OpenResumeCommand = new RelayCommand<object>(_ => { if (!IsCreateMode && !string.IsNullOrWhiteSpace(EmployeeId)) OpenResumeRequested?.Invoke(EmployeeId); });
             SaveEmployeeCommand = new RelayCommand<object>(_ => _ = SaveEmployeeAsync());
@@ -269,6 +274,7 @@ namespace Systems.ViewModels
 
         public async Task LoadForCreateAsync(CancellationToken ct = default)
         {
+            IsLoading = true;
             IsCreateMode = true;
             SelectedTabIndex = 0;
             HasStatusMessage = false;
@@ -284,7 +290,21 @@ namespace Systems.ViewModels
             HireDateText = DateTime.Today.ToString("yyyy-MM-dd");
             CompanyId = _session.ActiveCompanyId;
             ClearChildLists();
-            await LoadReferenceLookupsAsync(ct);
+            try
+            {
+                await LoadReferenceLookupsAsync(ct);
+                // Thêm mới: Chọn sẵn phòng ban và chức vụ đầu tiên khi mở biểu mẫu tạo mới nhân sự để thao tác nhanh hơn.
+                SelectedDepartmentId = Departments.FirstOrDefault()?.Id;
+                SelectedPositionId = Positions.FirstOrDefault()?.Id;
+            }
+            catch (Exception ex)
+            {
+                ShowStatus($"Không thể tải danh mục phòng ban/chức vụ: {ex.Message}", isError: true);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
         }
 
         public async Task LoadEmployeeAsync(string employeeId, CancellationToken ct = default)
@@ -428,14 +448,32 @@ namespace Systems.ViewModels
 
                 if (IsCreateMode)
                 {
-                    if (string.IsNullOrWhiteSpace(EmployeeId))
+                    string trimmedId = EmployeeId.Trim();
+                    if (string.IsNullOrWhiteSpace(trimmedId))
                     {
                         ShowStatus("Vui lòng nhập mã nhân sự.", isError: true);
                         return;
                     }
+                    // Thêm mới: Kiểm tra độ dài mã nhân sự khớp giới hạn VARCHAR(12) trong SQL Server và bắt buộc chọn phòng ban/chức vụ nếu có danh mục.
+                    if (trimmedId.Length > 12)
+                    {
+                        ShowStatus("Mã nhân sự tối đa 12 ký tự (theo chuẩn SQL VARCHAR(12)).", isError: true);
+                        return;
+                    }
+                    if (Departments.Count > 0 && string.IsNullOrWhiteSpace(SelectedDepartmentId))
+                    {
+                        ShowStatus("Vui lòng chọn phòng ban cho nhân sự mới.", isError: true);
+                        return;
+                    }
+                    if (Positions.Count > 0 && string.IsNullOrWhiteSpace(SelectedPositionId))
+                    {
+                        ShowStatus("Vui lòng chọn chức vụ cho nhân sự mới.", isError: true);
+                        return;
+                    }
+
                     En_CreateEmployeeRequest req = new()
                     {
-                        Id = EmployeeId.Trim(),
+                        Id = trimmedId,
                         DisplayName = DisplayName.Trim(),
                         Birthday = birthday,
                         Gender = gender,
@@ -447,11 +485,14 @@ namespace Systems.ViewModels
                         IdPosition = SelectedPositionId,
                         EmploymentStatus = EmploymentStatus,
                         HireDate = hireDate ?? DateTime.Today,
-                        CompanyId = _session.ActiveCompanyId
+                        CompanyId = string.IsNullOrWhiteSpace(CompanyId) ? _session.ActiveCompanyId : CompanyId
                     };
                     await _apiClient.CreateEmployeeAsync(req);
                     IsCreateMode = false;
-                    ShowStatus($"Đã tạo mới hồ sơ nhân sự '{req.Id}' thành công.", isError: false);
+                    IsLoading = false;
+                    // Thay đổi: Tải lại hồ sơ nhân sự vừa tạo từ API và hiện Toast thành công.
+                    await LoadEmployeeAsync(req.Id);
+                    ShowStatus($"Đã tạo mới hồ sơ nhân sự '{req.Id} - {req.DisplayName}' thành công.", isError: false);
                 }
                 else
                 {
@@ -697,6 +738,9 @@ namespace Systems.ViewModels
             StatusMessage = message;
             IsErrorStatus = isError;
             HasStatusMessage = true;
+            // Thay đổi: Hiển thị thông báo kết quả lưu/thêm dữ liệu hồ sơ nhân sự bằng Toast nổi.
+            if (isError) _toast.Error(message, "Hồ sơ nhân sự");
+            else _toast.Success(message, "Hồ sơ nhân sự");
         }
     }
 }

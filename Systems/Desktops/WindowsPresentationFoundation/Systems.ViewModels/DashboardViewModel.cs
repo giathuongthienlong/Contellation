@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel vùng nội dung 01.2 Tổng quan Quản trị Nhân sự, nạp dữ liệu thực từ Contellation.API qua HrmDashboardAggregator.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using System.Collections.ObjectModel;
@@ -13,6 +15,8 @@ namespace Systems.ViewModels
     public sealed class DashboardViewModel : OnChanged, In_DashboardViewModel
     {
         private readonly HrmDashboardAggregator _aggregator;
+        // Thêm mới: Dịch vụ Toast thay thế các InfoBar trên màn hình Dashboard 01.2.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private string _periodLabel = $"Tháng {DateTime.Today:MM/yyyy}";
@@ -63,15 +67,18 @@ namespace Systems.ViewModels
         public IRelayCommand ExportReportCommand { get; }
         public IRelayCommand AddEmployeeCommand { get; }
 
-        public DashboardViewModel(HrmDashboardAggregator aggregator)
+        public DashboardViewModel(HrmDashboardAggregator aggregator, In_ToastService? toastService = null)
         {
             _aggregator = aggregator;
+            _toast = toastService ?? ToastService.Default;
 
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             ExportReportCommand = new RelayCommand<object>(_ =>
             {
                 ActionNoticeMessage = "Tính năng xuất báo cáo tổng quan HRM sẽ được mở ở bước tiếp theo sau khi kiểm thử kết nối API.";
                 HasActionNotice = true;
+                // Thay đổi: Hiển thị thông báo bằng Toast thay vì InfoBar inline.
+                _toast.Info(ActionNoticeMessage, "Xuất báo cáo");
             });
             AddEmployeeCommand = new RelayCommand<object>(_ =>
             {
@@ -96,11 +103,13 @@ namespace Systems.ViewModels
             {
                 ErrorMessage = ex.Message;
                 HasError = true;
+                _toast.Error(ErrorMessage, "Lỗi tải dữ liệu");
             }
             catch (Exception ex)
             {
                 ErrorMessage = $"Không thể tải dữ liệu Dashboard: {ex.Message}";
                 HasError = true;
+                _toast.Error(ErrorMessage, "Lỗi tải dữ liệu");
             }
             finally
             {
@@ -143,6 +152,13 @@ namespace Systems.ViewModels
             {
                 ErrorMessage = summary.WarningOrErrorMessage;
                 HasError = true;
+                // Thay đổi: Hiện lỗi tải một phần nguồn dữ liệu Dashboard bằng Toast.
+                _toast.Error(ErrorMessage, "Lỗi tải dữ liệu");
+            }
+            else if (summary.HasQuickAlert && !string.IsNullOrWhiteSpace(summary.QuickAlertMessage))
+            {
+                // Thay đổi: Hiện cảnh báo nhanh (giấy tờ quá hạn / vi phạm chờ duyệt / hợp đồng sắp hết hạn) bằng Toast cảnh báo.
+                _toast.Warning(summary.QuickAlertMessage, "Cảnh báo nhanh");
             }
         }
     }

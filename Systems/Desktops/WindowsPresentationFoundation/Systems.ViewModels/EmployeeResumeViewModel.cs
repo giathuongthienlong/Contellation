@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 02.3 Lý lịch trích ngang — tổng hợp đầy đủ hồ sơ nhân sự và xuất/in bản tóm tắt.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -18,6 +20,8 @@ namespace Systems.ViewModels
     {
         private readonly In_HrmApiClient _apiClient;
         private readonly In_HrmSessionStore _session;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.3 Lý lịch trích ngang.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -90,10 +94,11 @@ namespace Systems.ViewModels
 
         public event Action<string>? BackToDetailRequested;
 
-        public EmployeeResumeViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session)
+        public EmployeeResumeViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
             _session = session;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync(Profile?.IdEmployee));
             BackToDetailCommand = new RelayCommand<object>(_ => { if (Profile is not null) BackToDetailRequested?.Invoke(Profile.IdEmployee); });
             PrintResumeCommand = new RelayCommand<object>(_ => ExportPrintableResume());
@@ -200,6 +205,14 @@ namespace Systems.ViewModels
         private static string E(string? s) => WebUtility.HtmlEncode(s ?? "—");
         private static async Task<List<T>> Safe<T>(Func<Task<List<T>>> loader) { try { return await loader(); } catch { return new List<T>(); } }
         private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items) { target.Clear(); foreach (T item in items) target.Add(item); }
-        private void ShowStatus(string message, bool isError) { StatusMessage = message; IsErrorStatus = isError; HasStatusMessage = true; }
+        private void ShowStatus(string message, bool isError)
+        {
+            StatusMessage = message;
+            IsErrorStatus = isError;
+            HasStatusMessage = true;
+            // Thay đổi: Hiện thông báo Lý lịch trích ngang bằng Toast nổi.
+            if (isError) _toast.Error(message, "Lý lịch trích ngang");
+            else _toast.Success(message, "Lý lịch trích ngang");
+        }
     }
 }
