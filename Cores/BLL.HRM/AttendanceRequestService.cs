@@ -50,6 +50,8 @@ namespace BLL.HRM
             In_AttendanceRequest? req = await _repo.GetByIdAsync(requestId, scope, ct: ct).ConfigureAwait(false);
             if (req is null)
                 throw new HrmBusinessException("Không tìm thấy đơn từ chấm công.", 404, "REQUEST_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ duyệt hoặc từ chối đơn từ của công ty con (403).
+            HrmTenantGuard.EnsureWritable(req.CompanyId, "Không tìm thấy đơn từ chấm công.", "REQUEST_NOT_FOUND");
             if (!string.Equals(req.Status, "Pending", StringComparison.OrdinalIgnoreCase))
                 throw new HrmBusinessException("Đơn từ đã được xử lý trước đó.", 409, "REQUEST_ALREADY_PROCESSED");
 
@@ -68,7 +70,7 @@ namespace BLL.HRM
             req.ApprovalNote = note;
             req.UpdateBy = req.ApprovedBy;
             req.UpdateTime = DateTime.Now;
-            await _repo.UpdateAsync(req, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(req, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
         }
     }

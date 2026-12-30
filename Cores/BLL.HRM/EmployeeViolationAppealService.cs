@@ -30,6 +30,8 @@ namespace BLL.HRM
             In_EmployeeViolation? violation = await _violationRepo.GetByIdAsync(appeal.ViolationId, scope, ct: ct).ConfigureAwait(false);
             if (violation is null)
                 throw new HrmBusinessException("Không tìm thấy bản ghi vi phạm trong phạm vi công ty.", 404, "VIOLATION_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ nộp khiếu nại cho bản ghi vi phạm của công ty con (403).
+            HrmTenantGuard.EnsureWritable(violation.CompanyId, "Không tìm thấy bản ghi vi phạm trong phạm vi công ty.", "VIOLATION_NOT_FOUND");
 
             appeal.Status = "Submitted";
             appeal.CompanyId = principal.ActiveCompanyId;
@@ -46,6 +48,8 @@ namespace BLL.HRM
             In_EmployeeViolationAppeal? appeal = await _repo.GetByIdAsync(appealId, scope, ct: ct).ConfigureAwait(false);
             if (appeal is null)
                 throw new HrmBusinessException("Không tìm thấy đơn khiếu nại.", 404, "APPEAL_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ chuyển trạng thái khiếu nại của công ty con (403).
+            HrmTenantGuard.EnsureWritable(appeal.CompanyId, "Không tìm thấy đơn khiếu nại.", "APPEAL_NOT_FOUND");
             if (!string.Equals(appeal.Status, "Submitted", StringComparison.OrdinalIgnoreCase))
                 throw new HrmBusinessException("Chỉ được chuyển sang xem xét khi đơn đang ở trạng thái Submitted.", 409, "INVALID_APPEAL_STATE");
 
@@ -53,7 +57,7 @@ namespace BLL.HRM
             appeal.ReviewedBy = principal.EmployeeId ?? principal.Username;
             appeal.UpdateBy = appeal.ReviewedBy;
             appeal.UpdateTime = DateTime.Now;
-            await _repo.UpdateAsync(appeal, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(appeal, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
         }
 
@@ -64,6 +68,8 @@ namespace BLL.HRM
             In_EmployeeViolationAppeal? appeal = await _repo.GetByIdAsync(appealId, scope, ct: ct).ConfigureAwait(false);
             if (appeal is null)
                 throw new HrmBusinessException("Không tìm thấy đơn khiếu nại.", 404, "APPEAL_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ giải quyết khiếu nại của công ty con (403).
+            HrmTenantGuard.EnsureWritable(appeal.CompanyId, "Không tìm thấy đơn khiếu nại.", "APPEAL_NOT_FOUND");
             if (string.Equals(appeal.Status, "Approved", StringComparison.OrdinalIgnoreCase) ||
                 string.Equals(appeal.Status, "Rejected", StringComparison.OrdinalIgnoreCase))
                 throw new HrmBusinessException("Đơn khiếu nại đã được giải quyết trước đó.", 409, "APPEAL_ALREADY_RESOLVED");
@@ -77,7 +83,7 @@ namespace BLL.HRM
             appeal.UpdateBy = appeal.ReviewedBy;
             appeal.UpdateTime = DateTime.Now;
 
-            await _repo.UpdateAsync(appeal, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(appeal, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
 
             // Nếu chấp nhận khiếu nại và có mức điều chỉnh tiền phạt/điểm KPI thì đồng bộ ngược lại bản ghi vi phạm gốc.
             if (request.Approve && (request.AdjustedPenaltyAmount.HasValue || request.AdjustedKpiPoints.HasValue))
@@ -89,7 +95,7 @@ namespace BLL.HRM
                     if (request.AdjustedKpiPoints.HasValue) violation.KpiPenaltyPoints = request.AdjustedKpiPoints.Value;
                     violation.UpdateBy = appeal.ReviewedBy;
                     violation.UpdateTime = DateTime.Now;
-                    await _violationRepo.UpdateAsync(violation, scope, ct).ConfigureAwait(false);
+                    await _violationRepo.UpdateAsync(violation, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
                     _cache.RemoveByPrefix("hrm:violations");
                 }
             }

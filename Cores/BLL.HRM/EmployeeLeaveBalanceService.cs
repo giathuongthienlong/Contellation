@@ -1,5 +1,6 @@
 // Thêm mới: Service số dư phép năm nhân sự (tự động trừ phép và tính số dư còn lại khi duyệt đơn nghỉ phép) (A5).
 using BLL.Exceptions;
+using BLL.Heplers;
 using BLL.Interfaces.Caching;
 using BLL.Interfaces.HRM;
 using BLL.Services;
@@ -37,6 +38,8 @@ namespace BLL.HRM
             In_EmployeeLeaveBalance? balance = page.Items.FirstOrDefault();
             if (balance is null)
                 throw new HrmBusinessException($"Chưa khởi tạo số dư phép năm {leaveYear} cho nhân viên '{employeeId}'.", 404, "LEAVE_BALANCE_NOT_FOUND");
+            // Thêm mới: Chặn công ty mẹ trừ phép năm của nhân viên thuộc công ty con (403).
+            HrmTenantGuard.EnsureWritable(balance.CompanyId, $"Chưa khởi tạo số dư phép năm {leaveYear} cho nhân viên '{employeeId}'.", "LEAVE_BALANCE_NOT_FOUND");
 
             decimal available = balance.EntitlementDays + balance.CarriedOverDays - balance.UsedDays;
             if (days > available)
@@ -47,7 +50,7 @@ namespace BLL.HRM
             balance.UpdateBy = principal.EmployeeId ?? principal.Username;
             balance.UpdateTime = DateTime.Now;
 
-            await _repo.UpdateAsync(balance, scope, ct).ConfigureAwait(false);
+            await _repo.UpdateAsync(balance, ResolveWriteCompanies(principal), ct).ConfigureAwait(false);
             _cache.RemoveByPrefix(CacheScope);
             return balance;
         }
