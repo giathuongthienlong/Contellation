@@ -35,39 +35,18 @@
                                 Content="Làm mới"
                                 Command="{Binding RefreshCommand}"
                                 Margin="0,0,8,0" />
+                        <!-- Thay đổi: Bỏ nút "+ Thêm nhân sự" khỏi Dashboard và giữ tại màn hình 02.1 Hồ sơ nhân sự theo yêu cầu người dùng. -->
                         <Button Style="{StaticResource HrmSecondaryButtonStyle}"
                                 Content="Xuất báo cáo"
-                                Command="{Binding ExportReportCommand}"
-                                Margin="0,0,8,0" />
-                        <Button Style="{StaticResource HrmAccentButtonStyle}"
-                                Content="+ Thêm nhân sự"
-                                Command="{Binding AddEmployeeCommand}" />
+                                Command="{Binding ExportReportCommand}" />
                     </StackPanel>
                 </DockPanel>
 
-                <!-- InfoBar cảnh báo nhanh (Warning) -->
-                <ui:InfoBar Title=""
-                            Message="{Binding QuickAlertMessage}"
-                            IsOpen="{Binding HasQuickAlert, Mode=TwoWay}"
-                            Severity="Warning"
-                            IsClosable="False"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
-                <!-- InfoBar báo lỗi API (Error) -->
-                <ui:InfoBar Title="Lỗi tải dữ liệu"
-                            Message="{Binding ErrorMessage}"
-                            IsOpen="{Binding HasError, Mode=TwoWay}"
-                            Severity="Error"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
-                <!-- InfoBar thông báo thao tác (Informational) -->
-                <ui:InfoBar Title="Thông báo"
-                            Message="{Binding ActionNoticeMessage}"
-                            IsOpen="{Binding HasActionNotice, Mode=TwoWay}"
-                            Severity="Informational"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- Hàng 4 StatCard -->
                 <UniformGrid Columns="4" Margin="-6,0,-6,16">

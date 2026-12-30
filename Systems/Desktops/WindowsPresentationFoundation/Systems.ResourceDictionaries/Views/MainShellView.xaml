@@ -242,14 +242,7 @@
                     </DockPanel>
                 </Border>
 
-                <!-- InfoBar lỗi cấp khung chính -->
-                <ui:InfoBar DockPanel.Dock="Top"
-                            Title="Thông báo hệ thống"
-                            Message="{Binding ShellErrorMessage}"
-                            IsOpen="{Binding HasShellError, Mode=TwoWay}"
-                            Severity="Error"
-                            IsClosable="True"
-                            Margin="24,12,24,0" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- Vùng nội dung chính: Dashboard 01.2 + 7 màn hình Core HRM (02.1–02.4, 03.1–03.3) + màn hình phân quyền dự phòng -->
                 <Grid>

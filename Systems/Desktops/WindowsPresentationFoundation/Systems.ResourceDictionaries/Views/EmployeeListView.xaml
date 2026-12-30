@@ -34,12 +34,7 @@
                     </StackPanel>
                 </DockPanel>
 
-                <!-- Thông báo trạng thái -->
-                <ui:InfoBar Title="Thông báo"
-                            Message="{Binding StatusMessage}"
-                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- Thanh tìm kiếm và lọc -->
                 <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
