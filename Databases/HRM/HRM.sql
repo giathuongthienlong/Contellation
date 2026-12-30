@@ -3596,7 +3596,11 @@ SELECT
     t.[StartDate],
     t.[DueDate],
     t.[CompletedAt],
-    CASE WHEN t.[Status] = 'Completed' AND t.[DueDate] IS NOT NULL AND t.[CompletedAt] > t.[DueDate] THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [IsLate]
+    CASE WHEN t.[Status] = 'Completed' AND t.[DueDate] IS NOT NULL AND t.[CompletedAt] > t.[DueDate] THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [IsLate],
+    t.[UpdateBy], -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
+    t.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    t.[IsDeleted], -- Thêm mới: Trả thêm cột IsDeleted theo ánh xạ DTO.
+    t.[Description] -- Thêm mới: Trả thêm cột Description theo ánh xạ DTO.
 FROM [dbo].[TodoTask] t
 LEFT JOIN [dbo].[TodoTask] pt             ON pt.[TaskId] = t.[ParentTaskId]
 LEFT JOIN [dbo].[EmployeeInformation] ab  ON ab.[Id] = t.[AssignedByEmployeeId]
@@ -4485,13 +4489,134 @@ GO
 
 
 -- 10. Bộ View tổng hợp cho các phân hệ mới (gắn sẵn CompanyId phục vụ bộ tự sinh truy vấn)
+-- ============================================================================
+-- Thêm mới: Đồng bộ cấu trúc CSDL với DTO và bộ tự sinh truy vấn; chỉ thêm cột thiếu, giữ nguyên dữ liệu hiện có.
+USE [HRM];
+GO
+-- Thêm mới: Bổ sung [ViolationType].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.ViolationType', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[ViolationType] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [ViolationType].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.ViolationType', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[ViolationType] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [RewardType].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.RewardType', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[RewardType] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [RewardType].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.RewardType', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[RewardType] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [TrainingCourse].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.TrainingCourse', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[TrainingCourse] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [TrainingCourse].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.TrainingCourse', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[TrainingCourse] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [TrainingEnrollment].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.TrainingEnrollment', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[TrainingEnrollment] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [TrainingEnrollment].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.TrainingEnrollment', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[TrainingEnrollment] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [JobPosting].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.JobPosting', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[JobPosting] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [JobPosting].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.JobPosting', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[JobPosting] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [CandidateApplication].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.CandidateApplication', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[CandidateApplication] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [CandidateApplication].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.CandidateApplication', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[CandidateApplication] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [PerformanceReviewCycle].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.PerformanceReviewCycle', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[PerformanceReviewCycle] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [PerformanceReviewCycle].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.PerformanceReviewCycle', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[PerformanceReviewCycle] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [PerformanceReview].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.PerformanceReview', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[PerformanceReview] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [PerformanceReview].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.PerformanceReview', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[PerformanceReview] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [InternalAnnouncement].[UpdateTime] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.InternalAnnouncement', N'UpdateTime') IS NULL
+    ALTER TABLE [dbo].[InternalAnnouncement] ADD [UpdateTime] DATETIME2(0) NULL;
+GO
+-- Thêm mới: Bổ sung [InternalAnnouncement].[UpdateBy] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.InternalAnnouncement', N'UpdateBy') IS NULL
+    ALTER TABLE [dbo].[InternalAnnouncement] ADD [UpdateBy] NVARCHAR(64) NULL;
+GO
+-- Thêm mới: Bổ sung [EmployeeShiftSchedule].[IsDeleted] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.EmployeeShiftSchedule', N'IsDeleted') IS NULL
+    ALTER TABLE [dbo].[EmployeeShiftSchedule] ADD [IsDeleted] BIT NOT NULL CONSTRAINT [DF_EmployeeShiftSchedule_IsDeleted] DEFAULT (0) WITH VALUES;
+GO
+-- Thêm mới: Bổ sung [AttendanceLog].[IsDeleted] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.AttendanceLog', N'IsDeleted') IS NULL
+    ALTER TABLE [dbo].[AttendanceLog] ADD [IsDeleted] BIT NOT NULL CONSTRAINT [DF_AttendanceLog_IsDeleted] DEFAULT (0) WITH VALUES;
+GO
+-- Thêm mới: Bổ sung [LeaveRequest].[IsDeleted] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.LeaveRequest', N'IsDeleted') IS NULL
+    ALTER TABLE [dbo].[LeaveRequest] ADD [IsDeleted] BIT NOT NULL CONSTRAINT [DF_LeaveRequest_IsDeleted] DEFAULT (0) WITH VALUES;
+GO
+-- Thêm mới: Bổ sung [OvertimeRequest].[IsDeleted] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.OvertimeRequest', N'IsDeleted') IS NULL
+    ALTER TABLE [dbo].[OvertimeRequest] ADD [IsDeleted] BIT NOT NULL CONSTRAINT [DF_OvertimeRequest_IsDeleted] DEFAULT (0) WITH VALUES;
+GO
+-- Thêm mới: Bổ sung [ChatParticipant].[ParticipantId] để khớp với DTO khi thêm, đọc hoặc cập nhật dữ liệu.
+IF COL_LENGTH(N'dbo.ChatParticipant', N'ParticipantId') IS NULL
+    ALTER TABLE [dbo].[ChatParticipant] ADD [ParticipantId] BIGINT IDENTITY(1,1) NOT NULL;
+GO
+-- Thêm mới: Tạo bảng khách hàng CRM mà API CRM đang sử dụng, tách dữ liệu theo công ty.
+IF OBJECT_ID(N'[dbo].[CrmCustomer]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[CrmCustomer] (
+        [Id]           VARCHAR(50)    NOT NULL,
+        [CompanyId]    VARCHAR(50)    NOT NULL CONSTRAINT [DF_CrmCustomer_CompanyId] DEFAULT ('CMP_A'),
+        [CustomerCode] NVARCHAR(50)   NOT NULL,
+        [FullName]     NVARCHAR(150)  NOT NULL,
+        [Phone]        NVARCHAR(30)   NULL,
+        [Email]        NVARCHAR(254)  NULL,
+        [Status]       VARCHAR(30)    NOT NULL CONSTRAINT [DF_CrmCustomer_Status] DEFAULT ('Active'),
+        [CreateTime]   DATETIME2(0)   NOT NULL CONSTRAINT [DF_CrmCustomer_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateTime]   DATETIME2(0)   NULL,
+        [UpdateBy]     NVARCHAR(64)   NULL,
+        [IsDeleted]    BIT            NOT NULL CONSTRAINT [DF_CrmCustomer_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_CrmCustomer] PRIMARY KEY ([Id])
+    );
+END
+GO
+-- Thêm mới: Cấp quyền quản trị và quyền truy cập CRM cho nhóm quản lý nhân sự.
+GRANT SELECT, INSERT, UPDATE, DELETE ON [dbo].[CrmCustomer] TO [db_hrm_sysadmin], [db_hrm_hr_manager];
+GO
+
 CREATE OR ALTER VIEW [dbo].[vw_EmployeeViolationDetail] AS
 SELECT
     v.[Id], v.[CompanyId], v.[IdEmployee], e.[DisplayName] AS [EmployeeName],
     v.[IdViolationType], vt.[Code] AS [ViolationCode], vt.[DisplayName] AS [ViolationTypeName],
     vt.[SeverityLevel], v.[ViolationDate], v.[Description], v.[EvidenceUrl],
     v.[PenaltyAmount], v.[KpiPenaltyPoints], v.[ApprovalStatus], v.[ApprovedBy], v.[ApprovedAt],
-    v.[IsDeleted], v.[CreateTime]
+    v.[IsDeleted], v.[CreateTime],
+    v.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    v.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[EmployeeViolation] v
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = v.[IdEmployee]
 INNER JOIN [dbo].[ViolationType] vt ON vt.[Id] = v.[IdViolationType];
@@ -4502,7 +4627,9 @@ SELECT
     r.[Id], r.[CompanyId], r.[IdEmployee], e.[DisplayName] AS [EmployeeName],
     r.[IdRewardType], rt.[Code] AS [RewardCode], rt.[DisplayName] AS [RewardTypeName],
     r.[RewardDate], r.[Reason], r.[BonusAmount], r.[KpiBonusPoints],
-    r.[ApprovalStatus], r.[ApprovedBy], r.[ApprovedAt], r.[IsDeleted], r.[CreateTime]
+    r.[ApprovalStatus], r.[ApprovedBy], r.[ApprovedAt], r.[IsDeleted], r.[CreateTime],
+    r.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    r.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[EmployeeReward] r
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = r.[IdEmployee]
 INNER JOIN [dbo].[RewardType] rt ON rt.[Id] = r.[IdRewardType];
@@ -4515,7 +4642,9 @@ SELECT
     c.[BaseSalary], c.[InsuranceSalary], c.[ContractStatus], c.[SignedDate],
     c.[RenewalAlertDays], c.[Note],
     DATEDIFF(DAY, CAST(GETDATE() AS DATE), c.[EndDate]) AS [DaysUntilExpiry],
-    c.[IsDeleted], c.[CreateTime]
+    c.[IsDeleted], c.[CreateTime],
+    c.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    c.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[EmploymentContract] c
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = c.[IdEmployee];
 GO
@@ -4524,7 +4653,11 @@ CREATE OR ALTER VIEW [dbo].[vw_EmployeeAssetDetail] AS
 SELECT
     a.[Id], a.[CompanyId], a.[IdAsset], ca.[AssetCode], ca.[DisplayName] AS [AssetName], ca.[Category],
     a.[IdEmployee], e.[DisplayName] AS [EmployeeName],
-    a.[AssignedDate], a.[ExpectedReturnDate], a.[ReturnedDate], a.[Status], a.[IsDeleted], a.[CreateTime]
+    a.[AssignedDate], a.[ExpectedReturnDate], a.[ReturnedDate], a.[Status], a.[IsDeleted], a.[CreateTime],
+    a.[ConditionOnAssign], -- Thêm mới: Trả thêm cột ConditionOnAssign theo ánh xạ DTO.
+    a.[ConditionOnReturn], -- Thêm mới: Trả thêm cột ConditionOnReturn theo ánh xạ DTO.
+    a.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    a.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[EmployeeAssetAssignment] a
 INNER JOIN [dbo].[CompanyAsset] ca ON ca.[Id] = a.[IdAsset]
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee];
@@ -4534,7 +4667,9 @@ CREATE OR ALTER VIEW [dbo].[vw_TrainingEnrollmentDetail] AS
 SELECT
     te.[Id], te.[CompanyId], te.[IdCourse], tc.[CourseCode], tc.[DisplayName] AS [CourseName],
     te.[IdEmployee], e.[DisplayName] AS [EmployeeName],
-    te.[EnrollmentStatus], te.[Score], te.[CertificateIssued], te.[CompletedAt], te.[IsDeleted], te.[CreateTime]
+    te.[EnrollmentStatus], te.[Score], te.[CertificateIssued], te.[CompletedAt], te.[IsDeleted], te.[CreateTime],
+    te.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    te.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[TrainingEnrollment] te
 INNER JOIN [dbo].[TrainingCourse] tc ON tc.[Id] = te.[IdCourse]
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = te.[IdEmployee];
@@ -4544,7 +4679,9 @@ CREATE OR ALTER VIEW [dbo].[vw_RecruitmentDetail] AS
 SELECT
     ca.[Id], ca.[CompanyId], ca.[IdJobPosting], jp.[Title] AS [JobTitle],
     ca.[FullName], ca.[Email], ca.[Phone], ca.[Stage], ca.[InterviewScore], ca.[Note],
-    ca.[IsDeleted], ca.[CreateTime]
+    ca.[IsDeleted], ca.[CreateTime],
+    ca.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    ca.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[CandidateApplication] ca
 INNER JOIN [dbo].[JobPosting] jp ON jp.[Id] = ca.[IdJobPosting];
 GO
@@ -4555,7 +4692,9 @@ SELECT
     pr.[IdEmployee], e.[DisplayName] AS [EmployeeName],
     pr.[ReviewerId], rv.[DisplayName] AS [ReviewerName],
     pr.[SelfScore], pr.[ManagerScore], pr.[FinalScore], pr.[Summary], pr.[Status],
-    pr.[IsDeleted], pr.[CreateTime]
+    pr.[IsDeleted], pr.[CreateTime],
+    pr.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    pr.[UpdateBy] -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
 FROM [dbo].[PerformanceReview] pr
 INNER JOIN [dbo].[PerformanceReviewCycle] rc ON rc.[Id] = pr.[IdCycle]
 INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = pr.[IdEmployee]
@@ -5745,4 +5884,14 @@ DROP PROCEDURE IF EXISTS #ContellationEnsureColumns;
 DROP PROCEDURE IF EXISTS #ContellationEnsureForeignKey;
 DROP PROCEDURE IF EXISTS #ContellationEnsureIndex;
 DROP PROCEDURE IF EXISTS #ContellationEnsureKey;
+GO
+
+-- Thêm mới: Tạo hồ sơ nhân viên mẫu tương ứng với tài khoản nv001 để kiểm thử giao diện; không ghi đè hồ sơ đã có.
+USE [HRM];
+GO
+INSERT INTO [dbo].[EmployeeInformation] ([Id], [UserId], [DisplayName], [CompanyId], [HireDate], [EmploymentStatus])
+SELECT N'NV001', u.[UserId], N'Nguyễn Văn An', 'CMP_AB', '2026-01-01', 'Active'
+FROM [UserManagement].[dbo].[Users] u
+WHERE u.[Username] = N'nv001' AND u.[EmployeeId] = 'NV001' AND u.[IsDeleted] = 0
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NV001');
 GO

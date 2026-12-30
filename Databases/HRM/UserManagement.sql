@@ -2229,3 +2229,72 @@ DROP PROCEDURE IF EXISTS #ContellationEnsureForeignKey;
 DROP PROCEDURE IF EXISTS #ContellationEnsureIndex;
 DROP PROCEDURE IF EXISTS #ContellationEnsureKey;
 GO
+
+-- ============================================================================
+-- Thêm mới: Khởi tạo tài khoản mẫu để kiểm thử đăng nhập trên WPF và API.
+-- Chỉ lưu giá trị băm PBKDF2-HMAC-SHA512 dạng VARBINARY; đổi mật khẩu hoặc vô hiệu hóa các tài khoản mẫu trước khi dùng thực tế.
+-- Chạy lại script không ghi đè mật khẩu và không khôi phục quyền đã bị người quản trị thay đổi hoặc thu hồi.
+USE [UserManagement];
+GO
+
+-- Thêm mới: Tạo tài khoản mẫu [admin] cùng quyền ban đầu nếu tài khoản chưa tồn tại.
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WITH (UPDLOCK, HOLDLOCK) WHERE [Username] = N'admin')
+       AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000001')
+    BEGIN
+        INSERT INTO [dbo].[Users] ([UserId], [Username], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
+        VALUES ('a0000000-0000-4000-8000-000000000001', N'admin', NULL, 0xBA6D72ADB96E66F8DCE8B91FAFD7476903E6188DB66D7F91CBE6BA4EA1BC809C1EEA49C8ACCF45631A30BFBC83D2850CFC022F3AC2E2F37168B421ACAF520998, 0x7E74A989647E91FA86AEAA45419B525C2008EA82553BD14490128735305917B3, N'PBKDF2-HMAC-SHA512', 100000, 1);
+
+        INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000001', 'ROL_SYS');
+        INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault])
+        VALUES ('a0000000-0000-4000-8000-000000000001', 'CMP_A', 'IncludeSubsidiaries', 1);
+        INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect])
+        VALUES ('a0000000-0000-4000-8000-000000000001', 'MOD_HRM', 'CMP_A', 'ALLOW');
+        INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect])
+        VALUES ('a0000000-0000-4000-8000-000000000001', 'MOD_CRM', 'CMP_A', 'ALLOW');
+    END;
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+-- Thêm mới: Tạo tài khoản mẫu [nv001] cùng quyền ban đầu nếu tài khoản chưa tồn tại.
+SET XACT_ABORT ON;
+BEGIN TRY
+    BEGIN TRANSACTION;
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WITH (UPDLOCK, HOLDLOCK) WHERE [Username] = N'nv001')
+       AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000002')
+       AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NV001' AND [IsDeleted] = 0)
+    BEGIN
+        INSERT INTO [dbo].[Users] ([UserId], [Username], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
+        VALUES ('a0000000-0000-4000-8000-000000000002', N'nv001', 'NV001', 0xFB8484F7417804F676F207239619F5F4368AA6AD767E850C0CA3AF60D8A4BB74FA7F90706F783C97B73456859AF858EA3CBF7E446A4E85271C6ED12813EE6F4E, 0xAAF42FC68A503DDAA348873FE4311DC54AF2D7763F063F3839D3B7DF593687BD, N'PBKDF2-HMAC-SHA512', 100000, 1);
+
+        INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000002', 'ROL_EMP');
+        INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault])
+        VALUES ('a0000000-0000-4000-8000-000000000002', 'CMP_AB', 'IncludeSubsidiaries', 1);
+        INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect])
+        VALUES ('a0000000-0000-4000-8000-000000000002', 'MOD_HRM', 'CMP_AB', 'ALLOW');
+    END;
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+GO
+
+
+-- Thêm mới: Cấp menu xem mặc định cho nhân viên; chỉ thêm khi nhân viên chưa có bất kỳ cấu hình menu nào.
+IF NOT EXISTS (SELECT 1 FROM [dbo].[RoleMenuAccess] WHERE [RoleId] = 'ROL_EMP')
+BEGIN
+    INSERT INTO [dbo].[RoleMenuAccess] ([RoleId], [MenuId], [CanView])
+    SELECT 'ROL_EMP', [Id], 1
+    FROM [dbo].[AppMenu]
+    WHERE [Id] IN ('MENU_HRM_ROOT', 'MENU_HRM_ATT');
+END
+GO
