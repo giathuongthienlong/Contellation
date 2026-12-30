@@ -6,7 +6,9 @@ Thư mục này chứa bộ script T-SQL thuần (tương thích **SQL Server 20
 
 1. Chạy `UserManagement.sql` để tạo cơ sở dữ liệu `[UserManagement]`, 7 vai trò gốc SQL Server (`db_hrm_*`), bảng tài khoản/phiên đăng nhập/RBAC, view đối chiếu metadata SQL Server và dữ liệu phân quyền mặc định.
 2. Chạy `HRM.sql` để tạo cơ sở dữ liệu `[HRM]` với đầy đủ 5 phân hệ (giữ nguyên toàn bộ 19 bảng gốc đã nâng cấp kiểu dữ liệu/khóa ngoại + các bảng mở rộng), thủ tục tính KPI theo To-do Task và thủ tục tính lương chuẩn Việt Nam.
-3. *(Tùy chọn cho môi trường kiểm thử)* Chạy `TestData.sql` (idempotent — chạy lại nhiều lần an toàn) để nạp đầy đủ dữ liệu mẫu đa công ty (`CMP_A`, `CMP_AB`, `CMP_AC`): phòng ban, chức vụ, 15 nhân sự, liên hệ, địa chỉ 3 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, đánh giá thử việc, chế độ làm việc, quỹ phép, ca gãy, phân ca, chấm công tháng 12/2026, đủ 10 loại đơn từ, vi phạm & khiếu nại, khen thưởng, tài sản, đào tạo, To-do Task, kỳ lương & KPI 12/2026, thông báo nội bộ và các tài khoản mẫu theo từng công ty/vai trò.
+3. *(Tùy chọn cho môi trường kiểm thử)* Chạy `TestData.sql` (idempotent — chạy lại nhiều lần an toàn, kể cả trên CSDL đã có dữ liệu; không cần xóa database) để nạp đầy đủ dữ liệu mẫu đa công ty (`CMP_A`, `CMP_AB`, `CMP_AC`): phòng ban, chức vụ, 15 nhân sự, liên hệ, địa chỉ 3 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, đánh giá thử việc, chế độ làm việc, quỹ phép, ca gãy, phân ca, chấm công tháng 12/2026, đủ 10 loại đơn từ, vi phạm & khiếu nại, khen thưởng, tài sản, đào tạo, To-do Task, kỳ lương & KPI 12/2026, thông báo nội bộ và các tài khoản mẫu theo từng công ty/vai trò.
+
+> Sửa: `TestData.sql` tự bổ sung hồ sơ `NV001` nếu mã này chưa có trên CSDL hiện hữu, vì các bảng con tham chiếu `NV001`. Script không ghi đè hồ sơ hoặc tài khoản đã có. Nếu `UserId` hoặc CCCD của dữ liệu mẫu đã thuộc nhân sự khác, hồ sơ mẫu vẫn được tạo với cột bị trùng để trống và script in cảnh báo. Không cần drop database trước khi chạy lại.
 
 ## Tài khoản kiểm thử (sau khi chạy `TestData.sql`)
 

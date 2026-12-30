@@ -30,104 +30,155 @@ WHERE [Id] = 'CMP_AC' AND [TaxCode] IS NULL;
 GO
 
 -- Thêm mới: Tài khoản mẫu [hr_a] (ROL_HRM, CMP_A, nhân sự NVA002)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'hr_a')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000011')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'hr.a@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVA002' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000011', N'hr_a', N'hr.a@contellation.vn', 'NVA002', 0x0A3AD54AD2A6C99F837D57DC8F2E756C26482ED8ECCC5A6477EE5118E373A4C2EEF3468CAE07F2199013CCA6890C1DFDC30609ED2FE84733668291D4C80B1625, 0xF1C8FCFBC775243535AD9243AD88DADE1EC752FF2506A9C81E4AE019608705BC, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000011' AND [RoleId] = 'ROL_HRM')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000011' AND u.[Username] = N'hr_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000011', 'ROL_HRM');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000011' AND [CompanyId] = 'CMP_A')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000011' AND u.[Username] = N'hr_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000011', 'CMP_A', 'IncludeSubsidiaries', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000011' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_A' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000011' AND u.[Username] = N'hr_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000011', 'MOD_HRM', 'CMP_A', 'Allow');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000011' AND [ModuleId] = 'MOD_CRM' AND ([CompanyId] = 'CMP_A' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000011' AND u.[Username] = N'hr_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000011', 'MOD_CRM', 'CMP_A', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [payroll_a] (ROL_PAY, CMP_A, nhân sự NVA003)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'payroll_a')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000012')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'payroll.a@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVA003' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000012', N'payroll_a', N'payroll.a@contellation.vn', 'NVA003', 0xFC6B7F253614C200C2F3ADEEEF216B75097B17867E425D431E55C5FFF024D20DC30131E0B5EDF87FD79788AB387439E5130CA1E6E830A8E514576566DE462CE0, 0xF305CAFFE1D47BD06F5E31492DED464398249A13EEEACCCBEE502A5E6FB0962C, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000012' AND [RoleId] = 'ROL_PAY')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000012' AND u.[Username] = N'payroll_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000012', 'ROL_PAY');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000012' AND [CompanyId] = 'CMP_A')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000012' AND u.[Username] = N'payroll_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000012', 'CMP_A', 'IncludeSubsidiaries', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000012' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_A' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000012' AND u.[Username] = N'payroll_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000012', 'MOD_HRM', 'CMP_A', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [auditor_a] (ROL_AUD, CMP_A, nhân sự NVA005)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'auditor_a')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000013')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'auditor.a@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVA005' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000013', N'auditor_a', N'auditor.a@contellation.vn', 'NVA005', 0x1AAB5A289DE2224DF54D9BB19EA93829700587EED8138B8C58F53B547941438DF9D2E4A9854231B57FE2CE832577E145EFBAA570561ADFC0C157A087EB556510, 0x8271B78D8A85CA61AFE2A84F942B6E8866741E716CF6F819B49A26CF10774A0E, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000013' AND [RoleId] = 'ROL_AUD')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000013' AND u.[Username] = N'auditor_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000013', 'ROL_AUD');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000013' AND [CompanyId] = 'CMP_A')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000013' AND u.[Username] = N'auditor_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000013', 'CMP_A', 'IncludeSubsidiaries', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000013' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_A' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000013' AND u.[Username] = N'auditor_a') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000013', 'MOD_HRM', 'CMP_A', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [manager_ab] (ROL_DPM, CMP_AB, nhân sự NVAB001)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'manager_ab')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000014')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'manager.ab@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVAB001' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000014', N'manager_ab', N'manager.ab@contellation.vn', 'NVAB001', 0x32C16B1AC2740AE36C54187797E64F21AA0DED38631FC7F5A8EC55DC33034B3802E5B58E9AC7FAB5A1B91C1A3D9F6A12CDF6A412D4DC64D6E1FED960F76752E5, 0x11C9906D6DC948CF731F2FE997786F97ECE89EBC4DFD3F8323609347AE03278E, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000014' AND [RoleId] = 'ROL_DPM')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000014' AND u.[Username] = N'manager_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000014', 'ROL_DPM');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000014' AND [CompanyId] = 'CMP_AB')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000014' AND u.[Username] = N'manager_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000014', 'CMP_AB', 'Self', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000014' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_AB' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000014' AND u.[Username] = N'manager_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000014', 'MOD_HRM', 'CMP_AB', 'Allow');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000014' AND [ModuleId] = 'MOD_CRM' AND ([CompanyId] = 'CMP_AB' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000014' AND u.[Username] = N'manager_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000014', 'MOD_CRM', 'CMP_AB', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [lead_ab] (ROL_TLD, CMP_AB, nhân sự NVAB002)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'lead_ab')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000015')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'lead.ab@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVAB002' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000015', N'lead_ab', N'lead.ab@contellation.vn', 'NVAB002', 0x856B70B1D17B8A1872C4244B1D96E2C30B73021240ACF23944B7AC771F7987C9B7460F33086EF7C2B02F4EC2125DD4D568F74057F450A48D2CBDFFBA227C4557, 0x029416252DAEAF67FB8912F202000F0C7E3AF2316FE48504EB0ADED7AB75E96D, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000015' AND [RoleId] = 'ROL_TLD')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000015' AND u.[Username] = N'lead_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000015', 'ROL_TLD');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000015' AND [CompanyId] = 'CMP_AB')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000015' AND u.[Username] = N'lead_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000015', 'CMP_AB', 'Self', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000015' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_AB' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000015' AND u.[Username] = N'lead_ab') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000015', 'MOD_HRM', 'CMP_AB', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [manager_ac] (ROL_DPM, CMP_AC, nhân sự NVAC001)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'manager_ac')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000016')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'manager.ac@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVAC001' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000016', N'manager_ac', N'manager.ac@contellation.vn', 'NVAC001', 0x5D7182532AD67C6D744C3F289E729F231FA9996B41EC999AB4632FE9247F910F755B2A2D211CB431A567EE89F2E985FDC0595D9943A6485EC38BDC4889386D17, 0xA42D1469CB0DBDAEB6E5DC067A8D98F6C243805BC06EA86997D8BC45DEE47764, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000016' AND [RoleId] = 'ROL_DPM')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000016' AND u.[Username] = N'manager_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000016', 'ROL_DPM');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000016' AND [CompanyId] = 'CMP_AC')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000016' AND u.[Username] = N'manager_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000016', 'CMP_AC', 'Self', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000016' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_AC' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000016' AND u.[Username] = N'manager_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000016', 'MOD_HRM', 'CMP_AC', 'Allow');
 GO
 
 -- Thêm mới: Tài khoản mẫu [nv_ac] (ROL_EMP, CMP_AC, nhân sự NVAC002)
+-- Sửa: Không tạo tài khoản mẫu nếu Username, UserId, Email hoặc mã nhân sự liên kết đã thuộc tài khoản khác, tránh lỗi UNIQUE.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Username] = N'nv_ac')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000017')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [Email] = N'nv.ac@contellation.vn' AND [IsDeleted] = 0)
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[Users] WHERE [EmployeeId] = 'NVAC002' AND [IsDeleted] = 0)
 BEGIN
     INSERT INTO [dbo].[Users] ([UserId], [Username], [Email], [EmployeeId], [PasswordHash], [PasswordSalt], [PasswordAlgorithm], [PasswordIterations], [IsActive])
     VALUES ('a0000000-0000-4000-8000-000000000017', N'nv_ac', N'nv.ac@contellation.vn', 'NVAC002', 0xDD4E2B3A737FFF5F85F894CACB27B6F89F376430F60A791536E9C6612B3650A6F94FCE3B70AF08004A4AA5CD59ADF8D7B127FFE1B3A30E10C8B9B71710C258AC, 0x3C9C7CE7E357223100CA57EA02346C5831AC6D79455C27B304DCACF11AC05193, N'PBKDF2-HMAC-SHA512', 100000, 1);
 END
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserRoles] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000017' AND [RoleId] = 'ROL_EMP')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000017' AND u.[Username] = N'nv_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId]) VALUES ('a0000000-0000-4000-8000-000000000017', 'ROL_EMP');
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserCompanyAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000017' AND [CompanyId] = 'CMP_AC')
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000017' AND u.[Username] = N'nv_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserCompanyAccess] ([UserId], [CompanyId], [AccessScope], [IsDefault]) VALUES ('a0000000-0000-4000-8000-000000000017', 'CMP_AC', 'Self', 1);
 IF NOT EXISTS (SELECT 1 FROM [dbo].[UserModuleAccess] WHERE [UserId] = 'a0000000-0000-4000-8000-000000000017' AND [ModuleId] = 'MOD_HRM' AND ([CompanyId] = 'CMP_AC' OR [CompanyId] IS NULL))
+   AND EXISTS (SELECT 1 FROM [dbo].[Users] u WHERE u.[UserId] = 'a0000000-0000-4000-8000-000000000017' AND u.[Username] = N'nv_ac') -- Sửa: Chỉ gán quyền khi đúng tài khoản mẫu đã được tạo, tránh lỗi khóa ngoại nếu UserId thuộc tài khoản khác.
     INSERT INTO [dbo].[UserModuleAccess] ([UserId], [ModuleId], [CompanyId], [Effect]) VALUES ('a0000000-0000-4000-8000-000000000017', 'MOD_HRM', 'CMP_AC', 'Allow');
 GO
 
@@ -179,65 +230,179 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[CompanyPosition] p WHERE p.[Id] = s.Id);
 GO
 
 -- 2.3. Nhân sự (EmployeeInformation — Id VARCHAR(12)) cho cả 3 công ty (15 nhân sự)
--- Cập nhật nhân sự mẫu NV001 sẵn có để gắn đầy đủ phòng ban, chức vụ và công ty CMP_AB.
-UPDATE [dbo].[EmployeeInformation]
-SET [DisplayName] = N'Nguyễn Minh Khang',
-    [FirstName] = N'Khang',
-    [LastName] = N'Nguyễn Minh',
-    [Birthday] = '1996-05-14',
-    [Gender] = 1,
-    [MaritalStatus] = N'Độc thân',
-    [Nationality] = N'Việt Nam',
-    [CitizenId] = '079096012345',
-    [TaxCode] = '8451209876',
-    [SocialInsuranceNo] = '7916012345',
-    [DependentCount] = 0,
-    [BankName] = N'Vietcombank',
-    [BankAccountNo] = '0071001122334',
-    [BankBranch] = N'Chi nhánh TP.HCM',
-    [IdDepartment] = 'PB_AB_DEV',
-    [IdPosition] = 'CV_AB_DV',
-    [HireDate] = '2024-03-01',
-    [EmploymentStatus] = 'Active',
-    [CompanyId] = 'CMP_AB'
-WHERE [Id] = 'NV001';
+-- Sửa: Bỏ UPDATE ghi đè hồ sơ NV001 đã có, để không thay đổi dữ liệu người dùng đã nhập.
+-- Sửa: NV001 trước đây chỉ được UPDATE, không được INSERT. Nếu CSDL hiện hữu không có NV001
+--      (ví dụ hồ sơ mẫu bị xóa, hoặc CSDL tạo từ bản HRM.sql cũ chưa seed NV001), các bảng con
+--      tham chiếu NV001 bị lỗi Msg 547 khóa ngoại tới EmployeeInformation.Id.
+-- Sửa: Nạp từng nhân sự một. Nếu UNIQUE UserId hoặc CitizenId đã thuộc một mã khác thì vẫn tạo
+--      đúng mã nhân sự mà dữ liệu con cần, chỉ để trống cột bị trùng, và in cảnh báo tiếng Việt.
 
-;WITH SrcEmp AS (
-    -- Tổng Công ty A (6 nhân sự)
-    SELECT 'NVA001' AS Id, NULL AS UserId, N'Nguyễn Hoàng Minh' AS FullName, N'Minh' AS FN, N'Nguyễn Hoàng' AS LN, CAST('1982-04-12' AS DATE) AS BDay, CAST(1 AS BIT) AS Gender, N'Đã kết hôn' AS Marital, '079082001122' AS CCCD, '8012345001' AS MST, '7908200112' AS BHXH, 2 AS Dep, N'Vietcombank' AS Bank, '0071000888999' AS Acc, N'CN Sài Gòn' AS Branch, 'PB_A_BGD' AS Dept, 'CV_A_GD' AS Pos, NULL AS Mgr, CAST('2020-01-10' AS DATE) AS Hire, NULL AS ProbEnd, 'Active' AS Status, 'CMP_A' AS Cmp
-    UNION ALL SELECT 'NVA002', 'a0000000-0000-4000-8000-000000000011', N'Trần Thị Lan Anh',   N'Lan Anh',  N'Trần Thị',   '1989-08-22', 0, N'Đã kết hôn', '079189003344', '8012345002', '7908900334', 1, N'Techcombank', '19035566778801', N'CN Quận 1',    'PB_A_HCNS', 'CV_A_TP', 'NVA001', '2021-06-01', NULL,         'Active',    'CMP_A'
-    UNION ALL SELECT 'NVA003', 'a0000000-0000-4000-8000-000000000012', N'Lê Văn Phúc',        N'Phúc',     N'Lê Văn',     '1991-11-05', 1, N'Đã kết hôn', '079091005566', '8012345003', '7909100556', 1, N'BIDV',        '31010002233445', N'CN Bến Thành', 'PB_A_TCKT', 'CV_A_CV', 'NVA001', '2022-02-15', NULL,         'Active',    'CMP_A'
-    UNION ALL SELECT 'NVA004', NULL,                                   N'Phạm Thu Hương',     N'Hương',    N'Phạm Thu',   '1998-03-19', 0, N'Độc thân',   '079198007788', '8012345004', '7909800778', 0, N'ACB',         '168899221',      N'CN Tân Định',  'PB_A_IT',   'CV_A_CV', 'NVA001', '2026-12-05', '2027-02-04', 'Probation', 'CMP_A'
-    UNION ALL SELECT 'NVA005', 'a0000000-0000-4000-8000-000000000013', N'Đỗ Quốc Bảo',        N'Bảo',      N'Đỗ Quốc',    '1987-09-30', 1, N'Đã kết hôn', '001087009900', '8012345005', '0108700990', 2, N'MB Bank',     '0901234567890',  N'CN Ba Đình',   'PB_A_TCKT', 'CV_A_TP', 'NVA001', '2021-09-01', NULL,         'Active',    'CMP_A'
-    UNION ALL SELECT 'NVA006', NULL,                                   N'Vũ Ngọc Diệp',       N'Diệp',     N'Vũ Ngọc',    '1995-07-11', 0, N'Độc thân',   '079195011223', '8012345006', '7909501122', 0, N'Vietcombank', '0071009988776',  N'CN Kỳ Đồng',   'PB_A_HCNS', 'CV_A_NV', 'NVA002', '2023-04-10', NULL,         'OnLeave',   'CMP_A'
-    -- Công ty con AB (4 nhân sự mới + NV001 = 5 nhân sự)
-    UNION ALL SELECT 'NVAB001','a0000000-0000-4000-8000-000000000014', N'Hoàng Đức Thắng',    N'Thắng',    N'Hoàng Đức',  '1988-02-18', 1, N'Đã kết hôn', '079088022334', '8022345001', '7908802233', 2, N'Techcombank', '19037788990011', N'CN Thủ Đức',   'PB_AB_DEV', 'CV_AB_TP', NULL,     '2021-03-01', NULL,         'Active',    'CMP_AB'
-    UNION ALL SELECT 'NVAB002','a0000000-0000-4000-8000-000000000015', N'Bùi Thị Mai',        N'Mai',      N'Bùi Thị',    '1993-06-25', 0, N'Đã kết hôn', '079193033445', '8022345002', '7909303344', 1, N'ACB',         '223344556',      N'CN Thủ Đức',   'PB_AB_QA',  'CV_AB_TL', 'NVAB001','2022-07-01', NULL,         'Active',    'CMP_AB'
-    UNION ALL SELECT 'NVAB003',NULL,                                   N'Ngô Quang Huy',      N'Huy',      N'Ngô Quang',  '1999-12-03', 1, N'Độc thân',   '079099044556', '8022345003', '7909904455', 0, N'MB Bank',     '0987654321001',  N'CN Quận 9',    'PB_AB_DEV', 'CV_AB_DV', 'NVAB001','2026-12-10', '2027-02-09', 'Probation', 'CMP_AB'
-    UNION ALL SELECT 'NVAB004',NULL,                                   N'Đinh Thị Thanh Tâm', N'Tâm',      N'Đinh Thị',   '1994-10-08', 0, N'Độc thân',   '079194055667', '8022345004', '7909405566', 0, N'Vietcombank', '0071005544332',  N'CN Thủ Đức',   'PB_AB_SAL', 'CV_AB_SL', 'NVAB001','2023-08-15', NULL,         'Active',    'CMP_AB'
-    -- Công ty con AC (4 nhân sự)
-    UNION ALL SELECT 'NVAC001','a0000000-0000-4000-8000-000000000016', N'Trịnh Minh Tuấn',    N'Tuấn',     N'Trịnh Minh', '1986-01-27', 1, N'Đã kết hôn', '048086066778', '8032345001', '4808606677', 2, N'BIDV',        '56110001122334', N'CN Đà Nẵng',   'PB_AC_OPS', 'CV_AC_TP', NULL,     '2021-05-01', NULL,         'Active',    'CMP_AC'
-    UNION ALL SELECT 'NVAC002','a0000000-0000-4000-8000-000000000017', N'Phan Thị Kim Ngân',  N'Ngân',     N'Phan Thị',   '1995-09-16', 0, N'Độc thân',   '048195077889', '8032345002', '4809507788', 0, N'Vietcombank', '0041000334455',  N'CN Hải Châu',  'PB_AC_MKT', 'CV_AC_NV', 'NVAC001','2023-02-01', NULL,         'Active',    'CMP_AC'
-    UNION ALL SELECT 'NVAC003',NULL,                                   N'Lý Thành Đạt',       N'Đạt',      N'Lý Thành',   '2000-04-02', 1, N'Độc thân',   '048000088990', '8032345003', '4800008899', 0, N'Techcombank', '19039900112233', N'CN Đà Nẵng',   'PB_AC_MKT', 'CV_AC_NV', 'NVAC001','2026-12-15', '2027-02-14', 'Probation', 'CMP_AC'
-    UNION ALL SELECT 'NVAC004',NULL,                                   N'Mai Hồng Nhung',     N'Nhung',    N'Mai Hồng',   '1992-03-09', 0, N'Đã kết hôn', '048192099001', '8032345004', '4809209900', 1, N'ACB',         '778899001',      N'CN Sơn Trà',   'PB_AC_OPS', 'CV_AC_NV', 'NVAC001','2022-01-10', NULL,         'Resigned',  'CMP_AC'
-)
-INSERT INTO [dbo].[EmployeeInformation]
-    ([Id], [UserId], [DisplayName], [FirstName], [LastName], [Birthday], [Gender], [MaritalStatus], [Nationality],
-     [CitizenId], [TaxCode], [SocialInsuranceNo], [DependentCount], [BankName], [BankAccountNo], [BankBranch],
-     [IdDepartment], [IdPosition], [DirectManagerId], [HireDate], [ProbationEndDate], [EmploymentStatus], [CompanyId], [IsDeleted])
-SELECT s.Id, TRY_CAST(s.UserId AS UNIQUEIDENTIFIER), s.FullName, s.FN, s.LN, s.BDay, s.Gender, s.Marital, N'Việt Nam',
-       s.CCCD, s.MST, s.BHXH, s.Dep, s.Bank, s.Acc, s.Branch,
-       s.Dept, s.Pos, s.Mgr, s.Hire, s.ProbEnd, s.Status, s.Cmp, 0
-FROM SrcEmp s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Id);
+IF OBJECT_ID(N'tempdb..#SrcEmp') IS NOT NULL DROP TABLE #SrcEmp;
+CREATE TABLE #SrcEmp (
+    [Seq] INT NOT NULL PRIMARY KEY,
+    [Id] VARCHAR(12) NOT NULL,
+    [UserId] UNIQUEIDENTIFIER NULL,
+    [FullName] NVARCHAR(150) NOT NULL,
+    [FN] NVARCHAR(80) NULL,
+    [LN] NVARCHAR(80) NULL,
+    [BDay] DATE NULL,
+    [Gender] BIT NULL,
+    [Marital] NVARCHAR(50) NULL,
+    [CCCD] VARCHAR(20) NULL,
+    [MST] VARCHAR(20) NULL,
+    [BHXH] VARCHAR(20) NULL,
+    [Dep] INT NOT NULL,
+    [Bank] NVARCHAR(100) NULL,
+    [Acc] VARCHAR(30) NULL,
+    [Branch] NVARCHAR(150) NULL,
+    [Dept] VARCHAR(10) NULL,
+    [Pos] VARCHAR(10) NULL,
+    [Mgr] VARCHAR(12) NULL,
+    [Hire] DATE NULL,
+    [ProbEnd] DATE NULL,
+    [Status] VARCHAR(20) NOT NULL,
+    [Cmp] VARCHAR(10) NOT NULL
+);
 
--- Gắn trưởng phòng cho các phòng ban
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA001'  WHERE [Id] = 'PB_A_BGD'  AND [ManagerEmployeeId] IS NULL;
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA002'  WHERE [Id] = 'PB_A_HCNS' AND [ManagerEmployeeId] IS NULL;
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA005'  WHERE [Id] = 'PB_A_TCKT' AND [ManagerEmployeeId] IS NULL;
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAB001' WHERE [Id] = 'PB_AB_DEV' AND [ManagerEmployeeId] IS NULL;
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAB002' WHERE [Id] = 'PB_AB_QA'  AND [ManagerEmployeeId] IS NULL;
-UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAC001' WHERE [Id] = 'PB_AC_OPS' AND [ManagerEmployeeId] IS NULL;
+INSERT INTO #SrcEmp
+    ([Seq], [Id], [UserId], [FullName], [FN], [LN], [BDay], [Gender], [Marital], [CCCD], [MST], [BHXH], [Dep], [Bank], [Acc], [Branch], [Dept], [Pos], [Mgr], [Hire], [ProbEnd], [Status], [Cmp])
+SELECT 1, 'NV001', 'a0000000-0000-4000-8000-000000000002', N'Nguyễn Minh Khang', N'Khang', N'Nguyễn Minh', '1996-05-14', 1, N'Độc thân', '079096012345', '8451209876', '7916012345', 0, N'Vietcombank', '0071001122334', N'Chi nhánh TP.HCM', 'PB_AB_DEV', 'CV_AB_DV', NULL, '2024-03-01', NULL, 'Active', 'CMP_AB'
+UNION ALL SELECT 2, 'NVA001', NULL, N'Nguyễn Hoàng Minh', N'Minh', N'Nguyễn Hoàng', '1982-04-12', 1, N'Đã kết hôn', '079082001122', '8012345001', '7908200112', 2, N'Vietcombank', '0071000888999', N'CN Sài Gòn', 'PB_A_BGD', 'CV_A_GD', NULL, '2020-01-10', NULL, 'Active', 'CMP_A'
+UNION ALL SELECT 3, 'NVA002', 'a0000000-0000-4000-8000-000000000011', N'Trần Thị Lan Anh', N'Lan Anh', N'Trần Thị', '1989-08-22', 0, N'Đã kết hôn', '079189003344', '8012345002', '7908900334', 1, N'Techcombank', '19035566778801', N'CN Quận 1', 'PB_A_HCNS', 'CV_A_TP', 'NVA001', '2021-06-01', NULL, 'Active', 'CMP_A'
+UNION ALL SELECT 4, 'NVA003', 'a0000000-0000-4000-8000-000000000012', N'Lê Văn Phúc', N'Phúc', N'Lê Văn', '1991-11-05', 1, N'Đã kết hôn', '079091005566', '8012345003', '7909100556', 1, N'BIDV', '31010002233445', N'CN Bến Thành', 'PB_A_TCKT', 'CV_A_CV', 'NVA001', '2022-02-15', NULL, 'Active', 'CMP_A'
+UNION ALL SELECT 5, 'NVA004', NULL, N'Phạm Thu Hương', N'Hương', N'Phạm Thu', '1998-03-19', 0, N'Độc thân', '079198007788', '8012345004', '7909800778', 0, N'ACB', '168899221', N'CN Tân Định', 'PB_A_IT', 'CV_A_CV', 'NVA001', '2026-12-05', '2027-02-04', 'Probation', 'CMP_A'
+UNION ALL SELECT 6, 'NVA005', 'a0000000-0000-4000-8000-000000000013', N'Đỗ Quốc Bảo', N'Bảo', N'Đỗ Quốc', '1987-09-30', 1, N'Đã kết hôn', '001087009900', '8012345005', '0108700990', 2, N'MB Bank', '0901234567890', N'CN Ba Đình', 'PB_A_TCKT', 'CV_A_TP', 'NVA001', '2021-09-01', NULL, 'Active', 'CMP_A'
+UNION ALL SELECT 7, 'NVA006', NULL, N'Vũ Ngọc Diệp', N'Diệp', N'Vũ Ngọc', '1995-07-11', 0, N'Độc thân', '079195011223', '8012345006', '7909501122', 0, N'Vietcombank', '0071009988776', N'CN Kỳ Đồng', 'PB_A_HCNS', 'CV_A_NV', 'NVA002', '2023-04-10', NULL, 'OnLeave', 'CMP_A'
+UNION ALL SELECT 8, 'NVAB001', 'a0000000-0000-4000-8000-000000000014', N'Hoàng Đức Thắng', N'Thắng', N'Hoàng Đức', '1988-02-18', 1, N'Đã kết hôn', '079088022334', '8022345001', '7908802233', 2, N'Techcombank', '19037788990011', N'CN Thủ Đức', 'PB_AB_DEV', 'CV_AB_TP', NULL, '2021-03-01', NULL, 'Active', 'CMP_AB'
+UNION ALL SELECT 9, 'NVAB002', 'a0000000-0000-4000-8000-000000000015', N'Bùi Thị Mai', N'Mai', N'Bùi Thị', '1993-06-25', 0, N'Đã kết hôn', '079193033445', '8022345002', '7909303344', 1, N'ACB', '223344556', N'CN Thủ Đức', 'PB_AB_QA', 'CV_AB_TL', 'NVAB001', '2022-07-01', NULL, 'Active', 'CMP_AB'
+UNION ALL SELECT 10, 'NVAB003', NULL, N'Ngô Quang Huy', N'Huy', N'Ngô Quang', '1999-12-03', 1, N'Độc thân', '079099044556', '8022345003', '7909904455', 0, N'MB Bank', '0987654321001', N'CN Quận 9', 'PB_AB_DEV', 'CV_AB_DV', 'NVAB001', '2026-12-10', '2027-02-09', 'Probation', 'CMP_AB'
+UNION ALL SELECT 11, 'NVAB004', NULL, N'Đinh Thị Thanh Tâm', N'Tâm', N'Đinh Thị', '1994-10-08', 0, N'Độc thân', '079194055667', '8022345004', '7909405566', 0, N'Vietcombank', '0071005544332', N'CN Thủ Đức', 'PB_AB_SAL', 'CV_AB_SL', 'NVAB001', '2023-08-15', NULL, 'Active', 'CMP_AB'
+UNION ALL SELECT 12, 'NVAC001', 'a0000000-0000-4000-8000-000000000016', N'Trịnh Minh Tuấn', N'Tuấn', N'Trịnh Minh', '1986-01-27', 1, N'Đã kết hôn', '048086066778', '8032345001', '4808606677', 2, N'BIDV', '56110001122334', N'CN Đà Nẵng', 'PB_AC_OPS', 'CV_AC_TP', NULL, '2021-05-01', NULL, 'Active', 'CMP_AC'
+UNION ALL SELECT 13, 'NVAC002', 'a0000000-0000-4000-8000-000000000017', N'Phan Thị Kim Ngân', N'Ngân', N'Phan Thị', '1995-09-16', 0, N'Độc thân', '048195077889', '8032345002', '4809507788', 0, N'Vietcombank', '0041000334455', N'CN Hải Châu', 'PB_AC_MKT', 'CV_AC_NV', 'NVAC001', '2023-02-01', NULL, 'Active', 'CMP_AC'
+UNION ALL SELECT 14, 'NVAC003', NULL, N'Lý Thành Đạt', N'Đạt', N'Lý Thành', '2000-04-02', 1, N'Độc thân', '048000088990', '8032345003', '4800008899', 0, N'Techcombank', '19039900112233', N'CN Đà Nẵng', 'PB_AC_MKT', 'CV_AC_NV', 'NVAC001', '2026-12-15', '2027-02-14', 'Probation', 'CMP_AC'
+UNION ALL SELECT 15, 'NVAC004', NULL, N'Mai Hồng Nhung', N'Nhung', N'Mai Hồng', '1992-03-09', 0, N'Đã kết hôn', '048192099001', '8032345004', '4809209900', 1, N'ACB', '778899001', N'CN Sơn Trà', 'PB_AC_OPS', 'CV_AC_NV', 'NVAC001', '2022-01-10', NULL, 'Resigned', 'CMP_AC';
+
+-- Thêm mới: Kiểm tra trước, báo mã nhân sự mẫu còn thiếu và các UserId/CCCD đã bị nhân sự khác giữ.
+DECLARE @Missing NVARCHAR(400) = N'';
+SELECT @Missing = @Missing + CASE WHEN @Missing = N'' THEN N'' ELSE N', ' END + s.[Id]
+FROM #SrcEmp s
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.[Id]);
+IF @Missing <> N''
+    PRINT N'Kiểm tra trước: sẽ bổ sung các mã nhân sự mẫu chưa có: ' + @Missing + N'.';
+ELSE
+    PRINT N'Kiểm tra trước: đủ các mã nhân sự mẫu, giữ nguyên hồ sơ hiện có.';
+
+DECLARE @Conflict NVARCHAR(400);
+DECLARE curConflict CURSOR LOCAL FAST_FORWARD FOR
+    SELECT N'Cảnh báo: mã ' + s.[Id]
+         + CASE
+             WHEN s.[UserId] IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM [dbo].[EmployeeInformation] e
+                    WHERE e.[UserId] = s.[UserId] AND e.[Id] <> s.[Id] AND e.[IsDeleted] = 0)
+             THEN N' có UserId đã gắn với nhân sự khác'
+             ELSE N''
+           END
+         + CASE
+             WHEN s.[CCCD] IS NOT NULL AND EXISTS (
+                    SELECT 1 FROM [dbo].[EmployeeInformation] e
+                    WHERE e.[CitizenId] = s.[CCCD] AND e.[Id] <> s.[Id] AND e.[IsDeleted] = 0)
+             THEN N' có CCCD đã thuộc nhân sự khác'
+             ELSE N''
+           END
+         + N'.'
+    FROM #SrcEmp s
+    WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.[Id])
+      AND (
+            (s.[UserId] IS NOT NULL AND EXISTS (
+                SELECT 1 FROM [dbo].[EmployeeInformation] e
+                WHERE e.[UserId] = s.[UserId] AND e.[Id] <> s.[Id] AND e.[IsDeleted] = 0))
+         OR (s.[CCCD] IS NOT NULL AND EXISTS (
+                SELECT 1 FROM [dbo].[EmployeeInformation] e
+                WHERE e.[CitizenId] = s.[CCCD] AND e.[Id] <> s.[Id] AND e.[IsDeleted] = 0))
+      );
+OPEN curConflict;
+FETCH NEXT FROM curConflict INTO @Conflict;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    PRINT @Conflict;
+    FETCH NEXT FROM curConflict INTO @Conflict;
+END
+CLOSE curConflict;
+DEALLOCATE curConflict;
+
+DECLARE @Seq INT = 1;
+DECLARE @Id VARCHAR(12), @UserId UNIQUEIDENTIFIER, @FullName NVARCHAR(150), @FN NVARCHAR(80), @LN NVARCHAR(80);
+DECLARE @BDay DATE, @Gender BIT, @Marital NVARCHAR(50), @CCCD VARCHAR(20), @MST VARCHAR(20), @BHXH VARCHAR(20);
+DECLARE @Dep INT, @Bank NVARCHAR(100), @Acc VARCHAR(30), @Branch NVARCHAR(150);
+DECLARE @Dept VARCHAR(10), @Pos VARCHAR(10), @Mgr VARCHAR(12), @Hire DATE, @ProbEnd DATE, @Status VARCHAR(20), @Cmp VARCHAR(10);
+
+WHILE @Seq <= 15
+BEGIN
+    SELECT @Id = [Id], @UserId = [UserId], @FullName = [FullName], @FN = [FN], @LN = [LN],
+           @BDay = [BDay], @Gender = [Gender], @Marital = [Marital], @CCCD = [CCCD], @MST = [MST], @BHXH = [BHXH],
+           @Dep = [Dep], @Bank = [Bank], @Acc = [Acc], @Branch = [Branch], @Dept = [Dept], @Pos = [Pos], @Mgr = [Mgr],
+           @Hire = [Hire], @ProbEnd = [ProbEnd], @Status = [Status], @Cmp = [Cmp]
+    FROM #SrcEmp
+    WHERE [Seq] = @Seq;
+
+    IF NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = @Id)
+    BEGIN
+        -- Sửa: Không gán UserId nếu tài khoản đó đã liên kết với một nhân sự khác, tránh lỗi UNIQUE và vẫn giữ đúng mã nhân sự.
+        IF @UserId IS NOT NULL AND EXISTS (
+            SELECT 1 FROM [dbo].[EmployeeInformation] e
+            WHERE e.[UserId] = @UserId AND e.[IsDeleted] = 0)
+            SET @UserId = NULL;
+
+        -- Sửa: Không gán CCCD nếu CCCD đó đã thuộc nhân sự khác, tránh lỗi UNIQUE làm mất cả mã nhân sự.
+        IF @CCCD IS NOT NULL AND EXISTS (
+            SELECT 1 FROM [dbo].[EmployeeInformation] e
+            WHERE e.[CitizenId] = @CCCD AND e.[IsDeleted] = 0)
+            SET @CCCD = NULL;
+
+        -- Sửa: Bỏ phòng ban/chức vụ/quản lý nếu mã tham chiếu chưa tồn tại, để INSERT nhân sự không bị lỗi khóa ngoại.
+        IF @Dept IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [dbo].[Department] d WHERE d.[Id] = @Dept)
+            SET @Dept = NULL;
+        IF @Pos IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [dbo].[CompanyPosition] p WHERE p.[Id] = @Pos)
+            SET @Pos = NULL;
+        IF @Mgr IS NOT NULL AND NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] m WHERE m.[Id] = @Mgr)
+            SET @Mgr = NULL;
+
+        BEGIN TRY
+            INSERT INTO [dbo].[EmployeeInformation]
+                ([Id], [UserId], [DisplayName], [FirstName], [LastName], [Birthday], [Gender], [MaritalStatus], [Nationality],
+                 [CitizenId], [TaxCode], [SocialInsuranceNo], [DependentCount], [BankName], [BankAccountNo], [BankBranch],
+                 [IdDepartment], [IdPosition], [DirectManagerId], [HireDate], [ProbationEndDate], [EmploymentStatus], [CompanyId], [IsDeleted])
+            VALUES
+                (@Id, @UserId, @FullName, @FN, @LN, @BDay, @Gender, @Marital, N'Việt Nam',
+                 @CCCD, @MST, @BHXH, @Dep, @Bank, @Acc, @Branch,
+                 @Dept, @Pos, @Mgr, @Hire, @ProbEnd, @Status, @Cmp, 0);
+        END TRY
+        BEGIN CATCH
+            PRINT N'Không thể thêm nhân sự ' + @Id + N': ' + ERROR_MESSAGE();
+        END CATCH
+    END
+
+    SET @Seq += 1;
+END
+
+-- Thêm mới: Gắn quản lý trực tiếp nếu hồ sơ mẫu chưa có quản lý và mã quản lý đã tồn tại; không ghi đè quản lý người dùng đã chọn.
+UPDATE e
+SET e.[DirectManagerId] = s.[Mgr]
+FROM [dbo].[EmployeeInformation] e
+INNER JOIN #SrcEmp s ON s.[Id] = e.[Id]
+WHERE e.[DirectManagerId] IS NULL
+  AND s.[Mgr] IS NOT NULL
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] m WHERE m.[Id] = s.[Mgr]);
+
+-- Sửa: Chỉ gắn trưởng phòng khi nhân sự trưởng phòng đã tồn tại, tránh lỗi FK_Department_ManagerEmployee.
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA001'  WHERE [Id] = 'PB_A_BGD'  AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVA001');
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA002'  WHERE [Id] = 'PB_A_HCNS' AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVA002');
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVA005'  WHERE [Id] = 'PB_A_TCKT' AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVA005');
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAB001' WHERE [Id] = 'PB_AB_DEV' AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVAB001');
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAB002' WHERE [Id] = 'PB_AB_QA'  AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVAB002');
+UPDATE [dbo].[Department] SET [ManagerEmployeeId] = 'NVAC001' WHERE [Id] = 'PB_AC_OPS' AND [ManagerEmployeeId] IS NULL AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NVAC001');
+
+DROP TABLE #SrcEmp;
 GO
 
 -- 2.4. Liên hệ nhân sự (EmployeeContact)
@@ -258,7 +423,9 @@ GO
 INSERT INTO [dbo].[EmployeeContact] ([IdEmployee], [PersonalPhone], [WorkPhone], [PersonalEmail], [WorkEmail], [EmergencyContactName], [EmergencyRelationship], [EmergencyPhone], [IsPrimary], [IsDeleted])
 SELECT s.Emp, s.PPhone, s.WPhone, s.PEmail, s.WEmail, s.EmName, s.EmRel, s.EmPhone, 1, 0
 FROM SrcContact s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeContact] c WHERE c.[IdEmployee] = s.Emp AND c.[IsPrimary] = 1);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeContact] c WHERE c.[IdEmployee] = s.Emp AND c.[IsPrimary] = 1)
+  -- Sửa: Chỉ thêm liên hệ khi nhân sự đã tồn tại, tránh Msg 547 nếu mã nhân sự mẫu bị thiếu.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
 
 -- 2.5. Địa chỉ 3 cấp Việt Nam (EmployeeAddress: Permanent / Temporary / Hometown)
@@ -278,7 +445,9 @@ GO
 INSERT INTO [dbo].[EmployeeAddress] ([IdEmployee], [AddressType], [WardId], [StreetAddress], [IsPrimary])
 SELECT s.Emp, s.AType, ISNULL((SELECT TOP 1 [Id] FROM [dbo].[VnWard] WHERE [Id] = s.WardId), (SELECT TOP 1 [Id] FROM [dbo].[VnWard] ORDER BY [Id])), s.Street, s.IsPrim
 FROM SrcAddr s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeAddress] a WHERE a.[IdEmployee] = s.Emp AND a.[AddressType] = s.AType);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeAddress] a WHERE a.[IdEmployee] = s.Emp AND a.[AddressType] = s.AType)
+  -- Sửa: Chỉ thêm địa chỉ khi nhân sự đã tồn tại, tránh Msg 547 khóa ngoại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
 
 -- 2.6. Gia đình & Người phụ thuộc (EmployeeFamily)
@@ -295,7 +464,9 @@ GO
 INSERT INTO [dbo].[EmployeeFamily] ([CompanyId], [IdEmployee], [FullName], [Relationship], [DateOfBirth], [Phone], [IsDependent], [IsEmergencyContact], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.Name, s.Rel, s.DOB, s.Phone, s.IsDep, s.IsEm, 0
 FROM SrcFam s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeFamily] f WHERE f.[IdEmployee] = s.Emp AND f.[FullName] = s.Name);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeFamily] f WHERE f.[IdEmployee] = s.Emp AND f.[FullName] = s.Name)
+  -- Sửa: Chỉ thêm người thân khi nhân sự đã tồn tại, tránh Msg 547 khóa ngoại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
 
 -- 2.7. Tài khoản ngân hàng (EmployeeBankAccount)
@@ -327,12 +498,16 @@ GO
 INSERT INTO [dbo].[EmploymentContract] ([CompanyId], [IdEmployee], [ContractNumber], [ContractType], [StartDate], [EndDate], [BaseSalary], [InsuranceSalary], [ContractStatus], [SignedDate], [RenewalAlertDays], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.No, s.CType, s.SDate, s.EDate, s.BaseSal, s.InsSal, s.Status, s.SDate, 30, 0
 FROM SrcContract s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmploymentContract] c WHERE c.[ContractNumber] = s.No);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmploymentContract] c WHERE c.[ContractNumber] = s.No)
+  -- Sửa: Chỉ thêm hợp đồng khi nhân sự đã tồn tại, tránh Msg 547 khóa ngoại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 
 INSERT INTO [dbo].[EmployeeContract] ([ContractNo], [IdEmployee], [ContractType], [BaseSalary], [InsuranceSalary], [KpiBonusBase], [RegionCode], [EffectiveFrom], [EffectiveTo], [IsActive])
 SELECT ec.[ContractNumber], ec.[IdEmployee], ec.[ContractType], ec.[BaseSalary], ec.[InsuranceSalary], ROUND(ec.[BaseSalary] * 0.15, 0), 1, ec.[StartDate], ec.[EndDate], 1
 FROM [dbo].[EmploymentContract] ec
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeContract] x WHERE x.[ContractNo] = ec.[ContractNumber]);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeContract] x WHERE x.[ContractNo] = ec.[ContractNumber])
+  -- Sửa: Chỉ sao chép hợp đồng khi nhân sự của hợp đồng còn tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = ec.[IdEmployee]);
 GO
 
 -- 2.9. Giấy tờ hồ sơ nhân sự (EmployeeRequiredDocument) — có giấy tờ quá hạn (Overdue) để hiển thị cảnh báo Dashboard
@@ -348,7 +523,9 @@ GO
 INSERT INTO [dbo].[EmployeeRequiredDocument] ([CompanyId], [IdEmployee], [DocumentType], [DocumentName], [IsMandatory], [DueDate], [SubmittedDate], [Status], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.DType, s.DName, 1, s.Due, s.Sub, s.Status, 0
 FROM SrcDoc s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeRequiredDocument] d WHERE d.[IdEmployee] = s.Emp AND d.[DocumentType] = s.DType);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeRequiredDocument] d WHERE d.[IdEmployee] = s.Emp AND d.[DocumentType] = s.DType)
+  -- Sửa: Chỉ thêm giấy tờ khi nhân sự đã tồn tại, tránh Msg 547 khóa ngoại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
 
 -- 2.10. Đánh giá thử việc (EmployeeProbationEvaluation)
@@ -361,7 +538,10 @@ GO
 INSERT INTO [dbo].[EmployeeProbationEvaluation] ([CompanyId], [IdEmployee], [EvaluatorId], [ProbationStartDate], [ProbationEndDate], [EvaluationDate], [SkillScore], [AttitudeScore], [CultureFitScore], [OverallScore], [Result], [Comments], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.EvalId, s.SDate, s.EDate, s.EvalDate, s.Sk, s.At, s.Cu, s.Ov, s.Res, s.Cmt, 0
 FROM SrcProb s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeProbationEvaluation] p WHERE p.[IdEmployee] = s.Emp AND p.[EvaluationDate] = s.EvalDate);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeProbationEvaluation] p WHERE p.[IdEmployee] = s.Emp AND p.[EvaluationDate] = s.EvalDate)
+  -- Sửa: Chỉ thêm đánh giá thử việc khi nhân sự và người đánh giá đều đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND (s.EvalId IS NULL OR EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] ev WHERE ev.[Id] = s.EvalId));
 GO
 
 -- 2.11. Chế độ làm việc (WorkRegime & EmployeeWorkRegime) và Quỹ phép năm (EmployeeLeaveBalance)
@@ -380,12 +560,19 @@ SELECT e.[CompanyId], e.[Id],
        CASE e.[CompanyId] WHEN 'CMP_A' THEN 'WR_A_STD' WHEN 'CMP_AB' THEN 'WR_AB_STD' ELSE 'WR_AC_OPS' END,
        ISNULL(e.[HireDate], '2026-01-01'), 0
 FROM [dbo].[EmployeeInformation] e
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeWorkRegime] er WHERE er.[IdEmployee] = e.[Id]);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeWorkRegime] er WHERE er.[IdEmployee] = e.[Id])
+  -- Sửa: Chỉ gắn chế độ làm việc khi mã chế độ của công ty đã tồn tại.
+  AND EXISTS (
+        SELECT 1 FROM [dbo].[WorkRegime] wr
+        WHERE wr.[Id] = CASE e.[CompanyId] WHEN 'CMP_A' THEN 'WR_A_STD' WHEN 'CMP_AB' THEN 'WR_AB_STD' ELSE 'WR_AC_OPS' END
+  );
 
 INSERT INTO [dbo].[EmployeeLeaveBalance] ([CompanyId], [IdEmployee], [LeaveTypeId], [LeaveYear], [EntitlementDays], [CarriedOverDays], [UsedDays], [RemainingDays], [IsDeleted])
 SELECT e.[CompanyId], e.[Id], 'LV_AL', 2026, 12.0, 2.0, 4.5, 9.5, 0
 FROM [dbo].[EmployeeInformation] e
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeLeaveBalance] lb WHERE lb.[IdEmployee] = e.[Id] AND lb.[LeaveTypeId] = 'LV_AL' AND lb.[LeaveYear] = 2026);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeLeaveBalance] lb WHERE lb.[IdEmployee] = e.[Id] AND lb.[LeaveTypeId] = 'LV_AL' AND lb.[LeaveYear] = 2026)
+  -- Sửa: Chỉ thêm quỹ phép khi loại phép LV_AL đã có trong danh mục.
+  AND EXISTS (SELECT 1 FROM [dbo].[LeaveType] lt WHERE lt.[LeaveTypeId] = 'LV_AL');
 GO
 
 -- 2.12. Ca làm việc bổ sung cho CMP_AB và CMP_AC (gồm cả Ca gãy 2 khung giờ)
@@ -398,16 +585,22 @@ GO
 INSERT INTO [dbo].[WorkShift] ([ShiftId], [ShiftTypeId], [ShiftCode], [DisplayName], [StartTime], [EndTime], [StandardHours], [WorkDayCredit], [GraceLateMinutes], [GraceEarlyMinutes], [IsOvernight], [NightShiftBonusRate], [IsDeleted], [CompanyId])
 SELECT s.Id, s.SType, s.Code, s.Name, s.STime, s.ETime, s.Hrs, s.Cred, 10, 5, 0, 0, 0, s.Cmp
 FROM SrcShift s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[WorkShift] w WHERE w.[ShiftId] = s.Id);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[WorkShift] w WHERE w.[ShiftId] = s.Id)
+  -- Sửa: Không thêm ca nếu mã ca đã được dùng bởi ca khác, tránh lỗi UNIQUE mã ca.
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[WorkShift] w WHERE w.[ShiftCode] = s.Code);
 
 -- Khung giờ chi tiết cho các ca gãy bổ sung
+-- Sửa: Chỉ thêm khung giờ ca gãy khi ca SHF_AB_GY đã tồn tại.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[WorkShiftSegment] WHERE [ShiftId] = 'SHF_AB_GY')
+   AND EXISTS (SELECT 1 FROM [dbo].[WorkShift] WHERE [ShiftId] = 'SHF_AB_GY')
 BEGIN
     INSERT INTO [dbo].[WorkShiftSegment] ([ShiftId], [SegmentOrder], [StartTime], [EndTime], [IsOvernight])
     VALUES ('SHF_AB_GY', 1, '08:00:00', '12:00:00', 0),
            ('SHF_AB_GY', 2, '17:00:00', '21:00:00', 0);
 END
+-- Sửa: Chỉ thêm khung giờ ca gãy khi ca SHF_AC_GY đã tồn tại.
 IF NOT EXISTS (SELECT 1 FROM [dbo].[WorkShiftSegment] WHERE [ShiftId] = 'SHF_AC_GY')
+   AND EXISTS (SELECT 1 FROM [dbo].[WorkShift] WHERE [ShiftId] = 'SHF_AC_GY')
 BEGIN
     INSERT INTO [dbo].[WorkShiftSegment] ([ShiftId], [SegmentOrder], [StartTime], [EndTime], [IsOvernight])
     VALUES ('SHF_AC_GY', 1, '07:30:00', '11:30:00', 0),
@@ -440,7 +633,12 @@ SELECT e.[Id],
 FROM [dbo].[EmployeeInformation] e
 CROSS JOIN Dates d
 WHERE e.[EmploymentStatus] IN ('Active', 'Probation')
-  AND NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeShiftSchedule] sc WHERE sc.[IdEmployee] = e.[Id] AND sc.[WorkDate] = d.WDate);
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeShiftSchedule] sc WHERE sc.[IdEmployee] = e.[Id] AND sc.[WorkDate] = d.WDate)
+  -- Sửa: Chỉ phân ca khi ca làm việc tương ứng của công ty đã tồn tại.
+  AND EXISTS (
+        SELECT 1 FROM [dbo].[WorkShift] w
+        WHERE w.[ShiftId] = CASE e.[CompanyId] WHEN 'CMP_A' THEN 'SHF_HC' WHEN 'CMP_AB' THEN 'SHF_AB_HC' ELSE 'SHF_AC_HC' END
+  );
 
 -- Nhật ký chấm công hôm nay (2026-12-30) và hôm qua (2026-12-29) để Dashboard có số liệu chấm công thực tế
 ;WITH SrcLog AS (
@@ -470,7 +668,10 @@ WHERE e.[EmploymentStatus] IN ('Active', 'Probation')
 INSERT INTO [dbo].[AttendanceLog] ([IdEmployee], [ShiftId], [WorkDate], [CheckInTime], [CheckOutTime], [CheckInMethod], [LateMinutes], [EarlyLeaveMinutes], [WorkedHours], [OvertimeHours], [NightHours], [WorkDayEarned], [AttendanceStatus], [CompanyId], [IsDeleted])
 SELECT s.Emp, s.Shf, s.WDate, s.CIn, s.COut, 'FaceID', s.Late, 0, s.Hrs, 0, 0, s.WDay, s.St, s.Cmp, 0
 FROM SrcLog s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceLog] l WHERE l.[IdEmployee] = s.Emp AND l.[WorkDate] = s.WDate);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceLog] l WHERE l.[IdEmployee] = s.Emp AND l.[WorkDate] = s.WDate)
+  -- Sửa: Chỉ thêm nhật ký chấm công khi nhân sự và ca làm việc đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND EXISTS (SELECT 1 FROM [dbo].[WorkShift] w WHERE w.[ShiftId] = s.Shf);
 GO
 
 
@@ -484,7 +685,12 @@ SELECT ROW_NUMBER() OVER (ORDER BY e.[Id]) + 20261200,
        '2026-12-30', 0, e.[CompanyId]
 FROM [dbo].[EmployeeInformation] e
 WHERE e.[EmploymentStatus] IN ('Active', 'Probation')
-  AND NOT EXISTS (SELECT 1 FROM [dbo].[Timesheet] ts WHERE ts.[IdEmployee] = e.[Id] AND ts.[Date] = '2026-12-30');
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[Timesheet] ts WHERE ts.[IdEmployee] = e.[Id] AND ts.[Date] = '2026-12-30')
+  -- Sửa: Chỉ thêm bảng công khi ca làm việc tương ứng đã tồn tại.
+  AND EXISTS (
+        SELECT 1 FROM [dbo].[WorkShift] w
+        WHERE w.[ShiftId] = CASE e.[CompanyId] WHEN 'CMP_A' THEN 'SHF_HC' WHEN 'CMP_AB' THEN 'SHF_AB_HC' ELSE 'SHF_AC_HC' END
+  );
 GO
 
 -- 2.14. Đơn từ chấm công (AttendanceRequest) — ĐỦ CẢ 10 LOẠI ĐƠN!
@@ -503,7 +709,11 @@ GO
 INSERT INTO [dbo].[AttendanceRequest] ([CompanyId], [IdEmployee], [RequestType], [LeaveTypeId], [FromDateTime], [ToDateTime], [DurationHours], [TotalDays], [Location], [Reason], [Status], [PeriodId], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.RType, s.LType, s.FDT, s.TDT, s.Hrs, s.Days, s.Loc, s.Reason, s.St, s.PId, 0
 FROM SrcReq s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceRequest] r WHERE r.[IdEmployee] = s.Emp AND r.[RequestType] = s.RType AND r.[FromDateTime] = s.FDT);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceRequest] r WHERE r.[IdEmployee] = s.Emp AND r.[RequestType] = s.RType AND r.[FromDateTime] = s.FDT)
+  -- Sửa: Chỉ thêm đơn từ khi nhân sự đã tồn tại, và kỳ công/loại phép nếu có cũng phải tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND (s.PId IS NULL OR EXISTS (SELECT 1 FROM [dbo].[AttendancePeriod] ap WHERE ap.[Id] = s.PId))
+  AND (s.LType IS NULL OR EXISTS (SELECT 1 FROM [dbo].[LeaveType] lt WHERE lt.[LeaveTypeId] = s.LType));
 GO
 
 -- 2.15. Vi phạm kỷ luật & Khiếu nại (ViolationType, EmployeeViolation, EmployeeViolationAppeal)
@@ -527,7 +737,10 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[ViolationType] v WHERE v.[Id] = s.Id);
 INSERT INTO [dbo].[EmployeeViolation] ([CompanyId], [IdEmployee], [IdViolationType], [ViolationDate], [Description], [PenaltyAmount], [KpiPenaltyPoints], [ApprovalStatus], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.VT, s.VDate, s.Descr, s.Pen, s.Kpi, s.St, 0
 FROM SrcViol s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeViolation] v WHERE v.[IdEmployee] = s.Emp AND v.[ViolationDate] = s.VDate AND v.[IdViolationType] = s.VT);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeViolation] v WHERE v.[IdEmployee] = s.Emp AND v.[ViolationDate] = s.VDate AND v.[IdViolationType] = s.VT)
+  -- Sửa: Chỉ thêm vi phạm khi nhân sự và loại vi phạm đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND EXISTS (SELECT 1 FROM [dbo].[ViolationType] vt WHERE vt.[Id] = s.VT);
 
 -- Khiếu nại vi phạm mẫu
 INSERT INTO [dbo].[EmployeeViolationAppeal] ([CompanyId], [ViolationId], [IdEmployee], [AppealReason], [Status], [IsDeleted])
@@ -556,7 +769,10 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[RewardType] r WHERE r.[Id] = s.Id);
 INSERT INTO [dbo].[EmployeeReward] ([CompanyId], [IdEmployee], [IdRewardType], [RewardDate], [Reason], [BonusAmount], [KpiBonusPoints], [ApprovalStatus], [IsDeleted])
 SELECT s.Cmp, s.Emp, s.RT, s.RDate, s.Reason, s.Bonus, s.Kpi, s.St, 0
 FROM SrcRew s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeReward] r WHERE r.[IdEmployee] = s.Emp AND r.[RewardDate] = s.RDate AND r.[IdRewardType] = s.RT);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeReward] r WHERE r.[IdEmployee] = s.Emp AND r.[RewardDate] = s.RDate AND r.[IdRewardType] = s.RT)
+  -- Sửa: Chỉ thêm khen thưởng khi nhân sự và loại khen thưởng đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND EXISTS (SELECT 1 FROM [dbo].[RewardType] rt WHERE rt.[Id] = s.RT);
 GO
 
 -- 2.17. Tài sản cấp phát (CompanyAsset & EmployeeAssetAssignment)
@@ -579,7 +795,10 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[CompanyAsset] a WHERE a.[Id] = s.Id);
 INSERT INTO [dbo].[EmployeeAssetAssignment] ([CompanyId], [IdAsset], [IdEmployee], [AssignedDate], [ConditionOnAssign], [Status], [IsDeleted])
 SELECT s.Cmp, s.Ast, s.Emp, s.ADate, s.Cond, s.St, 0
 FROM SrcAsgn s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeAssetAssignment] x WHERE x.[IdAsset] = s.Ast AND x.[IdEmployee] = s.Emp);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeAssetAssignment] x WHERE x.[IdAsset] = s.Ast AND x.[IdEmployee] = s.Emp)
+  -- Sửa: Chỉ cấp phát tài sản khi nhân sự và tài sản đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND EXISTS (SELECT 1 FROM [dbo].[CompanyAsset] a WHERE a.[Id] = s.Ast);
 GO
 
 -- 2.18. Đào tạo (TrainingCourse & TrainingEnrollment)
@@ -603,7 +822,10 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TrainingCourse] t WHERE t.[Id] = s.Id);
 INSERT INTO [dbo].[TrainingEnrollment] ([CompanyId], [IdCourse], [IdEmployee], [EnrollmentStatus], [Score], [CertificateIssued], [IsDeleted])
 SELECT s.Cmp, s.CId, s.Emp, s.St, s.Score, s.Cert, 0
 FROM SrcEnr s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TrainingEnrollment] e WHERE e.[IdCourse] = s.CId AND e.[IdEmployee] = s.Emp);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TrainingEnrollment] e WHERE e.[IdCourse] = s.CId AND e.[IdEmployee] = s.Emp)
+  -- Sửa: Chỉ ghi danh đào tạo khi nhân sự và khóa học đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] emp WHERE emp.[Id] = s.Emp)
+  AND EXISTS (SELECT 1 FROM [dbo].[TrainingCourse] tc WHERE tc.[Id] = s.CId);
 GO
 
 -- 2.19. Công việc To-do Task (3 bước: Assigned -> Testing -> Completed)
@@ -621,7 +843,12 @@ INSERT INTO [dbo].[TodoTask]
 SELECT CAST(s.TId AS UNIQUEIDENTIFIER), s.Code, s.Title, s.ByEmp, s.ToEmp, s.Dept,
        2, s.Prio, s.Wt, s.St, s.Tester, s.Score, '2026-12-20', '2026-12-31', s.Cmp, 0
 FROM SrcTask s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TodoTask] t WHERE t.[TaskCode] = s.Code);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[TodoTask] t WHERE t.[TaskCode] = s.Code)
+  -- Sửa: Chỉ thêm công việc khi người giao, người nhận, người kiểm thử (nếu có) và phòng ban đã tồn tại.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.ByEmp)
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.ToEmp)
+  AND (s.Tester IS NULL OR EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Tester))
+  AND (s.Dept IS NULL OR EXISTS (SELECT 1 FROM [dbo].[Department] d WHERE d.[Id] = s.Dept));
 GO
 
 -- 2.20. Kỳ lương, Bảng lương chuẩn VN & KPI Tháng 12/2026 (PayrollPeriod, Pay, PayrollDetail, EmployeeKpiSummary)
@@ -632,7 +859,9 @@ GO
 INSERT INTO [dbo].[PayrollPeriod] ([PeriodId], [YearNum], [MonthNum], [FromDate], [ToDate], [StandardWorkDays], [Status], [CompanyId])
 SELECT s.Id, s.Yr, s.Mo, s.FDate, s.TDate, s.Days, s.St, s.Cmp
 FROM SrcPP s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[PayrollPeriod] p WHERE p.[PeriodId] = s.Id);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[PayrollPeriod] p WHERE p.[PeriodId] = s.Id)
+  -- Sửa: Không thêm kỳ lương nếu tháng/năm đó đã có kỳ khác, tránh lỗi UNIQUE UQ_PayrollPeriod_YM.
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[PayrollPeriod] p WHERE p.[YearNum] = s.Yr AND p.[MonthNum] = s.Mo);
 
 -- Bảng lương mẫu chuẩn Việt Nam (BHXH 8%, BHYT 1.5%, BHTN 1%, giảm trừ bản thân 11tr + NPT 4.4tr)
 ;WITH SrcPay AS (
@@ -651,10 +880,22 @@ INSERT INTO [dbo].[Pay]
      [Allowance], [NonTaxableAllowance], [Bonus], [KpiBonus], [GrossSalary], [SocialInsurance], [HealthInsurance],
      [UnemploymentInsurance], [PersonalDeduction], [DependentDeduction], [TaxableIncome], [PIT], [OtherDeduction],
      [NetSalary], [PayrollStatus], [Date], [IsDeleted], [CompanyId])
-SELECT s.Id, s.PId, s.Emp, s.Base, s.Ins, s.WD, s.Base, 0, 0, 0, 0, s.KpiB, s.Gross, s.BHXH, s.BHYT, s.BHTN,
+SELECT s.Id,
+       -- Sửa: Nếu kỳ PP202612 không có nhưng tháng 12/2026 đã có kỳ khác, gắn bảng lương vào kỳ đang có để không lỗi khóa ngoại và vẫn có dữ liệu lương.
+       COALESCE(
+           (SELECT pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[PeriodId] = s.PId),
+           (SELECT TOP 1 pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[YearNum] = 2026 AND pp.[MonthNum] = 12)
+       ),
+       s.Emp, s.Base, s.Ins, s.WD, s.Base, 0, 0, 0, 0, s.KpiB, s.Gross, s.BHXH, s.BHYT, s.BHTN,
        s.PDed, s.DDed, s.TaxInc, s.PIT, 0, s.Net, 'Calculated', '2026-12-30', 0, s.Cmp
 FROM SrcPay s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[Pay] p WHERE p.[Id] = s.Id);
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[Pay] p WHERE p.[Id] = s.Id)
+  -- Sửa: Chỉ thêm bảng lương khi nhân sự đã tồn tại và tìm được kỳ lương tháng 12/2026.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND COALESCE(
+           (SELECT pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[PeriodId] = s.PId),
+           (SELECT TOP 1 pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[YearNum] = 2026 AND pp.[MonthNum] = 12)
+      ) IS NOT NULL;
 
 -- Tổng hợp KPI tháng 12/2026
 ;WITH SrcKpi AS (
@@ -669,9 +910,28 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[Pay] p WHERE p.[Id] = s.Id);
 )
 INSERT INTO [dbo].[EmployeeKpiSummary]
     ([PeriodId], [IdEmployee], [TotalTasks], [CompletedTasks], [OnTimeTasks], [TotalWeight], [KpiScore10], [KpiGrade], [KpiBonusRate], [KpiBonusAmount], [CompanyId])
-SELECT s.PId, s.Emp, s.Tot, s.Comp, s.OnT, s.Wt, s.Sc, s.Gr, s.Rate, s.Amt, s.Cmp
+SELECT
+       -- Sửa: Dùng kỳ lương tháng 12/2026 đang có nếu mã PP202612 không tồn tại, để KPI không bị lỗi khóa ngoại.
+       COALESCE(
+           (SELECT pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[PeriodId] = s.PId),
+           (SELECT TOP 1 pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[YearNum] = 2026 AND pp.[MonthNum] = 12)
+       ),
+       s.Emp, s.Tot, s.Comp, s.OnT, s.Wt, s.Sc, s.Gr, s.Rate, s.Amt, s.Cmp
 FROM SrcKpi s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeKpiSummary] k WHERE k.[PeriodId] = s.PId AND k.[IdEmployee] = s.Emp);
+WHERE NOT EXISTS (
+        SELECT 1 FROM [dbo].[EmployeeKpiSummary] k
+        WHERE k.[IdEmployee] = s.Emp
+          AND k.[PeriodId] = COALESCE(
+                (SELECT pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[PeriodId] = s.PId),
+                (SELECT TOP 1 pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[YearNum] = 2026 AND pp.[MonthNum] = 12)
+          )
+      )
+  -- Sửa: Chỉ thêm KPI khi nhân sự đã tồn tại và tìm được kỳ lương tháng 12/2026.
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND COALESCE(
+           (SELECT pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[PeriodId] = s.PId),
+           (SELECT TOP 1 pp.[PeriodId] FROM [dbo].[PayrollPeriod] pp WHERE pp.[YearNum] = 2026 AND pp.[MonthNum] = 12)
+      ) IS NOT NULL;
 GO
 
 -- 2.21. Thông báo nội bộ (InternalAnnouncement)
