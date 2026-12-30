@@ -169,7 +169,8 @@ namespace Contellation.Genaral.Servers
                             string pName = $"@p{r}_{c}";
                             sb.Append(pName);
                             object? val = item is null ? null : props[c].GetValue(item);
-                            batchParams.Add(new SqlServerParameter(pName, val));
+                            // Sửa: Giữ kiểu thuộc tính khi chèn hàng loạt có giá trị null.
+                            batchParams.Add(new SqlServerParameter(pName, val, props[c].PropertyType));
                         }
                         sb.Append(')');
                     }

@@ -13,6 +13,8 @@ namespace DTO.HRM
         public Guid TaskId { get; set; }
         public string FromStatus { get; set; } = string.Empty;
         public string ToStatus { get; set; } = string.Empty;
+        // Sửa: Bảng lịch sử lưu người chuyển trạng thái trong cột ChangedBy.
+        [SqlColumn("ChangedBy")]
         public string ChangedByEmployeeId { get; set; } = string.Empty;
         public string? Note { get; set; }
     }

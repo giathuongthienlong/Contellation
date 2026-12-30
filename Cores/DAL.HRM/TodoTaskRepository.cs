@@ -36,7 +36,7 @@ namespace DAL.HRM
             Guid id = Guid.NewGuid();
             En_TodoTask entity = ObjectMapper.MapObjectToClass<En_TodoTask>(request);
             entity.TaskId = id;
-            entity.Status = "Todo";
+            entity.Status = "Assigned"; // Sửa: Dùng trạng thái ban đầu hợp lệ theo ràng buộc CK_TodoTask_Status.
             entity.UpdateBy = updatedBy;
             entity.UpdateTime = DateTime.Now;
             entity.IsDeleted = false;
@@ -53,7 +53,8 @@ namespace DAL.HRM
             task.TesterEmployeeId = request.TesterEmployeeId ?? task.TesterEmployeeId;
             task.TestResult = request.TestResult ?? task.TestResult;
             if (!string.IsNullOrWhiteSpace(request.TestResult)) task.TestedAt = DateTime.Now;
-            if (string.Equals(request.TargetStatus, "Done", StringComparison.OrdinalIgnoreCase)) task.CompletedAt = DateTime.Now;
+            // Sửa: Ghi nhận thời điểm hoàn thành theo trạng thái Completed của SQL Server.
+            if (string.Equals(request.TargetStatus, "Completed", StringComparison.OrdinalIgnoreCase)) task.CompletedAt = DateTime.Now;
             task.UpdateBy = request.ChangedByEmployeeId;
             task.UpdateTime = DateTime.Now;
             await _db.HrmDb.UpdateAsync(task, ct: ct).ConfigureAwait(false);
@@ -79,7 +80,7 @@ namespace DAL.HRM
             task.EvaluatedByEmployeeId = request.EvaluatedByEmployeeId;
             task.EvaluatedAt = DateTime.Now;
             task.EvaluationComment = request.EvaluationComment;
-            task.Status = "Done";
+            task.Status = "Completed"; // Sửa: Ghi trạng thái hoàn thành hợp lệ theo ràng buộc CK_TodoTask_Status.
             task.CompletedAt ??= DateTime.Now;
             task.UpdateBy = request.EvaluatedByEmployeeId;
             task.UpdateTime = DateTime.Now;
