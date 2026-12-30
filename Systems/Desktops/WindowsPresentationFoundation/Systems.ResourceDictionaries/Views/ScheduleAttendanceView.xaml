@@ -18,19 +18,9 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
                 </DockPanel>
 
-                <!-- Cảnh báo khóa kỳ công -->
-                <ui:InfoBar Title="Kỳ công đã khóa"
-                            Message="{Binding PeriodLockBanner}"
-                            IsOpen="{Binding IsCurrentPeriodLocked, Mode=OneWay}"
-                            Severity="Warning"
-                            IsClosable="False"
-                            Margin="0,0,0,10" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
-                <ui:InfoBar Title="Trạng thái thao tác"
-                            Message="{Binding StatusMessage}"
-                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- Thanh quản lý Kỳ công (Open / Locked / Closed) -->
                 <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12">

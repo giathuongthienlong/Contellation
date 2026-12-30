@@ -18,11 +18,7 @@
                     <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
                 </DockPanel>
 
-                <ui:InfoBar Title="Đơn từ chấm công"
-                            Message="{Binding StatusMessage}"
-                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
-                            IsClosable="True"
-                            Margin="0,0,0,12" />
+                <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 
                 <!-- Thẻ số dư phép năm -->
                 <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
