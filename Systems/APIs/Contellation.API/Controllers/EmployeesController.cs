@@ -84,6 +84,12 @@ namespace Contellation.API.Controllers
             return  Ok(ResponseExtention<int>.Ok(await _service.AddEmployeeAddressAsync(id, request, ct), "Thêm địa chỉ thành công."));
         }
 
+        // Thêm mới: Endpoint lấy danh sách liên hệ của nhân sự cho màn hình 02.2 Hồ sơ chi tiết (tab Liên hệ & Địa chỉ).
+        [HttpGet("employees/{id}/contacts")]
+        [HrmAuthorize("HRM.Employee.ReadOwn")]
+        public async Task<ActionResult<In_ApiResponse<List<In_EmployeeContact>>>> GetContacts(string id, CancellationToken ct)
+            => Ok(ResponseExtention<List<In_EmployeeContact>>.Ok(await _service.GetEmployeeContactsAsync(id, ct)));
+
         [HttpPost("employees/{id}/contacts")]
         [HrmAuthorize("HRM.Employee.Write")]
         public async Task<ActionResult<In_ApiResponse<int>>> AddContact(string id, [FromBody] object requestObj, CancellationToken ct)

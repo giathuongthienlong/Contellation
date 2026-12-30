@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Contellation.Genaral.Heplers;
 // Thay đổi: Đồng bộ sang chuẩn interface In_/thực thể En_ sau khi tách các file DTO cũ.
 using DTO.Interfaces.HRM;
 using Contellation.API.Authentication.Attribute;
@@ -34,6 +36,47 @@ namespace Contellation.API.Controllers
         [HrmAuthorize]
         public async Task<ActionResult<In_ApiResponse<List<In_WorkShift>>>> GetShifts([FromQuery] string? shiftTypeId, CancellationToken ct)
             => Ok(ResponseExtention<List<In_WorkShift>>.Ok(await _service.GetWorkShiftsAsync(shiftTypeId, ct)));
+
+        // Thêm mới: Endpoint tạo mới ca làm việc kèm các khung giờ ca gãy (segments) cho màn hình 03.1 Cấu hình Ca làm việc.
+        [HttpPost("shifts")]
+        [HrmAuthorize("HRM.Attendance.Write")]
+        public async Task<ActionResult<In_ApiResponse<object>>> CreateShift([FromBody] object requestObj, CancellationToken ct)
+        {
+            // Sửa: Tách trường "segments" (kiểu interface List<In_WorkShiftSegment>) trước khi gọi MapAndValidate để System.Text.Json không lỗi deserialize interface.
+            List<In_WorkShiftSegment> parsedSegments = new();
+            object mapSource = requestObj;
+            if (requestObj is JsonElement je && je.ValueKind == JsonValueKind.Object)
+            {
+                Dictionary<string, JsonElement> scalarOnly = new(StringComparer.OrdinalIgnoreCase);
+                foreach (JsonProperty prop in je.EnumerateObject())
+                {
+                    if (string.Equals(prop.Name, "segments", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (prop.Value.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (JsonElement s in prop.Value.EnumerateArray())
+                                parsedSegments.Add(ObjectMapper.MapObjectToClass<In_WorkShiftSegment, En_WorkShiftSegment>(s));
+                        }
+                    }
+                    else
+                    {
+                        scalarOnly[prop.Name] = prop.Value;
+                    }
+                }
+                mapSource = scalarOnly;
+            }
+            In_WorkShift shift = ApiRequestMapper.MapAndValidate<In_WorkShift, En_WorkShift>(mapSource);
+            shift.Segments = parsedSegments;
+            string shiftId = await _service.CreateWorkShiftAsync(shift, ct);
+            return Ok(ResponseExtention<object>.Ok(new { shiftId }, "Tạo ca làm việc thành công."));
+        }
+
+        // Thêm mới: Endpoint tra cứu danh sách phân ca nhân sự cho màn hình 03.2 Phân ca & Chấm công chi tiết.
+        [HttpGet("schedules")]
+        [HrmAuthorize("HRM.Attendance.ReadOwn")]
+        public async Task<ActionResult<In_ApiResponse<List<In_EmployeeShiftSchedule>>>> GetSchedules(
+            [FromQuery] string? employeeId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, CancellationToken ct)
+            => Ok(ResponseExtention<List<In_EmployeeShiftSchedule>>.Ok(await _service.GetSchedulesAsync(employeeId, fromDate, toDate, ct)));
 
         [HttpPost("schedules")]
         [HrmAuthorize("HRM.Shift.Manage")]
