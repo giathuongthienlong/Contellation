@@ -18,6 +18,9 @@ namespace Systems.Interfaces
         string StatusMessage { get; }
         bool IsErrorStatus { get; }
         bool CanSave { get; }
+        // Thêm mới: Đánh dấu hồ sơ thuộc công ty con khi công ty mẹ mở xem (chỉ xem, không cho chỉnh sửa).
+        bool IsReadOnlySubsidiary { get; }
+        string ReadOnlySubsidiaryNotice { get; }
         string HeaderTitle { get; }
 
         // Tab 1: Thông tin chung

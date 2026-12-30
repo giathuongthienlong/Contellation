@@ -21,6 +21,10 @@ namespace Systems.Interfaces
         /// <summary>Mã biểu tượng nếu có.</summary>
         string? IconKey { get; set; }
 
+        // Thêm mới: Chuỗi tên biểu tượng Contellation.Icons (vd: fa:House, fa:Users) để hiển thị ở cả thanh menu mở rộng và thu gọn.
+        /// <summary>Chuỗi định danh biểu tượng cho control Contellation.Icons.Wpf.Icon.</summary>
+        string IconKind { get; set; }
+
         /// <summary>Trạng thái mục đang được chọn.</summary>
         bool IsSelected { get; set; }
 

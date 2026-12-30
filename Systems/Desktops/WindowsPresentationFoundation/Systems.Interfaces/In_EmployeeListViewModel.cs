@@ -24,6 +24,8 @@ namespace Systems.Interfaces
         bool CanCreate { get; }
         bool CanUpdate { get; }
         bool CanDelete { get; }
+        // Thêm mới: Mã công ty đang làm việc để ẩn nút Xóa và gắn nhãn chỉ xem cho nhân sự thuộc công ty con.
+        string ActiveCompanyId { get; }
         ObservableCollection<En_Department> Departments { get; }
         ObservableCollection<string> StatusFilterOptions { get; }
         ObservableCollection<En_EmployeeProfile> PagedEmployees { get; }
