@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 02.4 Sơ đồ tổ chức & Cây đa công ty (A -> AB, AC, phòng ban và chức vụ).
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.Authentication;
@@ -17,6 +19,8 @@ namespace Systems.ViewModels
     {
         private readonly In_HrmApiClient _apiClient;
         private readonly In_HrmSessionStore _session;
+        // Thêm mới: Dịch vụ Toast báo lỗi trên màn hình 02.4 Sơ đồ tổ chức.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -69,10 +73,11 @@ namespace Systems.ViewModels
         public event Action<string>? SwitchCompanyRequested;
         public event Action<string>? OpenEmployeeDetailRequested;
 
-        public OrgChartViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session)
+        public OrgChartViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
             _session = session;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SelectNodeCommand = new RelayCommand<object>(p => { if (p is In_OrgTreeNode node) SelectedNode = node; });
             SwitchToSelectedCompanyCommand = new RelayCommand<object>(_ =>
@@ -119,6 +124,8 @@ namespace Systems.ViewModels
                 StatusMessage = $"Không thể tải sơ đồ tổ chức: {ex.Message}";
                 IsErrorStatus = true;
                 HasStatusMessage = true;
+                // Thay đổi: Hiện lỗi tải sơ đồ tổ chức bằng Toast nổi.
+                _toast.Error(StatusMessage, "Sơ đồ tổ chức");
             }
             finally
             {

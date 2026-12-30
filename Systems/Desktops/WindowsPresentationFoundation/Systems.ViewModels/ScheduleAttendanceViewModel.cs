@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 03.2 Phân ca nhân sự & Chấm công chi tiết — kiểm tra và hiển thị trạng thái khóa kỳ công.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -15,6 +17,8 @@ namespace Systems.ViewModels
     public sealed class ScheduleAttendanceViewModel : OnChanged, In_ScheduleAttendanceViewModel
     {
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 03.2 Phân ca & Chấm công.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -79,9 +83,10 @@ namespace Systems.ViewModels
         public ICommand LockPeriodCommand { get; }
         public ICommand UnlockPeriodCommand { get; }
 
-        public ScheduleAttendanceViewModel(In_HrmApiClient apiClient)
+        public ScheduleAttendanceViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             AssignScheduleCommand = new RelayCommand<object>(_ => _ = AssignScheduleAsync());
             CheckInCommand = new RelayCommand<object>(_ => _ = CheckInAsync());
@@ -261,6 +266,14 @@ namespace Systems.ViewModels
         private static DateTime? TryParseDate(string? text)
             => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dt) ? dt : null;
 
-        private void ShowStatus(string message, bool isError) { StatusMessage = message; IsErrorStatus = isError; HasStatusMessage = true; }
+        private void ShowStatus(string message, bool isError)
+        {
+            StatusMessage = message;
+            IsErrorStatus = isError;
+            HasStatusMessage = true;
+            // Thay đổi: Hiện thông báo Phân ca & Chấm công bằng Toast nổi.
+            if (isError) _toast.Error(message, "Phân ca & Chấm công");
+            else _toast.Success(message, "Phân ca & Chấm công");
+        }
     }
 }

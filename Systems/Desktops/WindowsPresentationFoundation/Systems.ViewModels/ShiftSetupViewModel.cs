@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 03.1 Cấu hình Ca làm việc (Hành chính, Part-time, Ca gãy kèm nhiều khung giờ) và Chế độ công.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -17,6 +19,8 @@ namespace Systems.ViewModels
     public sealed class ShiftSetupViewModel : OnChanged, In_ShiftSetupViewModel
     {
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 03.1 Cấu hình ca làm việc.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -77,9 +81,10 @@ namespace Systems.ViewModels
         public ICommand RemoveSegmentCommand { get; }
         public ICommand CreateShiftCommand { get; }
 
-        public ShiftSetupViewModel(In_HrmApiClient apiClient)
+        public ShiftSetupViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             AddSegmentCommand = new RelayCommand<object>(_ => AddDraftSegment());
             RemoveSegmentCommand = new RelayCommand<object>(p => RemoveDraftSegment(p as In_ShiftSegmentDraft));
@@ -239,6 +244,14 @@ namespace Systems.ViewModels
         private static decimal ParseDecimal(string text, decimal fallback)
             => decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal d) ? d : fallback;
 
-        private void ShowStatus(string message, bool isError) { StatusMessage = message; IsErrorStatus = isError; HasStatusMessage = true; }
+        private void ShowStatus(string message, bool isError)
+        {
+            StatusMessage = message;
+            IsErrorStatus = isError;
+            HasStatusMessage = true;
+            // Thay đổi: Hiện thông báo Cấu hình ca làm việc bằng Toast nổi.
+            if (isError) _toast.Error(message, "Cấu hình ca làm việc");
+            else _toast.Success(message, "Cấu hình ca làm việc");
+        }
     }
 }

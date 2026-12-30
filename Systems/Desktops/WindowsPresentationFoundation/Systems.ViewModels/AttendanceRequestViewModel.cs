@@ -1,4 +1,6 @@
 // Thêm mới: ViewModel màn hình 03.3 Đơn từ chấm công (Nghỉ phép, OT, Đi muộn, Về sớm, WFH, Công tác, Xác nhận công...) và Số dư phép năm.
+using Contellation.Custom.Controls;
+using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
 using Contellation.General;
 using DTO.HRM;
@@ -15,6 +17,8 @@ namespace Systems.ViewModels
     public sealed class AttendanceRequestViewModel : OnChanged, In_AttendanceRequestViewModel
     {
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 03.3 Đơn từ chấm công.
+        private readonly In_ToastService _toast;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -90,9 +94,10 @@ namespace Systems.ViewModels
         public ICommand ApproveRequestCommand { get; }
         public ICommand RejectRequestCommand { get; }
 
-        public AttendanceRequestViewModel(In_HrmApiClient apiClient)
+        public AttendanceRequestViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SubmitRequestCommand = new RelayCommand<object>(_ => _ = SubmitRequestAsync());
             ApproveRequestCommand = new RelayCommand<object>(p => _ = ProcessDecisionAsync(p as En_AttendanceRequest, approve: true));
@@ -233,6 +238,14 @@ namespace Systems.ViewModels
         private static decimal ParseDecimal(string text, decimal fallback)
             => decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal d) ? d : fallback;
 
-        private void ShowStatus(string message, bool isError) { StatusMessage = message; IsErrorStatus = isError; HasStatusMessage = true; }
+        private void ShowStatus(string message, bool isError)
+        {
+            StatusMessage = message;
+            IsErrorStatus = isError;
+            HasStatusMessage = true;
+            // Thay đổi: Hiện thông báo Đơn từ chấm công bằng Toast nổi.
+            if (isError) _toast.Error(message, "Đơn từ chấm công");
+            else _toast.Success(message, "Đơn từ chấm công");
+        }
     }
 }
