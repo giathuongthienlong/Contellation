@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)HRM\HrmSecurityHelper.cs" />
+    <!-- Thêm mới: Kiểm tra phạm vi công ty cho các bảng con không có CompanyId. -->
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\HrmTenantGuard.cs" />
       <Compile Include="$(MSBuildThisFileDirectory)Caching\InMemoryCacheService.cs" />
   </ItemGroup>
 </Project>

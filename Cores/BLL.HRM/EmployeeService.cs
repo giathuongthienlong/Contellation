@@ -4,6 +4,7 @@ using BLL.Exceptions;
 using BLL.Heplers;
 using BLL.Interfaces;
 using DAL.Interfaces;
+using Contellation.General.Interfaces.Server;
 using DTO.HRM;
 
 namespace BLL.HRM
@@ -49,19 +50,45 @@ namespace BLL.HRM
                 throw new HrmBusinessException($"Không tìm thấy nhân sự '{employeeId}' để xóa.", 404, "EMPLOYEE_NOT_FOUND");
         }
 
-        public Task<List<In_EmployeeAddress>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default)
-            => _repo.GetEmployeeAddressesAsync(employeeId, ct);
+        public async Task<List<In_EmployeeAddress>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default)
+        {
+            // Thêm mới: Chỉ trả địa chỉ khi nhân viên thuộc phạm vi đọc của request.
+            await EnsureEmployeeReadableAsync(employeeId, ct).ConfigureAwait(false);
+            return await _repo.GetEmployeeAddressesAsync(employeeId, ct).ConfigureAwait(false);
+        }
 
         public async Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Chỉ thêm địa chỉ cho nhân viên thuộc công ty đang làm việc.
+            await EnsureEmployeeWritableAsync(employeeId, ct).ConfigureAwait(false);
             return await _repo.AddEmployeeAddressAsync(employeeId, request, ct).ConfigureAwait(false);
         }
 
         public async Task<int> AddEmployeeContactAsync(In_EmployeeContact request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Bảng liên hệ không có CompanyId nên phải kiểm tra công ty của nhân viên trước khi ghi.
+            await EnsureEmployeeWritableAsync(request.IdEmployee, ct).ConfigureAwait(false);
             return await _repo.UpsertEmployeeContactAsync(request, updatedBy, ct).ConfigureAwait(false);
+        }
+
+        // Thêm mới: Kiểm tra nhân viên thuộc phạm vi đọc của request.
+        private async Task EnsureEmployeeReadableAsync(string employeeId, CancellationToken ct)
+        {
+            string? companyId = await _repo.GetEmployeeCompanyIdAsync(employeeId, ct).ConfigureAwait(false);
+            HrmTenantGuard.EnsureReadable(companyId ?? string.Empty, $"Không tìm thấy nhân sự có mã '{employeeId}'.", "EMPLOYEE_NOT_FOUND");
+            if (SqlTenantScopeAccessor.Current is null && companyId is null)
+                throw new HrmBusinessException($"Không tìm thấy nhân sự có mã '{employeeId}'.", 404, "EMPLOYEE_NOT_FOUND");
+        }
+
+        // Thêm mới: Kiểm tra nhân viên thuộc công ty đang làm việc trước khi ghi dữ liệu con.
+        private async Task EnsureEmployeeWritableAsync(string employeeId, CancellationToken ct)
+        {
+            string? companyId = await _repo.GetEmployeeCompanyIdAsync(employeeId, ct).ConfigureAwait(false);
+            if (companyId is null)
+                throw new HrmBusinessException($"Không tìm thấy nhân sự có mã '{employeeId}'.", 404, "EMPLOYEE_NOT_FOUND");
+            HrmTenantGuard.EnsureWritable(companyId, $"Không tìm thấy nhân sự có mã '{employeeId}'.", "EMPLOYEE_NOT_FOUND");
         }
 
         public Task<List<In_VnProvince>> GetProvincesAsync(CancellationToken ct = default) => _repo.GetProvincesAsync(ct);
