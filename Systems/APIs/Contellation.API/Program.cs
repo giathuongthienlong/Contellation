@@ -63,23 +63,25 @@ namespace Contellation.API
 
             var app = builder.Build();
 
-            // Middleware xử lý ngoại lệ toàn cục trả về ApiResponse<object> thống nhất.
+            // Sửa: Chỉ bật HSTS và chuyển hướng HTTPS ở môi trường không phải Development (và bỏ lời gọi UseHttpsRedirection trùng lặp).
+            // Nguyên nhân: Khi chạy từ Visual Studio với launchSettings.json (http://localhost:5108 + https://localhost:7163),
+            // UseHttpsRedirection trả về 307 sang HTTPS khiến HttpClient của WPF tự xóa header Authorization: Bearer và gây lỗi 401 ở mọi API sau khi đăng nhập.
             if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-}
-app.UseHttpsRedirection();
-app.UseCors("ContellationCors");
-app.UseMiddleware<HrmExceptionMiddleware>();
-app.UseMiddleware<LoginRateLimitMiddleware>();
+            {
+                app.UseHsts();
+                app.UseHttpsRedirection();
+            }
+
+            // Middleware xử lý ngoại lệ toàn cục trả về ApiResponse<object> thống nhất.
+            app.UseCors("ContellationCors");
+            app.UseMiddleware<HrmExceptionMiddleware>();
+            app.UseMiddleware<LoginRateLimitMiddleware>();
 
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
-            app.UseHttpsRedirection();
 
             // Middleware xác thực JWT HS256 thuần .NET BCL.
             app.UseMiddleware<HrmJwtMiddleware>();

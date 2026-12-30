@@ -39,7 +39,12 @@ namespace Systems.ViewModels.Services
             }
             else
             {
-                _httpClient = new HttpClient
+                // Sửa: Tắt tự động chuyển hướng của HttpClientHandler để tự xử lý 307/308 cùng máy chủ (HTTP -> HTTPS) mà không bị mất header Authorization: Bearer.
+                var handler = new HttpClientHandler
+                {
+                    AllowAutoRedirect = false
+                };
+                _httpClient = new HttpClient(handler, disposeHandler: true)
                 {
                     BaseAddress = new Uri(NormalizeBaseUrl(config.BaseUrl)),
                     Timeout = TimeSpan.FromSeconds(Math.Max(5, config.TimeoutSeconds))
@@ -620,30 +625,59 @@ namespace Systems.ViewModels.Services
             string? bearerToken,
             CancellationToken ct)
         {
-            using var req = new HttpRequestMessage(method, relativeUrl);
-            req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            // Sửa: Khi gặp chuyển hướng 307/308 nâng cấp HTTP -> HTTPS trên cùng máy chủ, gửi lại request kèm Bearer token để không bị 401.
+            string? jsonBody = body is not null ? JsonSerializer.Serialize(body, _jsonOptions) : null;
+            Uri targetUri = Uri.TryCreate(relativeUrl, UriKind.Absolute, out Uri? abs)
+                ? abs
+                : new Uri(_httpClient.BaseAddress!, relativeUrl);
 
-            if (!string.IsNullOrWhiteSpace(bearerToken))
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                using var req = new HttpRequestMessage(method, targetUri);
+                req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-            if (body is not null)
-            {
-                string json = JsonSerializer.Serialize(body, _jsonOptions);
-                req.Content = new StringContent(json, Encoding.UTF8, "application/json");
+                if (!string.IsNullOrWhiteSpace(bearerToken))
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearerToken);
+
+                if (jsonBody is not null)
+                    req.Content = new StringContent(jsonBody, Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response;
+                try
+                {
+                    response = await _httpClient.SendAsync(req, ct);
+                }
+                catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
+                {
+                    throw new HrmApiException("Hết thời gian chờ phản hồi từ máy chủ API. Vui lòng kiểm tra kết nối.", 0, "TIMEOUT", ex);
+                }
+                catch (HttpRequestException ex)
+                {
+                    throw new HrmApiException($"Không thể kết nối tới máy chủ API ({_httpClient.BaseAddress}). Vui lòng kiểm tra Contellation.API đã chạy chưa.", 0, "NETWORK_ERROR", ex);
+                }
+
+                if (attempt == 0
+                    && (response.StatusCode == HttpStatusCode.TemporaryRedirect || response.StatusCode == HttpStatusCode.PermanentRedirect)
+                    && response.Headers.Location is Uri location)
+                {
+                    Uri nextUri = location.IsAbsoluteUri ? location : new Uri(targetUri, location);
+                    bool isSameHostHttpsUpgrade =
+                        string.Equals(targetUri.Host, nextUri.Host, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(targetUri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(nextUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
+
+                    if (isSameHostHttpsUpgrade)
+                    {
+                        response.Dispose();
+                        targetUri = nextUri;
+                        continue;
+                    }
+                }
+
+                return response;
             }
 
-            try
-            {
-                return await _httpClient.SendAsync(req, ct);
-            }
-            catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
-            {
-                throw new HrmApiException("Hết thời gian chờ phản hồi từ máy chủ API. Vui lòng kiểm tra kết nối.", 0, "TIMEOUT", ex);
-            }
-            catch (HttpRequestException ex)
-            {
-                throw new HrmApiException($"Không thể kết nối tới máy chủ API ({_httpClient.BaseAddress}). Vui lòng kiểm tra Contellation.API đã chạy chưa.", 0, "NETWORK_ERROR", ex);
-            }
+            throw new HrmApiException("Máy chủ API chuyển hướng quá nhiều lần.", 0, "REDIRECT_LOOP");
         }
 
         private async Task<bool> TryRefreshTokenSafeAsync(string? failedToken, CancellationToken ct)
