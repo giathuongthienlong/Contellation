@@ -1,4 +1,4 @@
-﻿using BLL.Interfaces;
+using BLL.Interfaces;
 // Thêm mới: Dùng SqlTenantScope/SqlTenantScopeAccessor để truyền phạm vi công ty của request xuống tầng DAL.
 using Contellation.General.Interfaces.Server;
 using DTO.Authentication;
@@ -47,11 +47,9 @@ namespace Contellation.API.Middleware
             }
         }
     
-        // Thêm mới: Tính phạm vi công ty của request.
-        // - Đọc mặc định: chỉ công ty đang làm việc (claim cmp), nếu cmp nằm trong cmps.
-        // - Đọc gồm công ty con: khi client gửi ?includeSubsidiaries=true hoặc header X-Include-Subsidiaries: true,
-        //   lấy cmp cùng các công ty con của cmp nhưng chỉ những công ty có trong cmps (không bao giờ vượt quá cmps).
-        // - Ghi: luôn chỉ công ty đang làm việc.
+        // Sửa: Công ty mẹ mặc định được đọc cả dữ liệu các công ty con nằm trong danh sách cmps được cấp quyền (trừ khi client truyền rõ includeSubsidiaries=false).
+        // - Công ty con không có công ty trực thuộc nên chỉ đọc được chính mình.
+        // - Phạm vi ghi (write) luôn chỉ giới hạn ở công ty đang làm việc (active), chặn công ty mẹ chỉnh sửa dữ liệu công ty con.
         private static async Task<SqlTenantScope> BuildTenantScopeAsync(HttpContext context, HrmJwtPrincipal principal, In_AuthService authService)
         {
             string active = principal.ActiveCompanyId?.Trim() ?? string.Empty;
@@ -64,7 +62,7 @@ namespace Contellation.API.Middleware
                 write.Add(active);
 
             var read = new List<string>(write);
-            if (read.Count > 0 && WantsSubsidiaries(context.Request))
+            if (read.Count > 0 && !ExplicitlyExcludesSubsidiaries(context.Request))
             {
                 List<En_Company> companies = await authService.GetAccessibleCompaniesAsync(principal.UserId, context.RequestAborted).ConfigureAwait(false);
                 En_Company? activeCompany = companies.FirstOrDefault(c => string.Equals(c.Id, active, StringComparison.OrdinalIgnoreCase));
@@ -85,16 +83,16 @@ namespace Contellation.API.Middleware
             return new SqlTenantScope(active, read, write);
         }
 
-        // Thêm mới: Nhận biết yêu cầu xem cả công ty con qua query string hoặc header.
-        private static bool WantsSubsidiaries(HttpRequest request)
+        // Sửa: Mặc định gộp công ty con khi đọc; chỉ tắt nếu client truyền rõ ?includeSubsidiaries=false hoặc header X-Include-Subsidiaries: false.
+        private static bool ExplicitlyExcludesSubsidiaries(HttpRequest request)
         {
             string? q = request.Query["includeSubsidiaries"].FirstOrDefault();
             string? h = request.Headers["X-Include-Subsidiaries"].FirstOrDefault();
-            return IsTrue(q) || IsTrue(h);
+            return IsFalse(q) || IsFalse(h);
         }
 
-        private static bool IsTrue(string? value)
-            => string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1";
+        private static bool IsFalse(string? value)
+            => string.Equals(value, "false", StringComparison.OrdinalIgnoreCase) || value == "0";
 
         // Thêm mới: Chuẩn hóa HierarchyPath về dạng /A/B/ để so khớp tiền tố cây công ty.
         private static string NormalizePath(string? hierarchyPath, string id)

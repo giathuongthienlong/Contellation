@@ -28,6 +28,9 @@ namespace DAL.HRM
                 filter.SearchColumns.Add(nameof(En_EmployeeProfile.DisplayName));
                 filter.SearchColumns.Add(nameof(En_EmployeeProfile.CitizenId));
                 filter.SearchColumns.Add(nameof(En_EmployeeProfile.WorkEmail));
+                // Thêm mới: Bổ sung tìm kiếm theo số điện thoại cá nhân và cơ quan khớp với gợi ý ô tìm kiếm 02.1.
+                filter.SearchColumns.Add(nameof(En_EmployeeProfile.PersonalPhone));
+                filter.SearchColumns.Add(nameof(En_EmployeeProfile.WorkPhone));
             }
             return _db.HrmDb.SelectAsync<In_EmployeeProfile, En_EmployeeProfile>(filter, ct);
         }

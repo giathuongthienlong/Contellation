@@ -1,6 +1,7 @@
 // Thay đổi: Đăng ký toàn bộ tầng DAL/BLL cho HRM & UserManagement, middleware xử lý lỗi chuẩn ApiResponse<T>,
 // middleware xác thực JWT thuần .NET BCL (HS256) và cấu hình Swagger Bearer token.
 using BLL.Services;
+using Contellation.API.Extensions.Response;
 using Contellation.API.Middleware;
 using DAL.Services;
 using DTO.Configs;
@@ -35,7 +36,11 @@ namespace Contellation.API
             string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "https://localhost:5001", "http://localhost:5000" };
             builder.Services.AddCors(opt => opt.AddPolicy("ContellationCors", p => p.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
 
-            builder.Services.AddControllers();
+            // Sửa: Đăng ký DtoInterfaceJsonConverterFactory để System.Text.Json trên .NET 6 tuần tự hóa đủ thuộc tính kế thừa của interface DTO (DisplayName, EmploymentStatus...).
+            builder.Services.AddControllers().AddJsonOptions(opt =>
+            {
+                opt.JsonSerializerOptions.Converters.Add(new DtoInterfaceJsonConverterFactory());
+            });
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen(c =>
             {
