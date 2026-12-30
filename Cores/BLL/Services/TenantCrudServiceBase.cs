@@ -84,6 +84,11 @@ namespace BLL.Services
 
         protected static IReadOnlyCollection<string> ResolveAllowedCompanies(HrmJwtPrincipal principal)
         {
+            // Sửa: Trong request API dùng phạm vi đọc đã tính theo công ty đang làm việc (mặc định chỉ cmp, hoặc gồm công ty con khi yêu cầu rõ ràng),
+            // để không còn trả toàn bộ cmps và để khóa cache tách theo đúng phạm vi công ty.
+            SqlTenantScope? tenantScope = SqlTenantScopeAccessor.Current;
+            if (tenantScope is not null)
+                return tenantScope.ReadCompanyIds;
             if (principal.AllowedCompanyIds is { Count: > 0 })
                 return principal.AllowedCompanyIds;
             return string.IsNullOrWhiteSpace(principal.ActiveCompanyId)

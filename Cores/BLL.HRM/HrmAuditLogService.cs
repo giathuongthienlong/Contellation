@@ -1,6 +1,7 @@
 // Thêm mới: Service ghi và tra cứu Audit Log tự động gắn CompanyId và ActorUserId từ JWT Principal.
 using BLL.Interfaces.HRM;
 using DAL.Interfaces.HRM;
+using Contellation.General.Interfaces.Server;
 using DTO.HRM;
 using DTO.Interfaces.HRM;
 
@@ -17,7 +18,11 @@ namespace BLL.HRM
 
         public Task<List<In_HrmAuditLog>> GetRecentAsync(HrmJwtPrincipal principal, string? tableName = null, int pageIndex = 1, int pageSize = 50, CancellationToken ct = default)
         {
-            IReadOnlyCollection<string> scope = principal.AllowedCompanyIds is { Count: > 0 } ? principal.AllowedCompanyIds : new[] { principal.ActiveCompanyId };
+            // Sửa: Nhật ký chỉ đọc theo phạm vi công ty của request (mặc định công ty đang làm việc), không còn theo toàn bộ cmps.
+            SqlTenantScope? tenantScope = SqlTenantScopeAccessor.Current;
+            IReadOnlyCollection<string> scope = tenantScope is not null
+                ? tenantScope.ReadCompanyIds
+                : (string.IsNullOrWhiteSpace(principal.ActiveCompanyId) ? Array.Empty<string>() : new[] { principal.ActiveCompanyId });
             return _repo.GetRecentAsync(scope, tableName, pageIndex, pageSize, ct);
         }
 

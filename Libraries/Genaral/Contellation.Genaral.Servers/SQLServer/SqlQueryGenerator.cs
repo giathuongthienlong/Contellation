@@ -98,6 +98,14 @@ namespace Contellation.Genaral.Servers.SQLServer
             if (meta.InsertableColumns.Count == 0)
                 throw new InvalidOperationException($"Thực thể '{entityType.Name}' không có cột nào cho phép INSERT.");
 
+            // Thêm mới: Trong request API, luôn ép CompanyId của bản ghi mới theo công ty đang làm việc (cmp), không tin giá trị client hay giá trị mặc định 'CMP_A' của CSDL.
+            SqlTenantScope? scope = SqlTenantScopeAccessor.Current;
+            if (scope is not null && meta.TenantColumn is not null && !meta.TenantColumn.IsViewOnly
+                && meta.TenantColumn.Property.CanWrite && !string.IsNullOrWhiteSpace(scope.ActiveCompanyId))
+            {
+                meta.TenantColumn.Property.SetValue(entity, scope.ActiveCompanyId);
+            }
+
             var colNames = new List<string>(meta.InsertableColumns.Count);
             var paramNames = new List<string>(meta.InsertableColumns.Count);
             var parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
@@ -327,6 +335,10 @@ namespace Contellation.Genaral.Servers.SQLServer
             bool useView = false)
         {
             if (meta.TenantColumn is null || allowedCompanyIds is null)
+                return;
+
+            // Sửa: Cột công ty chỉ có trên View thì không lọc khi đọc/ghi bảng gốc (bảng gốc không có cột này); nơi gọi phải kiểm tra công ty qua bản ghi cha.
+            if (meta.TenantColumn.IsViewOnly && !useView)
                 return;
 
             // Bảo mật mặc định đóng (fail-closed): nếu danh sách công ty được phép rỗng thì chặn toàn bộ dữ liệu.
