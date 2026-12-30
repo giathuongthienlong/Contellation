@@ -3,6 +3,12 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:vmi="clr-namespace:Systems.Interfaces">
 
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Sửa lỗi đăng nhập "Cannot find resource named LoginViewTemplate": Main.xaml được merge lồng trong Themes/Generic.xaml nên {StaticResource} bên trong DataTemplate chỉ thấy dictionary này và các dictionary nó tự merge, không thấy dictionary anh em. Vì vậy merge trực tiếp LoginView và MainShellView vào đây. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/LoginView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/MainShellView.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <DataTemplate x:Key="MainDataTemplate" DataType="{x:Type vmi:In_MainViewModel}">
         <Grid Background="{DynamicResource C_WindowBackgroundBrush}">
             <!-- Màn hình 01.1 Login khi chưa đăng nhập -->

@@ -4,6 +4,12 @@
                     xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
                     xmlns:vmi="clr-namespace:Systems.Interfaces">
 
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Sửa lỗi không tìm thấy DashboardViewTemplate và style Hrm*: các {StaticResource} trong DataTemplate này không thấy dictionary anh em trong Themes/Generic.xaml, nên merge trực tiếp HrmDesignStyles và DashboardView vào đây. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/DashboardView.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <DataTemplate x:Key="MainShellViewTemplate" DataType="{x:Type vmi:In_MainShellViewModel}">
         <Grid Background="{DynamicResource C_WindowBackgroundBrush}">
             <Grid.ColumnDefinitions>

@@ -4,6 +4,11 @@
                     xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
                     xmlns:vmi="clr-namespace:Systems.Interfaces">
 
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Sửa lỗi không tìm thấy style Hrm* (HrmCardBorderStyle, HrmBoolToVis...): các {StaticResource} trong DataTemplate này không thấy Styles/HrmDesignStyles.xaml (dictionary anh em trong Themes/Generic.xaml), nên merge trực tiếp vào đây. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
     <DataTemplate x:Key="DashboardViewTemplate" DataType="{x:Type vmi:In_DashboardViewModel}">
         <ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
                       VerticalScrollBarVisibility="Auto"
