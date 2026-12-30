@@ -4723,7 +4723,9 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CalculateEmployeeKpiFromTasks]
     @PeriodId     VARCHAR(10),
     @IdEmployee   VARCHAR(12) = NULL,
-    @CalculatedBy VARCHAR(12) = NULL
+    @CalculatedBy VARCHAR(12) = NULL,
+    -- Thêm mới: Danh sách CompanyId (phân tách bằng dấu phẩy) được phép tính KPI; NULL giữ hành vi cũ cho lời gọi nội bộ.
+    @CompanyIds   VARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4742,6 +4744,7 @@ BEGIN
     ;WITH TaskAgg AS (
         SELECT
             e.[Id] AS [IdEmployee],
+            e.[CompanyId], -- Thêm mới: Mang CompanyId của nhân viên để ghi vào EmployeeKpiSummary.
             COUNT(t.[TaskId]) AS [TotalTasks],
             SUM(CASE WHEN t.[Status] = 'Completed' THEN 1 ELSE 0 END) AS [CompletedTasks],
             SUM(CASE WHEN t.[Status] = 'Completed' AND (t.[DueDate] IS NULL OR t.[CompletedAt] <= t.[DueDate]) THEN 1 ELSE 0 END) AS [OnTimeTasks],
@@ -4789,7 +4792,9 @@ BEGIN
         WHERE e.[IsDeleted] = 0
           AND e.[EmploymentStatus] IN ('Probation', 'Active')
           AND (@IdEmployee IS NULL OR e.[Id] = @IdEmployee)
-        GROUP BY e.[Id], c.[KpiBonusBase], rw.[RewardKpiPts], vl.[ViolationKpiPts]
+          -- Thêm mới: Chỉ tính KPI cho nhân viên thuộc phạm vi công ty được truyền vào.
+          AND (@CompanyIds IS NULL OR e.[CompanyId] IN (SELECT LTRIM(RTRIM([value])) FROM STRING_SPLIT(@CompanyIds, ',')))
+        GROUP BY e.[Id], e.[CompanyId], c.[KpiBonusBase], rw.[RewardKpiPts], vl.[ViolationKpiPts]
     ),
     Adjusted AS (
         SELECT
@@ -4837,11 +4842,12 @@ BEGIN
             tgt.[KpiBonusAmount] = ROUND(src.[KpiBonusBase] * src.[KpiBonusRate], 0),
             tgt.[CalculatedAt]   = GETDATE(),
             tgt.[CalculatedBy]   = @CalculatedBy
+            ,tgt.[CompanyId]     = src.[CompanyId] -- Thêm mới: Đồng bộ CompanyId của KPI theo công ty của nhân viên.
     WHEN NOT MATCHED BY TARGET THEN
         INSERT ([PeriodId], [IdEmployee], [TotalTasks], [CompletedTasks], [OnTimeTasks], [TotalWeight],
-                [KpiScore10], [KpiGrade], [KpiBonusRate], [KpiBonusAmount], [CalculatedBy])
+                [KpiScore10], [KpiGrade], [KpiBonusRate], [KpiBonusAmount], [CalculatedBy], [CompanyId]) -- Sửa: Ghi CompanyId theo nhân viên thay vì để mặc định 'CMP_A'.
         VALUES (@PeriodId, src.[IdEmployee], src.[TotalTasks], src.[CompletedTasks], src.[OnTimeTasks], src.[TotalWeight],
-                src.[KpiScore10], src.[KpiGrade], src.[KpiBonusRate], ROUND(src.[KpiBonusBase] * src.[KpiBonusRate], 0), @CalculatedBy);
+                src.[KpiScore10], src.[KpiGrade], src.[KpiBonusRate], ROUND(src.[KpiBonusBase] * src.[KpiBonusRate], 0), @CalculatedBy, src.[CompanyId]);
 
     SELECT * FROM [dbo].[EmployeeKpiSummary]
     WHERE [PeriodId] = @PeriodId
@@ -4852,7 +4858,9 @@ GO
 CREATE OR ALTER PROCEDURE [dbo].[sp_CalculateVnPayroll]
     @PeriodId     VARCHAR(10),
     @IdEmployee   VARCHAR(12) = NULL,
-    @CalculatedBy VARCHAR(12) = NULL
+    @CalculatedBy VARCHAR(12) = NULL,
+    -- Thêm mới: Danh sách CompanyId (phân tách bằng dấu phẩy) được phép tính lương; NULL giữ hành vi cũ cho lời gọi nội bộ.
+    @CompanyIds   VARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -4910,6 +4918,7 @@ BEGIN
     ;WITH EmpBase AS (
         SELECT
             e.[Id] AS [IdEmployee],
+            e.[CompanyId], -- Thêm mới: Mang CompanyId của nhân viên để ghi vào Pay.
             e.[DependentCount],
             ISNULL(c.[BaseSalary], 0) AS [BaseSalary],
             ISNULL(c.[InsuranceSalary], 0) AS [ContractInsSalary],
@@ -4972,6 +4981,8 @@ BEGIN
         WHERE e.[IsDeleted] = 0
           AND e.[EmploymentStatus] IN ('Probation', 'Active')
           AND (@IdEmployee IS NULL OR e.[Id] = @IdEmployee)
+          -- Thêm mới: Chỉ tính lương cho nhân viên thuộc phạm vi công ty được truyền vào.
+          AND (@CompanyIds IS NULL OR e.[CompanyId] IN (SELECT LTRIM(RTRIM([value])) FROM STRING_SPLIT(@CompanyIds, ',')))
     ),
     Calc1 AS (
         SELECT
@@ -5064,6 +5075,7 @@ BEGIN
             tgt.[PayrollStatus]           = 'Calculated',
             tgt.[Date]                    = @ToDate,
             tgt.[UpdateBy]                = @CalculatedBy
+            ,tgt.[CompanyId]              = src.[CompanyId] -- Thêm mới: Đồng bộ CompanyId của bảng lương theo công ty của nhân viên.
     WHEN NOT MATCHED BY TARGET THEN
         INSERT (
             [Id], [PeriodId], [IdEmployee], [BaseSalary], [InsuranceSalary], [TotalWorkDay],
@@ -5071,7 +5083,7 @@ BEGIN
             [GrossSalary], [SocialInsurance], [HealthInsurance], [UnemploymentInsurance],
             [EmployerSocialInsurance], [EmployerHealthInsurance], [EmployerUnemploymentIns],
             [PersonalDeduction], [DependentDeduction], [TaxableIncome], [PIT], [OtherDeduction],
-            [NetSalary], [PayrollStatus], [Date], [UpdateBy], [IsDeleted]
+            [NetSalary], [PayrollStatus], [Date], [UpdateBy], [IsDeleted], [CompanyId] -- Sửa: Ghi CompanyId theo nhân viên thay vì để mặc định 'CMP_A'.
         )
         VALUES (
             src.[PayId], @PeriodId, src.[IdEmployee], src.[BaseSalary], src.[SiHiBase], src.[TotalWorkDay],
@@ -5080,7 +5092,7 @@ BEGIN
             src.[ErSocialIns], src.[ErHealthIns], src.[ErUnempIns],
             src.[PersonalDedAmt], src.[DependentDedAmt], src.[TaxableIncome], src.[PIT], src.[ViolationPenalty],
             src.[GrossSalary] - src.[EmpSocialIns] - src.[EmpHealthIns] - src.[EmpUnempIns] - src.[PIT] - src.[ViolationPenalty],
-            'Calculated', @ToDate, @CalculatedBy, 0
+            'Calculated', @ToDate, @CalculatedBy, 0, src.[CompanyId]
         );
 
     UPDATE [dbo].[PayrollPeriod]
@@ -5895,3 +5907,308 @@ FROM [UserManagement].[dbo].[Users] u
 WHERE u.[Username] = N'nv001' AND u.[EmployeeId] = 'NV001' AND u.[IsDeleted] = 0
   AND NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = 'NV001');
 GO
+
+-- ============================================================================
+-- Thêm mới: Bổ sung CompanyId vào các View đọc cũ, đặt sau bước thêm cột CompanyId để script chạy được trên CSDL mới.
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeProfile]
+AS
+SELECT
+    e.[Id]             AS [IdEmployee],
+    e.[CompanyId], -- Thêm mới: Trả CompanyId của nhân viên để API lọc hồ sơ theo phạm vi công ty.
+    e.[UserId],
+    e.[DisplayName],
+    e.[Birthday],
+    e.[Gender],
+    e.[CitizenId],
+    e.[TaxCode],
+    e.[SocialInsuranceNo],
+    e.[DependentCount],
+    e.[HireDate],
+    e.[EmploymentStatus],
+    e.[IdDepartment],
+    dep.[DisplayName]  AS [DepartmentName],
+    dep.[ParentDepartmentId],
+    e.[IdPosition],
+    pos.[DisplayName]  AS [PositionName],
+    pos.[JobTitle],
+    pos.[HierarchyLevel] AS [PositionLevel],
+    e.[IdLevelSalary],
+    ls.[DisplayName]   AS [LevelSalaryName],
+    e.[DirectManagerId],
+    mgr.[DisplayName]  AS [DirectManagerName],
+    ct.[PersonalPhone],
+    ct.[WorkPhone],
+    ct.[PersonalEmail],
+    ct.[WorkEmail],
+    ct.[EmergencyContactName],
+    ct.[EmergencyPhone],
+    ad.[AddressTypeName] AS [PrimaryAddressType],
+    ad.[FullAddress]     AS [PrimaryAddress]
+FROM [dbo].[EmployeeInformation] e
+LEFT JOIN [dbo].[Department] dep      ON dep.[Id] = e.[IdDepartment]
+LEFT JOIN [dbo].[CompanyPosition] pos ON pos.[Id] = e.[IdPosition]
+LEFT JOIN [dbo].[LevelSalary] ls      ON ls.[Id] = e.[IdLevelSalary]
+LEFT JOIN [dbo].[EmployeeInformation] mgr ON mgr.[Id] = e.[DirectManagerId]
+OUTER APPLY (
+    SELECT TOP 1 c.[PersonalPhone], c.[WorkPhone], c.[PersonalEmail], c.[WorkEmail], c.[EmergencyContactName], c.[EmergencyPhone]
+    FROM [dbo].[EmployeeContact] c
+    WHERE c.[IdEmployee] = e.[Id] AND c.[IsDeleted] = 0
+    ORDER BY c.[IsPrimary] DESC, c.[ContactId] ASC
+) ct
+OUTER APPLY (
+    SELECT TOP 1 v.[AddressTypeName], v.[FullAddress]
+    FROM [dbo].[vw_EmployeeAddressDetail] v
+    WHERE v.[IdEmployee] = e.[Id]
+    ORDER BY v.[IsPrimary] DESC, v.[AddressId] ASC
+) ad
+WHERE e.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_AttendanceDetail]
+AS
+SELECT
+    a.[AttendanceId],
+    ISNULL(a.[CompanyId], e.[CompanyId]) AS [CompanyId], -- Thêm mới: Trả CompanyId để API lọc chấm công theo phạm vi công ty.
+    a.[WorkDate],
+    a.[IdEmployee],
+    e.[DisplayName]   AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName] AS [DepartmentName],
+    a.[ShiftId],
+    ws.[ShiftCode],
+    ws.[ShiftName],
+    ws.[ShiftTypeId],
+    ws.[ShiftTypeName],
+    ws.[SegmentTimes] AS [ShiftSegmentTimes],
+    a.[CheckInTime],
+    a.[CheckOutTime],
+    a.[CheckInMethod],
+    a.[LateMinutes],
+    a.[EarlyLeaveMinutes],
+    a.[WorkedHours],
+    a.[OvertimeHours],
+    a.[OvertimeType],
+    a.[NightHours],
+    a.[WorkDayEarned],
+    a.[AttendanceStatus],
+    a.[Note]
+FROM [dbo].[AttendanceLog] a
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep         ON dep.[Id] = e.[IdDepartment]
+INNER JOIN [dbo].[vw_WorkShiftDetail] ws ON ws.[ShiftId] = a.[ShiftId];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_TodoTaskDetail]
+AS
+SELECT
+    t.[TaskId],
+    t.[CompanyId], -- Thêm mới: Trả CompanyId của nhiệm vụ để API lọc theo phạm vi công ty.
+    t.[TaskCode],
+    t.[Title],
+    t.[ParentTaskId],
+    pt.[TaskCode]      AS [ParentTaskCode],
+    pt.[Title]         AS [ParentTaskTitle],
+    t.[HierarchyLevel],
+    t.[Priority],
+    t.[Weight],
+    t.[Status],
+    CASE t.[Status]
+        WHEN 'Assigned'  THEN N'Nhiệm vụ được giao'
+        WHEN 'Testing'   THEN N'Kiểm thử'
+        WHEN 'Completed' THEN N'Hoàn thành'
+    END                AS [StatusName],
+    t.[AssignedByEmployeeId],
+    ab.[DisplayName]   AS [AssignedByName],
+    t.[AssignedToEmployeeId],
+    asn.[DisplayName]   AS [AssignedToName],
+    t.[AssignedDepartmentId],
+    dep.[DisplayName]  AS [AssignedDepartmentName],
+    t.[TesterEmployeeId],
+    te.[DisplayName]   AS [TesterName],
+    t.[TestedAt],
+    t.[TestResult],
+    t.[Score10],
+    t.[StarRating],
+    t.[EvaluatedByEmployeeId],
+    ev.[DisplayName]   AS [EvaluatedByName],
+    t.[EvaluatedAt],
+    t.[EvaluationComment],
+    t.[StartDate],
+    t.[DueDate],
+    t.[CompletedAt],
+    CASE WHEN t.[Status] = 'Completed' AND t.[DueDate] IS NOT NULL AND t.[CompletedAt] > t.[DueDate] THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [IsLate],
+    t.[UpdateBy], -- Thêm mới: Trả thêm cột UpdateBy theo ánh xạ DTO.
+    t.[UpdateTime], -- Thêm mới: Trả thêm cột UpdateTime theo ánh xạ DTO.
+    t.[IsDeleted], -- Thêm mới: Trả thêm cột IsDeleted theo ánh xạ DTO.
+    t.[Description] -- Thêm mới: Trả thêm cột Description theo ánh xạ DTO.
+FROM [dbo].[TodoTask] t
+LEFT JOIN [dbo].[TodoTask] pt             ON pt.[TaskId] = t.[ParentTaskId]
+LEFT JOIN [dbo].[EmployeeInformation] ab  ON ab.[Id] = t.[AssignedByEmployeeId]
+LEFT JOIN [dbo].[EmployeeInformation] asn ON asn.[Id] = t.[AssignedToEmployeeId]
+LEFT JOIN [dbo].[Department] dep          ON dep.[Id] = t.[AssignedDepartmentId]
+LEFT JOIN [dbo].[EmployeeInformation] te  ON te.[Id] = t.[TesterEmployeeId]
+LEFT JOIN [dbo].[EmployeeInformation] ev  ON ev.[Id] = t.[EvaluatedByEmployeeId]
+WHERE t.[IsDeleted] = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeKpiDetail]
+AS
+SELECT
+    k.[KpiSummaryId],
+    ISNULL(k.[CompanyId], e.[CompanyId]) AS [CompanyId], -- Thêm mới: Trả CompanyId để API lọc KPI theo phạm vi công ty.
+    k.[PeriodId],
+    pp.[YearNum],
+    pp.[MonthNum],
+    pp.[FromDate],
+    pp.[ToDate],
+    k.[IdEmployee],
+    e.[DisplayName]   AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName] AS [DepartmentName],
+    k.[TotalTasks],
+    k.[CompletedTasks],
+    k.[OnTimeTasks],
+    k.[TotalWeight],
+    k.[KpiScore10],
+    k.[KpiStar5],
+    k.[KpiGrade],
+    k.[KpiBonusRate],
+    k.[KpiBonusAmount],
+    k.[CalculatedAt]
+FROM [dbo].[EmployeeKpiSummary] k
+INNER JOIN [dbo].[PayrollPeriod] pp      ON pp.[PeriodId] = k.[PeriodId]
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = k.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep         ON dep.[Id] = e.[IdDepartment];
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_PayrollSummary]
+AS
+SELECT
+    p.[Id]             AS [PayId],
+    ISNULL(p.[CompanyId], e.[CompanyId]) AS [CompanyId], -- Thêm mới: Trả CompanyId để API lọc bảng lương theo phạm vi công ty.
+    p.[PeriodId],
+    pp.[YearNum],
+    pp.[MonthNum],
+    pp.[Status]        AS [PeriodStatus],
+    p.[IdEmployee],
+    e.[DisplayName]    AS [EmployeeName],
+    e.[IdDepartment],
+    dep.[DisplayName]  AS [DepartmentName],
+    e.[IdPosition],
+    pos.[DisplayName]  AS [PositionName],
+    p.[BaseSalary],
+    p.[InsuranceSalary],
+    p.[TotalWorkDay],
+    p.[ActualBasePay],
+    p.[OvertimePay],
+    p.[Allowance],
+    p.[NonTaxableAllowance],
+    p.[Bonus],
+    p.[KpiBonus],
+    k.[KpiScore10],
+    k.[KpiStar5],
+    k.[KpiGrade],
+    p.[GrossSalary],
+    p.[SocialInsurance],
+    p.[HealthInsurance],
+    p.[UnemploymentInsurance],
+    p.[EmployerSocialInsurance],
+    p.[EmployerHealthInsurance],
+    p.[EmployerUnemploymentIns],
+    p.[PersonalDeduction],
+    p.[DependentDeduction],
+    p.[TaxableIncome],
+    p.[PIT],
+    p.[OtherDeduction],
+    p.[NetSalary],
+    p.[PayrollStatus],
+    p.[Date]
+FROM [dbo].[Pay] p
+INNER JOIN [dbo].[EmployeeInformation] e  ON e.[Id] = p.[IdEmployee]
+LEFT JOIN [dbo].[Department] dep          ON dep.[Id] = e.[IdDepartment]
+LEFT JOIN [dbo].[CompanyPosition] pos     ON pos.[Id] = e.[IdPosition]
+LEFT JOIN [dbo].[PayrollPeriod] pp        ON pp.[PeriodId] = p.[PeriodId]
+LEFT JOIN [dbo].[EmployeeKpiSummary] k    ON k.[PeriodId] = p.[PeriodId] AND k.[IdEmployee] = p.[IdEmployee]
+WHERE ISNULL(p.[IsDeleted], 0) = 0;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_ChatMessageDetail]
+AS
+SELECT
+    m.[MessageId],
+    c.[CompanyId], -- Thêm mới: Trả CompanyId của hội thoại để API lọc tin nhắn theo phạm vi công ty.
+    m.[ConversationId],
+    c.[ConversationType],
+    c.[Title]          AS [ConversationTitle],
+    c.[IdDepartment],
+    c.[TaskId],
+    m.[SenderEmployeeId],
+    se.[DisplayName]   AS [SenderName],
+    m.[MessageType],
+    CASE WHEN m.[IsRecalled] = 1 THEN N'[Tin nhắn đã được thu hồi]' ELSE m.[Content] END AS [Content],
+    m.[ReplyToMessageId],
+    m.[IsEdited],
+    m.[IsRecalled],
+    m.[SentAt],
+    m.[EditedAt],
+    ISNULL(att.[AttachmentCount], 0) AS [AttachmentCount],
+    att.[AttachmentNames],
+    lm.[LastMessageAt]
+FROM [dbo].[ChatMessage] m
+INNER JOIN [dbo].[ChatConversation] c     ON c.[ConversationId] = m.[ConversationId]
+INNER JOIN [dbo].[EmployeeInformation] se ON se.[Id] = m.[SenderEmployeeId]
+OUTER APPLY (
+    SELECT COUNT(*) AS [AttachmentCount],
+           STRING_AGG(CAST(x.[FileName] AS NVARCHAR(MAX)), N'; ') AS [AttachmentNames]
+    FROM [dbo].[ChatAttachment] x
+    WHERE x.[MessageId] = m.[MessageId]
+) att
+OUTER APPLY (
+    SELECT MAX(m2.[SentAt]) AS [LastMessageAt]
+    FROM [dbo].[ChatMessage] m2
+    WHERE m2.[ConversationId] = m.[ConversationId]
+) lm;
+GO
+
+CREATE OR ALTER VIEW [dbo].[vw_EmployeeAddressDetail]
+AS
+SELECT
+    a.[AddressId],
+    e.[CompanyId], -- Thêm mới: Trả CompanyId của nhân viên để API lọc địa chỉ theo phạm vi công ty.
+    a.[IdEmployee],
+    e.[DisplayName]  AS [EmployeeName],
+    a.[AddressType],
+    CASE a.[AddressType]
+        WHEN 'Permanent' THEN N'Thường trú'
+        WHEN 'Temporary' THEN N'Tạm trú'
+        WHEN 'Hometown'  THEN N'Quê quán'
+    END              AS [AddressTypeName],
+    a.[StreetAddress],
+    w.[Id]           AS [WardId],
+    w.[Code]         AS [WardCode],
+    w.[Name]         AS [WardName],
+    d.[Id]           AS [DistrictId],
+    d.[Code]         AS [DistrictCode],
+    d.[Name]         AS [DistrictName],
+    p.[Id]           AS [ProvinceId],
+    p.[Code]         AS [ProvinceCode],
+    p.[Name]         AS [ProvinceName],
+    CONCAT(a.[StreetAddress], N', ', w.[Name], N', ', d.[Name], N', ', p.[Name]) AS [FullAddress],
+    a.[IsPrimary],
+    a.[CreateTime]
+FROM [dbo].[EmployeeAddress] a
+INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = a.[IdEmployee]
+INNER JOIN [dbo].[VnWard] w     ON w.[Id] = a.[WardId]
+INNER JOIN [dbo].[VnDistrict] d ON d.[Id] = w.[DistrictId]
+INNER JOIN [dbo].[VnProvince] p ON p.[Id] = d.[ProvinceId];
+GO
+
+-- Thêm mới: Đồng bộ CompanyId của dữ liệu phát sinh theo công ty của nhân viên (sửa các dòng cũ bị mặc định 'CMP_A'),
+-- chạy lại nhiều lần vẫn an toàn vì chỉ cập nhật dòng lệch.
+-- ============================================================================
+UPDATE x SET x.[CompanyId] = e.[CompanyId] FROM [dbo].[AttendanceLog] x INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = x.[IdEmployee] WHERE x.[CompanyId] <> e.[CompanyId];
+UPDATE x SET x.[CompanyId] = e.[CompanyId] FROM [dbo].[EmployeeKpiSummary] x INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = x.[IdEmployee] WHERE x.[CompanyId] <> e.[CompanyId];
+UPDATE x SET x.[CompanyId] = e.[CompanyId] FROM [dbo].[Pay] x INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = x.[IdEmployee] WHERE x.[CompanyId] <> e.[CompanyId];
+UPDATE x SET x.[CompanyId] = e.[CompanyId] FROM [dbo].[EmployeeShiftSchedule] x INNER JOIN [dbo].[EmployeeInformation] e ON e.[Id] = x.[IdEmployee] WHERE x.[CompanyId] <> e.[CompanyId];
+GO
+

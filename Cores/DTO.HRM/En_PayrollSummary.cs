@@ -50,5 +50,10 @@ namespace DTO.HRM
         public decimal PIT { get; set; }
         public decimal NetSalary { get; set; }
         public string PayrollStatus { get; set; } = string.Empty;
+    
+        // Thêm mới: Cột CompanyId được bổ sung vào View để bộ sinh truy vấn tự lọc theo phạm vi công ty của request.
+        [SqlTenantColumn]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }

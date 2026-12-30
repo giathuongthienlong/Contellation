@@ -71,5 +71,10 @@ namespace DTO.HRM
 
         [SqlSoftDeleteColumn]
         public bool IsDeleted { get; set; }
+    
+        // Thêm mới: Cột CompanyId của bảng để bộ sinh truy vấn tự lọc theo phạm vi công ty của request và ép công ty khi thêm mới.
+        [SqlTenantColumn]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }
