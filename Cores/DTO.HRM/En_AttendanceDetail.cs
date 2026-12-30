@@ -11,18 +11,22 @@ namespace DTO.HRM
         public long AttendanceId { get; set; }
         public DateTime WorkDate { get; set; }
         public string IdEmployee { get; set; } = string.Empty;
-        [SqlColumn("EmployeeName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("EmployeeName", ReadOnly = true, ViewOnly = true)]
         public string EmployeeName { get; set; } = string.Empty;
         [SqlColumn("DepartmentName", ReadOnly = true)]
         public string? DepartmentName { get; set; }
         public string ShiftId { get; set; } = string.Empty;
-        [SqlColumn("ShiftCode", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("ShiftCode", ReadOnly = true, ViewOnly = true)]
         public string ShiftCode { get; set; } = string.Empty;
-        [SqlColumn("ShiftName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("ShiftName", ReadOnly = true, ViewOnly = true)]
         public string ShiftName { get; set; } = string.Empty;
         [SqlColumn("ShiftTypeName", ReadOnly = true)]
         public string ShiftTypeName { get; set; } = string.Empty;
-        [SqlColumn("ShiftSegmentTimes", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("ShiftSegmentTimes", ReadOnly = true, ViewOnly = true)]
         public string? ShiftSegmentTimes { get; set; }
         public DateTime? CheckInTime { get; set; }
         public DateTime? CheckOutTime { get; set; }

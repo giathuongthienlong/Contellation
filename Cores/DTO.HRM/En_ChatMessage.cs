@@ -13,26 +13,38 @@ namespace DTO.HRM
 
         public Guid ConversationId { get; set; }
 
-        [SqlColumn("ConversationType", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("ConversationType", ReadOnly = true, ViewOnly = true)]
         public string ConversationType { get; set; } = string.Empty;
 
-        [SqlColumn("ConversationTitle", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("ConversationTitle", ReadOnly = true, ViewOnly = true)]
         public string? ConversationTitle { get; set; }
 
-        [SqlColumn("SenderName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("SenderName", ReadOnly = true, ViewOnly = true)]
         public string SenderName { get; set; } = string.Empty;
 
         public bool IsEdited { get; set; }
         public bool IsRecalled { get; set; }
         public DateTime SentAt { get; set; } = DateTime.Now;
 
-        [SqlColumn("AttachmentCount", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("AttachmentCount", ReadOnly = true, ViewOnly = true)]
         public int AttachmentCount { get; set; }
 
-        [SqlColumn("AttachmentNames", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("AttachmentNames", ReadOnly = true, ViewOnly = true)]
         public string? AttachmentNames { get; set; }
 
-        [SqlColumn("LastMessageAt", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("LastMessageAt", ReadOnly = true, ViewOnly = true)]
         public DateTime? LastMessageAt { get; set; }
     }
 }

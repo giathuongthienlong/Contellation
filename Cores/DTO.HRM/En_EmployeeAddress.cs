@@ -13,25 +13,39 @@ namespace DTO.HRM
 
         public string IdEmployee { get; set; } = string.Empty;
 
-        [SqlColumn("AddressTypeName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("AddressTypeName", ReadOnly = true, ViewOnly = true)]
         public string AddressTypeName { get; set; } = string.Empty;
 
-        [SqlColumn("WardName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("WardName", ReadOnly = true, ViewOnly = true)]
         public string WardName { get; set; } = string.Empty;
 
-        [SqlColumn("DistrictId", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("DistrictId", ReadOnly = true, ViewOnly = true)]
         public int DistrictId { get; set; }
 
-        [SqlColumn("DistrictName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("DistrictName", ReadOnly = true, ViewOnly = true)]
         public string DistrictName { get; set; } = string.Empty;
 
-        [SqlColumn("ProvinceId", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("ProvinceId", ReadOnly = true, ViewOnly = true)]
         public int ProvinceId { get; set; }
 
-        [SqlColumn("ProvinceName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("ProvinceName", ReadOnly = true, ViewOnly = true)]
         public string ProvinceName { get; set; } = string.Empty;
 
-        [SqlColumn("FullAddress", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("FullAddress", ReadOnly = true, ViewOnly = true)]
         public string FullAddress { get; set; } = string.Empty;
     }
 }

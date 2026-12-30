@@ -10,9 +10,11 @@ namespace DTO.HRM
         [SqlKey]
         public long KpiSummaryId { get; set; }
         public string PeriodId { get; set; } = string.Empty;
-        [SqlColumn("YearNum", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("YearNum", ReadOnly = true, ViewOnly = true)]
         public short YearNum { get; set; }
-        [SqlColumn("MonthNum", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("MonthNum", ReadOnly = true, ViewOnly = true)]
         public byte MonthNum { get; set; }
         public string IdEmployee { get; set; } = string.Empty;
         [SqlColumn("EmployeeName", ReadOnly = true)]
