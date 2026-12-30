@@ -1,0 +1,51 @@
+// Thêm mới: Giao diện ViewModel màn hình 03.3 Đơn từ chấm công & Số dư phép năm.
+using DTO.HRM;
+using System.Collections.ObjectModel;
+using System.Windows.Input;
+
+namespace Systems.Interfaces
+{
+    /// <summary>
+    /// Giao diện ViewModel cho màn hình 03.3 Đơn từ &amp; Phép năm.
+    /// </summary>
+    public interface In_AttendanceRequestViewModel
+    {
+        bool IsLoading { get; }
+        bool HasStatusMessage { get; set; }
+        string StatusMessage { get; }
+        bool IsErrorStatus { get; }
+        bool CanCreate { get; }
+        bool CanApprove { get; }
+
+        string FilterRequestType { get; set; }
+        string FilterStatus { get; set; }
+
+        // Form tạo đơn mới
+        string? NewEmployeeId { get; set; }
+        string NewRequestType { get; set; }
+        string NewLeaveTypeId { get; set; }
+        string NewFromDateTimeText { get; set; }
+        string NewToDateTimeText { get; set; }
+        string NewDurationHoursText { get; set; }
+        string NewTotalDaysText { get; set; }
+        string NewLocation { get; set; }
+        string NewReason { get; set; }
+        string ApprovalNote { get; set; }
+
+        ObservableCollection<En_EmployeeProfile> Employees { get; }
+        ObservableCollection<string> RequestTypeOptions { get; }
+        ObservableCollection<string> FilterRequestTypeOptions { get; }
+        ObservableCollection<string> FilterStatusOptions { get; }
+        ObservableCollection<string> LeaveTypeOptions { get; }
+        ObservableCollection<En_EmployeeLeaveBalance> LeaveBalances { get; }
+        ObservableCollection<En_AttendanceRequest> Requests { get; }
+
+        ICommand RefreshCommand { get; }
+        ICommand SubmitRequestCommand { get; }
+        ICommand ApproveRequestCommand { get; }
+        ICommand RejectRequestCommand { get; }
+
+        void ApplyPermissions(In_SidebarNavItem? menuItem);
+        Task LoadAsync(CancellationToken ct = default);
+    }
+}

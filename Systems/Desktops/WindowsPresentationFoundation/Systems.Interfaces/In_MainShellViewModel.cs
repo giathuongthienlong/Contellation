@@ -1,3 +1,4 @@
+using Systems.Interfaces.Enums;
 // Thêm mới: Giao diện ViewModel khung chính 01.2 Main Shell (Sidebar, chuyển công ty, chuyển module, đăng xuất).
 using Contellation.Custom.Extensions.Inputs;
 using System.Collections.ObjectModel;
@@ -27,7 +28,16 @@ namespace Systems.Interfaces
         ObservableCollection<In_SidebarSection> SidebarSections { get; }
         In_SidebarNavItem? SelectedMenuItem { get; set; }
 
+        // Thêm mới: Định danh màn hình đang mở và 7 ViewModel chức năng của trang 01 - Core HRM.
+        E_HrmScreenKey ActiveScreen { get; }
         In_DashboardViewModel Dashboard { get; }
+        In_EmployeeListViewModel EmployeeList { get; }
+        In_EmployeeDetailViewModel EmployeeDetail { get; }
+        In_EmployeeResumeViewModel EmployeeResume { get; }
+        In_OrgChartViewModel OrgChart { get; }
+        In_ShiftSetupViewModel ShiftSetup { get; }
+        In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
+        In_AttendanceRequestViewModel AttendanceRequests { get; }
 
         IRelayCommand SelectModuleCommand { get; }
         IRelayCommand SelectMenuCommand { get; }
