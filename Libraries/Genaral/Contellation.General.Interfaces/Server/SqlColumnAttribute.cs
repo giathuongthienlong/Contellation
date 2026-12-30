@@ -13,6 +13,14 @@ namespace Contellation.General.Interfaces.Server
         /// <summary>Đánh dấu cột chỉ đọc (chỉ xuất hiện ở SELECT/View, không đưa vào INSERT/UPDATE).</summary>
         public bool ReadOnly { get; set; }
 
+        /// <summary>Tên cột trên bảng gốc nếu khác với tên cột trong View.</summary>
+        // Thêm mới: Cho phép View giữ tên hiển thị trong khi bảng gốc dùng tên cột thực tế.
+        public string? TableName { get; set; }
+
+        /// <summary>Cho biết cột chỉ tồn tại trong View; khi đọc bảng gốc sẽ trả về NULL.</summary>
+        // Thêm mới: Cho phép đọc bảng gốc để cập nhật thực thể mà không chọn các cột chỉ có trong View.
+        public bool ViewOnly { get; set; }
+
         public SqlColumnAttribute(string name)
         {
             if (string.IsNullOrWhiteSpace(name))

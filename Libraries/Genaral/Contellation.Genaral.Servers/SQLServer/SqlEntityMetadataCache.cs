@@ -47,7 +47,12 @@ namespace Contellation.Genaral.Servers.SQLServer
                 bool isTenant = prop.GetCustomAttribute<SqlTenantColumnAttribute>(true) is not null;
                 bool isSoftDelete = prop.GetCustomAttribute<SqlSoftDeleteColumnAttribute>(true) is not null;
 
-                columns.Add(new SqlColumnMetadata(prop, colName, isKey, isIdentity, isReadOnly, isTenant, isSoftDelete));
+                columns.Add(new SqlColumnMetadata(prop, colName, isKey, isIdentity, isReadOnly, isTenant, isSoftDelete)
+                {
+                    // Thêm mới: Chuyển cấu hình ánh xạ bảng/View từ thuộc tính sang metadata.
+                    TableColumnName = colAttr?.TableName is null ? null : SqlEntityMetadata.EscapePart(colAttr.TableName),
+                    IsViewOnly = colAttr?.ViewOnly == true
+                });
             }
 
             if (columns.Count == 0)

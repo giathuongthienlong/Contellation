@@ -1,7 +1,11 @@
 // Thêm mới: Bộ sinh câu lệnh T-SQL tham số hóa tự động từ lớp/interface, tự gắn lọc đa công ty (CompanyId) và xóa mềm (IsDeleted).
 using Contellation.General.Interfaces.Server;
+// Thêm mới: Dùng tham số có kiểu để giữ thông tin kiểu dữ liệu của cột khi giá trị null.
+using Contellation.Genaral.Servers.Tds;
 using System.Reflection;
 using System.Text;
+
+// Sửa: Bộ sinh truy vấn phân biệt cột của bảng gốc và View, đồng thời trả kết quả theo tên thuộc tính DTO.
 
 namespace Contellation.Genaral.Servers.SQLServer
 {
@@ -19,7 +23,8 @@ namespace Contellation.Genaral.Servers.SQLServer
         {
             SqlEntityMetadata meta = SqlEntityMetadataCache.GetOrAdd(entityType);
             string source = (filter?.UseView == true && meta.EscapedView is not null) ? meta.EscapedView : meta.EscapedTable;
-            string columns = string.Join(", ", meta.AllColumns.Select(c => c.EscapedColumnName));
+            // Sửa: Chọn cột phù hợp với bảng hoặc View và đặt bí danh theo thuộc tính DTO.
+            string columns = string.Join(", ", meta.AllColumns.Select(c => SelectColumn(c, filter?.UseView == true && meta.EscapedView is not null)));
 
             var parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             string whereClause = BuildWhereClause(meta, filter, parameters);
@@ -34,7 +39,7 @@ namespace Contellation.Genaral.Servers.SQLServer
                 : (meta.KeyColumn ?? meta.AllColumns[0]);
 
             string direction = filter?.OrderDescending == true ? "DESC" : "ASC";
-            sb.Append(" ORDER BY ").Append(orderCol.EscapedColumnName).Append(' ').Append(direction);
+            sb.Append(" ORDER BY ").Append(SourceColumn(orderCol, filter?.UseView == true && meta.EscapedView is not null)).Append(' ').Append(direction);
 
             if (filter is not null && filter.PageIndex > 0 && filter.PageSize > 0)
             {
@@ -56,14 +61,16 @@ namespace Contellation.Genaral.Servers.SQLServer
             SqlColumnMetadata key = RequireKey(meta);
 
             string source = (useView && meta.EscapedView is not null) ? meta.EscapedView : meta.EscapedTable;
-            string columns = string.Join(", ", meta.AllColumns.Select(c => c.EscapedColumnName));
+            // Sửa: Chọn cột phù hợp với bảng hoặc View và đặt bí danh theo thuộc tính DTO.
+            string columns = string.Join(", ", meta.AllColumns.Select(c => SelectColumn(c, useView && meta.EscapedView is not null)));
             var parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["@__id"] = id };
-            var conditions = new List<string> { $"{key.EscapedColumnName} = @__id" };
+            var conditions = new List<string> { $"{SourceColumn(key, useView && meta.EscapedView is not null)} = @__id" };
 
             if (meta.SoftDeleteColumn is not null)
-                conditions.Add($"{meta.SoftDeleteColumn.EscapedColumnName} = 0");
+                conditions.Add($"{SourceColumn(meta.SoftDeleteColumn, useView && meta.EscapedView is not null)} = 0");
 
-            AppendTenantCondition(meta, allowedCompanyIds, conditions, parameters);
+            // Thay đổi lời gọi: giữ đúng cột công ty khi đọc theo khóa.
+            AppendTenantCondition(meta, allowedCompanyIds, conditions, parameters, useView && meta.EscapedView is not null);
 
             string sql = $"SELECT TOP (1) {columns} FROM {source} WHERE {string.Join(" AND ", conditions)}";
             return new SqlGeneratedCommand(sql, parameters);
@@ -99,9 +106,10 @@ namespace Contellation.Genaral.Servers.SQLServer
             {
                 SqlColumnMetadata col = meta.InsertableColumns[i];
                 string pName = $"@p{i}";
-                colNames.Add(col.EscapedColumnName);
+                colNames.Add(BaseColumn(col));
                 paramNames.Add(pName);
-                parameters[pName] = col.Property.GetValue(entity);
+                // Sửa: Gửi NULL đúng kiểu của cột, đặc biệt với dữ liệu nhị phân.
+                parameters[pName] = TypedValue(pName, col.Property.GetValue(entity), col.Property.PropertyType);
             }
 
             string sql = $"INSERT INTO {meta.EscapedTable} ({string.Join(", ", colNames)}) VALUES ({string.Join(", ", paramNames)})";
@@ -131,14 +139,15 @@ namespace Contellation.Genaral.Servers.SQLServer
                     continue;
 
                 string pName = $"@p{i}";
-                setClauses.Add($"{col.EscapedColumnName} = {pName}");
-                parameters[pName] = col.Property.GetValue(entity);
+                setClauses.Add($"{BaseColumn(col)} = {pName}");
+                // Sửa: Gửi NULL đúng kiểu của cột, đặc biệt với dữ liệu nhị phân.
+                parameters[pName] = TypedValue(pName, col.Property.GetValue(entity), col.Property.PropertyType);
             }
 
             parameters["@__id"] = key.Property.GetValue(entity)
                 ?? throw new InvalidOperationException($"Giá trị khóa chính '{key.PropertyName}' không được null khi UPDATE.");
 
-            var conditions = new List<string> { $"{key.EscapedColumnName} = @__id" };
+            var conditions = new List<string> { $"{BaseColumn(key)} = @__id" };
             AppendTenantCondition(meta, allowedCompanyIds, conditions, parameters);
 
             string sql = $"UPDATE {meta.EscapedTable} SET {string.Join(", ", setClauses)} WHERE {string.Join(" AND ", conditions)}";
@@ -155,18 +164,18 @@ namespace Contellation.Genaral.Servers.SQLServer
                 throw new InvalidOperationException($"Thực thể '{entityType.Name}' không có cột xóa mềm (IsDeleted).");
 
             var parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["@__id"] = id };
-            var sets = new List<string> { $"{meta.SoftDeleteColumn.EscapedColumnName} = 1" };
+            var sets = new List<string> { $"{BaseColumn(meta.SoftDeleteColumn)} = 1" };
 
             if (meta.UpdateTimeColumn is not null)
-                sets.Add($"{meta.UpdateTimeColumn.EscapedColumnName} = GETDATE()");
+                sets.Add($"{BaseColumn(meta.UpdateTimeColumn)} = GETDATE()");
 
             if (meta.UpdateByColumn is not null && !string.IsNullOrWhiteSpace(updatedBy))
             {
-                sets.Add($"{meta.UpdateByColumn.EscapedColumnName} = @__updatedBy");
+                sets.Add($"{BaseColumn(meta.UpdateByColumn)} = @__updatedBy");
                 parameters["@__updatedBy"] = updatedBy;
             }
 
-            var conditions = new List<string> { $"{key.EscapedColumnName} = @__id" };
+            var conditions = new List<string> { $"{BaseColumn(key)} = @__id" };
             AppendTenantCondition(meta, allowedCompanyIds, conditions, parameters);
 
             string sql = $"UPDATE {meta.EscapedTable} SET {string.Join(", ", sets)} WHERE {string.Join(" AND ", conditions)}";
@@ -181,7 +190,7 @@ namespace Contellation.Genaral.Servers.SQLServer
             SqlColumnMetadata key = RequireKey(meta);
 
             var parameters = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["@__id"] = id };
-            var conditions = new List<string> { $"{key.EscapedColumnName} = @__id" };
+            var conditions = new List<string> { $"{BaseColumn(key)} = @__id" };
             AppendTenantCondition(meta, allowedCompanyIds, conditions, parameters);
 
             string sql = $"DELETE FROM {meta.EscapedTable} WHERE {string.Join(" AND ", conditions)}";
@@ -224,7 +233,8 @@ namespace Contellation.Genaral.Servers.SQLServer
                     string cleanKey = (colAttr?.Name ?? prop.Name).Trim().TrimStart('@');
                     SqlEntityMetadata.EscapePart(cleanKey);
                     string pName = "@" + cleanKey;
-                    paramDict[pName] = prop.GetValue(parameters);
+                    // Sửa: Giữ kiểu khai báo của tham số thủ tục khi giá trị là null.
+                    paramDict[pName] = TypedValue(pName, prop.GetValue(parameters), prop.PropertyType);
                     assignments.Add($"{pName} = {pName}");
                 }
             }
@@ -242,23 +252,24 @@ namespace Contellation.Genaral.Servers.SQLServer
             int paramIndex = 0;
 
             if (meta.SoftDeleteColumn is not null && filter?.IncludeDeleted != true)
-                conditions.Add($"{meta.SoftDeleteColumn.EscapedColumnName} = 0");
+                conditions.Add($"{SourceColumn(meta.SoftDeleteColumn, filter?.UseView == true && meta.EscapedView is not null)} = 0");
 
             if (filter is not null)
             {
-                AppendTenantCondition(meta, filter.AllowedCompanyIds, conditions, parameters);
+                // Sửa: Dùng đúng cột công ty của bảng hoặc View đang truy vấn.
+                AppendTenantCondition(meta, filter.AllowedCompanyIds, conditions, parameters, filter.UseView && meta.EscapedView is not null);
 
                 foreach (var kv in filter.Equals)
                 {
                     SqlColumnMetadata col = meta.ResolveColumn(kv.Key);
                     if (kv.Value is null)
                     {
-                        conditions.Add($"{col.EscapedColumnName} IS NULL");
+                        conditions.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} IS NULL");
                     }
                     else
                     {
                         string pName = $"@w{paramIndex++}";
-                        conditions.Add($"{col.EscapedColumnName} = {pName}");
+                        conditions.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} = {pName}");
                         parameters[pName] = kv.Value;
                     }
                 }
@@ -268,7 +279,7 @@ namespace Contellation.Genaral.Servers.SQLServer
                     if (string.IsNullOrWhiteSpace(kv.Value)) continue;
                     SqlColumnMetadata col = meta.ResolveColumn(kv.Key);
                     string pName = $"@w{paramIndex++}";
-                    conditions.Add($"{col.EscapedColumnName} LIKE {pName}");
+                    conditions.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} LIKE {pName}");
                     parameters[pName] = $"%{kv.Value.Trim()}%";
                 }
 
@@ -276,16 +287,18 @@ namespace Contellation.Genaral.Servers.SQLServer
                 {
                     SqlColumnMetadata col = meta.ResolveColumn(kv.Key);
                     string pName = $"@w{paramIndex++}";
-                    conditions.Add($"{col.EscapedColumnName} >= {pName}");
-                    parameters[pName] = kv.Value;
+                    conditions.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} >= {pName}");
+                    // Sửa: Giữ kiểu cột nếu điều kiện lọc nhận giá trị null.
+                    parameters[pName] = TypedValue(pName, kv.Value, col.Property.PropertyType);
                 }
 
                 foreach (var kv in filter.LessThanOrEqual)
                 {
                     SqlColumnMetadata col = meta.ResolveColumn(kv.Key);
                     string pName = $"@w{paramIndex++}";
-                    conditions.Add($"{col.EscapedColumnName} <= {pName}");
-                    parameters[pName] = kv.Value;
+                    conditions.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} <= {pName}");
+                    // Sửa: Giữ kiểu cột nếu điều kiện lọc nhận giá trị null.
+                    parameters[pName] = TypedValue(pName, kv.Value, col.Property.PropertyType);
                 }
 
                 if (!string.IsNullOrWhiteSpace(filter.SearchKeyword) && filter.SearchColumns.Count > 0)
@@ -296,7 +309,7 @@ namespace Contellation.Genaral.Servers.SQLServer
                     foreach (string colName in filter.SearchColumns)
                     {
                         SqlColumnMetadata col = meta.ResolveColumn(colName);
-                        orParts.Add($"{col.EscapedColumnName} LIKE {pName}");
+                        orParts.Add($"{SourceColumn(col, filter?.UseView == true && meta.EscapedView is not null)} LIKE {pName}");
                     }
                     conditions.Add($"({string.Join(" OR ", orParts)})");
                 }
@@ -305,11 +318,13 @@ namespace Contellation.Genaral.Servers.SQLServer
             return string.Join(" AND ", conditions);
         }
 
+        // Sửa: Nhận thêm thông tin nguồn đọc để lọc đúng cột công ty trên bảng hoặc View.
         private static void AppendTenantCondition(
             SqlEntityMetadata meta,
             IReadOnlyCollection<string>? allowedCompanyIds,
             List<string> conditions,
-            Dictionary<string, object?> parameters)
+            Dictionary<string, object?> parameters,
+            bool useView = false)
         {
             if (meta.TenantColumn is null || allowedCompanyIds is null)
                 return;
@@ -335,7 +350,36 @@ namespace Contellation.Genaral.Servers.SQLServer
                 parameters[pName] = distinct[i];
             }
 
-            conditions.Add($"{meta.TenantColumn.EscapedColumnName} IN ({string.Join(", ", inParams)})");
+            conditions.Add($"{SourceColumn(meta.TenantColumn, useView)} IN ({string.Join(", ", inParams)})");
+        }
+
+        // Thêm mới: Chỉ bọc giá trị null để giữ nguyên nội dung từ điển đối với các giá trị không null.
+        private static object TypedValue(string name, object? value, Type declaredType)
+            => value is null || value == DBNull.Value
+                ? new SqlServerParameter(name, DBNull.Value, declaredType)
+                : value;
+
+        // Thêm mới: Lấy tên cột thực tế trên bảng gốc nếu thuộc tính khai báo tên khác với View.
+        private static string BaseColumn(SqlColumnMetadata col)
+            => col.TableColumnName ?? col.EscapedColumnName;
+
+        // Thêm mới: Chọn tên cột theo nguồn dữ liệu đang truy vấn.
+        private static string SourceColumn(SqlColumnMetadata col, bool useView)
+            => useView ? col.EscapedColumnName : BaseColumn(col);
+
+        // Thêm mới: Trả NULL cho cột chỉ có trong View khi đọc bảng gốc, và đổi bí danh để ObjectMapper đọc đúng thuộc tính.
+        private static string SelectColumn(SqlColumnMetadata col, bool useView)
+        {
+            string propertyAlias = SqlEntityMetadata.EscapePart(col.PropertyName);
+            if (!useView && col.IsViewOnly)
+                return $"NULL AS {propertyAlias}";
+
+            string source = SourceColumn(col, useView);
+            string actualName = source.Substring(1, source.Length - 2);
+            if (col.TableColumnName is not null || (!string.Equals(actualName, col.PropertyName, StringComparison.OrdinalIgnoreCase)
+                                                   && col.Property.GetCustomAttribute<SqlColumnAttribute>(true) is not null))
+                return $"{source} AS {propertyAlias}";
+            return source;
         }
 
         private static SqlColumnMetadata RequireKey(SqlEntityMetadata meta)
