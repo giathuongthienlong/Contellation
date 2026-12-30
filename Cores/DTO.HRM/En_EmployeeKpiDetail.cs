@@ -31,5 +31,10 @@ namespace DTO.HRM
         public decimal KpiBonusRate { get; set; }
         public decimal KpiBonusAmount { get; set; }
         public DateTime CalculatedAt { get; set; }
+    
+        // Thêm mới: Cột CompanyId được bổ sung vào View để bộ sinh truy vấn tự lọc theo phạm vi công ty của request.
+        [SqlTenantColumn]
+        public string CompanyId { get; set; } = string.Empty;
+
     }
 }
