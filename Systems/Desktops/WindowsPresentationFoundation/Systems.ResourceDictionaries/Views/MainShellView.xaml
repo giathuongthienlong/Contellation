@@ -39,7 +39,8 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Button Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    <!-- Sửa: Bỏ viền nút mặc định của Windows để nút chỉ hiện nội dung và màu chủ đề của khung bên trong. -->
+                                    <Button Style="{StaticResource HrmFlatButtonStyle}" Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}"
                                             ToolTip="{Binding StatusText}"
                                             Padding="0"
@@ -85,7 +86,8 @@
 
                     <!-- Chân Sidebar: Đổi Sáng/Tối & Đăng xuất -->
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                        <Separator Background="{DynamicResource C_SeparatorBrush}" Margin="0,0,0,8" />
+                        <!-- Sửa: Dùng style Separator của thư viện để đường phân cách theo màu chủ đề. -->
+                        <Separator Style="{DynamicResource DefaultSeparatorStyle}" Background="{DynamicResource C_SeparatorBrush}" Margin="0,0,0,8" />
                         <Button Style="{StaticResource HrmLinkButtonStyle}"
                                 Content="{Binding ThemeToggleText}"
                                 Command="{Binding ToggleThemeCommand}"
@@ -99,7 +101,8 @@
                     </StackPanel>
 
                     <!-- Cây Menu điều hướng từ /api/hrm/menus/my -->
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <!-- Sửa: Dùng ui:ScrollViewer để thanh cuộn theo màu chủ đề Sáng/Tối. -->
+                    <ui:ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsControl x:Name="SidebarSectionsList" ItemsSource="{Binding SidebarSections}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -113,7 +116,8 @@
                                         <ItemsControl ItemsSource="{Binding Items}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Button Command="{Binding DataContext.SelectMenuCommand, RelativeSource={RelativeSource AncestorType=DockPanel}}"
+                                                    <!-- Sửa: Bỏ viền nút mặc định của Windows để nút chỉ hiện nội dung và màu chủ đề của khung bên trong. -->
+                                                    <Button Style="{StaticResource HrmFlatButtonStyle}" Command="{Binding DataContext.SelectMenuCommand, RelativeSource={RelativeSource AncestorType=DockPanel}}"
                                                             CommandParameter="{Binding}"
                                                             Background="Transparent"
                                                             BorderThickness="0"
@@ -172,7 +176,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </ScrollViewer>
+                    </ui:ScrollViewer>
                 </DockPanel>
             </Border>
 
@@ -194,10 +198,12 @@
 
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                             <!-- Bộ chuyển đổi Công ty (switch-company) -->
-                            <ComboBox ItemsSource="{Binding Companies}"
+                            <!-- Sửa: Dùng ui:ComboBox của Contellation.Custom để ô chọn và danh sách xổ xuống theo màu Sáng/Tối; giảm Padding dọc để chữ không bị cắt trong ô thấp. -->
+                            <ui:ComboBox ItemsSource="{Binding Companies}"
                                       SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
                                       DisplayMemberPath="ShellDisplayText"
                                       MinWidth="220"
+                                      Padding="10,2,10,2"
                                       Height="30"
                                       Margin="0,0,10,0"
                                       VerticalAlignment="Center" />
@@ -269,11 +275,12 @@
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
                                        Margin="0,0,0,10" />
                             <StackPanel Orientation="Horizontal">
-                                <CheckBox Content="Xem" IsChecked="{Binding SelectedMenuItem.CanView, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
-                                <CheckBox Content="Tạo mới" IsChecked="{Binding SelectedMenuItem.CanCreate, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
-                                <CheckBox Content="Cập nhật" IsChecked="{Binding SelectedMenuItem.CanUpdate, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
-                                <CheckBox Content="Xóa" IsChecked="{Binding SelectedMenuItem.CanDelete, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
-                                <CheckBox Content="Phê duyệt" IsChecked="{Binding SelectedMenuItem.CanApprove, Mode=OneWay}" IsEnabled="False" />
+                                <!-- Sửa: Dùng ui:CheckBox cho năm ô quyền bên dưới để theo màu chủ đề Sáng/Tối. -->
+                                <ui:CheckBox Content="Xem" IsChecked="{Binding SelectedMenuItem.CanView, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
+                                <ui:CheckBox Content="Tạo mới" IsChecked="{Binding SelectedMenuItem.CanCreate, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
+                                <ui:CheckBox Content="Cập nhật" IsChecked="{Binding SelectedMenuItem.CanUpdate, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
+                                <ui:CheckBox Content="Xóa" IsChecked="{Binding SelectedMenuItem.CanDelete, Mode=OneWay}" IsEnabled="False" Margin="0,0,14,0" />
+                                <ui:CheckBox Content="Phê duyệt" IsChecked="{Binding SelectedMenuItem.CanApprove, Mode=OneWay}" IsEnabled="False" />
                             </StackPanel>
                         </StackPanel>
                     </Border>

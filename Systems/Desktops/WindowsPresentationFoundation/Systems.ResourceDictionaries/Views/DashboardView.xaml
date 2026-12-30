@@ -10,7 +10,8 @@
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="DashboardViewTemplate" DataType="{x:Type vmi:In_DashboardViewModel}">
-        <ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
+        <!-- Sửa: Dùng ui:ScrollViewer để thanh cuộn theo màu chủ đề Sáng/Tối. -->
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="24,18,24,24">
@@ -300,7 +301,7 @@
                 </Border>
 
             </StackPanel>
-        </ScrollViewer>
+        </ui:ScrollViewer>
     </DataTemplate>
 
 </ResourceDictionary>

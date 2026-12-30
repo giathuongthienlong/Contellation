@@ -56,7 +56,8 @@
             </Border>
 
             <!-- Cột phải: FormPanel + LoginCard -->
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <!-- Sửa: Dùng ui:ScrollViewer để thanh cuộn theo màu chủ đề Sáng/Tối. -->
+            <ui:ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <Border Background="{DynamicResource C_WindowBackgroundBrush}" Padding="40">
                     <Border Width="440"
                             HorizontalAlignment="Center"
@@ -113,9 +114,11 @@
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
                                        Margin="0,0,0,4" />
-                            <ComboBox ItemsSource="{Binding CompanyOptions}"
+                            <!-- Sửa: Dùng ui:ComboBox của Contellation.Custom để ô chọn và danh sách xổ xuống theo màu Sáng/Tối; giảm Padding dọc để chữ không bị cắt trong ô thấp. -->
+                            <ui:ComboBox ItemsSource="{Binding CompanyOptions}"
                                       SelectedItem="{Binding SelectedCompany, Mode=TwoWay}"
                                       DisplayMemberPath="LoginDisplayText"
+                                      Padding="10,2,10,2"
                                       Height="34"
                                       Margin="0,0,0,14" />
 
@@ -133,7 +136,8 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Button Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        <!-- Sửa: Bỏ viền nút mặc định của Windows để nút chỉ hiện nội dung và màu chủ đề của khung bên trong. -->
+                                        <Button Style="{StaticResource HrmFlatButtonStyle}" Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
                                                 IsEnabled="{Binding IsAllowed}"
                                                 Margin="0,0,8,0"
@@ -201,7 +205,8 @@
 
                             <!-- Thanh chân thẻ: Ghi nhớ đăng nhập | Quên mật khẩu? | Giao diện Sáng/Tối -->
                             <DockPanel LastChildFill="False">
-                                <CheckBox DockPanel.Dock="Left"
+                                <!-- Sửa: Dùng ui:CheckBox để ô ghi nhớ/quyền theo màu chủ đề Sáng/Tối. -->
+                                <ui:CheckBox DockPanel.Dock="Left"
                                           IsChecked="{Binding RememberMe, Mode=TwoWay}"
                                           Content="Ghi nhớ đăng nhập"
                                           FontSize="11"
@@ -231,7 +236,7 @@
                         </StackPanel>
                     </Border>
                 </Border>
-            </ScrollViewer>
+            </ui:ScrollViewer>
         </Grid>
     </DataTemplate>
 
