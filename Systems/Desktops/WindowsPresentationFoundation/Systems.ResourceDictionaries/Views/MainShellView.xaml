@@ -21,7 +21,8 @@
     <DataTemplate x:Key="MainShellViewTemplate" DataType="{x:Type vmi:In_MainShellViewModel}">
         <Grid Background="{DynamicResource C_WindowBackgroundBrush}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="224" />
+                <!-- Sửa: Cột menu trái co theo trạng thái ẩn/hiện, nội dung bên phải tự giãn. -->
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -31,7 +32,39 @@
                     BorderBrush="{DynamicResource C_SeparatorBrush}"
                     BorderThickness="0,0,1,0"
                     Padding="10,12">
+                <!-- Thêm mới: Độ rộng menu trái đổi mượt khi ẩn/hiện; màu lấy từ chủ đề nên dùng được cả Sáng và Tối. -->
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Width" Value="{Binding SidebarWidth}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSidebarCollapsed}" Value="True">
+                                <DataTrigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width" From="224" To="56" Duration="0:0:0.18" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.EnterActions>
+                                <DataTrigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetProperty="Width" From="56" To="224" Duration="0:0:0.18" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </DataTrigger.ExitActions>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
                 <DockPanel>
+                    <!-- Thêm mới: Nút ẩn/hiện thanh menu trái, dùng được ở cả giao diện Sáng và Tối. -->
+                    <Button DockPanel.Dock="Top"
+                            Style="{StaticResource HrmSecondaryButtonStyle}"
+                            Content="{Binding SidebarToggleText}"
+                            Command="{Binding ToggleSidebarCommand}"
+                            ToolTip="Ẩn hoặc hiện menu"
+                            HorizontalAlignment="Stretch"
+                            Margin="0,0,0,8" />
                     <!-- Bộ chuyển đổi phân hệ HRM / CRM -->
                     <Border DockPanel.Dock="Top"
                             Background="{DynamicResource C_SurfaceHoverBrush}"
@@ -98,11 +131,13 @@
                         <Separator Style="{DynamicResource DefaultSeparatorStyle}" Background="{DynamicResource C_SeparatorBrush}" Margin="0,0,0,8" />
                         <Button Style="{StaticResource HrmLinkButtonStyle}"
                                 Content="{Binding ThemeToggleText}"
+                                Visibility="{Binding IsSidebarExpanded, Converter={StaticResource HrmBoolToVis}}"
                                 Command="{Binding ToggleThemeCommand}"
                                 HorizontalAlignment="Left"
                                 Margin="6,0,0,8" />
                         <Button Style="{StaticResource HrmSecondaryButtonStyle}"
                                 Content="Đăng xuất"
+                                Visibility="{Binding IsSidebarExpanded, Converter={StaticResource HrmBoolToVis}}"
                                 Command="{Binding LogoutCommand}"
                                 Foreground="{DynamicResource C_ErrorBrush}"
                                 HorizontalAlignment="Stretch" />
@@ -117,6 +152,7 @@
                                     <StackPanel Margin="0,0,0,10">
                                         <TextBlock Text="{Binding Title}"
                                                    FontSize="10"
+                                                   Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=DockPanel}, Converter={StaticResource HrmBoolToVis}}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource C_TextSecondaryBrush}"
                                                    Margin="6,4,0,4" />
@@ -127,6 +163,7 @@
                                                     <!-- Sửa: Bỏ viền nút mặc định của Windows để nút chỉ hiện nội dung và màu chủ đề của khung bên trong. -->
                                                     <Button Style="{StaticResource HrmFlatButtonStyle}" Command="{Binding DataContext.SelectMenuCommand, RelativeSource={RelativeSource AncestorType=DockPanel}}"
                                                             CommandParameter="{Binding}"
+                                                            ToolTip="{Binding DisplayName}"
                                                             Background="Transparent"
                                                             BorderThickness="0"
                                                             Padding="0"
@@ -159,6 +196,7 @@
                                                                 <TextBlock Text="{Binding DisplayName}"
                                                                            VerticalAlignment="Center"
                                                                            Margin="14,0,8,0"
+                                                                           Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=DockPanel}, Converter={StaticResource HrmBoolToVis}}"
                                                                            FontSize="12"
                                                                            TextTrimming="CharacterEllipsis">
                                                                     <TextBlock.Style>

@@ -451,6 +451,16 @@
                                                       ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                                       ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                                       TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <!-- Sửa: Hiện chữ mục đã chọn theo DisplayMemberPath bằng TextBlock riêng. ContentPresenter của ô chọn có thể không áp SelectionBoxItemTemplate khi mục là đối tượng, nên ComboBox gắn DisplayMemberPath bị trống chữ dù không trùng màu. -->
+                                    <TextBlock x:Name="SelectionDisplayText" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{TemplateBinding Foreground}" Visibility="Collapsed">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{x:Static controls:ItemTextConverter.Instance}">
+                                                <Binding Path="SelectedItem" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="DisplayMemberPath" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
                                     <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
                                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C_TextTertiaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
@@ -550,10 +560,25 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="EmptyPresenter" Property="Visibility" Value="Visible" />
                         </MultiTrigger>
-                        <Trigger Property="IsEditable" Value="True">
+                                                <!-- Sửa: Khi có DisplayMemberPath và không dùng ItemTemplate, hiện TextBlock chữ đã chọn và ẩn ContentPresenter để ô chọn không bị trống chữ. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ItemTemplate" Value="{x:Null}" />
+                                <Condition Property="IsEditable" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <Trigger Property="DisplayMemberPath" Value="">
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+<Trigger Property="IsEditable" Value="True">
                             <Setter Property="IsTabStop" Value="False" />
                             <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                            <!-- Sửa: Ẩn chữ đã chọn khi ComboBox cho phép nhập, để không chồng lên ô nhập. -->
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ToggleButton" Property="Grid.Column" Value="3" />
                             <Setter TargetName="ToggleButton" Property="Grid.ColumnSpan" Value="1" />
                         </Trigger>
@@ -833,6 +858,16 @@
                                                       ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                                       ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
                                                       TextElement.Foreground="{TemplateBinding Foreground}" />
+                                    <!-- Sửa: Hiện chữ mục đã chọn theo DisplayMemberPath bằng TextBlock riêng. ContentPresenter của ô chọn có thể không áp SelectionBoxItemTemplate khi mục là đối tượng, nên ComboBox gắn DisplayMemberPath bị trống chữ dù không trùng màu. -->
+                                    <TextBlock x:Name="SelectionDisplayText" IsHitTestVisible="False" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               Foreground="{TemplateBinding Foreground}" Visibility="Collapsed">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{x:Static controls:ItemTextConverter.Instance}">
+                                                <Binding Path="SelectedItem" RelativeSource="{RelativeSource TemplatedParent}" />
+                                                <Binding Path="DisplayMemberPath" RelativeSource="{RelativeSource TemplatedParent}" />
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
                                     <TextBlock x:Name="PlaceholderText" IsHitTestVisible="False" VerticalAlignment="Center" Visibility="Collapsed"
                                                TextTrimming="CharacterEllipsis" Foreground="{DynamicResource C_TextTertiaryBrush}"
                                                Text="{Binding Path=(controls:Element.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" />
@@ -937,10 +972,25 @@
                             </MultiTrigger.Conditions>
                             <Setter TargetName="EmptyPresenter" Property="Visibility" Value="Visible" />
                         </MultiTrigger>
-                        <Trigger Property="IsEditable" Value="True">
+                                                <!-- Sửa: Khi có DisplayMemberPath và không dùng ItemTemplate, hiện TextBlock chữ đã chọn và ẩn ContentPresenter để ô chọn không bị trống chữ. -->
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ItemTemplate" Value="{x:Null}" />
+                                <Condition Property="IsEditable" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                        </MultiTrigger>
+                        <Trigger Property="DisplayMemberPath" Value="">
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Visible" />
+                        </Trigger>
+<Trigger Property="IsEditable" Value="True">
                             <Setter Property="IsTabStop" Value="False" />
                             <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
                             <Setter TargetName="PART_ContentPresenter" Property="Visibility" Value="Hidden" />
+                            <!-- Sửa: Ẩn chữ đã chọn khi ComboBox cho phép nhập, để không chồng lên ô nhập. -->
+                            <Setter TargetName="SelectionDisplayText" Property="Visibility" Value="Collapsed" />
                             <Setter TargetName="ToggleButton" Property="Grid.Column" Value="3" />
                             <Setter TargetName="ToggleButton" Property="Grid.ColumnSpan" Value="1" />
                         </Trigger>

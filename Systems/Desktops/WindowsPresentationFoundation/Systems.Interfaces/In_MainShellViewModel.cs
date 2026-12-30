@@ -42,6 +42,16 @@ namespace Systems.Interfaces
         IRelayCommand SelectModuleCommand { get; }
         IRelayCommand SelectMenuCommand { get; }
         IRelayCommand ToggleThemeCommand { get; }
+        // Thêm mới: Lệnh ẩn/hiện thanh menu trái.
+        IRelayCommand ToggleSidebarCommand { get; }
+        /// <summary>True khi thanh menu trái đang thu gọn.</summary>
+        bool IsSidebarCollapsed { get; set; }
+        /// <summary>Độ rộng thanh menu trái theo trạng thái ẩn/hiện.</summary>
+        double SidebarWidth { get; }
+        /// <summary>True khi thanh menu trái đang mở rộng.</summary>
+        bool IsSidebarExpanded { get; }
+        /// <summary>Ký hiệu nút ẩn/hiện menu trái.</summary>
+        string SidebarToggleText { get; }
         IRelayCommand LogoutCommand { get; }
 
         /// <summary>Sự kiện phát ra sau khi đăng xuất để quay về màn hình 01.1 Login.</summary>
