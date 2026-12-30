@@ -1,0 +1,164 @@
+<!-- Thêm mới: Màn hình 03.1 Cấu hình Ca làm việc — Hành chính, Part-time và Ca gãy (kèm danh sách khung giờ WorkShiftSegment). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="ShiftSetupViewTemplate" DataType="{x:Type vmi:In_ShiftSetupViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="03.1 Cấu hình Ca làm việc" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,16,0" />
+                        <ui:ComboBox Width="210"
+                                     ItemsSource="{Binding ShiftTypeFilterOptions}"
+                                     DisplayMemberPath="DisplayName"
+                                     SelectedValuePath="ShiftTypeId"
+                                     SelectedValue="{Binding FilterShiftTypeId, Mode=TwoWay}" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                </DockPanel>
+
+                <ui:InfoBar Title="Cấu hình ca làm việc"
+                            Message="{Binding StatusMessage}"
+                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
+                            IsClosable="True"
+                            Margin="0,0,0,12" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.45*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="1.15*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Danh sách ca hiện có + Chế độ công -->
+                    <StackPanel Grid.Column="0">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Danh sách Ca làm việc (Hành chính / Part-time / Ca gãy)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                                <ItemsControl ItemsSource="{Binding WorkShifts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="10,8" Margin="0,0,0,8" CornerRadius="6" Background="{DynamicResource C_SurfaceHoverBrush}">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="85" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="105" />
+                                                        <ColumnDefinition Width="95" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding ShiftCode}" FontWeight="Bold" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding ShiftName}" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding ShiftTypeName}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                        <TextBlock Text="{Binding SegmentTimes, StringFormat=Khung giờ: {0}}" FontSize="11" Foreground="{DynamicResource C_LinkBrush}" />
+                                                    </StackPanel>
+                                                    <TextBlock Grid.Column="2" Text="{Binding StandardHours, StringFormat={}{0:N1} giờ}" VerticalAlignment="Center" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                                    <TextBlock Grid.Column="3" Text="{Binding WorkDayCredit, StringFormat={}{0:N2} công}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource HrmCardBorderStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Chế độ công chuẩn (WorkRegime)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding WorkRegimes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="6,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource C_SeparatorBrush}">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding StandardDaysPerMonth, StringFormat={}{0:N0} ngày/tháng}" FontSize="12" Foreground="{DynamicResource C_LinkBrush}" />
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding WorkDaysOfWeek}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Form tạo mới ca làm việc kèm các khung giờ ca gãy -->
+                    <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}" VerticalAlignment="Top"
+                            Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Tạo Ca làm việc mới (hỗ trợ Ca gãy)" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="1.5*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox Grid.Column="0" Text="{Binding NewShiftCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Mã ca (VD: CA_GAY_2)" />
+                                <ui:TextBox Grid.Column="2" Text="{Binding NewShiftName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Tên ca làm việc *" />
+                            </Grid>
+
+                            <TextBlock Text="Loại ca" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                            <ui:ComboBox ItemsSource="{Binding ShiftTypes}" DisplayMemberPath="DisplayName" SelectedValuePath="ShiftTypeId" SelectedValue="{Binding NewShiftTypeId, Mode=TwoWay}" Margin="0,0,0,8" />
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox Grid.Column="0" Text="{Binding NewStartTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Bắt đầu (08:00)" />
+                                <ui:TextBox Grid.Column="2" Text="{Binding NewEndTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Kết thúc (17:30)" />
+                            </Grid>
+
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ui:TextBox Grid.Column="0" Text="{Binding NewStandardHoursText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Giờ chuẩn (8)" />
+                                <ui:TextBox Grid.Column="2" Text="{Binding NewWorkDayCreditText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Hệ số công (1)" />
+                            </Grid>
+
+                            <ui:CheckBox Content="Ca qua đêm (IsOvernight)" IsChecked="{Binding NewIsOvernight, Mode=TwoWay}" Margin="0,0,0,10" />
+
+                            <DockPanel Margin="0,4,0,6">
+                                <TextBlock DockPanel.Dock="Left" Text="Các khung giờ (Segments — Ca gãy)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource HrmLinkButtonStyle}" Content="+ Thêm khung" Command="{Binding AddSegmentCommand}" />
+                            </DockPanel>
+
+                            <ItemsControl ItemsSource="{Binding DraftSegments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,6">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding SegmentOrder, StringFormat=#{0}}" VerticalAlignment="Center" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            <ui:TextBox Grid.Column="1" Text="{Binding StartTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="08:00" />
+                                            <ui:TextBox Grid.Column="3" Text="{Binding EndTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="12:00" />
+                                            <Button Grid.Column="4" Style="{StaticResource HrmLinkButtonStyle}" Content="✕" Margin="6,0,0,0"
+                                                    Command="{Binding DataContext.RemoveSegmentCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu ca làm việc" Command="{Binding CreateShiftCommand}" Margin="0,10,0,0" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>

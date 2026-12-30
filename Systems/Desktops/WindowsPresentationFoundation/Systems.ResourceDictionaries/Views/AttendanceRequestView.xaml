@@ -1,0 +1,139 @@
+<!-- Thêm mới: Màn hình 03.3 Đơn từ chấm công (Nghỉ phép, OT, Đi muộn, Về sớm, WFH, Công tác...) — Tạo đơn, Phê duyệt/Từ chối và hiển thị Số dư phép năm. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="AttendanceRequestViewTemplate" DataType="{x:Type vmi:In_AttendanceRequestViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                    <TextBlock DockPanel.Dock="Left" Text="03.3 Đơn từ &amp; Số dư phép năm" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                </DockPanel>
+
+                <ui:InfoBar Title="Đơn từ chấm công"
+                            Message="{Binding StatusMessage}"
+                            IsOpen="{Binding HasStatusMessage, Mode=TwoWay}"
+                            IsClosable="True"
+                            Margin="0,0,0,12" />
+
+                <!-- Thẻ số dư phép năm -->
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Số dư phép năm hiện tại (tự động cập nhật khi phê duyệt đơn nghỉ phép)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding LeaveBalances}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12,8" Margin="0,0,10,8" CornerRadius="8" Background="{DynamicResource C_SurfaceHoverBrush}" MinWidth="210">
+                                        <StackPanel>
+                                            <TextBlock FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}">
+                                                <Run Text="{Binding IdEmployee}" /><Run Text=" • " /><Run Text="{Binding LeaveTypeId}" />
+                                            </TextBlock>
+                                            <TextBlock FontSize="12" Foreground="{DynamicResource C_LinkBrush}" FontWeight="Bold" Margin="0,2,0,0">
+                                                <Run Text="Còn lại: " /><Run Text="{Binding RemainingDays, StringFormat={}{0:N1}}" /><Run Text=" ngày" />
+                                            </TextBlock>
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}">
+                                                <Run Text="Hạn mức: " /><Run Text="{Binding EntitlementDays, StringFormat={}{0:N1}}" />
+                                                <Run Text=" | Đã dùng: " /><Run Text="{Binding UsedDays, StringFormat={}{0:N1}}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Form nộp đơn mới -->
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Tạo đơn từ mới (Nghỉ phép / OT / Đi muộn / Về sớm / WFH / Công tác / Xác nhận công)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="1.1*" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="85" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="140" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="140" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="75" />
+                            </Grid.ColumnDefinitions>
+                            <ui:ComboBox Grid.Column="0" ItemsSource="{Binding Employees}" DisplayMemberPath="DisplayName" SelectedValuePath="IdEmployee" SelectedValue="{Binding NewEmployeeId, Mode=TwoWay}" />
+                            <ui:ComboBox Grid.Column="2" ItemsSource="{Binding RequestTypeOptions}" SelectedItem="{Binding NewRequestType, Mode=TwoWay}" />
+                            <ui:ComboBox Grid.Column="4" ItemsSource="{Binding LeaveTypeOptions}" SelectedItem="{Binding NewLeaveTypeId, Mode=TwoWay}" />
+                            <ui:TextBox Grid.Column="6" Text="{Binding NewFromDateTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Từ yyyy-MM-dd HH:mm" />
+                            <ui:TextBox Grid.Column="8" Text="{Binding NewToDateTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Đến yyyy-MM-dd HH:mm" />
+                            <ui:TextBox Grid.Column="10" Text="{Binding NewTotalDaysText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số ngày" />
+                        </Grid>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="Gửi đơn" Command="{Binding SubmitRequestCommand}" Margin="10,0,0,0" />
+                            <ui:TextBox DockPanel.Dock="Left" Width="180" Text="{Binding NewLocation, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Địa điểm (WFH/Công tác)" Margin="0,0,8,0" />
+                            <ui:TextBox Text="{Binding NewReason, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Lý do gửi đơn *" />
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bộ lọc & Danh sách đơn từ -->
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <StackPanel>
+                        <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                            <TextBlock DockPanel.Dock="Left" Text="Danh sách Đơn từ" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ui:ComboBox Width="160" ItemsSource="{Binding FilterRequestTypeOptions}" SelectedItem="{Binding FilterRequestType, Mode=TwoWay}" Margin="0,0,8,0" />
+                                <ui:ComboBox Width="125" ItemsSource="{Binding FilterStatusOptions}" SelectedItem="{Binding FilterStatus, Mode=TwoWay}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ItemsControl ItemsSource="{Binding Requests}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="8,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource C_SeparatorBrush}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="55" />
+                                                <ColumnDefinition Width="95" />
+                                                <ColumnDefinition Width="135" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="70" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="85" />
+                                                <ColumnDefinition Width="130" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Id, StringFormat=#{0}}" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding IdEmployee}" FontWeight="SemiBold" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2" Text="{Binding RequestType}" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="3" Text="{Binding FromDateTime, StringFormat=dd/MM/yyyy}" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="4" Text="{Binding TotalDays, StringFormat={}{0:N1} ngày}" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="5" Text="{Binding Reason}" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="6" Text="{Binding Status}" FontWeight="Bold" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center"
+                                                        Visibility="{Binding DataContext.CanApprove, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource HrmBoolToVis}}">
+                                                <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Duyệt" Margin="0,0,10,0"
+                                                        Command="{Binding DataContext.ApproveRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Từ chối"
+                                                        Command="{Binding DataContext.RejectRequestCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>
