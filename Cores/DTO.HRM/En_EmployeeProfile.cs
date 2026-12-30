@@ -8,46 +8,71 @@ namespace DTO.HRM
     public sealed class En_EmployeeProfile : En_UpdateEmployeeRequest, In_EmployeeProfile
     {
         [SqlKey]
-        [SqlColumn("IdEmployee", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("IdEmployee", ReadOnly = true, ViewOnly = true)]
         public string IdEmployee { get; set; } = string.Empty;
 
         public Guid? UserId { get; set; }
         public DateTime? HireDate { get; set; }
 
-        [SqlColumn("DepartmentName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("DepartmentName", ReadOnly = true, ViewOnly = true)]
         public string? DepartmentName { get; set; }
 
-        [SqlColumn("PositionName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PositionName", ReadOnly = true, ViewOnly = true)]
         public string? PositionName { get; set; }
 
-        [SqlColumn("JobTitle", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("JobTitle", ReadOnly = true, ViewOnly = true)]
         public string? JobTitle { get; set; }
 
-        [SqlColumn("PositionLevel", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PositionLevel", ReadOnly = true, ViewOnly = true)]
         public byte? PositionLevel { get; set; }
 
-        [SqlColumn("LevelSalaryName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("LevelSalaryName", ReadOnly = true, ViewOnly = true)]
         public string? LevelSalaryName { get; set; }
 
-        [SqlColumn("DirectManagerName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("DirectManagerName", ReadOnly = true, ViewOnly = true)]
         public string? DirectManagerName { get; set; }
 
-        [SqlColumn("PersonalPhone", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PersonalPhone", ReadOnly = true, ViewOnly = true)]
         public string? PersonalPhone { get; set; }
 
-        [SqlColumn("WorkPhone", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("WorkPhone", ReadOnly = true, ViewOnly = true)]
         public string? WorkPhone { get; set; }
 
-        [SqlColumn("PersonalEmail", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PersonalEmail", ReadOnly = true, ViewOnly = true)]
         public string? PersonalEmail { get; set; }
 
-        [SqlColumn("WorkEmail", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("WorkEmail", ReadOnly = true, ViewOnly = true)]
         public string? WorkEmail { get; set; }
 
-        [SqlColumn("PrimaryAddressType", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PrimaryAddressType", ReadOnly = true, ViewOnly = true)]
         public string? PrimaryAddressType { get; set; }
 
-        [SqlColumn("PrimaryAddress", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+
+        [SqlColumn("PrimaryAddress", ReadOnly = true, ViewOnly = true)]
         public string? PrimaryAddress { get; set; }
 
         [SqlIgnore]

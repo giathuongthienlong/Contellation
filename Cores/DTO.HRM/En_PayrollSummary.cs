@@ -8,14 +8,19 @@ namespace DTO.HRM
     public sealed class En_PayrollSummary : In_PayrollSummary
     {
         [SqlKey]
+        // Sửa: View dùng tên PayId, còn bảng gốc dùng tên cột Id.
+        [SqlColumn("PayId", TableName = "Id")]
         public string PayId { get; set; } = string.Empty;
         public string? PeriodId { get; set; }
         public string IdEmployee { get; set; } = string.Empty;
-        [SqlColumn("EmployeeName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("EmployeeName", ReadOnly = true, ViewOnly = true)]
         public string EmployeeName { get; set; } = string.Empty;
-        [SqlColumn("DepartmentName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("DepartmentName", ReadOnly = true, ViewOnly = true)]
         public string? DepartmentName { get; set; }
-        [SqlColumn("PositionName", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("PositionName", ReadOnly = true, ViewOnly = true)]
         public string? PositionName { get; set; }
         public decimal BaseSalary { get; set; }
         public decimal InsuranceSalary { get; set; }
@@ -26,11 +31,14 @@ namespace DTO.HRM
         public decimal NonTaxableAllowance { get; set; }
         public decimal Bonus { get; set; }
         public decimal KpiBonus { get; set; }
-        [SqlColumn("KpiScore10", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("KpiScore10", ReadOnly = true, ViewOnly = true)]
         public decimal? KpiScore10 { get; set; }
-        [SqlColumn("KpiStar5", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("KpiStar5", ReadOnly = true, ViewOnly = true)]
         public decimal? KpiStar5 { get; set; }
-        [SqlColumn("KpiGrade", ReadOnly = true)]
+        // Sửa: Cột này chỉ có trong View; đọc bảng gốc sẽ trả về NULL.
+        [SqlColumn("KpiGrade", ReadOnly = true, ViewOnly = true)]
         public string? KpiGrade { get; set; }
         public decimal GrossSalary { get; set; }
         public decimal SocialInsurance { get; set; }
