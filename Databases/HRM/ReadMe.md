@@ -6,6 +6,23 @@ Thư mục này chứa bộ script T-SQL thuần (tương thích **SQL Server 20
 
 1. Chạy `UserManagement.sql` để tạo cơ sở dữ liệu `[UserManagement]`, 7 vai trò gốc SQL Server (`db_hrm_*`), bảng tài khoản/phiên đăng nhập/RBAC, view đối chiếu metadata SQL Server và dữ liệu phân quyền mặc định.
 2. Chạy `HRM.sql` để tạo cơ sở dữ liệu `[HRM]` với đầy đủ 5 phân hệ (giữ nguyên toàn bộ 19 bảng gốc đã nâng cấp kiểu dữ liệu/khóa ngoại + các bảng mở rộng), thủ tục tính KPI theo To-do Task và thủ tục tính lương chuẩn Việt Nam.
+3. *(Tùy chọn cho môi trường kiểm thử)* Chạy `TestData.sql` (idempotent — chạy lại nhiều lần an toàn) để nạp đầy đủ dữ liệu mẫu đa công ty (`CMP_A`, `CMP_AB`, `CMP_AC`): phòng ban, chức vụ, 15 nhân sự, liên hệ, địa chỉ 3 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, đánh giá thử việc, chế độ làm việc, quỹ phép, ca gãy, phân ca, chấm công tháng 12/2026, đủ 10 loại đơn từ, vi phạm & khiếu nại, khen thưởng, tài sản, đào tạo, To-do Task, kỳ lương & KPI 12/2026, thông báo nội bộ và các tài khoản mẫu theo từng công ty/vai trò.
+
+## Tài khoản kiểm thử (sau khi chạy `TestData.sql`)
+
+> Lưu ý: tên đăng nhập trên SQL Server không phân biệt chữ hoa/thường (CI_AS), mật khẩu phân biệt chữ hoa/thường (băm PBKDF2-HMAC-SHA512, 100.000 vòng).
+
+| Tài khoản | Mật khẩu | Vai trò | Công ty & phạm vi | Phân hệ | Mã NV |
+|---|---|---|---|---|---|
+| `admin` | `Admin@123456` | `SYS_ADMIN` (Quản trị) | `CMP_A` (gồm AB, AC) | HRM, CRM | — |
+| `nv001` | *(theo UserManagement.sql)* | `EMPLOYEE` (Nhân viên) | `CMP_AB` | HRM | `NV001` |
+| `hr_a` | `HrA@123456` | `HR_MANAGER` (Quản lý NS) | `CMP_A` (gồm AB, AC) | HRM, CRM | `NVA002` |
+| `payroll_a` | `Payroll@123456` | `PAYROLL_OFFICER` (C&B) | `CMP_A` (gồm AB, AC) | HRM | `NVA003` |
+| `auditor_a` | `Auditor@123456` | `AUDITOR` (Chỉ đọc) | `CMP_A` (gồm AB, AC) | HRM | `NVA005` |
+| `manager_ab` | `ManagerAB@123` | `DEPT_MANAGER` (Trưởng phòng) | `CMP_AB` (Self) | HRM, CRM | `NVAB001` |
+| `lead_ab` | `LeadAB@123456` | `TEAM_LEAD` (Trưởng nhóm) | `CMP_AB` (Self) | HRM | `NVAB002` |
+| `manager_ac` | `ManagerAC@123` | `DEPT_MANAGER` (Trưởng phòng) | `CMP_AC` (Self) | HRM | `NVAC001` |
+| `nv_ac` | `NvAc@123456` | `EMPLOYEE` (Nhân viên) | `CMP_AC` (Self) | HRM | `NVAC002` |
 
 ## Kiến trúc liên kết `UserManagement` <-> `HRM` & SQL Server Roles
 
