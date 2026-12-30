@@ -1,0 +1,238 @@
+// Thêm mới: ViewModel màn hình 02.1 Danh sách nhân sự — tìm kiếm, lọc theo phòng ban/trạng thái, phân trang, xuất CSV và mở chi tiết/lý lịch.
+using Contellation.Custom.Extensions.Inputs;
+using Contellation.General;
+using DTO.HRM;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using System.Windows.Input;
+using Systems.Interfaces;
+
+namespace Systems.ViewModels
+{
+    /// <summary>
+    /// ViewModel điều phối màn hình 02.1 Danh sách nhân sự kết nối API thật.
+    /// </summary>
+    public sealed class EmployeeListViewModel : OnChanged, In_EmployeeListViewModel
+    {
+        private const int PageSize = 10;
+        private readonly In_HrmApiClient _apiClient;
+        private readonly List<En_EmployeeProfile> _allFiltered = new();
+
+        private bool _isLoading;
+        private bool _hasStatusMessage;
+        private string _statusMessage = string.Empty;
+        private bool _isErrorStatus;
+        private string _searchKeyword = string.Empty;
+        private string? _selectedDepartmentId;
+        private string _selectedStatusFilter = "Tất cả";
+        private int _currentPage = 1;
+        private int _totalPages = 1;
+        private int _totalCount;
+        private bool _canCreate = true;
+        private bool _canUpdate = true;
+        private bool _canDelete = true;
+        private En_EmployeeProfile? _selectedEmployee;
+
+        public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
+        public bool HasStatusMessage { get => _hasStatusMessage; set => SetProperty(ref _hasStatusMessage, value); }
+        public string StatusMessage { get => _statusMessage; private set => SetProperty(ref _statusMessage, value); }
+        public bool IsErrorStatus { get => _isErrorStatus; private set => SetProperty(ref _isErrorStatus, value); }
+        public string SearchKeyword { get => _searchKeyword; set => SetProperty(ref _searchKeyword, value); }
+
+        public string? SelectedDepartmentId
+        {
+            get => _selectedDepartmentId;
+            set
+            {
+                if (SetProperty(ref _selectedDepartmentId, value))
+                    _ = LoadAsync();
+            }
+        }
+
+        public string SelectedStatusFilter
+        {
+            get => _selectedStatusFilter;
+            set
+            {
+                if (SetProperty(ref _selectedStatusFilter, value))
+                {
+                    _currentPage = 1;
+                    ApplyClientFilterAndPaging();
+                }
+            }
+        }
+
+        public int CurrentPage { get => _currentPage; private set { SetProperty(ref _currentPage, value); OnPropertyChanged(nameof(PagingSummary)); } }
+        public int TotalPages { get => _totalPages; private set { SetProperty(ref _totalPages, value); OnPropertyChanged(nameof(PagingSummary)); } }
+        public int TotalCount { get => _totalCount; private set { SetProperty(ref _totalCount, value); OnPropertyChanged(nameof(PagingSummary)); } }
+        public string PagingSummary => $"Trang {CurrentPage}/{TotalPages} — Tổng {TotalCount} nhân sự";
+        public bool CanCreate { get => _canCreate; private set => SetProperty(ref _canCreate, value); }
+        public bool CanUpdate { get => _canUpdate; private set => SetProperty(ref _canUpdate, value); }
+        public bool CanDelete { get => _canDelete; private set => SetProperty(ref _canDelete, value); }
+        public En_EmployeeProfile? SelectedEmployee { get => _selectedEmployee; set => SetProperty(ref _selectedEmployee, value); }
+
+        public ObservableCollection<En_Department> Departments { get; } = new();
+        public ObservableCollection<string> StatusFilterOptions { get; } = new() { "Tất cả", "Active", "Probation", "Resigned" };
+        public ObservableCollection<En_EmployeeProfile> PagedEmployees { get; } = new();
+
+        public ICommand RefreshCommand { get; }
+        public ICommand SearchCommand { get; }
+        public ICommand AddEmployeeCommand { get; }
+        public ICommand OpenDetailCommand { get; }
+        public ICommand OpenResumeCommand { get; }
+        public ICommand DeleteEmployeeCommand { get; }
+        public ICommand ExportCsvCommand { get; }
+        public ICommand PrevPageCommand { get; }
+        public ICommand NextPageCommand { get; }
+
+        // Sự kiện điều hướng sang màn hình 02.2 / 02.3 do MainShellViewModel lắng nghe.
+        public event Action? AddEmployeeRequested;
+        public event Action<string>? OpenDetailRequested;
+        public event Action<string>? OpenResumeRequested;
+
+        private List<En_EmployeeProfile> _rawEmployees = new();
+
+        public EmployeeListViewModel(In_HrmApiClient apiClient)
+        {
+            _apiClient = apiClient;
+            RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
+            SearchCommand = new RelayCommand<object>(_ => _ = LoadAsync());
+            AddEmployeeCommand = new RelayCommand<object>(_ => { if (CanCreate) AddEmployeeRequested?.Invoke(); });
+            OpenDetailCommand = new RelayCommand<object>(p =>
+            {
+                string? id = (p as En_EmployeeProfile)?.IdEmployee ?? p as string ?? SelectedEmployee?.IdEmployee;
+                if (!string.IsNullOrWhiteSpace(id)) OpenDetailRequested?.Invoke(id);
+            });
+            OpenResumeCommand = new RelayCommand<object>(p =>
+            {
+                string? id = (p as En_EmployeeProfile)?.IdEmployee ?? p as string ?? SelectedEmployee?.IdEmployee;
+                if (!string.IsNullOrWhiteSpace(id)) OpenResumeRequested?.Invoke(id);
+            });
+            DeleteEmployeeCommand = new RelayCommand<object>(p =>
+            {
+                if (!CanDelete) return;
+                string? id = (p as En_EmployeeProfile)?.IdEmployee ?? p as string ?? SelectedEmployee?.IdEmployee;
+                if (!string.IsNullOrWhiteSpace(id)) _ = DeleteAsync(id);
+            });
+            ExportCsvCommand = new RelayCommand<object>(_ => ExportCsv());
+            PrevPageCommand = new RelayCommand<object>(_ => { if (CurrentPage > 1) { CurrentPage--; ApplyClientFilterAndPaging(); } });
+            NextPageCommand = new RelayCommand<object>(_ => { if (CurrentPage < TotalPages) { CurrentPage++; ApplyClientFilterAndPaging(); } });
+        }
+
+        public void ApplyPermissions(In_SidebarNavItem? menuItem)
+        {
+            if (menuItem is null) return;
+            CanCreate = menuItem.CanCreate;
+            CanUpdate = menuItem.CanUpdate;
+            CanDelete = menuItem.CanDelete;
+        }
+
+        public async Task LoadAsync(CancellationToken ct = default)
+        {
+            if (IsLoading) return;
+            IsLoading = true;
+            try
+            {
+                string? deptFilter = string.IsNullOrWhiteSpace(SelectedDepartmentId) || SelectedDepartmentId == "__ALL__" ? null : SelectedDepartmentId;
+                Task<List<En_Department>> deptTask = _apiClient.GetDepartmentsAsync(ct);
+                Task<List<En_EmployeeProfile>> empTask = _apiClient.GetEmployeesAsync(deptFilter, SearchKeyword, ct);
+                await Task.WhenAll(deptTask, empTask);
+
+                Departments.Clear();
+                Departments.Add(new En_Department { Id = "__ALL__", DisplayName = "Tất cả phòng ban" });
+                foreach (En_Department d in deptTask.Result)
+                    Departments.Add(d);
+
+                _rawEmployees = empTask.Result;
+                CurrentPage = 1;
+                ApplyClientFilterAndPaging();
+            }
+            catch (Exception ex)
+            {
+                ShowStatus($"Không thể tải danh sách nhân sự: {ex.Message}", isError: true);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private async Task DeleteAsync(string employeeId)
+        {
+            try
+            {
+                IsLoading = true;
+                await _apiClient.DeleteEmployeeAsync(employeeId);
+                ShowStatus($"Đã xóa mềm nhân sự '{employeeId}'.", isError: false);
+                IsLoading = false;
+                await LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                ShowStatus($"Không thể xóa nhân sự '{employeeId}': {ex.Message}", isError: true);
+            }
+            finally
+            {
+                IsLoading = false;
+            }
+        }
+
+        private void ApplyClientFilterAndPaging()
+        {
+            _allFiltered.Clear();
+            foreach (En_EmployeeProfile e in _rawEmployees)
+            {
+                if (!string.Equals(SelectedStatusFilter, "Tất cả", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(e.EmploymentStatus, SelectedStatusFilter, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                _allFiltered.Add(e);
+            }
+
+            TotalCount = _allFiltered.Count;
+            TotalPages = Math.Max(1, (int)Math.Ceiling(TotalCount / (double)PageSize));
+            if (CurrentPage > TotalPages) CurrentPage = TotalPages;
+
+            PagedEmployees.Clear();
+            foreach (En_EmployeeProfile e in _allFiltered.Skip((CurrentPage - 1) * PageSize).Take(PageSize))
+                PagedEmployees.Add(e);
+        }
+
+        private void ExportCsv()
+        {
+            try
+            {
+                string fileName = $"HRM_NhanSu_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+                string outPath = Path.Combine(Path.GetTempPath(), fileName);
+                StringBuilder sb = new();
+                sb.AppendLine("MaNV,HoTen,PhongBan,ChucVu,DienThoai,EmailCongViec,CongTy,TrangThai");
+                foreach (En_EmployeeProfile e in _allFiltered)
+                {
+                    sb.AppendLine(string.Join(",",
+                        Csv(e.IdEmployee), Csv(e.DisplayName), Csv(e.DepartmentName), Csv(e.PositionName),
+                        Csv(e.PersonalPhone ?? e.WorkPhone), Csv(e.WorkEmail ?? e.PersonalEmail), Csv(e.CompanyId), Csv(e.EmploymentStatus)));
+                }
+                File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                ShowStatus($"Đã xuất {_allFiltered.Count} nhân sự ra tệp CSV: {outPath}", isError: false);
+            }
+            catch (Exception ex)
+            {
+                ShowStatus($"Xuất CSV thất bại: {ex.Message}", isError: true);
+            }
+        }
+
+        private static string Csv(string? value)
+        {
+            string s = value ?? string.Empty;
+            bool needsQuote = s.IndexOfAny(new[] { ',', '"', '\r', '\n' }) >= 0;
+            return needsQuote ? "\"" + s.Replace("\"", "\"\"") + "\"" : s;
+        }
+
+        private void ShowStatus(string message, bool isError)
+        {
+            StatusMessage = message;
+            IsErrorStatus = isError;
+            HasStatusMessage = true;
+        }
+    }
+}

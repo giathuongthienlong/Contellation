@@ -25,5 +25,15 @@
     <Compile Include="$(MSBuildThisFileDirectory)In_ModuleOption.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_SidebarNavItem.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_SidebarSection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Enums\E_HrmScreenKey.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_OrgTreeNode.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ShiftSegmentDraft.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_EmployeeListViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_EmployeeDetailViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_EmployeeResumeViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_OrgChartViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ShiftSetupViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ScheduleAttendanceViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_AttendanceRequestViewModel.cs" />
   </ItemGroup>
 </Project>
