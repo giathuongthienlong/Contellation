@@ -355,7 +355,8 @@ namespace Systems.ViewModels.Services
             "OVERTIME" or "OT" => "Tăng ca OT",
             "LATE_ARRIVAL" => "Đi muộn",
             "EARLY_LEAVE" => "Về sớm",
-            "WFH" => "Làm từ xa (WFH)",
+            // Sửa: Nhận thêm mã ONLINE_WFH mà API lưu để Dashboard hiển thị đúng tên đơn làm từ xa.
+            "ONLINE_WFH" or "WFH" => "Làm từ xa (WFH)",
             "BUSINESS_TRIP" => "Công tác",
             _ => "Đơn từ"
         };

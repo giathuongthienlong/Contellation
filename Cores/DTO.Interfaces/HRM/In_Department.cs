@@ -9,5 +9,11 @@ namespace DTO.Interfaces.HRM
         string? ParentDepartmentId { get; set; }
         byte HierarchyLevel { get; set; }
         string? ManagerEmployeeId { get; set; }
+
+        // Thêm mới: Trả mã công ty qua interface để sơ đồ tổ chức và xuất CSV xác định đúng công ty của bản ghi.
+        /// <summary>
+        /// Mã công ty mà bản ghi thuộc về.
+        /// </summary>
+        string CompanyId { get; }
     }
 }

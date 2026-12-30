@@ -18,5 +18,11 @@ namespace DTO.Interfaces.HRM
         string? WorkEmail { get; set; }
         string? PrimaryAddressType { get; set; }
         string? PrimaryAddress { get; set; }
+
+        // Thêm mới: Trả mã công ty qua interface để sơ đồ tổ chức và xuất CSV xác định đúng công ty của bản ghi.
+        /// <summary>
+        /// Mã công ty mà bản ghi thuộc về.
+        /// </summary>
+        string CompanyId { get; }
     }
 }

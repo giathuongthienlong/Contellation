@@ -70,13 +70,15 @@ namespace Systems.ViewModels
         public ObservableCollection<En_EmployeeProfile> Employees { get; } = new();
         public ObservableCollection<string> RequestTypeOptions { get; } = new()
         {
-            "LEAVE", "OVERTIME", "LATE_ARRIVAL", "EARLY_LEAVE", "WFH",
-            "BUSINESS_TRIP", "ATTENDANCE_CONFIRM", "ROTATING_LEAVE", "RESIGNATION", "SUSPENSION"
+            // Sửa: Dùng mã loại đơn khớp với API và SQL Server để gửi và lọc đúng đơn làm từ xa, nghỉ luân phiên và tạm hoãn.
+            "LEAVE", "OVERTIME", "LATE_ARRIVAL", "EARLY_LEAVE", "ONLINE_WFH",
+            "BUSINESS_TRIP", "ATTENDANCE_CONFIRM", "ROTATIONAL_LEAVE", "RESIGNATION", "WORK_SUSPENSION"
         };
         public ObservableCollection<string> FilterRequestTypeOptions { get; } = new()
         {
-            "Tất cả", "LEAVE", "OVERTIME", "LATE_ARRIVAL", "EARLY_LEAVE", "WFH",
-            "BUSINESS_TRIP", "ATTENDANCE_CONFIRM", "ROTATING_LEAVE", "RESIGNATION", "SUSPENSION"
+            // Sửa: Dùng mã loại đơn khớp với API và SQL Server để gửi và lọc đúng đơn làm từ xa, nghỉ luân phiên và tạm hoãn.
+            "Tất cả", "LEAVE", "OVERTIME", "LATE_ARRIVAL", "EARLY_LEAVE", "ONLINE_WFH",
+            "BUSINESS_TRIP", "ATTENDANCE_CONFIRM", "ROTATIONAL_LEAVE", "RESIGNATION", "WORK_SUSPENSION"
         };
         public ObservableCollection<string> FilterStatusOptions { get; } = new() { "Tất cả", "Pending", "Approved", "Rejected" };
         public ObservableCollection<string> LeaveTypeOptions { get; } = new() { "LV_AL", "LV_SL", "LV_ML", "LV_UL", "LV_WD" };
