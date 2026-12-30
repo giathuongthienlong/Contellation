@@ -16,7 +16,8 @@
                 <!-- Thanh tiêu đề -->
                 <DockPanel LastChildFill="False" Margin="0,0,0,12">
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="◀ Danh sách" Command="{Binding BackToListCommand}" Margin="0,0,12,0" />
+                        <!-- Sửa: Đổi nhãn thành Đóng vì màn hình 02.2 nay mở dạng hộp thoại Dialog. -->
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="✕ Đóng" Command="{Binding BackToListCommand}" Margin="0,0,12,0" />
                         <TextBlock Text="{Binding HeaderTitle}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource C_TextPrimaryBrush}" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -31,6 +32,17 @@
                 </DockPanel>
 
                 <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
+                <!-- Thêm mới: Thanh cảnh báo chỉ xem khi công ty mẹ mở hồ sơ nhân sự thuộc công ty con. -->
+                <Border Margin="0,0,0,12" Padding="12,8" CornerRadius="6"
+                        Background="{DynamicResource C_SurfaceHoverBrush}"
+                        BorderBrush="{DynamicResource C_WarningBrush}"
+                        BorderThickness="1"
+                        Visibility="{Binding IsReadOnlySubsidiary, Converter={StaticResource HrmBoolToVis}}">
+                    <TextBlock Text="{Binding ReadOnlySubsidiaryNotice}"
+                               FontSize="12" FontWeight="SemiBold"
+                               Foreground="{DynamicResource C_WarningBrush}"
+                               TextWrapping="Wrap" />
+                </Border>
 
                 <!-- 8 Tab hồ sơ nhân sự -->
                 <!-- Sửa: Dùng ui:TabItem của Contellation.Custom để các tab hồ sơ theo chủ đề Sáng/Tối, cùng lỗi tiêu đề tab gốc bị cắt. -->
@@ -136,7 +148,7 @@
                                         <ui:TextBox Grid.Row="2" Grid.Column="2" Text="{Binding EmergencyContactName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Người liên hệ khẩn cấp" />
                                         <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding EmergencyPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT khẩn cấp" />
                                     </Grid>
-                                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu thông tin liên hệ" Command="{Binding SaveContactCommand}" HorizontalAlignment="Right" Margin="0,10,0,0" />
+                                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu thông tin liên hệ" Command="{Binding SaveContactCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" HorizontalAlignment="Right" Margin="0,10,0,0" />
                                 </StackPanel>
                             </Border>
 
@@ -156,7 +168,7 @@
                                         <ui:ComboBox Grid.Column="6" ItemsSource="{Binding Wards}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedWard, Mode=TwoWay}" />
                                     </Grid>
                                     <DockPanel Margin="0,0,0,12">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm địa chỉ" Command="{Binding AddAddressCommand}" Margin="10,0,0,0" />
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm địa chỉ" Command="{Binding AddAddressCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" Margin="10,0,0,0" />
                                         <ui:CheckBox DockPanel.Dock="Right" Content="Địa chỉ chính" IsChecked="{Binding NewAddressIsPrimary, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,0,0" />
                                         <ui:TextBox Text="{Binding NewStreetAddress, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số nhà, tên đường..." />
                                     </DockPanel>
@@ -193,7 +205,7 @@
                                     <ui:TextBox Grid.Column="2" Text="{Binding NewFamilyRelationship, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Quan hệ (Vợ/Chồng/Con...)" />
                                     <ui:TextBox Grid.Column="4" Text="{Binding NewFamilyPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số điện thoại" />
                                     <ui:CheckBox Grid.Column="6" Content="Người phụ thuộc" IsChecked="{Binding NewFamilyIsDependent, Mode=TwoWay}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm người thân" Command="{Binding AddFamilyCommand}" />
+                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm người thân" Command="{Binding AddFamilyCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding FamilyMembers}">
                                     <ItemsControl.ItemTemplate>
@@ -232,7 +244,7 @@
                                     <ui:TextBox Grid.Column="2" Text="{Binding NewAccountNumber, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số tài khoản *" />
                                     <ui:TextBox Grid.Column="4" Text="{Binding NewAccountHolder, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Chủ tài khoản" />
                                     <ui:CheckBox Grid.Column="6" Content="TK chính" IsChecked="{Binding NewBankIsPrimary, Mode=TwoWay}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm TK" Command="{Binding AddBankAccountCommand}" />
+                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm TK" Command="{Binding AddBankAccountCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding BankAccounts}">
                                     <ItemsControl.ItemTemplate>
@@ -273,7 +285,7 @@
                                     <ui:TextBox Grid.Column="4" Text="{Binding NewContractStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Từ ngày" />
                                     <ui:TextBox Grid.Column="6" Text="{Binding NewContractEndText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Đến ngày" />
                                     <ui:TextBox Grid.Column="8" Text="{Binding NewBaseSalaryText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Lương cơ bản" />
-                                    <Button Grid.Column="10" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm HĐ" Command="{Binding AddContractCommand}" />
+                                    <Button Grid.Column="10" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm HĐ" Command="{Binding AddContractCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Contracts}">
                                     <ItemsControl.ItemTemplate>
@@ -314,7 +326,7 @@
                                     <ui:TextBox Grid.Column="2" Text="{Binding NewDocName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Tên giấy tờ cần nộp *" />
                                     <ui:TextBox Grid.Column="4" Text="{Binding NewDocDueDateText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Hạn nộp" />
                                     <ui:ComboBox Grid.Column="6" ItemsSource="{Binding DocStatusOptions}" SelectedItem="{Binding NewDocStatus, Mode=TwoWay}" />
-                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm giấy tờ" Command="{Binding AddRequiredDocumentCommand}" />
+                                    <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm giấy tờ" Command="{Binding AddRequiredDocumentCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding RequiredDocuments}">
                                     <ItemsControl.ItemTemplate>
@@ -359,7 +371,7 @@
                                     <ui:TextBox Grid.Column="6" Text="{Binding NewProbCultureText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="HN" />
                                     <ui:ComboBox Grid.Column="8" ItemsSource="{Binding ProbationResultOptions}" SelectedItem="{Binding NewProbResult, Mode=TwoWay}" />
                                     <ui:TextBox Grid.Column="10" Text="{Binding NewProbComments, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Nhận xét đánh giá..." />
-                                    <Button Grid.Column="12" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Lưu ĐG" Command="{Binding AddProbationCommand}" />
+                                    <Button Grid.Column="12" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Lưu ĐG" Command="{Binding AddProbationCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding ProbationEvaluations}">
                                     <ItemsControl.ItemTemplate>

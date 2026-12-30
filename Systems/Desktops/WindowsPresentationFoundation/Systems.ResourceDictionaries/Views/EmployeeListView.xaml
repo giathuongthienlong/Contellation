@@ -49,9 +49,15 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
+                        <!-- Sửa: Bật PlaceholderEnabled="True" để chữ gợi ý hiển thị đúng trên ui:TextBox và hỗ trợ nhấn Enter để tìm kiếm. -->
                         <ui:TextBox Grid.Column="0"
                                     Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}"
-                                    ui:Element.Placeholder="Tìm theo mã NV, họ tên, CCCD, email..." />
+                                    ui:Element.PlaceholderEnabled="True"
+                                    ui:Element.Placeholder="Tìm theo mã NV, họ tên, CCCD, email, SĐT...">
+                            <ui:TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
+                            </ui:TextBox.InputBindings>
+                        </ui:TextBox>
 
                         <ui:ComboBox Grid.Column="2"
                                      ItemsSource="{Binding Departments}"
@@ -111,7 +117,19 @@
                                             <TextBlock Grid.Column="0" Text="{Binding IdEmployee}" FontWeight="SemiBold" Foreground="{DynamicResource C_LinkBrush}" VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding CompanyId}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding CompanyId}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
+                                                    <!-- Thêm mới: Gắn nhãn "Chỉ xem" cho nhân sự thuộc công ty con khi công ty mẹ xem danh sách gộp. -->
+                                                    <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="6" Background="{DynamicResource C_SurfaceHoverBrush}">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="Invert">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
                                             </StackPanel>
                                             <TextBlock Grid.Column="2" Text="{Binding DepartmentName}" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="3" Text="{Binding PositionName}" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -130,10 +148,18 @@
                                                 <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Lý lịch" Margin="0,0,8,0"
                                                         Command="{Binding DataContext.OpenResumeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
+                                                <!-- Sửa: Ẩn nút Xóa đối với nhân sự thuộc công ty con khi công ty mẹ đang xem dữ liệu gộp. -->
                                                 <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Xóa"
-                                                        Visibility="{Binding DataContext.CanDelete, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource HrmBoolToVis}}"
                                                         Command="{Binding DataContext.DeleteEmployeeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}" />
+                                                        CommandParameter="{Binding}">
+                                                    <Button.Visibility>
+                                                        <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}">
+                                                            <Binding Path="CompanyId" />
+                                                            <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                            <Binding Path="DataContext.CanDelete" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                                        </MultiBinding>
+                                                    </Button.Visibility>
+                                                </Button>
                                             </StackPanel>
                                         </Grid>
                                     </Border>

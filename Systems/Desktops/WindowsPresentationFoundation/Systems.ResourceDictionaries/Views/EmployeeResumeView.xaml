@@ -23,7 +23,9 @@
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Quay lại hồ sơ (02.2)" Command="{Binding BackToDetailCommand}" Margin="0,0,8,0" />
-                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="In / Xuất bản A4" Command="{Binding PrintResumeCommand}" />
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="In / Xuất bản A4" Command="{Binding PrintResumeCommand}" Margin="0,0,8,0" />
+                        <!-- Thêm mới: Nút đóng hộp thoại 02.3 Lý lịch trích ngang. -->
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="✕ Đóng" Command="{Binding CloseDialogCommand}" />
                     </StackPanel>
                 </DockPanel>
 

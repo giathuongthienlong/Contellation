@@ -2,6 +2,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:icons="http://schemas.contellation.com/icons"
                     xmlns:vmi="clr-namespace:Systems.Interfaces">
 
     <ResourceDictionary.MergedDictionaries>
@@ -65,8 +66,9 @@
                             ToolTip="Ẩn hoặc hiện menu"
                             HorizontalAlignment="Stretch"
                             Margin="0,0,0,8" />
-                    <!-- Bộ chuyển đổi phân hệ HRM / CRM -->
+                    <!-- Sửa: Ẩn bộ chuyển đổi phân hệ HRM / CRM khi thanh menu trái thu gọn để tránh bị ép khung chữ. -->
                     <Border DockPanel.Dock="Top"
+                            Visibility="{Binding IsSidebarExpanded, Converter={StaticResource HrmBoolToVis}}"
                             Background="{DynamicResource C_SurfaceHoverBrush}"
                             CornerRadius="6"
                             Padding="3"
@@ -185,7 +187,13 @@
                                                                 </Style>
                                                             </Border.Style>
                                                             <Grid>
-                                                                <Border Width="3"
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Grid.Column="0"
+                                                                        Width="3"
                                                                         Height="16"
                                                                         CornerRadius="2"
                                                                         HorizontalAlignment="Left"
@@ -193,9 +201,28 @@
                                                                         Margin="4,0,0,0"
                                                                         Background="{DynamicResource C_SelectionBackgroundBrush}"
                                                                         Visibility="{Binding IsSelected, Converter={StaticResource HrmBoolToVis}}" />
-                                                                <TextBlock Text="{Binding DisplayName}"
+                                                                <!-- Thêm mới: Hiển thị biểu tượng Contellation.Icons cho từng mục menu ở cả trạng thái mở rộng và thu gọn. -->
+                                                                <icons:Icon Grid.Column="1"
+                                                                            Kind="{Binding IconKind}"
+                                                                            Size="14"
+                                                                            VerticalAlignment="Center"
+                                                                            HorizontalAlignment="Center"
+                                                                            Margin="9,0,6,0">
+                                                                    <icons:Icon.Style>
+                                                                        <Style TargetType="icons:Icon">
+                                                                            <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource C_LinkBrush}" />
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </icons:Icon.Style>
+                                                                </icons:Icon>
+                                                                <TextBlock Grid.Column="2"
+                                                                           Text="{Binding DisplayName}"
                                                                            VerticalAlignment="Center"
-                                                                           Margin="14,0,8,0"
+                                                                           Margin="2,0,8,0"
                                                                            Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=DockPanel}, Converter={StaticResource HrmBoolToVis}}"
                                                                            FontSize="12"
                                                                            TextTrimming="CharacterEllipsis">
@@ -290,12 +317,7 @@
                     <ContentControl Content="{Binding EmployeeList}"
                                     ContentTemplate="{StaticResource EmployeeListViewTemplate}"
                                     Visibility="{Binding IsEmployeeListSelected, Converter={StaticResource HrmBoolToVis}}" />
-                    <ContentControl Content="{Binding EmployeeDetail}"
-                                    ContentTemplate="{StaticResource EmployeeDetailViewTemplate}"
-                                    Visibility="{Binding IsEmployeeDetailSelected, Converter={StaticResource HrmBoolToVis}}" />
-                    <ContentControl Content="{Binding EmployeeResume}"
-                                    ContentTemplate="{StaticResource EmployeeResumeViewTemplate}"
-                                    Visibility="{Binding IsEmployeeResumeSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <!-- Sửa: Đã gỡ điều hướng trang riêng cho 02.2 và 02.3; hai màn hình này được mở dạng Dialog qua HrmDialogService. -->
                     <ContentControl Content="{Binding OrgChart}"
                                     ContentTemplate="{StaticResource OrgChartViewTemplate}"
                                     Visibility="{Binding IsOrgChartSelected, Converter={StaticResource HrmBoolToVis}}" />
