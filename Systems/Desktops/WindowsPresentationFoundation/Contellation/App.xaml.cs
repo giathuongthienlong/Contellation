@@ -1,6 +1,6 @@
 // Thay đổi: Khởi tạo DI cho ứng dụng WPF gọi Contellation.API qua HTTP (không phụ thuộc kết nối DB cục bộ), đồng thời áp dụng chủ đề Sáng/Tối đã lưu trước khi mở MainWindow.
 using Contellation.Custom.Enums.Control;
-using Contellation.Custom.Themes;
+// Sửa: bỏ dòng using Contellation.Custom.Themes bị lặp (cảnh báo CS0105).
 using Contellation.Custom.Themes;
 using Contellation.Genaral;
 using DTO.Services;
