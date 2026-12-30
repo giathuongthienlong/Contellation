@@ -26,6 +26,8 @@ namespace Systems.ViewModels
         private readonly In_HrmSessionStore _session;
         // Thêm mới: Dịch vụ Toast thay thế InfoBar thông báo hệ thống ở khung chính.
         private readonly In_ToastService _toast;
+        // Thêm mới: Dịch vụ mở Dialog Contellation.Custom cho 02.2 Hồ sơ chi tiết và 02.3 Lý lịch trích ngang.
+        private readonly In_HrmDialogService _dialogService;
 
         private bool _isInitializing;
         private bool _isBusy;
@@ -136,7 +138,8 @@ namespace Systems.ViewModels
                 In_CompanyOption? previous = _selectedCompany;
                 if (SetProperty(ref _selectedCompany, value) && !_isInitializing && value is not null && !string.Equals(previous?.CompanyId, value.CompanyId, StringComparison.OrdinalIgnoreCase))
                 {
-                    _ = SwitchCompanyAsync(value.CompanyId);
+                    // Sửa: Đổi công ty ở thanh trên cùng sẽ đăng xuất phiên hiện tại và quay về màn hình đăng nhập để người dùng đăng nhập lại.
+                    _ = SwitchCompanyAndLogoutAsync(value.DisplayName);
                 }
             }
         }
@@ -192,11 +195,14 @@ namespace Systems.ViewModels
             In_ShiftSetupViewModel shiftSetup,
             In_ScheduleAttendanceViewModel scheduleAttendance,
             In_AttendanceRequestViewModel attendanceRequests,
-            In_ToastService? toastService = null)
+            In_ToastService? toastService = null,
+            In_HrmDialogService? dialogService = null)
         {
             _apiClient = apiClient;
             _session = session;
             _toast = toastService ?? ToastService.Default;
+            // Thêm mới: Khởi tạo dịch vụ hộp thoại để mở 02.2 và 02.3 dưới dạng Dialog.
+            _dialogService = dialogService ?? new HrmDialogService();
             Dashboard = dashboard;
             EmployeeList = employeeList;
             EmployeeDetail = employeeDetail;
@@ -206,26 +212,28 @@ namespace Systems.ViewModels
             ScheduleAttendance = scheduleAttendance;
             AttendanceRequests = attendanceRequests;
 
-            // Thêm mới: Kết nối luồng điều hướng chéo giữa 02.1 Danh sách -> 02.2 Hồ sơ chi tiết -> 02.3 Lý lịch trích ngang và 02.4 Sơ đồ tổ chức.
+            // Sửa: Mở 02.2 Hồ sơ chi tiết và 02.3 Lý lịch trích ngang bằng Dialog của Contellation.Custom thay vì chuyển trang riêng; tự tải lại danh sách sau khi lưu.
             if (employeeList is EmployeeListViewModel empListVm)
             {
-                empListVm.AddEmployeeRequested += () => _ = NavigateToEmployeeCreateAsync();
-                empListVm.OpenDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
-                empListVm.OpenResumeRequested += id => _ = NavigateToEmployeeResumeAsync(id);
+                empListVm.AddEmployeeRequested += () => _ = OpenEmployeeCreateDialogAsync();
+                empListVm.OpenDetailRequested += id => _ = OpenEmployeeDetailDialogAsync(id);
+                empListVm.OpenResumeRequested += id => _ = OpenEmployeeResumeDialogAsync(id);
             }
             if (employeeDetail is EmployeeDetailViewModel empDetailVm)
             {
-                empDetailVm.BackToListRequested += () => _ = NavigateToScreenAsync(E_HrmScreenKey.EmployeeList);
-                empDetailVm.OpenResumeRequested += id => _ = NavigateToEmployeeResumeAsync(id);
+                empDetailVm.BackToListRequested += () => _dialogService.CloseActiveDialog();
+                empDetailVm.OpenResumeRequested += id => _ = OpenEmployeeResumeDialogAsync(id);
+                empDetailVm.EmployeeSaved += () => _ = EmployeeList.LoadAsync();
             }
             if (employeeResume is EmployeeResumeViewModel empResumeVm)
             {
-                empResumeVm.BackToDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
+                empResumeVm.BackToDetailRequested += id => _ = OpenEmployeeDetailDialogAsync(id);
+                empResumeVm.CloseRequested += () => _dialogService.CloseActiveDialog();
             }
             if (orgChart is OrgChartViewModel orgVm)
             {
-                orgVm.SwitchCompanyRequested += companyId => _ = SwitchCompanyAsync(companyId);
-                orgVm.OpenEmployeeDetailRequested += id => _ = NavigateToEmployeeDetailAsync(id);
+                orgVm.SwitchCompanyRequested += companyId => _ = SwitchCompanyAndLogoutAsync(companyId);
+                orgVm.OpenEmployeeDetailRequested += id => _ = OpenEmployeeDetailDialogAsync(id);
             }
 
             SelectModuleCommand = new RelayCommand<object>(p => _ = OnSelectModuleAsync(p));
@@ -359,27 +367,24 @@ namespace Systems.ViewModels
                                ?? SidebarSections.SelectMany(s => s.Items).FirstOrDefault();
         }
 
-        private async Task SwitchCompanyAsync(string companyId)
+        // Sửa: Khi người dùng chọn công ty khác trên thanh tiêu đề, gọi API đăng xuất, xóa toàn bộ token, hiện Toast thông báo và quay về màn hình đăng nhập.
+        private async Task SwitchCompanyAndLogoutAsync(string? targetCompanyLabel)
         {
             IsBusy = true;
             HasShellError = false;
             try
             {
-                await _apiClient.SwitchCompanyAsync(companyId);
-                await LoadMenusAsync(_session.ActiveModuleCode, CancellationToken.None);
-                await LoadActiveScreenAsync(ActiveScreen);
-                UpdateBreadcrumb();
-                // Thêm mới: Hiện Toast xác nhận đã chuyển ngữ cảnh công ty thành công.
-                _toast.Success($"Đã chuyển công ty làm việc sang {SelectedCompany?.DisplayName ?? companyId}.", "Đổi công ty");
-            }
-            catch (HrmApiException ex)
-            {
-                ShowShellError(ex.Message);
+                _dialogService.CloseActiveDialog();
+                await _apiClient.LogoutAsync();
             }
             finally
             {
                 IsBusy = false;
             }
+
+            string label = string.IsNullOrWhiteSpace(targetCompanyLabel) ? "công ty khác" : targetCompanyLabel.Trim();
+            _toast.Info($"Đã đăng xuất để chuyển sang {label}. Vui lòng đăng nhập lại.", "Đổi công ty");
+            LoggedOut?.Invoke(this, EventArgs.Empty);
         }
 
         private async Task OnSelectModuleAsync(object? parameter)
@@ -472,6 +477,8 @@ namespace Systems.ViewModels
             IsBusy = true;
             try
             {
+                // Thêm mới: Đóng mọi Dialog đang mở trước khi đăng xuất để không còn lớp phủ trên màn hình đăng nhập.
+                _dialogService.CloseActiveDialog();
                 await _apiClient.LogoutAsync();
             }
             finally
@@ -541,24 +548,30 @@ namespace Systems.ViewModels
             await LoadActiveScreenAsync(screen);
         }
 
-        private async Task NavigateToEmployeeCreateAsync()
+        // Sửa: Mở hộp thoại Dialog 02.2 chế độ thêm mới nhân sự, kế thừa quyền từ mục menu 02.1 Danh sách nhân sự.
+        private async Task OpenEmployeeCreateDialogAsync()
         {
-            ActiveScreen = E_HrmScreenKey.EmployeeDetail;
-            BreadcrumbText = "Trang chủ / Nhân sự / Thêm mới nhân sự";
+            In_SidebarNavItem? empMenu = SidebarSections.SelectMany(s => s.Items)
+                .FirstOrDefault(i => HrmMenuTreeHelper.ResolveScreenKey(i) == E_HrmScreenKey.EmployeeList);
+            EmployeeDetail.ApplyPermissions(empMenu);
+            _dialogService.ShowEmployeeDetail(EmployeeDetail);
             await EmployeeDetail.LoadForCreateAsync();
         }
 
-        private async Task NavigateToEmployeeDetailAsync(string employeeId)
+        // Sửa: Mở hộp thoại Dialog 02.2 nạp sẵn thông tin nhân sự đã chọn (công ty con tự chuyển chế độ chỉ xem).
+        private async Task OpenEmployeeDetailDialogAsync(string employeeId)
         {
-            ActiveScreen = E_HrmScreenKey.EmployeeDetail;
-            BreadcrumbText = $"Trang chủ / Nhân sự / Hồ sơ {employeeId}";
+            In_SidebarNavItem? empMenu = SidebarSections.SelectMany(s => s.Items)
+                .FirstOrDefault(i => HrmMenuTreeHelper.ResolveScreenKey(i) == E_HrmScreenKey.EmployeeList);
+            EmployeeDetail.ApplyPermissions(empMenu);
+            _dialogService.ShowEmployeeDetail(EmployeeDetail);
             await EmployeeDetail.LoadEmployeeAsync(employeeId);
         }
 
-        private async Task NavigateToEmployeeResumeAsync(string employeeId)
+        // Sửa: Mở hộp thoại Dialog 02.3 Lý lịch trích ngang cho nhân sự đã chọn.
+        private async Task OpenEmployeeResumeDialogAsync(string employeeId)
         {
-            ActiveScreen = E_HrmScreenKey.EmployeeResume;
-            BreadcrumbText = $"Trang chủ / Nhân sự / Lý lịch trích ngang {employeeId}";
+            _dialogService.ShowEmployeeResume(EmployeeResume);
             await EmployeeResume.LoadAsync(employeeId);
         }
 

@@ -90,9 +90,13 @@ namespace Systems.ViewModels
 
         public ICommand RefreshCommand { get; }
         public ICommand BackToDetailCommand { get; }
+        // Thêm mới: Lệnh đóng hộp thoại 02.3 Lý lịch trích ngang.
+        public ICommand CloseDialogCommand { get; }
         public ICommand PrintResumeCommand { get; }
 
         public event Action<string>? BackToDetailRequested;
+        // Thêm mới: Sự kiện đóng hộp thoại 02.3 Lý lịch trích ngang.
+        public event Action? CloseRequested;
 
         public EmployeeResumeViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
         {
@@ -101,6 +105,7 @@ namespace Systems.ViewModels
             _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync(Profile?.IdEmployee));
             BackToDetailCommand = new RelayCommand<object>(_ => { if (Profile is not null) BackToDetailRequested?.Invoke(Profile.IdEmployee); });
+            CloseDialogCommand = new RelayCommand<object>(_ => CloseRequested?.Invoke());
             PrintResumeCommand = new RelayCommand<object>(_ => ExportPrintableResume());
         }
 

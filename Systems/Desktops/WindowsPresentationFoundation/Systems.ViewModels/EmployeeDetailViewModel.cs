@@ -111,6 +111,8 @@ namespace Systems.ViewModels
                 if (SetProperty(ref _isCreateMode, value))
                 {
                     OnPropertyChanged(nameof(IsEditMode));
+                    OnPropertyChanged(nameof(IsReadOnlySubsidiary));
+                    OnPropertyChanged(nameof(ReadOnlySubsidiaryNotice));
                     OnPropertyChanged(nameof(CanSave));
                     OnPropertyChanged(nameof(HeaderTitle));
                 }
@@ -121,7 +123,19 @@ namespace Systems.ViewModels
         public bool HasStatusMessage { get => _hasStatusMessage; set => SetProperty(ref _hasStatusMessage, value); }
         public string StatusMessage { get => _statusMessage; private set => SetProperty(ref _statusMessage, value); }
         public bool IsErrorStatus { get => _isErrorStatus; private set => SetProperty(ref _isErrorStatus, value); }
-        public bool CanSave => IsCreateMode ? _canCreate : _canUpdate;
+        // Thêm mới: Xác định hồ sơ thuộc công ty con khi công ty mẹ mở xem -> bật chế độ chỉ xem, tắt toàn bộ nút lưu/thêm.
+        public bool IsReadOnlySubsidiary => !IsCreateMode
+            && !string.IsNullOrWhiteSpace(CompanyId)
+            && !string.IsNullOrWhiteSpace(_session.ActiveCompanyId)
+            && !string.Equals(CompanyId, _session.ActiveCompanyId, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Thông báo hiển thị trong hộp thoại 02.2 khi mở hồ sơ nhân sự thuộc công ty con.</summary>
+        public string ReadOnlySubsidiaryNotice => IsReadOnlySubsidiary
+            ? $"Hồ sơ thuộc công ty con ({CompanyId}) — Công ty mẹ chỉ được phép xem, không được chỉnh sửa hoặc thêm dữ liệu."
+            : string.Empty;
+
+        // Sửa: Khóa toàn bộ quyền lưu/thêm khi đang mở hồ sơ công ty con ở chế độ chỉ xem.
+        public bool CanSave => !IsReadOnlySubsidiary && (IsCreateMode ? _canCreate : _canUpdate);
         public string HeaderTitle => IsCreateMode
             ? "Thêm hồ sơ nhân sự mới"
             : $"Hồ sơ nhân sự: {DisplayName} ({EmployeeId})";
@@ -138,7 +152,19 @@ namespace Systems.ViewModels
         public string? SelectedPositionId { get => _selectedPositionId; set => SetProperty(ref _selectedPositionId, value); }
         public string EmploymentStatus { get => _employmentStatus; set => SetProperty(ref _employmentStatus, value); }
         public string HireDateText { get => _hireDateText; set => SetProperty(ref _hireDateText, value); }
-        public string CompanyId { get => _companyId; private set => SetProperty(ref _companyId, value); }
+        public string CompanyId
+        {
+            get => _companyId;
+            private set
+            {
+                if (SetProperty(ref _companyId, value))
+                {
+                    OnPropertyChanged(nameof(IsReadOnlySubsidiary));
+                    OnPropertyChanged(nameof(ReadOnlySubsidiaryNotice));
+                    OnPropertyChanged(nameof(CanSave));
+                }
+            }
+        }
 
         public string PersonalPhone { get => _personalPhone; set => SetProperty(ref _personalPhone, value); }
         public string WorkPhone { get => _workPhone; set => SetProperty(ref _workPhone, value); }
@@ -246,6 +272,8 @@ namespace Systems.ViewModels
 
         public event Action? BackToListRequested;
         public event Action<string>? OpenResumeRequested;
+        // Thêm mới: Sự kiện báo đã lưu thành công để danh sách 02.1 tự động tải lại.
+        public event Action? EmployeeSaved;
 
         public EmployeeDetailViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
         {

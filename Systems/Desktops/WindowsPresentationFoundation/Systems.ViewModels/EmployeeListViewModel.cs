@@ -19,6 +19,8 @@ namespace Systems.ViewModels
     {
         private const int PageSize = 10;
         private readonly In_HrmApiClient _apiClient;
+        // Thêm mới: Đọc công ty đang làm việc để nhận biết dòng nhân sự thuộc công ty con (chỉ xem, ẩn nút Xóa).
+        private readonly In_HrmSessionStore? _session;
         // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.1 Danh sách nhân sự.
         private readonly In_ToastService _toast;
         private readonly List<En_EmployeeProfile> _allFiltered = new();
@@ -75,6 +77,8 @@ namespace Systems.ViewModels
         public bool CanCreate { get => _canCreate; private set => SetProperty(ref _canCreate, value); }
         public bool CanUpdate { get => _canUpdate; private set => SetProperty(ref _canUpdate, value); }
         public bool CanDelete { get => _canDelete; private set => SetProperty(ref _canDelete, value); }
+        // Thêm mới: Mã công ty đang làm việc của phiên hiện tại để ẩn thao tác ghi trên dữ liệu công ty con.
+        public string ActiveCompanyId => _session?.ActiveCompanyId ?? string.Empty;
         public En_EmployeeProfile? SelectedEmployee { get => _selectedEmployee; set => SetProperty(ref _selectedEmployee, value); }
 
         public ObservableCollection<En_Department> Departments { get; } = new();
@@ -98,9 +102,10 @@ namespace Systems.ViewModels
 
         private List<En_EmployeeProfile> _rawEmployees = new();
 
-        public EmployeeListViewModel(In_HrmApiClient apiClient, In_ToastService? toastService = null)
+        public EmployeeListViewModel(In_HrmApiClient apiClient, In_HrmSessionStore? session = null, In_ToastService? toastService = null)
         {
             _apiClient = apiClient;
+            _session = session;
             _toast = toastService ?? ToastService.Default;
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SearchCommand = new RelayCommand<object>(_ => _ = LoadAsync());
@@ -160,6 +165,8 @@ namespace Systems.ViewModels
                 _selectedDepartmentId = keepDepartmentId;
                 OnPropertyChanged(nameof(SelectedDepartmentId));
 
+                // Thêm mới: Thông báo cập nhật ActiveCompanyId mỗi lần tải lại danh sách để nút Xóa/nhãn Chỉ xem luôn khớp phiên hiện tại.
+                OnPropertyChanged(nameof(ActiveCompanyId));
                 _rawEmployees = loadedEmployees;
                 CurrentPage = 1;
                 ApplyClientFilterAndPaging();
