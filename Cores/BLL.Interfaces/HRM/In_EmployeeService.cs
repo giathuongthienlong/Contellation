@@ -13,6 +13,8 @@ namespace BLL.Interfaces
         Task DeleteEmployeeAsync(string employeeId, string? updatedBy, CancellationToken ct = default);
         Task<List<In_EmployeeAddress>> GetEmployeeAddressesAsync(string employeeId, CancellationToken ct = default);
         Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default);
+        // Thêm mới: Lấy danh sách thông tin liên hệ nhân sự trong phạm vi công ty được phép đọc.
+        Task<List<In_EmployeeContact>> GetEmployeeContactsAsync(string employeeId, CancellationToken ct = default);
         Task<int> AddEmployeeContactAsync(In_EmployeeContact request, string? updatedBy, CancellationToken ct = default);
         Task<List<In_VnProvince>> GetProvincesAsync(CancellationToken ct = default);
         Task<List<In_VnDistrict>> GetDistrictsByProvinceAsync(int provinceId, CancellationToken ct = default);

@@ -65,6 +65,13 @@ namespace BLL.HRM
             return await _repo.AddEmployeeAddressAsync(employeeId, request, ct).ConfigureAwait(false);
         }
 
+        // Thêm mới: Kiểm tra quyền đọc theo phạm vi công ty trước khi trả danh sách liên hệ của nhân sự.
+        public async Task<List<In_EmployeeContact>> GetEmployeeContactsAsync(string employeeId, CancellationToken ct = default)
+        {
+            await EnsureEmployeeReadableAsync(employeeId, ct).ConfigureAwait(false);
+            return await _repo.GetEmployeeContactsAsync(employeeId, ct).ConfigureAwait(false);
+        }
+
         public async Task<int> AddEmployeeContactAsync(In_EmployeeContact request, string? updatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);

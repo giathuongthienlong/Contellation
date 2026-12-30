@@ -84,6 +84,14 @@ namespace DAL.HRM
             return await _db.HrmDb.InsertAndGetIdentityAsync<En_EmployeeAddress, int>(entity, ct).ConfigureAwait(false);
         }
 
+        // Thêm mới: Truy vấn tự động danh sách liên hệ của nhân sự qua In_SqlExecute (không viết tay SQL).
+        public Task<List<In_EmployeeContact>> GetEmployeeContactsAsync(string employeeId, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_EmployeeContact.IsPrimary), OrderDescending = true };
+            filter.Equals[nameof(En_EmployeeContact.IdEmployee)] = employeeId;
+            return _db.HrmDb.SelectAsync<In_EmployeeContact, En_EmployeeContact>(filter, ct);
+        }
+
         public async Task<int> UpsertEmployeeContactAsync(In_EmployeeContact request, string? updatedBy, CancellationToken ct = default)
         {
             En_EmployeeContact entity = request is En_EmployeeContact c ? c : ObjectMapper.MapObjectToClass<En_EmployeeContact>(request);
