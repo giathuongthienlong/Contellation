@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="RewardsViewTemplate" DataType="{x:Type vmi:In_RewardsViewModel}">
@@ -116,7 +119,7 @@
                 <ui:ComboBox ItemsSource="{Binding RewardTypes}" SelectedItem="{Binding NewRewardType}" DisplayMemberPath="DisplayName" Margin="0,0,0,10" />
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardDateText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><!-- Sửa: Thay TextBox NewRewardDateText bằng DatePicker của thư viện để chọn ngày. --><ui:DatePicker SelectedDate="{Binding NewRewardDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày khen thưởng" /></StackPanel>
                     <StackPanel Grid.Column="2"><TextBlock Text="Tiền thưởng (đ)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardBonusText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                     <StackPanel Grid.Column="4"><TextBlock Text="Cộng KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardKpiText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                 </Grid>

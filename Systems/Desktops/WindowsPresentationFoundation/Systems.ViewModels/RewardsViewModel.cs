@@ -24,7 +24,8 @@ namespace Systems.ViewModels
 
         private En_EmployeeProfile? _newRewardEmployee;
         private En_RewardType? _newRewardType;
-        private string _newRewardDateText = DateTime.Today.ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewRewardDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newRewardDate = DateTime.Today;
         private string _newRewardBonusText = "1000000";
         private string _newRewardKpiText = "1.0";
         private string _newRewardReason = string.Empty;
@@ -60,7 +61,9 @@ namespace Systems.ViewModels
                 }
             }
         }
-        public string NewRewardDateText { get => _newRewardDateText; set => SetProperty(ref _newRewardDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewRewardDateText bằng NewRewardDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewRewardDate { get => _newRewardDate; set => SetProperty(ref _newRewardDate, value); }
         public string NewRewardBonusText { get => _newRewardBonusText; set => SetProperty(ref _newRewardBonusText, value); }
         public string NewRewardKpiText { get => _newRewardKpiText; set => SetProperty(ref _newRewardKpiText, value); }
         public string NewRewardReason { get => _newRewardReason; set => SetProperty(ref _newRewardReason, value); }
@@ -129,7 +132,8 @@ namespace Systems.ViewModels
         {
             NewRewardEmployee = Employees.FirstOrDefault(e => string.Equals(e.CompanyId, ActiveCompanyId, StringComparison.OrdinalIgnoreCase)) ?? Employees.FirstOrDefault();
             NewRewardType = RewardTypes.FirstOrDefault(t => string.Equals(t.CompanyId, ActiveCompanyId, StringComparison.OrdinalIgnoreCase)) ?? RewardTypes.FirstOrDefault();
-            NewRewardDateText = DateTime.Today.ToString("yyyy-MM-dd");
+            // Sửa: Đặt lại NewRewardDate bằng DateTime thay cho chuỗi.
+            NewRewardDate = DateTime.Today;
             NewRewardReason = string.Empty;
             _dialog.ShowDialog(this, "RewardCreateDialogTemplate", 600, 520);
         }
@@ -137,7 +141,9 @@ namespace Systems.ViewModels
         private async Task CreateRewardAsync()
         {
             if (NewRewardEmployee is null || NewRewardType is null) { _toast.Warning("Vui lòng chọn nhân sự và loại khen thưởng.", "05.2 Khen thưởng"); return; }
-            DateTime rDate = DateTime.TryParse(NewRewardDateText, out DateTime dt) ? dt : DateTime.Today;
+            // Sửa: Lấy ngày khen thưởng từ DatePicker thay vì phân tích chuỗi.
+            if (!NewRewardDate.HasValue) { _toast.Error("Vui lòng chọn ngày khen thưởng.", "05.2 Khen thưởng"); return; }
+            DateTime rDate = NewRewardDate.Value.Date;
             decimal bonus = decimal.TryParse(NewRewardBonusText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal b) ? b : 0m;
             decimal kpi = decimal.TryParse(NewRewardKpiText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal k) ? k : 0m;
             try

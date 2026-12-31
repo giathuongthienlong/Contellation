@@ -23,7 +23,9 @@ namespace Systems.Interfaces
 
         En_EmployeeProfile? NewRewardEmployee { get; set; }
         En_RewardType? NewRewardType { get; set; }
-        string NewRewardDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewRewardDateText kiểu string bằng NewRewardDate kiểu DateTime?.
+        DateTime? NewRewardDate { get; set; }
         string NewRewardBonusText { get; set; }
         string NewRewardKpiText { get; set; }
         string NewRewardReason { get; set; }
