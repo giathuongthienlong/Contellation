@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Thêm mới: Màn hình Chấm công di động hỗ trợ QR động từ Desktop, Wi-Fi nội bộ 1 chạm và quét QR đăng nhập Desktop. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cm="clr-namespace:Contellation.Custom.Maui.Controls;assembly=Contellation.Custom.Maui"
+             x:Class="Contellation.Mobile.Views.AttendancePage"
+             Title="Chấm công"
+             BackgroundColor="{DynamicResource WindowBackground}">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="14">
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="6">
+          <Label Text="Trạng thái hôm nay" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="{Binding ActiveCompanyLabel}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding TodaySummaryText}"
+                 FontSize="15"
+                 FontAttributes="Bold"
+                 TextColor="{DynamicResource AccentBrush}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="1. Chấm công bằng mã QR trên Desktop" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="Quét mã QR động (xoay vòng mỗi 30 giây) trên màn hình 03.5 Kiosk &amp; QR chấm công."
+                 Style="{StaticResource MutedLabelStyle}" />
+          <cm:Button Text="Quét mã QR chấm công"
+                     Appearance="Primary"
+                     Command="{Binding ScanAttendanceQrCommand}"
+                     HeightRequest="46" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="2. Chấm công 1 chạm qua Wi-Fi nội bộ" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="{Binding WifiStatusText}" Style="{StaticResource MutedLabelStyle}" />
+          <cm:TextBox Text="{Binding WifiSsid}" Placeholder="Tên Wi-Fi (SSID) - tự động nhận hoặc nhập để test" />
+          <cm:TextBox Text="{Binding WifiBssid}" Placeholder="Địa chỉ MAC điểm phát (BSSID - tùy chọn)" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <cm:Button Grid.Column="0"
+                       Text="Chấm công VÀO"
+                       Appearance="Primary"
+                       Command="{Binding WifiCheckInCommand}"
+                       HeightRequest="44" />
+            <cm:Button Grid.Column="1"
+                       Text="Chấm công RA"
+                       Appearance="Secondary"
+                       Command="{Binding WifiCheckOutCommand}"
+                       HeightRequest="44" />
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="3. Đăng nhập phần mềm Desktop bằng QR" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="Quét mã QR ở màn hình đăng nhập Desktop WPF để phê duyệt đăng nhập nhanh bằng tài khoản này."
+                 Style="{StaticResource MutedLabelStyle}" />
+          <cm:Button Text="Quét QR đăng nhập Desktop"
+                     Appearance="Info"
+                     Command="{Binding ScanDesktopLoginQrCommand}"
+                     HeightRequest="44" />
+        </VerticalStackLayout>
+      </Border>
+
+      <ActivityIndicator IsRunning="{Binding IsBusy}"
+                         IsVisible="{Binding IsBusy}"
+                         Color="{DynamicResource AccentBrush}" />
+
+      <Label Text="{Binding StatusMessage}"
+             IsVisible="{Binding HasStatusMessage}"
+             FontSize="13"
+             TextColor="{DynamicResource AccentBrush}"
+             HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

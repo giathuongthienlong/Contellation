@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Thêm mới: Màn hình Cá nhân hiển thị thông tin nhân sự, số ngày phép năm còn lại và số ngày công đã chấm. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cm="clr-namespace:Contellation.Custom.Maui.Controls;assembly=Contellation.Custom.Maui"
+             x:Class="Contellation.Mobile.Views.ProfilePage"
+             Title="Cá nhân"
+             BackgroundColor="{DynamicResource WindowBackground}">
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="14">
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="{Binding Summary.FullName}" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource WindowForeground}" />
+          <Label Text="{Binding Summary.EmployeeId, StringFormat='Mã nhân sự: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding Summary.CompanyId, StringFormat='Công ty: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding Summary.DepartmentName, StringFormat='Phòng ban: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding Summary.PositionName, StringFormat='Chức vụ: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding Summary.Email, StringFormat='Email: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+          <Label Text="{Binding Summary.Phone, StringFormat='Điện thoại: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <Border Grid.Column="0" Style="{StaticResource CardFrameStyle}">
+          <VerticalStackLayout Spacing="4">
+            <Label Text="Phép năm còn lại" Style="{StaticResource MutedLabelStyle}" />
+            <Label Text="{Binding RemainingLeaveText}" Style="{StaticResource MetricValueStyle}" />
+          </VerticalStackLayout>
+        </Border>
+        <Border Grid.Column="1" Style="{StaticResource CardFrameStyle}">
+          <VerticalStackLayout Spacing="4">
+            <Label Text="Ngày công tháng này" Style="{StaticResource MutedLabelStyle}" />
+            <Label Text="{Binding AttendedDaysText}" Style="{StaticResource MetricValueStyle}" />
+          </VerticalStackLayout>
+        </Border>
+      </Grid>
+
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="6">
+          <Label Text="Chấm công hôm nay" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="{Binding TodayCheckInText}" FontSize="14" TextColor="{DynamicResource WindowForeground}" />
+        </VerticalStackLayout>
+      </Border>
+
+      <cm:Button Text="Làm mới dữ liệu" Appearance="Secondary" Command="{Binding RefreshCommand}" HeightRequest="42" />
+      <cm:Button Text="{Binding ThemeButtonText}" Appearance="Secondary" Command="{Binding ToggleThemeCommand}" HeightRequest="42" />
+      <cm:Button Text="Đăng xuất" Appearance="Danger" Command="{Binding LogoutCommand}" HeightRequest="44" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
