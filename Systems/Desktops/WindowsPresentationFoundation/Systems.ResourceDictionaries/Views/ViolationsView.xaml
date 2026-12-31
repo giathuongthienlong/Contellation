@@ -1,0 +1,275 @@
+<!-- Thêm mới: Màn hình 05.1 Vi phạm & Kỷ luật (3 tab: Biên bản, Khiếu nại, Loại vi phạm + các Dialog tạo mới/chứng cứ/giải quyết khiếu nại). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="ViolationsViewTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="05.1 Vi phạm &amp; Kỷ luật" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="Quản lý biên bản vi phạm, đính kèm chứng cứ, quy trình khiếu nại và danh mục mức phạt" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Lập biên bản" Command="{Binding OpenCreateViolationDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="+ Loại vi phạm" Command="{Binding OpenCreateTypeDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng biên bản vi phạm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalViolations}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Chờ phê duyệt" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding PendingViolations}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_WarningBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Khiếu nại đang mở" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding OpenAppeals}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Tổng tiền phạt" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalPenaltyAmount, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_ErrorBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <ui:TabControl>
+                    <ui:TabItem Header="1. Biên bản vi phạm">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
+                            <DataGrid ItemsSource="{Binding Violations}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="78" />
+                                    <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="86" />
+                                    <DataGridTextColumn Header="Loại" Binding="{Binding IdViolationType}" Width="96" />
+                                    <DataGridTextColumn Header="Ngày" Binding="{Binding ViolationDate, StringFormat=dd/MM/yyyy}" Width="92" />
+                                    <DataGridTextColumn Header="Mô tả" Binding="{Binding Description}" Width="190" />
+                                    <DataGridTextColumn Header="Phạt (đ)" Binding="{Binding PenaltyAmount, StringFormat={}{0:N0}}" Width="92" />
+                                    <DataGridTextColumn Header="Trừ KPI" Binding="{Binding KpiPenaltyPoints, StringFormat={}{0:0.##}}" Width="64" />
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding ApprovalStatus}" Width="86" />
+                                    <DataGridTemplateColumn Header="Thao tác" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Chứng cứ" Command="{Binding DataContext.OpenEvidenceDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="0,0,6,0" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <StackPanel.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </StackPanel.Visibility>
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Duyệt" Command="{Binding DataContext.ApproveViolationCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="0,0,6,0" />
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Từ chối" Command="{Binding DataContext.RejectViolationCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="0,0,6,0" />
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Khiếu nại" Command="{Binding DataContext.OpenAppealDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </ui:TabItem>
+
+                    <ui:TabItem Header="2. Khiếu nại">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
+                            <DataGrid ItemsSource="{Binding Appeals}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="78" />
+                                    <DataGridTextColumn Header="Mã VP" Binding="{Binding ViolationId}" Width="66" />
+                                    <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="86" />
+                                    <DataGridTextColumn Header="Lý do khiếu nại" Binding="{Binding AppealReason}" Width="240" />
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="100" />
+                                    <DataGridTextColumn Header="Kết quả xử lý" Binding="{Binding ResolutionNote}" Width="160" />
+                                    <DataGridTemplateColumn Header="Thao tác" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <StackPanel.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </StackPanel.Visibility>
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Xem xét" Command="{Binding DataContext.StartAppealReviewCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="0,0,8,0" />
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Giải quyết" Command="{Binding DataContext.OpenResolveAppealDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </ui:TabItem>
+
+                    <ui:TabItem Header="3. Danh mục loại vi phạm">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
+                            <DataGrid ItemsSource="{Binding ViolationTypes}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="84" />
+                                    <DataGridTextColumn Header="Mã loại" Binding="{Binding Code}" Width="110" />
+                                    <DataGridTextColumn Header="Tên loại vi phạm" Binding="{Binding DisplayName}" Width="*" />
+                                    <DataGridTextColumn Header="Mức độ (1-5)" Binding="{Binding SeverityLevel}" Width="96" />
+                                    <DataGridTextColumn Header="Phạt mặc định" Binding="{Binding DefaultPenaltyAmount, StringFormat={}{0:N0} đ}" Width="120" />
+                                    <DataGridTextColumn Header="Trừ KPI" Binding="{Binding DefaultKpiPenaltyPoints, StringFormat={}{0:0.##}}" Width="80" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </ui:TabItem>
+                </ui:TabControl>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <!-- Dialog lập biên bản vi phạm -->
+    <DataTemplate x:Key="ViolationCreateDialogTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Lập biên bản vi phạm mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <TextBlock Text="Nhân sự *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding NewViolationEmployee}" DisplayMemberPath="DisplayName" Margin="0,0,0,10" />
+                <TextBlock Text="Loại vi phạm *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:ComboBox ItemsSource="{Binding ViolationTypes}" SelectedItem="{Binding NewViolationType}" DisplayMemberPath="DisplayName" Margin="0,0,0,10" />
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày vi phạm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationDateText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Text="Tiền phạt (đ)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationPenaltyText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="4"><TextBlock Text="Trừ điểm KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationKpiText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                </Grid>
+                <TextBlock Text="Nội dung vi phạm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding NewViolationDesc, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" Margin="0,0,0,14" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu biên bản" Command="{Binding CreateViolationCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog chứng cứ vi phạm -->
+    <DataTemplate x:Key="ViolationEvidenceDialogTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding SelectedViolation.IdEmployee, StringFormat=Chứng cứ vi phạm — {0}}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" />
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding SelectedEvidences}" Margin="0,0,0,12">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="6" Padding="10,6" Margin="0,0,0,6">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding FileUrl}" FontSize="11" Foreground="{DynamicResource C_AccentBrush}" />
+                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Style="{StaticResource HrmCardBorderStyle}" Visibility="{Binding IsSelectedViolationWritable, Converter={StaticResource HrmBoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Bổ sung chứng cứ mới" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <ui:TextBox Text="{Binding NewEvidenceFileName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên tệp (VD: bien_ban_cam.jpg)" Margin="0,0,0,6" />
+                        <ui:TextBox Text="{Binding NewEvidenceFileUrl, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Đường dẫn tệp / URL" Margin="0,0,0,6" />
+                        <ui:TextBox Text="{Binding NewEvidenceDesc, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mô tả ngắn..." Margin="0,0,0,8" />
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Đính kèm chứng cứ" Command="{Binding AddEvidenceCommand}" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog gửi khiếu nại -->
+    <DataTemplate x:Key="ViolationAppealCreateDialogTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Gửi đơn khiếu nại vi phạm" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                <ui:TextBox Text="{Binding NewAppealReason, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="90" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Trình bày lý do và căn cứ khiếu nại..." Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Gửi khiếu nại" Command="{Binding SubmitAppealCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog giải quyết khiếu nại -->
+    <DataTemplate x:Key="ViolationAppealResolveDialogTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Giải quyết khiếu nại vi phạm" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <TextBlock Text="Kết luận" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:ComboBox ItemsSource="{Binding ResolveDecisionOptions}" SelectedItem="{Binding ResolveDecision}" Margin="0,0,0,10" />
+                <TextBlock Text="Mức phạt điều chỉnh (đ)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding ResolvePenaltyText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                <TextBlock Text="Ghi chú giải quyết" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding ResolveNote, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Xác nhận giải quyết" Command="{Binding ResolveAppealCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog tạo loại vi phạm -->
+    <DataTemplate x:Key="ViolationTypeCreateDialogTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Thêm loại vi phạm mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:TextBox Text="{Binding NewTypeCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mã loại (VD: VT_LATE)" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewTypeName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên loại vi phạm" Margin="0,0,0,8" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ui:TextBox Grid.Column="0" Text="{Binding NewTypeSeverityText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mức (1-5)" />
+                    <ui:TextBox Grid.Column="2" Text="{Binding NewTypePenaltyText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Phạt (đ)" />
+                    <ui:TextBox Grid.Column="4" Text="{Binding NewTypeKpiText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Trừ KPI" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu loại vi phạm" Command="{Binding CreateTypeCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
