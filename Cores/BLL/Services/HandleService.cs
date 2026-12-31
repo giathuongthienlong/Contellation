@@ -7,6 +7,7 @@ using BLL.Interfaces.Caching;
 using Microsoft.Extensions.DependencyInjection;
 #if CONTELLATION_CORE_HRM
 using BLL.HRM;
+using BLL.HRM.Adapters;
 using BLL.Interfaces.HRM;
 #endif
 #if CONTELLATION_CORE_CRM
@@ -60,6 +61,12 @@ namespace BLL.Services
             services.AddScoped<In_EmployeeBankAccountService, EmployeeBankAccountService>();
             services.AddScoped<In_EmployeeRequiredDocumentService, EmployeeRequiredDocumentService>();
             services.AddScoped<In_EmployeeProbationEvaluationService, EmployeeProbationEvaluationService>();
+            // Thêm mới: Đăng ký bộ chuyển đổi máy chấm công (ZKTeco TCP 4370, nhập file CSV/TXT) và các dịch vụ máy chấm công, Wi-Fi nội bộ, QR.
+            services.AddSingleton<In_AttendanceDeviceAdapter, ZKTecoTcpAttendanceDeviceAdapter>();
+            services.AddSingleton<In_AttendanceDeviceAdapter, FileAttendanceDeviceAdapter>();
+            services.AddScoped<In_AttendanceDeviceService, AttendanceDeviceService>();
+            services.AddScoped<In_CompanyWifiRuleService, CompanyWifiRuleService>();
+            services.AddScoped<In_QrAttendanceService, QrAttendanceService>();
 #endif
 
 #if CONTELLATION_CORE_CRM

@@ -41,5 +41,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeBankAccountService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeRequiredDocumentService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeProbationEvaluationService.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Adapters\ZKTecoTcpAttendanceDeviceAdapter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Adapters\FileAttendanceDeviceAdapter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CompanyWifiRuleService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceDeviceService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QrAttendanceService.cs" />
   </ItemGroup>
 </Project>
