@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Thêm mới: Màn hình Theo dõi công việc được giao và Phân công công việc cho cấp quản lý. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cm="clr-namespace:Contellation.Custom.Maui.Controls;assembly=Contellation.Custom.Maui"
+             x:Class="Contellation.Mobile.Views.TasksPage"
+             x:Name="TasksPageRoot"
+             Title="Công việc"
+             BackgroundColor="{DynamicResource WindowBackground}">
+  <Grid RowDefinitions="Auto,*,Auto" Padding="16" RowSpacing="12">
+    <Grid Grid.Row="0" ColumnDefinitions="*,*" ColumnSpacing="10">
+      <cm:Button Grid.Column="0" Text="Việc của tôi" Appearance="Primary" Command="{Binding ShowMyTasksCommand}" HeightRequest="42" />
+      <cm:Button Grid.Column="1" Text="Phân công việc" Appearance="Secondary" Command="{Binding ShowAssignFormCommand}" IsVisible="{Binding CanAssignTasks}" HeightRequest="42" />
+    </Grid>
+
+    <CollectionView Grid.Row="1"
+                    ItemsSource="{Binding MyTasks}"
+                    IsVisible="{Binding ShowMyTasks}"
+                    EmptyView="Hiện chưa có công việc nào được giao.">
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource CardFrameStyle}" Margin="0,0,0,10">
+            <VerticalStackLayout Spacing="6">
+              <Label Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" />
+              <Label Text="{Binding TaskCode, StringFormat='Mã: {0}'}" Style="{StaticResource MutedLabelStyle}" />
+              <Label Text="{Binding Description}" FontSize="14" TextColor="{DynamicResource WindowForeground}" />
+              <Label Text="{Binding Status, StringFormat='Trạng thái: {0}'}" FontSize="13" TextColor="{DynamicResource AccentBrush}" />
+              <Label Text="{Binding DueDate, StringFormat='Hạn hoàn thành: {0:dd/MM/yyyy}'}" Style="{StaticResource MutedLabelStyle}" />
+              <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                <cm:Button Text="Đang làm"
+                           Appearance="Info"
+                           Command="{Binding BindingContext.StartTaskCommand, Source={x:Reference TasksPageRoot}}"
+                           CommandParameter="{Binding .}"
+                           HeightRequest="36" />
+                <cm:Button Text="Kiểm thử"
+                           Appearance="Caution"
+                           Command="{Binding BindingContext.SubmitTestingCommand, Source={x:Reference TasksPageRoot}}"
+                           CommandParameter="{Binding .}"
+                           HeightRequest="36" />
+                <cm:Button Text="Hoàn thành"
+                           Appearance="Success"
+                           Command="{Binding BindingContext.CompleteTaskCommand, Source={x:Reference TasksPageRoot}}"
+                           CommandParameter="{Binding .}"
+                           HeightRequest="36" />
+              </HorizontalStackLayout>
+            </VerticalStackLayout>
+          </Border>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+
+    <ScrollView Grid.Row="1" IsVisible="{Binding ShowAssignForm}">
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="Phân công công việc mới" Style="{StaticResource SectionTitleStyle}" />
+          <Label Text="Người nhận việc" Style="{StaticResource MutedLabelStyle}" />
+          <cm:ComboBox ItemsSource="{Binding Employees}"
+                       SelectedItem="{Binding SelectedAssignee}"
+                       DisplayMemberPath="FullName"
+                       Placeholder="Chọn nhân sự" />
+
+          <Label Text="Tiêu đề công việc" Style="{StaticResource MutedLabelStyle}" />
+          <cm:TextBox Text="{Binding NewTaskTitle}" Placeholder="Nhập tiêu đề công việc" />
+
+          <Label Text="Mô tả chi tiết" Style="{StaticResource MutedLabelStyle}" />
+          <cm:TextBox Text="{Binding NewTaskDescription}" Placeholder="Yêu cầu công việc..." />
+
+          <Label Text="Mức độ ưu tiên (1-4)" Style="{StaticResource MutedLabelStyle}" />
+          <cm:ComboBox ItemsSource="{Binding PriorityOptions}"
+                       SelectedItem="{Binding SelectedPriority}"
+                       Placeholder="Chọn mức ưu tiên" />
+
+          <Label Text="Hạn hoàn thành" Style="{StaticResource MutedLabelStyle}" />
+          <DatePicker Date="{Binding DueDate}"
+                      TextColor="{DynamicResource WindowForeground}" />
+
+          <cm:Button Text="Giao công việc"
+                     Appearance="Primary"
+                     Command="{Binding CreateTaskCommand}"
+                     HeightRequest="46" />
+        </VerticalStackLayout>
+      </Border>
+    </ScrollView>
+
+    <Label Grid.Row="2"
+           Text="{Binding StatusMessage}"
+           IsVisible="{Binding HasStatusMessage}"
+           Style="{StaticResource MutedLabelStyle}"
+           HorizontalTextAlignment="Center" />
+  </Grid>
+</ContentPage>
