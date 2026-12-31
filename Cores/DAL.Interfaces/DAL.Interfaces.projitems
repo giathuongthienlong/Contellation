@@ -46,5 +46,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeRequiredDocumentRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeProbationEvaluationRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UM\In_MenuAuthorizationRepository.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceDeviceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceDeviceUserMapRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceImportLogRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceRawPunchRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CompanyWifiRuleRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_QrSessionTokenRepository.cs" />
   </ItemGroup>
 </Project>

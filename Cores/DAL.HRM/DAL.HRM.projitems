@@ -40,5 +40,11 @@
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeBankAccountRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeRequiredDocumentRepository.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)EmployeeProbationEvaluationRepository.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)AttendanceDeviceRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceDeviceUserMapRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceImportLogRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceRawPunchRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)CompanyWifiRuleRepository.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QrSessionTokenRepository.cs" />
   </ItemGroup>
 </Project>

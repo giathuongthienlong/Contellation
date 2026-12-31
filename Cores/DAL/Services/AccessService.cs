@@ -59,6 +59,13 @@ namespace DAL.Services
             services.AddScoped<In_EmployeeBankAccountRepository, EmployeeBankAccountRepository>();
             services.AddScoped<In_EmployeeRequiredDocumentRepository, EmployeeRequiredDocumentRepository>();
             services.AddScoped<In_EmployeeProbationEvaluationRepository, EmployeeProbationEvaluationRepository>();
+            // Thêm mới: Đăng ký Repository máy chấm công, ánh xạ nhân sự, lịch sử nhập, Wi-Fi nội bộ và phiên QR.
+            services.AddScoped<In_AttendanceDeviceRepository, AttendanceDeviceRepository>();
+            services.AddScoped<In_AttendanceDeviceUserMapRepository, AttendanceDeviceUserMapRepository>();
+            services.AddScoped<In_AttendanceImportLogRepository, AttendanceImportLogRepository>();
+            services.AddScoped<In_AttendanceRawPunchRepository, AttendanceRawPunchRepository>();
+            services.AddScoped<In_CompanyWifiRuleRepository, CompanyWifiRuleRepository>();
+            services.AddScoped<In_QrSessionTokenRepository, QrSessionTokenRepository>();
 #endif
 
 #if CONTELLATION_CORE_CRM
