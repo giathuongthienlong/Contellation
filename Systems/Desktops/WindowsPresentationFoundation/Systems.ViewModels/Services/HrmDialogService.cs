@@ -29,6 +29,13 @@ namespace Systems.ViewModels.Services
             ShowTemplateDialog(viewModel, "EmployeeResumeViewTemplate", width: 1020, maxHeight: 780);
         }
 
+        // Thêm mới: Mở hộp thoại theo DataTemplate bất kỳ cho các màn hình Operations 04.1–06.2.
+        /// <inheritdoc />
+        public void ShowDialog(object viewModel, string templateResourceKey, double width = 880, double maxHeight = 760)
+        {
+            ShowTemplateDialog(viewModel, templateResourceKey, width, maxHeight);
+        }
+
         /// <inheritdoc />
         public void CloseActiveDialog()
         {

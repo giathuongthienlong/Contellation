@@ -1,8 +1,8 @@
-// Thêm mới: Enum định danh màn hình đang hiển thị trong vùng nội dung của 01.2 Main Shell.
+// Thay đổi: Bổ sung 8 mã màn hình trang 02 - Operations (04.1 đến 06.2) vào enum điều hướng khung chính.
 namespace Systems.Interfaces.Enums
 {
     /// <summary>
-    /// Danh sách các màn hình Core HRM điều hướng bên trong khung chính.
+    /// Danh sách các màn hình HRM điều hướng bên trong khung chính.
     /// </summary>
     public enum E_HrmScreenKey
     {
@@ -14,6 +14,15 @@ namespace Systems.Interfaces.Enums
         ShiftSetup = 5,
         ScheduleAttendance = 6,
         AttendanceRequests = 7,
-        PermissionsFallback = 8
+        PermissionsFallback = 8,
+        // Thêm mới: 8 màn hình Operations (04.1–06.2).
+        TodoKanban = 9,
+        PayrollVn = 10,
+        KpiEvaluation = 11,
+        Violations = 12,
+        Rewards = 13,
+        ContractsAssetsTraining = 14,
+        Permissions = 15,
+        InternalChat = 16
     }
 }

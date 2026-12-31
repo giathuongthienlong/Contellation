@@ -111,6 +111,8 @@ namespace Systems.ViewModels.Services
             }
 
             EnsureDashboardFirst(orderedSections, module);
+            // Thêm mới: Đảm bảo mọi tài khoản HRM đều thấy mục 06.2 Nhắn tin nội bộ ngay cả khi không có quyền menu 06.1 Phân quyền.
+            if (module == "HRM") EnsureInternalChatPresent(orderedSections);
             return orderedSections;
         }
 
@@ -173,6 +175,35 @@ namespace Systems.ViewModels.Services
             }
         }
 
+        // Thêm mới: Bổ sung mục 06.2 Nhắn tin nội bộ vào nhóm HỆ THỐNG nếu vai trò hiện tại chưa có menu HRM_PERMISSIONS.
+        private static void EnsureInternalChatPresent(List<In_SidebarSection> sections)
+        {
+            if (sections.SelectMany(s => s.Items).Any(i => string.Equals(i.MenuCode, "HRM_INTERNAL_CHAT", StringComparison.OrdinalIgnoreCase)))
+                return;
+
+            var chatItem = new En_SidebarNavItem
+            {
+                Id = "HRM_INTERNAL_CHAT",
+                MenuCode = "HRM_INTERNAL_CHAT",
+                DisplayName = "06.2 Nhắn tin nội bộ",
+                RoutePath = "/hrm/chat",
+                IconKind = "fa:Comments",
+                CanView = true,
+                CanCreate = true,
+                CanUpdate = true
+            };
+
+            In_SidebarSection? sysSection = sections.FirstOrDefault(s => s.Title == "HỆ THỐNG");
+            if (sysSection is not null)
+            {
+                int idx = sections.IndexOf(sysSection);
+                var updatedItems = new List<In_SidebarNavItem>(sysSection.Items) { chatItem };
+                sections[idx] = new En_SidebarSection { Title = sysSection.Title, Items = updatedItems };
+            }
+            else
+                sections.Add(new En_SidebarSection { Title = "HỆ THỐNG", Items = new List<In_SidebarNavItem> { chatItem } });
+        }
+
         public static bool IsDashboardItem(In_SidebarNavItem? item)
         {
             if (item is null) return false;
@@ -201,6 +232,23 @@ namespace Systems.ViewModels.Services
                 return E_HrmScreenKey.ScheduleAttendance;
             if (code == "HRM_ATTENDANCE_REQUESTS" || route == "/hrm/attendance-requests")
                 return E_HrmScreenKey.AttendanceRequests;
+            // Thêm mới: Ánh xạ 8 màn hình Operations (04.1–06.2).
+            if (code == "HRM_TODO_KANBAN" || route == "/hrm/tasks")
+                return E_HrmScreenKey.TodoKanban;
+            if (code == "HRM_PAYROLL_VN" || code == "HRM_PAYROLL" || route == "/hrm/payroll")
+                return E_HrmScreenKey.PayrollVn;
+            if (code == "HRM_KPI_EVAL" || route == "/hrm/kpi")
+                return E_HrmScreenKey.KpiEvaluation;
+            if (code == "HRM_VIOLATIONS_LIST" || code == "HRM_VIOLATIONS" || route == "/hrm/violations")
+                return E_HrmScreenKey.Violations;
+            if (code == "HRM_REWARDS" || route == "/hrm/rewards")
+                return E_HrmScreenKey.Rewards;
+            if (code == "HRM_CONTRACTS_ASSETS_TRAINING" || route == "/hrm/contracts-assets-training")
+                return E_HrmScreenKey.ContractsAssetsTraining;
+            if (code == "HRM_PERMISSIONS_MATRIX" || code == "HRM_PERMISSIONS" || route == "/hrm/menus")
+                return E_HrmScreenKey.Permissions;
+            if (code == "HRM_INTERNAL_CHAT" || route == "/hrm/chat")
+                return E_HrmScreenKey.InternalChat;
 
             return E_HrmScreenKey.PermissionsFallback;
         }
@@ -220,6 +268,27 @@ namespace Systems.ViewModels.Services
                 yield return CloneWith(node, "HRM_SHIFT_SETUP", "03.1 Cấu hình Ca làm việc", "/hrm/shifts");
                 yield return CloneWith(node, "HRM_SCHEDULE_ATTENDANCE", "03.2 Phân ca & Chấm công", "/hrm/attendance");
                 yield return CloneWith(node, "HRM_ATTENDANCE_REQUESTS", "03.3 Đơn từ & Phép năm", "/hrm/attendance-requests");
+                yield break;
+            }
+            // Thêm mới: Mở rộng 3 nhóm menu Operations thành 8 màn hình chi tiết 04.1–06.2 kế thừa đầy đủ cờ quyền từ API.
+            if (code == "HRM_PAYROLL")
+            {
+                yield return CloneWith(node, "HRM_TODO_KANBAN", "04.1 To-do Kanban", "/hrm/tasks");
+                yield return CloneWith(node, "HRM_PAYROLL_VN", "04.2 Tính lương chuẩn VN", "/hrm/payroll");
+                yield return CloneWith(node, "HRM_KPI_EVAL", "04.3 Đánh giá KPI", "/hrm/kpi");
+                yield break;
+            }
+            if (code == "HRM_VIOLATIONS")
+            {
+                yield return CloneWith(node, "HRM_VIOLATIONS_LIST", "05.1 Vi phạm & Kỷ luật", "/hrm/violations");
+                yield return CloneWith(node, "HRM_REWARDS", "05.2 Khen thưởng", "/hrm/rewards");
+                yield return CloneWith(node, "HRM_CONTRACTS_ASSETS_TRAINING", "05.3 Hợp đồng · Tài sản · Đào tạo", "/hrm/contracts-assets-training");
+                yield break;
+            }
+            if (code == "HRM_PERMISSIONS")
+            {
+                yield return CloneWith(node, "HRM_PERMISSIONS_MATRIX", "06.1 Phân quyền", "/hrm/menus");
+                yield return CloneWith(node, "HRM_INTERNAL_CHAT", "06.2 Nhắn tin nội bộ", "/hrm/chat");
                 yield break;
             }
             yield return ToNavItem(node);
@@ -253,14 +322,15 @@ namespace Systems.ViewModels.Services
             if (code == "HRM_SHIFT_SETUP" || code == "HRM_SHIFTS" || route.Contains("shift")) return "fa:Clock";
             if (code == "HRM_SCHEDULE_ATTENDANCE" || code == "HRM_ATTENDANCE" || route == "/hrm/attendance") return "fa:CalendarDays";
             if (code == "HRM_ATTENDANCE_REQUESTS" || code == "HRM_REQUESTS" || route.Contains("request")) return "fa:FileLines";
-            if (code.Contains("VIOLAT") || route.Contains("violation") || key == "shieldalert") return "fa:ShieldHalved";
-            if (code.Contains("PAYROLL") || route.Contains("payroll") || key == "wallet") return "fa:Wallet";
-            if (code.Contains("PERM") || code.Contains("ROLE") || route.Contains("menu") || route.Contains("role") || key == "lock") return "fa:Lock";
-            if (code.Contains("TASK") || route.Contains("task")) return "fa:ListCheck";
+            // Sửa: Ưu tiên khớp mã menu và route cụ thể của từng màn hình 04.1–06.2 trước khi rơi về IconKey của menu cha.
+            if (code.Contains("TASK") || code.Contains("TODO") || route.Contains("task")) return "fa:ListCheck";
             if (code.Contains("KPI") || route.Contains("kpi")) return "fa:ChartLine";
             if (code.Contains("REWARD") || route.Contains("reward")) return "fa:Award";
             if (code.Contains("CONTRACT") || route.Contains("contract")) return "fa:Briefcase";
             if (code.Contains("CHAT") || route.Contains("chat")) return "fa:Comments";
+            if (code.Contains("VIOLAT") || route.Contains("violation") || key == "shieldalert") return "fa:ShieldHalved";
+            if (code.Contains("PAYROLL") || route.Contains("payroll") || key == "wallet") return "fa:Wallet";
+            if (code.Contains("PERM") || code.Contains("ROLE") || route.Contains("menu") || route.Contains("role") || key == "lock") return "fa:Lock";
             if (code.Contains("CUSTOMER") || route.Contains("customer")) return "fa:AddressCard";
 
             return key switch
@@ -350,7 +420,7 @@ namespace Systems.ViewModels.Services
                     Title = "HỆ THỐNG",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "SYS_ROLES", MenuCode = "SYS_ROLES", DisplayName = "Phân quyền (SQL Roles)", RoutePath = "/roles", IconKind = ResolveIconKind("SYS_ROLES", null, "/roles"), CanView = true },
+                        new En_SidebarNavItem { Id = "HRM_PERMISSIONS", MenuCode = "HRM_PERMISSIONS", DisplayName = "Phân quyền", RoutePath = "/permissions", IconKind = ResolveIconKind("HRM_PERMISSIONS", null, "/permissions"), CanView = true },
                         new En_SidebarNavItem { Id = "HRM_CHAT", MenuCode = "HRM_CHAT", DisplayName = "Nhắn tin nội bộ", RoutePath = "/chat", IconKind = ResolveIconKind("HRM_CHAT", null, "/chat"), CanView = true }
                     }
                 }

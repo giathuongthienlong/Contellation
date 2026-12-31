@@ -1,8 +1,8 @@
-// Thêm mới: Dịch vụ mở và đóng hộp thoại (Dialog) của Contellation.Custom cho màn hình 02.2 Hồ sơ chi tiết và 02.3 Lý lịch trích ngang.
+// Thay đổi: Mở rộng dịch vụ Dialog dùng chung cho các hộp thoại tạo mới/chi tiết của 8 màn hình Operations (04.1–06.2).
 namespace Systems.Interfaces
 {
     /// <summary>
-    /// Hợp đồng mở hộp thoại nổi bằng <c>Contellation.Custom.Controls.Dialog</c> cho các màn hình chi tiết nhân sự.
+    /// Hợp đồng mở hộp thoại nổi bằng <c>Contellation.Custom.Controls.Dialog</c> cho các màn hình HRM.
     /// </summary>
     public interface In_HrmDialogService
     {
@@ -11,6 +11,10 @@ namespace Systems.Interfaces
 
         /// <summary>Mở hộp thoại 02.3 Lý lịch trích ngang.</summary>
         void ShowEmployeeResume(In_EmployeeResumeViewModel viewModel);
+
+        // Thêm mới: Mở hộp thoại bất kỳ theo khóa DataTemplate cho các màn hình Operations 04.1–06.2.
+        /// <summary>Mở hộp thoại Contellation.Custom theo tên DataTemplate tài nguyên.</summary>
+        void ShowDialog(object viewModel, string templateResourceKey, double width = 880, double maxHeight = 760);
 
         /// <summary>Đóng hộp thoại HRM đang mở (nếu có).</summary>
         void CloseActiveDialog();
