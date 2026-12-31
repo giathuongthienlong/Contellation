@@ -1006,7 +1006,7 @@ WHERE EXISTS (SELECT 1 FROM [dbo].[ChatConversation] c WHERE c.[ConversationId] 
     UNION ALL SELECT @ConvA1,  'NVA002',  N'Dạ em đã chốt xong BHXH, BHYT, BHTN và thuế TNCN 7 bậc cho khối văn phòng Công ty A ạ.', -11
     UNION ALL SELECT @ConvA1,  'NVA003',  N'Bộ phận Kiểm toán đã rà soát xong các khoản phụ cấp miễn thuế, số liệu khớp hoàn toàn.', -9
     UNION ALL SELECT @ConvA2,  'NVA001',  N'Em tổng hợp giúp chị điểm KPI tháng 12 của các nhóm để kịp tính thưởng cuối kỳ nhé.', -8
-    UNION ALL SELECT @ConvA2,  'NVA002',  N'Dạ em đang chạy tổng hợp KPI từ To-do Kanban, khoảng 15 phút nữa em gửi chị xem ạ.', -7
+    UNION ALL SELECT @ConvA2,  'NVA002',  N'Dạ em đang chạy tổng hợp KPI từ Bảng theo dõi công việc, khoảng 15 phút nữa em gửi chị xem ạ.', -7 -- Sửa: Dịch nội dung mẫu sang tiếng Việt.
     UNION ALL SELECT @ConvAB1, 'NVAB001', N'Nhóm AB hoàn tất kiểm thử các nhiệm vụ trạng thái Testing trong sáng nay để chốt Sprint Q4.', -6
     UNION ALL SELECT @ConvAB1, 'NVAB002', N'Em đã chuyển 2 nhiệm vụ sang Completed và cập nhật biên bản kiểm thử rồi anh ạ.', -5
     UNION ALL SELECT @ConvAC1, 'NVAC001', N'Mọi người xác nhận lịch phân ca gãy dịp Tết Dương lịch 2027 trên hệ thống nhé.', -4
@@ -1026,8 +1026,8 @@ USE [UserManagement];
 GO
 
 ;WITH SrcEp AS (
-    SELECT 'EP_HRM_TASKS_GET'     AS Id, 'MOD_HRM' AS ModId, 'GET'  AS Mth, '/api/hrm/tasks'                AS Route, N'Xem danh sách To-do Kanban'           AS Name, 'HRM.Task.View'        AS Perm
-    UNION ALL SELECT 'EP_HRM_TASKS_POST',   'MOD_HRM', 'POST', '/api/hrm/tasks',                N'Tạo nhiệm vụ To-do Kanban',           'HRM.Task.Create'
+    SELECT 'EP_HRM_TASKS_GET'     AS Id, 'MOD_HRM' AS ModId, 'GET'  AS Mth, '/api/hrm/tasks'                AS Route, N'Xem danh sách công việc'           AS Name, 'HRM.Task.View'        AS Perm -- Sửa: Dịch nội dung mẫu sang tiếng Việt.
+    UNION ALL SELECT 'EP_HRM_TASKS_POST',   'MOD_HRM', 'POST', '/api/hrm/tasks',                N'Tạo công việc trên bảng theo dõi công việc',           'HRM.Task.Create' -- Sửa: Dịch nội dung mẫu sang tiếng Việt.
     UNION ALL SELECT 'EP_HRM_PAY_GET',      'MOD_HRM', 'GET',  '/api/hrm/payroll',              N'Xem bảng lương chuẩn VN',             'HRM.Payroll.View'
     UNION ALL SELECT 'EP_HRM_PAY_CALC',     'MOD_HRM', 'POST', '/api/hrm/payroll/calculate',    N'Tính bảng lương chuẩn VN',            'HRM.Payroll.Calculate'
     UNION ALL SELECT 'EP_HRM_KPI_GET',      'MOD_HRM', 'GET',  '/api/hrm/kpi',                  N'Xem đánh giá KPI theo kỳ',            'HRM.Kpi.View'
@@ -1068,6 +1068,31 @@ FROM SrcMap s
 WHERE EXISTS (SELECT 1 FROM [dbo].[AppMenu] m WHERE m.[Id] = s.MId)
   AND EXISTS (SELECT 1 FROM [dbo].[AppApiEndpoint] e WHERE e.[Id] = s.EId)
   AND NOT EXISTS (SELECT 1 FROM [dbo].[MenuApiMapping] x WHERE x.[MenuId] = s.MId AND x.[EndpointId] = s.EId);
+GO
+
+-- Sửa: Dịch tên hiển thị của hai API công việc phía trên; cập nhật cả dữ liệu cũ nếu vẫn là tên mặc định, giữ nguyên tên người dùng tự đặt.
+UPDATE [dbo].[AppApiEndpoint] SET [DisplayName] = N'Xem danh sách công việc' WHERE [Id] = 'EP_HRM_TASKS_GET' AND [DisplayName] COLLATE Latin1_General_100_BIN2 = N'Xem danh sách To-do Kanban';
+UPDATE [dbo].[AppApiEndpoint] SET [DisplayName] = N'Tạo công việc trên bảng theo dõi công việc' WHERE [Id] = 'EP_HRM_TASKS_POST' AND [DisplayName] COLLATE Latin1_General_100_BIN2 = N'Tạo nhiệm vụ To-do Kanban';
+GO
+
+-- Thêm mới: Đổi tên menu công việc sang tiếng Việt. Chỉ cập nhật khi tên còn đúng giá trị mặc định cũ,
+-- giữ nguyên tên do người quản trị tự đặt; chạy lại nhiều lần không thay đổi thêm. Không đổi mã menu hay đường dẫn.
+-- Dữ liệu mặc định hiện tại sinh mục 04.1 từ phía ứng dụng; câu lệnh này áp dụng cho các menu công việc có lưu trong AppMenu.
+USE [UserManagement];
+UPDATE [dbo].[AppMenu]
+SET [DisplayName] = CASE
+        WHEN [DisplayName] COLLATE Latin1_General_100_BIN2 = N'04.1 To-do Kanban' OR [MenuCode] = 'HRM_TODO_KANBAN'
+            THEN N'04.1 Bảng theo dõi công việc'
+        ELSE N'Bảng theo dõi công việc'
+    END
+WHERE ([MenuCode] IN ('HRM_TODO_KANBAN', 'HRM_TASKS') OR [RoutePath] IN (N'/hrm/tasks', N'/tasks'))
+  AND (
+       ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'04.1 To-do Kanban' AND DATALENGTH([DisplayName]) = DATALENGTH(N'04.1 To-do Kanban'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Kanban' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Kanban'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Task (3 bước)' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Task (3 bước)'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Task' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Task'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Kanban (3 bước)' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Kanban (3 bước)'))
+  );
 GO
 
 -- Thêm mới: Cấp quyền Menu mẫu theo vai trò trong phạm vi CMP_A (idempotent) phục vụ màn hình 06.1 Phân quyền.

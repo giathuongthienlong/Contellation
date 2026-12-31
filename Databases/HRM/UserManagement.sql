@@ -1343,12 +1343,12 @@ USING (VALUES
     ('PRM_ATT_CI', 'HRM.Attendance.CheckIn',  N'Attendance',     N'Attendance', 'Write',     N'Chấm công vào/ra theo ca'),
     ('PRM_ATT_R',  'HRM.Attendance.Read',     N'Attendance',     N'Attendance', 'Read',      N'Xem bảng công và lịch sử chấm công'),
     ('PRM_ATT_A',  'HRM.Attendance.Approve',  N'Attendance',     N'Attendance', 'Approve',   N'Duyệt đơn nghỉ phép, tăng ca và chốt công'),
-    ('PRM_TSK_R',  'HRM.Task.Read',           N'Task',           N'TodoTask',   'Read',      N'Xem danh sách To-do Task'),
-    ('PRM_TSK_AS', 'HRM.Task.Assign',         N'Task',           N'TodoTask',   'Write',     N'Giao To-do Task theo cấp bậc/phòng ban'),
-    ('PRM_TSK_TS', 'HRM.Task.Test',           N'Task',           N'TodoTask',   'Evaluate',  N'Thực hiện bước Kiểm thử (Testing) trên To-do Task'),
-    ('PRM_TSK_EV', 'HRM.Task.Evaluate',       N'Task',           N'TodoTask',   'Evaluate',  N'Hoàn thành và chấm điểm thang 10 (5 sao) cho To-do Task'),
+    ('PRM_TSK_R',  'HRM.Task.Read',           N'Task',           N'TodoTask',   'Read',      N'Xem danh sách công việc'), -- Sửa: Dịch mô tả quyền sang tiếng Việt.
+    ('PRM_TSK_AS', 'HRM.Task.Assign',         N'Task',           N'TodoTask',   'Write',     N'Giao công việc theo cấp bậc/phòng ban'), -- Sửa: Dịch mô tả quyền sang tiếng Việt.
+    ('PRM_TSK_TS', 'HRM.Task.Test',           N'Task',           N'TodoTask',   'Evaluate',  N'Thực hiện bước kiểm thử trên bảng theo dõi công việc'), -- Sửa: Dịch mô tả quyền sang tiếng Việt.
+    ('PRM_TSK_EV', 'HRM.Task.Evaluate',       N'Task',           N'TodoTask',   'Evaluate',  N'Hoàn thành và chấm điểm thang 10 (5 sao) cho công việc'), -- Sửa: Dịch mô tả quyền sang tiếng Việt.
     ('PRM_KPI_R',  'HRM.KPI.Read',            N'KPI',            N'KpiSummary', 'Read',      N'Xem báo cáo KPI'),
-    ('PRM_KPI_C',  'HRM.KPI.Calculate',       N'KPI',            N'KpiSummary', 'Calculate', N'Chạy tính KPI từ To-do Task'),
+    ('PRM_KPI_C',  'HRM.KPI.Calculate',       N'KPI',            N'KpiSummary', 'Calculate', N'Chạy tính KPI từ bảng theo dõi công việc'), -- Sửa: Dịch mô tả quyền sang tiếng Việt.
     ('PRM_PAY_R',  'HRM.Payroll.Read',        N'Payroll',        N'Pay',        'Read',      N'Xem bảng lương toàn công ty'),
     ('PRM_PAY_RO', 'HRM.Payroll.ReadOwn',     N'Payroll',        N'Pay',        'Read',      N'Tự xem phiếu lương cá nhân'),
     ('PRM_PAY_C',  'HRM.Payroll.Calculate',   N'Payroll',        N'Pay',        'Calculate', N'Chạy tính lương chuẩn Việt Nam (BHXH/BHYT/BHTN/TNCN)'),
@@ -1363,6 +1363,14 @@ ON tgt.[PermissionId] = src.[PermissionId]
 WHEN NOT MATCHED BY TARGET THEN
     INSERT ([PermissionId], [PermissionCode], [ModuleName], [ResourceName], [ActionName], [Description])
     VALUES (src.[PermissionId], src.[PermissionCode], src.[ModuleName], src.[ResourceName], src.[ActionName], src.[Description]);
+GO
+
+-- Thêm mới: Dịch mô tả quyền về công việc đã có trong cơ sở dữ liệu; chỉ đổi mô tả còn giữ giá trị mặc định cũ.
+UPDATE [dbo].[Permissions] SET [Description] = N'Xem danh sách công việc' WHERE [PermissionId] = 'PRM_TSK_R' AND [Description] COLLATE Latin1_General_100_BIN2 = N'Xem danh sách To-do Task';
+UPDATE [dbo].[Permissions] SET [Description] = N'Giao công việc theo cấp bậc/phòng ban' WHERE [PermissionId] = 'PRM_TSK_AS' AND [Description] COLLATE Latin1_General_100_BIN2 = N'Giao To-do Task theo cấp bậc/phòng ban';
+UPDATE [dbo].[Permissions] SET [Description] = N'Hoàn thành và chấm điểm thang 10 (5 sao) cho công việc' WHERE [PermissionId] = 'PRM_TSK_EV' AND [Description] COLLATE Latin1_General_100_BIN2 = N'Hoàn thành và chấm điểm thang 10 (5 sao) cho To-do Task';
+UPDATE [dbo].[Permissions] SET [Description] = N'Chạy tính KPI từ bảng theo dõi công việc' WHERE [PermissionId] = 'PRM_KPI_C' AND [Description] COLLATE Latin1_General_100_BIN2 = N'Chạy tính KPI từ To-do Task';
+UPDATE [dbo].[Permissions] SET [Description] = N'Thực hiện bước kiểm thử trên bảng theo dõi công việc' WHERE [PermissionId] = 'PRM_TSK_TS' AND [Description] COLLATE Latin1_General_100_BIN2 = N'Thực hiện bước Kiểm thử (Testing) trên To-do Task';
 GO
 
 -- 5.4. Gán ma trận quyền mặc định cho từng vai trò
@@ -2205,6 +2213,26 @@ IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_PAY')
 IF NOT EXISTS (SELECT 1 FROM [dbo].[AppMenu] WHERE [Id] = 'MENU_HRM_PERM')
     INSERT INTO [dbo].[AppMenu] ([Id], [ModuleId], [ParentMenuId], [MenuCode], [DisplayName], [RoutePath], [IconKey], [SortOrder])
     VALUES ('MENU_HRM_PERM', 'MOD_HRM', 'MENU_HRM_ROOT', 'HRM_PERMISSIONS', N'Phân quyền Menu - API', '/hrm/menus', 'Lock', 50);
+GO
+
+-- Thêm mới: Đổi tên menu công việc sang tiếng Việt. Chỉ cập nhật khi tên còn đúng giá trị mặc định cũ,
+-- giữ nguyên tên do người quản trị tự đặt; chạy lại nhiều lần không thay đổi thêm. Không đổi mã menu hay đường dẫn.
+-- Dữ liệu mặc định hiện tại sinh mục 04.1 từ phía ứng dụng; câu lệnh này áp dụng cho các menu công việc có lưu trong AppMenu.
+USE [UserManagement];
+UPDATE [dbo].[AppMenu]
+SET [DisplayName] = CASE
+        WHEN [DisplayName] COLLATE Latin1_General_100_BIN2 = N'04.1 To-do Kanban' OR [MenuCode] = 'HRM_TODO_KANBAN'
+            THEN N'04.1 Bảng theo dõi công việc'
+        ELSE N'Bảng theo dõi công việc'
+    END
+WHERE ([MenuCode] IN ('HRM_TODO_KANBAN', 'HRM_TASKS') OR [RoutePath] IN (N'/hrm/tasks', N'/tasks'))
+  AND (
+       ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'04.1 To-do Kanban' AND DATALENGTH([DisplayName]) = DATALENGTH(N'04.1 To-do Kanban'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Kanban' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Kanban'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Task (3 bước)' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Task (3 bước)'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Task' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Task'))
+    OR ([DisplayName] COLLATE Latin1_General_100_BIN2 = N'To-do Kanban (3 bước)' AND DATALENGTH([DisplayName]) = DATALENGTH(N'To-do Kanban (3 bước)'))
+  );
 GO
 
 -- Cấp quyền 7 SQL Roles cho các bảng, view và SP ma trận Menu - API

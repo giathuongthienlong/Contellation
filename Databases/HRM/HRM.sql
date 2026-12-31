@@ -3573,8 +3573,9 @@ SELECT
     t.[Weight],
     t.[Status],
     CASE t.[Status]
-        WHEN 'Assigned'  THEN N'Nhiệm vụ được giao'
-        WHEN 'Testing'   THEN N'Kiểm thử'
+        -- Sửa: Thống nhất tên trạng thái công việc tiếng Việt.
+        WHEN 'Assigned'  THEN N'Đã giao'
+        WHEN 'Testing'   THEN N'Đang kiểm thử' -- Sửa: Thống nhất tên trạng thái.
         WHEN 'Completed' THEN N'Hoàn thành'
     END                AS [StatusName],
     t.[AssignedByEmployeeId],
@@ -6013,8 +6014,9 @@ SELECT
     t.[Weight],
     t.[Status],
     CASE t.[Status]
-        WHEN 'Assigned'  THEN N'Nhiệm vụ được giao'
-        WHEN 'Testing'   THEN N'Kiểm thử'
+        -- Sửa: Thống nhất tên trạng thái công việc tiếng Việt.
+        WHEN 'Assigned'  THEN N'Đã giao'
+        WHEN 'Testing'   THEN N'Đang kiểm thử' -- Sửa: Thống nhất tên trạng thái.
         WHEN 'Completed' THEN N'Hoàn thành'
     END                AS [StatusName],
     t.[AssignedByEmployeeId],
