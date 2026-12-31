@@ -61,6 +61,9 @@ namespace Systems.ViewModels
         private En_VnProvince? _selectedProvince;
         private En_VnDistrict? _selectedDistrict;
         private En_VnWard? _selectedWard;
+        // Thêm mới: Đánh dấu lượt tải mới nhất để phản hồi chậm của địa chỉ cũ không ghi đè lựa chọn hiện tại.
+        private int _districtLoadVersion;
+        private int _wardLoadVersion;
 
         // Tab 3: Gia đình
         private string _newFamilyFullName = string.Empty;
@@ -459,31 +462,63 @@ namespace Systems.ViewModels
             Replace(RecentRequests, reqTask.Result);
         }
 
+        // Sửa: Xóa lựa chọn Quận/Huyện và Phường/Xã ngay khi đổi Tỉnh/Thành phố, bỏ qua kết quả tải đã cũ.
         private async Task LoadDistrictsForProvinceAsync(int provinceId)
         {
+            int version = ++_districtLoadVersion;
+            _wardLoadVersion++;
+            SetProperty(ref _selectedDistrict, null, nameof(SelectedDistrict));
+            SelectedWard = null;
             Districts.Clear();
             Wards.Clear();
             if (provinceId <= 0) return;
             try
             {
                 List<En_VnDistrict> list = await _apiClient.GetDistrictsAsync(provinceId);
+                if (version != _districtLoadVersion) return;
                 Replace(Districts, list);
-                if (Districts.Count > 0) SelectedDistrict = Districts[0];
+                if (Districts.Count > 0)
+                {
+                    SelectedDistrict = Districts[0];
+                }
+                else
+                {
+                    _toast.Warning($"Tỉnh/Thành phố {SelectedProvince?.Name} chưa có dữ liệu Quận/Huyện.", "Địa chỉ");
+                }
             }
-            catch { /* Bỏ qua lỗi phụ khi đổi tỉnh nhanh */ }
+            catch (Exception ex)
+            {
+                if (version == _districtLoadVersion)
+                    _toast.Error($"Không thể tải danh sách Quận/Huyện: {ex.Message}", "Địa chỉ");
+            }
         }
 
+        // Sửa: Xóa Phường/Xã đã chọn khi đổi Quận/Huyện và chỉ nhận dữ liệu của Quận/Huyện hiện tại.
         private async Task LoadWardsForDistrictAsync(int districtId)
         {
+            int version = ++_wardLoadVersion;
+            SelectedWard = null;
             Wards.Clear();
             if (districtId <= 0) return;
             try
             {
                 List<En_VnWard> list = await _apiClient.GetWardsAsync(districtId);
+                if (version != _wardLoadVersion) return;
                 Replace(Wards, list);
-                if (Wards.Count > 0) SelectedWard = Wards[0];
+                if (Wards.Count > 0)
+                {
+                    SelectedWard = Wards[0];
+                }
+                else
+                {
+                    _toast.Warning($"Quận/Huyện {SelectedDistrict?.Name} chưa có dữ liệu Phường/Xã.", "Địa chỉ");
+                }
             }
-            catch { /* Bỏ qua lỗi phụ khi đổi quận nhanh */ }
+            catch (Exception ex)
+            {
+                if (version == _wardLoadVersion)
+                    _toast.Error($"Không thể tải danh sách Phường/Xã: {ex.Message}", "Địa chỉ");
+            }
         }
 
         private async Task SaveEmployeeAsync()

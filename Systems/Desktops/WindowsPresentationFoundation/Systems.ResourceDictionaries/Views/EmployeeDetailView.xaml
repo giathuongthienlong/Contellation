@@ -134,7 +134,8 @@
                     </ui:TabItem>
 
                     <!-- Tab 2: Liên hệ & Địa chỉ 3 cấp Việt Nam -->
-                    <ui:TabItem Header="2. Liên hệ &amp; Địa chỉ">
+                    <!-- Sửa: Cho nội dung tab dùng hết chiều rộng để các ô nhập và ô chọn địa chỉ hiển thị đủ chữ. -->
+                    <ui:TabItem Header="2. Liên hệ &amp; Địa chỉ" HorizontalContentAlignment="Stretch">
                         <StackPanel Margin="0,10,0,0">
                             <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12">
                                 <StackPanel>
@@ -148,12 +149,18 @@
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" /><RowDefinition Height="10" /><RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <ui:TextBox Grid.Row="0" Grid.Column="0" Text="{Binding PersonalPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT cá nhân" />
-                                        <ui:TextBox Grid.Row="0" Grid.Column="2" Text="{Binding WorkPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT công việc" />
-                                        <ui:TextBox Grid.Row="0" Grid.Column="4" Text="{Binding WorkEmail, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Email công việc" />
-                                        <ui:TextBox Grid.Row="2" Grid.Column="0" Text="{Binding PersonalEmail, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Email cá nhân" />
-                                        <ui:TextBox Grid.Row="2" Grid.Column="2" Text="{Binding EmergencyContactName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Người liên hệ khẩn cấp" />
-                                        <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding EmergencyPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT khẩn cấp" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="0" Grid.Column="0" Text="{Binding PersonalPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT cá nhân" ui:Element.PlaceholderEnabled="True" ToolTip="SĐT cá nhân" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="0" Grid.Column="2" Text="{Binding WorkPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT công việc" ui:Element.PlaceholderEnabled="True" ToolTip="SĐT công việc" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="0" Grid.Column="4" Text="{Binding WorkEmail, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Email công việc" ui:Element.PlaceholderEnabled="True" ToolTip="Email công việc" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="2" Grid.Column="0" Text="{Binding PersonalEmail, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Email cá nhân" ui:Element.PlaceholderEnabled="True" ToolTip="Email cá nhân" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="2" Grid.Column="2" Text="{Binding EmergencyContactName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Người liên hệ khẩn cấp" ui:Element.PlaceholderEnabled="True" ToolTip="Người liên hệ khẩn cấp" />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Grid.Row="2" Grid.Column="4" Text="{Binding EmergencyPhone, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="SĐT khẩn cấp" ui:Element.PlaceholderEnabled="True" ToolTip="SĐT khẩn cấp" />
                                     </Grid>
                                     <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu thông tin liên hệ" Command="{Binding SaveContactCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" HorizontalAlignment="Right" Margin="0,10,0,0" />
                                 </StackPanel>
@@ -170,14 +177,18 @@
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <ui:ComboBox Grid.Column="0" ItemsSource="{Binding AddressTypeOptions}" SelectedItem="{Binding NewAddressType, Mode=TwoWay}" />
-                                        <ui:ComboBox Grid.Column="2" ItemsSource="{Binding Provinces}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedProvince, Mode=TwoWay}" />
-                                        <ui:ComboBox Grid.Column="4" ItemsSource="{Binding Districts}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedDistrict, Mode=TwoWay}" />
-                                        <ui:ComboBox Grid.Column="6" ItemsSource="{Binding Wards}" DisplayMemberPath="DisplayName" SelectedItem="{Binding SelectedWard, Mode=TwoWay}" />
+                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
+                                        <ui:ComboBox Grid.Column="2" ItemsSource="{Binding Provinces}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedProvince, Mode=TwoWay}" ui:Element.Placeholder="Chọn Tỉnh/Thành phố" ToolTip="Chọn Tỉnh/Thành phố" ui:Element.PlaceholderEnabled="True" />
+                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
+                                        <ui:ComboBox Grid.Column="4" ItemsSource="{Binding Districts}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedDistrict, Mode=TwoWay}" ui:Element.Placeholder="Chọn Quận/Huyện" ToolTip="Chọn Quận/Huyện" ui:Element.PlaceholderEnabled="True" />
+                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
+                                        <ui:ComboBox Grid.Column="6" ItemsSource="{Binding Wards}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedWard, Mode=TwoWay}" ui:Element.Placeholder="Chọn Phường/Xã" ToolTip="Chọn Phường/Xã" ui:Element.PlaceholderEnabled="True" />
                                     </Grid>
                                     <DockPanel Margin="0,0,0,12">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm địa chỉ" Command="{Binding AddAddressCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" Margin="10,0,0,0" />
                                         <ui:CheckBox DockPanel.Dock="Right" Content="Địa chỉ chính" IsChecked="{Binding NewAddressIsPrimary, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,0,0" />
-                                        <ui:TextBox Text="{Binding NewStreetAddress, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số nhà, tên đường..." />
+                                        <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
+                                        <ui:TextBox Text="{Binding NewStreetAddress, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số nhà, tên đường..." ui:Element.PlaceholderEnabled="True" ToolTip="Số nhà, tên đường..." />
                                     </DockPanel>
                                     <ItemsControl ItemsSource="{Binding Addresses}">
                                         <ItemsControl.ItemTemplate>
