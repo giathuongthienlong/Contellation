@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="ContractsAssetsTrainingViewTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
@@ -159,9 +162,23 @@
                 <ui:ComboBox ItemsSource="{Binding ContractTypeOptions}" SelectedItem="{Binding NewContractType}" Margin="0,0,0,8" />
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                    <ui:TextBox Grid.Column="0" Text="{Binding NewContractStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Bắt đầu" />
-                    <ui:TextBox Grid.Column="2" Text="{Binding NewContractEndText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Kết thúc" />
-                    <ui:TextBox Grid.Column="4" Text="{Binding NewContractSalaryText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Lương CB" />
+                    <!-- Sửa: Thay TextBox NewContractStartText bằng DatePicker của thư viện để chọn ngày. -->
+                    <!-- Thêm mới: Ghi nhãn để phân biệt ngày bắt đầu và kết thúc hợp đồng. -->
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Ngày bắt đầu" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:DatePicker SelectedDate="{Binding NewContractStartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày bắt đầu hợp đồng" />
+                    </StackPanel>
+                    <!-- Sửa: Thay TextBox NewContractEndText bằng DatePicker của thư viện để chọn ngày. -->
+                    <!-- Thêm mới: Ghi nhãn để phân biệt ngày bắt đầu và kết thúc hợp đồng. -->
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Ngày kết thúc" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:DatePicker SelectedDate="{Binding NewContractEndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày kết thúc hợp đồng (có thể để trống)" />
+                    </StackPanel>
+                    <!-- Thêm mới: Căn thẳng hàng ô lương với hai ô chọn ngày có nhãn. -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Lương cơ bản" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewContractSalaryText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Lương CB" />
+                    </StackPanel>
                 </Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
@@ -209,7 +226,10 @@
                 <ui:TextBox Text="{Binding NewCourseCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mã khóa học" Margin="0,0,0,8" />
                 <ui:TextBox Text="{Binding NewCourseName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên khóa học" Margin="0,0,0,8" />
                 <ui:TextBox Text="{Binding NewCourseTrainer, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Giảng viên" Margin="0,0,0,8" />
-                <ui:TextBox Text="{Binding NewCourseStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Ngày bắt đầu (yyyy-MM-dd)" Margin="0,0,0,12" />
+                <!-- Sửa: Thay TextBox NewCourseStartText bằng DatePicker của thư viện để chọn ngày. -->
+                <!-- Thêm mới: Nhãn cho ô chọn ngày bắt đầu khóa đào tạo. -->
+                <TextBlock Text="Ngày bắt đầu đào tạo" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:DatePicker Margin="0,0,0,12" SelectedDate="{Binding NewCourseStartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày bắt đầu khóa đào tạo" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
                     <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tạo khóa học" Command="{Binding CreateCourseCommand}" />

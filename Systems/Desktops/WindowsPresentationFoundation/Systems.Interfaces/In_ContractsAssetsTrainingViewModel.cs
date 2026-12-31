@@ -28,8 +28,12 @@ namespace Systems.Interfaces
         En_EmployeeProfile? NewContractEmployee { get; set; }
         string NewContractNumber { get; set; }
         string NewContractType { get; set; }
-        string NewContractStartText { get; set; }
-        string NewContractEndText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewContractStartText kiểu string bằng NewContractStartDate kiểu DateTime?.
+        DateTime? NewContractStartDate { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewContractEndText kiểu string bằng NewContractEndDate kiểu DateTime?.
+        DateTime? NewContractEndDate { get; set; }
         string NewContractSalaryText { get; set; }
         ObservableCollection<string> ContractTypeOptions { get; }
 
@@ -46,7 +50,9 @@ namespace Systems.Interfaces
         string NewCourseCode { get; set; }
         string NewCourseName { get; set; }
         string NewCourseTrainer { get; set; }
-        string NewCourseStartText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewCourseStartText kiểu string bằng NewCourseStartDate kiểu DateTime?.
+        DateTime? NewCourseStartDate { get; set; }
         En_TrainingCourse? EnrollCourse { get; set; }
         En_EmployeeProfile? EnrollEmployee { get; set; }
 

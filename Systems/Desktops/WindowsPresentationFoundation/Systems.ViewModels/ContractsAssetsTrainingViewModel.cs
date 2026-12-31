@@ -24,8 +24,10 @@ namespace Systems.ViewModels
         private En_EmployeeProfile? _newContractEmployee;
         private string _newContractNumber = string.Empty;
         private string _newContractType = "FixedTerm1Y";
-        private string _newContractStartText = DateTime.Today.ToString("yyyy-MM-dd");
-        private string _newContractEndText = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewContractStartText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newContractStartDate = DateTime.Today;
+        // Sửa: Đổi NewContractEndText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newContractEndDate = DateTime.Today.AddYears(1);
         private string _newContractSalaryText = "15000000";
 
         private string _newAssetCode = string.Empty;
@@ -39,7 +41,8 @@ namespace Systems.ViewModels
         private string _newCourseCode = string.Empty;
         private string _newCourseName = string.Empty;
         private string _newCourseTrainer = string.Empty;
-        private string _newCourseStartText = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewCourseStartText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newCourseStartDate = DateTime.Today.AddDays(7);
         private En_TrainingCourse? _enrollCourse;
         private En_EmployeeProfile? _enrollEmployee;
 
@@ -63,8 +66,12 @@ namespace Systems.ViewModels
         public En_EmployeeProfile? NewContractEmployee { get => _newContractEmployee; set => SetProperty(ref _newContractEmployee, value); }
         public string NewContractNumber { get => _newContractNumber; set => SetProperty(ref _newContractNumber, value); }
         public string NewContractType { get => _newContractType; set => SetProperty(ref _newContractType, value); }
-        public string NewContractStartText { get => _newContractStartText; set => SetProperty(ref _newContractStartText, value); }
-        public string NewContractEndText { get => _newContractEndText; set => SetProperty(ref _newContractEndText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewContractStartText bằng NewContractStartDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewContractStartDate { get => _newContractStartDate; set => SetProperty(ref _newContractStartDate, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewContractEndText bằng NewContractEndDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewContractEndDate { get => _newContractEndDate; set => SetProperty(ref _newContractEndDate, value); }
         public string NewContractSalaryText { get => _newContractSalaryText; set => SetProperty(ref _newContractSalaryText, value); }
 
         public string NewAssetCode { get => _newAssetCode; set => SetProperty(ref _newAssetCode, value); }
@@ -78,7 +85,9 @@ namespace Systems.ViewModels
         public string NewCourseCode { get => _newCourseCode; set => SetProperty(ref _newCourseCode, value); }
         public string NewCourseName { get => _newCourseName; set => SetProperty(ref _newCourseName, value); }
         public string NewCourseTrainer { get => _newCourseTrainer; set => SetProperty(ref _newCourseTrainer, value); }
-        public string NewCourseStartText { get => _newCourseStartText; set => SetProperty(ref _newCourseStartText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewCourseStartText bằng NewCourseStartDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewCourseStartDate { get => _newCourseStartDate; set => SetProperty(ref _newCourseStartDate, value); }
         public En_TrainingCourse? EnrollCourse { get => _enrollCourse; set => SetProperty(ref _enrollCourse, value); }
         public En_EmployeeProfile? EnrollEmployee { get => _enrollEmployee; set => SetProperty(ref _enrollEmployee, value); }
 
@@ -154,8 +163,12 @@ namespace Systems.ViewModels
         private async Task CreateContractAsync()
         {
             if (NewContractEmployee is null || string.IsNullOrWhiteSpace(NewContractNumber)) { _toast.Warning("Vui lòng chọn nhân sự và số hợp đồng.", "05.3 Hợp đồng"); return; }
-            DateTime start = DateTime.TryParse(NewContractStartText, out DateTime s) ? s : DateTime.Today;
-            DateTime? end = DateTime.TryParse(NewContractEndText, out DateTime e) ? e : null;
+            // Sửa: Lấy ngày hợp đồng từ DatePicker và kiểm tra thứ tự ngày.
+            if (!NewContractStartDate.HasValue) { _toast.Error("Vui lòng chọn ngày bắt đầu hợp đồng.", "05.3 Hợp đồng"); return; }
+            DateTime start = NewContractStartDate.Value.Date;
+            if (NewContractEndDate.HasValue && NewContractStartDate.Value.Date > NewContractEndDate.Value.Date) { _toast.Error("Ngày bắt đầu hợp đồng phải trước hoặc bằng ngày kết thúc.", "05.3 Hợp đồng"); return; }
+            // Sửa: Ngày kết thúc hợp đồng lấy từ DatePicker, để trống nếu không thời hạn.
+            DateTime? end = NewContractEndDate?.Date;
             decimal sal = decimal.TryParse(NewContractSalaryText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal v) ? v : 15000000m;
             try
             {
@@ -224,7 +237,9 @@ namespace Systems.ViewModels
         private async Task CreateCourseAsync()
         {
             if (string.IsNullOrWhiteSpace(NewCourseCode) || string.IsNullOrWhiteSpace(NewCourseName)) { _toast.Warning("Nhập mã và tên khóa đào tạo.", "05.3 Đào tạo"); return; }
-            DateTime start = DateTime.TryParse(NewCourseStartText, out DateTime s) ? s : DateTime.Today.AddDays(7);
+            // Sửa: Lấy ngày bắt đầu đào tạo từ DatePicker.
+            if (!NewCourseStartDate.HasValue) { _toast.Error("Vui lòng chọn ngày bắt đầu khóa đào tạo.", "05.3 Đào tạo"); return; }
+            DateTime start = NewCourseStartDate.Value.Date;
             try
             {
                 string id = NewCourseCode.Trim().ToUpperInvariant();
