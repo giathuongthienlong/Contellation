@@ -31,6 +31,12 @@ namespace BLL.HRM
         public async Task<List<In_EmployeeKpiDetail>> CalculateKpiAsync(In_PeriodEmployeeRequest request, string? calculatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Nếu chỉ định nhân viên cụ thể, chặn công ty mẹ tính KPI cho nhân viên thuộc công ty con (403).
+            if (!string.IsNullOrWhiteSpace(request.IdEmployee))
+            {
+                string? companyId = await _repo.GetEmployeeCompanyIdAsync(request.IdEmployee.Trim(), ct).ConfigureAwait(false);
+                HrmTenantGuard.EnsureWritable(companyId, $"Không tìm thấy nhân sự '{request.IdEmployee}'.", "EMPLOYEE_NOT_FOUND");
+            }
             return await _repo.CalculateKpiFromTasksAsync(request.PeriodId, request.IdEmployee, calculatedBy, ct).ConfigureAwait(false);
         }
 
@@ -40,6 +46,12 @@ namespace BLL.HRM
         public async Task<List<In_PayrollSummary>> CalculatePayrollAsync(In_PeriodEmployeeRequest request, string? calculatedBy, CancellationToken ct = default)
         {
             HrmSecurityHelper.EnsureValid(request);
+            // Thêm mới: Nếu chỉ định nhân viên cụ thể, chặn công ty mẹ tính lương cho nhân viên thuộc công ty con (403).
+            if (!string.IsNullOrWhiteSpace(request.IdEmployee))
+            {
+                string? companyId = await _repo.GetEmployeeCompanyIdAsync(request.IdEmployee.Trim(), ct).ConfigureAwait(false);
+                HrmTenantGuard.EnsureWritable(companyId, $"Không tìm thấy nhân sự '{request.IdEmployee}'.", "EMPLOYEE_NOT_FOUND");
+            }
             return await _repo.CalculateVnPayrollAsync(request.PeriodId, request.IdEmployee, calculatedBy, ct).ConfigureAwait(false);
         }
 

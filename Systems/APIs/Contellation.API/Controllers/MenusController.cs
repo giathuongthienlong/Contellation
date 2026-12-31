@@ -76,5 +76,23 @@ namespace Contellation.API.Controllers
             int id = await _service.GrantRoleMenuAccessAsync(HttpContext.GetHrmPrincipal()!, payload, ct);
             return Ok(ResponseExtention<object>.Ok(new { Id = id }, "Cấp quyền Menu cho vai trò thành công."));
         }
+
+        // Thêm mới: Endpoint đọc danh mục vai trò RBAC phục vụ màn hình 06.1 Phân quyền.
+        [HttpGet("roles")]
+        [HrmAuthorize("SYS_ROLE_SYNC")]
+        public async Task<ActionResult<In_ApiResponse<object>>> GetAllRoles(CancellationToken ct = default)
+            => Ok(ResponseExtention<object>.Ok(await _service.GetAllRolesAsync(ct)));
+
+        // Thêm mới: Endpoint đọc danh sách ánh xạ Menu - API phục vụ màn hình 06.1 Phân quyền.
+        [HttpGet("mappings")]
+        [HrmAuthorize("SYS_ROLE_SYNC")]
+        public async Task<ActionResult<In_ApiResponse<object>>> GetMappings([FromQuery] string? menuId = null, CancellationToken ct = default)
+            => Ok(ResponseExtention<object>.Ok(await _service.GetMenuApiMappingsAsync(menuId, ct)));
+
+        // Thêm mới: Endpoint đọc danh sách quyền Menu theo vai trò phục vụ màn hình 06.1 Phân quyền.
+        [HttpGet("role-grants")]
+        [HrmAuthorize("SYS_ROLE_SYNC")]
+        public async Task<ActionResult<In_ApiResponse<object>>> GetRoleGrants([FromQuery] string? roleId = null, [FromQuery] string? menuId = null, CancellationToken ct = default)
+            => Ok(ResponseExtention<object>.Ok(await _service.GetRoleMenuAccessAsync(roleId, menuId, ct)));
     }
 }

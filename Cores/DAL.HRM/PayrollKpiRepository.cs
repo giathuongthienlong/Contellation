@@ -65,5 +65,12 @@ namespace DAL.HRM
                 filter.Equals[nameof(En_PayrollSummary.IdEmployee)] = employeeId.Trim();
             return _db.HrmDb.SelectAsync<In_PayrollSummary, En_PayrollSummary>(filter, ct);
         }
+
+        // Thêm mới: Đọc CompanyId của nhân viên trong phạm vi đọc của request để chặn tính lương / KPI cho nhân sự công ty con.
+        public async Task<string?> GetEmployeeCompanyIdAsync(string employeeId, CancellationToken ct = default)
+        {
+            En_EmployeeProfile? emp = await _db.HrmDb.SelectByIdAsync<En_EmployeeProfile>(employeeId, useView: true, ct: ct).ConfigureAwait(false);
+            return emp?.CompanyId;
+        }
     }
 }
