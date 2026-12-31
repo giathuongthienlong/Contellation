@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Thêm mới: Màn hình đăng nhập Mobile có chọn công ty, đồng bộ màu AccentBrush & Sáng/Tối từ ThemePalette với Desktop WPF. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cm="clr-namespace:Contellation.Custom.Maui.Controls;assembly=Contellation.Custom.Maui"
+             x:Class="Contellation.Mobile.Views.LoginPage"
+             Title="Đăng nhập"
+             BackgroundColor="{DynamicResource WindowBackground}">
+  <ScrollView>
+    <VerticalStackLayout Padding="24,48,24,24" Spacing="16">
+      <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+        <Label Text="Contellation"
+               FontSize="30"
+               FontAttributes="Bold"
+               HorizontalTextAlignment="Center"
+               TextColor="{DynamicResource AccentBrush}" />
+        <Label Text="Đăng nhập để tiếp tục làm việc"
+               Style="{StaticResource MutedLabelStyle}"
+               HorizontalTextAlignment="Center" />
+      </VerticalStackLayout>
+
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="12">
+          <Label Text="Công ty làm việc" Style="{StaticResource MutedLabelStyle}" />
+          <cm:ComboBox ItemsSource="{Binding CompanyOptions}"
+                       SelectedItem="{Binding SelectedCompanyOption}"
+                       Placeholder="Chọn công ty" />
+
+          <Label Text="Tên đăng nhập" Style="{StaticResource MutedLabelStyle}" />
+          <cm:TextBox Text="{Binding Username}"
+                      Placeholder="Nhập tên đăng nhập (VD: admin)" />
+
+          <Label Text="Mật khẩu" Style="{StaticResource MutedLabelStyle}" />
+          <cm:PasswordBox Password="{Binding Password}"
+                          Placeholder="Nhập mật khẩu" />
+
+          <Label Text="Địa chỉ máy chủ API" Style="{StaticResource MutedLabelStyle}" />
+          <cm:TextBox Text="{Binding ApiBaseUrl}"
+                      Placeholder="http://10.0.2.2:5000" />
+
+          <cm:Button Text="Đăng nhập"
+                     Appearance="Primary"
+                     Command="{Binding LoginCommand}"
+                     HeightRequest="46"
+                     Margin="0,8,0,0" />
+
+          <ActivityIndicator IsRunning="{Binding IsBusy}"
+                             IsVisible="{Binding IsBusy}"
+                             Color="{DynamicResource AccentBrush}" />
+
+          <Label Text="{Binding StatusMessage}"
+                 IsVisible="{Binding HasStatusMessage}"
+                 FontSize="13"
+                 TextColor="{DynamicResource AccentBrush}"
+                 HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+      </Border>
+
+      <cm:Button Text="{Binding ThemeButtonText}"
+                 Appearance="Secondary"
+                 Command="{Binding ToggleThemeCommand}"
+                 HeightRequest="42" />
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
