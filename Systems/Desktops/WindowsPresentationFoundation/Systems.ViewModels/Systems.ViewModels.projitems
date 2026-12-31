@@ -49,6 +49,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)PermissionsViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)InternalChatViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmDialogService.cs" />
+    <!-- Thêm mới: Đưa dịch vụ chọn nơi lưu tệp xuất vào Shared Project. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Services\FileDialogService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmCompanyWritableConverter.cs" />
     <!-- Thêm mới: Đăng ký bộ chuyển đổi trạng thái công việc cho XAML. -->
     <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmTaskStatusConverter.cs" />
