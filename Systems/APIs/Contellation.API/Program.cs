@@ -31,6 +31,10 @@ namespace Contellation.API
             AccessService.ConfigureServices(builder.Services);
             // Đăng ký BLL (bảo mật PBKDF2/JWT HS256 thuần BCL + kiểm tra DTO bằng ClassValidator).
             HandleService.ConfigureServices(builder.Services);
+#if CONTELLATION_CORE_HRM
+            // Thêm mới: Kích hoạt tiến trình nền tự động đồng bộ máy chấm công theo lịch.
+            builder.Services.AddHostedService<Contellation.API.HRM.Services.AttendanceDeviceAutoSyncWorker>();
+#endif
 
             // Bổ sung cấu hình CORS theo appsettings (ContellationCors) để khớp với app.UseCors("ContellationCors").
             string[] allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "https://localhost:5001", "http://localhost:5000" };

@@ -1,5 +1,9 @@
 // Thay đổi: Áp dụng chuẩn nhận object -> MapObjectToClass trên toàn bộ endpoint, bổ sung API đa công ty và kiểm tra phân hệ (Module).
 using BLL.Interfaces;
+#if CONTELLATION_CORE_HRM
+using BLL.Interfaces.HRM;
+using DTO.Interfaces.HRM;
+#endif
 using Contellation.API.Extensions.Request;
 using Contellation.API.Extensions.Response;
 using Contellation.API.Middleware;
@@ -16,10 +20,20 @@ namespace Contellation.API.Controllers
     public sealed class AuthController : ControllerBase
     {
         private readonly In_AuthService _authService;
+#if CONTELLATION_CORE_HRM
+        private readonly In_QrAttendanceService? _qrService;
+#endif
 
-        public AuthController(In_AuthService authService)
+        public AuthController(In_AuthService authService
+#if CONTELLATION_CORE_HRM
+            , In_QrAttendanceService? qrService = null
+#endif
+        )
         {
             _authService = authService;
+#if CONTELLATION_CORE_HRM
+            _qrService = qrService;
+#endif
         }
 
         [HttpPost("login")]
@@ -116,5 +130,40 @@ namespace Contellation.API.Controllers
             await _authService.SyncUserToSqlRoleAsync(payload, principal.UserId, ct);
             return Ok(ResponseExtention<object>.Ok(null, "Đồng bộ SQL Server Role thành công."));
         }
+
+#if CONTELLATION_CORE_HRM
+        // Thêm mới: Tạo phiên QR đăng nhập Desktop (hiệu lực 90 giây, chỉ dùng 1 lần).
+        [HttpPost("qr/create")]
+        public async Task<ActionResult<In_ApiResponse<object>>> CreateLoginQr([FromBody] object? request, CancellationToken ct)
+        {
+            if (_qrService is null) return NotFound(ResponseExtention<object>.Fail("Dịch vụ QR chưa được kích hoạt."));
+            In_QrLoginCreateRequest payload = request is null
+                ? new En_QrLoginCreateRequest()
+                : ApiRequestMapper.MapAndValidate<In_QrLoginCreateRequest, En_QrLoginCreateRequest>(request);
+            object qr = await _qrService.CreateDesktopLoginQrAsync(payload, ct);
+            return Ok(ResponseExtention<object>.Ok(qr, "Đã tạo mã QR đăng nhập."));
+        }
+
+        // Thêm mới: Desktop hỏi trạng thái phiên QR; khi Mobile đã phê duyệt sẽ trả về JWT + RefreshToken (và tiêu thụ ngay mã QR).
+        [HttpGet("qr/{token}/poll")]
+        public async Task<ActionResult<In_ApiResponse<object>>> PollLoginQr(string token, CancellationToken ct)
+        {
+            if (_qrService is null) return NotFound(ResponseExtention<object>.Fail("Dịch vụ QR chưa được kích hoạt."));
+            string? ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+            object status = await _qrService.PollDesktopLoginQrAsync(token, ip, ct);
+            return Ok(ResponseExtention<object>.Ok(status));
+        }
+
+        // Thêm mới: Ứng dụng Mobile đã đăng nhập quét mã QR trên Desktop và gửi xác nhận đăng nhập.
+        [HttpPost("qr/approve")]
+        [HrmAuthorize]
+        public async Task<ActionResult<In_ApiResponse<object>>> ApproveLoginQr([FromBody] object request, CancellationToken ct)
+        {
+            if (_qrService is null) return NotFound(ResponseExtention<object>.Fail("Dịch vụ QR chưa được kích hoạt."));
+            In_QrApproveRequest payload = ApiRequestMapper.MapAndValidate<In_QrApproveRequest, En_QrApproveRequest>(request);
+            await _qrService.ApproveDesktopLoginQrAsync(HttpContext.GetHrmPrincipal()!, payload, ct);
+            return Ok(ResponseExtention<object>.Ok(null, "Đã xác nhận đăng nhập Desktop thành công."));
+        }
+#endif
     }
 }

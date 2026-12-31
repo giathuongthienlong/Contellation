@@ -24,5 +24,9 @@
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\WorkRegimesController.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\LeaveBalancesController.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Controllers\EmployeeRecordsController.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)Controllers\AttendanceDevicesController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\AttendanceWifiRulesController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Controllers\MobileAttendanceController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Services\AttendanceDeviceAutoSyncWorker.cs" />
   </ItemGroup>
 </Project>
