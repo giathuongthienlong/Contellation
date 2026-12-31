@@ -39,6 +39,21 @@ namespace Contellation.API.HRM.Controllers
             return Ok(ResponseExtention<object>.Ok(payload, "Tạo khóa đào tạo thành công."));
         }
 
+        // Thêm mới: Endpoint đọc danh sách ghi danh đào tạo (lọc theo khóa học / nhân viên) cho màn hình 05.3.
+        [HttpGet("enrollments")]
+        public async Task<ActionResult<In_ApiResponse<object>>> GetEnrollments(
+            [FromQuery] string? courseId = null,
+            [FromQuery] string? employeeId = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 50,
+            CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { PageIndex = page, PageSize = pageSize };
+            if (!string.IsNullOrWhiteSpace(courseId)) filter.Equals["IdCourse"] = courseId.Trim();
+            if (!string.IsNullOrWhiteSpace(employeeId)) filter.Equals["IdEmployee"] = employeeId.Trim();
+            return Ok(ResponseExtention<object>.Ok(await _enrollService.GetPagedAsync(HttpContext.GetHrmPrincipal()!, filter, ct)));
+        }
+
         [HttpPost("enrollments")]
         public async Task<ActionResult<In_ApiResponse<object>>> Enroll([FromBody] object request, CancellationToken ct)
         {

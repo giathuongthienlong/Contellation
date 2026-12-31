@@ -72,5 +72,17 @@ namespace Contellation.API.Controllers
             In_TodoTaskComment request = ApiRequestMapper.MapAndValidate<In_TodoTaskComment, En_TodoTaskComment>(requestObj);
             return  Ok(ResponseExtention<long>.Ok(await _service.AddCommentAsync(taskId, request, ct), "Đã thêm bình luận."));
         }
+
+        // Thêm mới: Endpoint đọc danh sách bình luận của nhiệm vụ cho màn hình 04.1 To-do Kanban.
+        [HttpGet("{taskId:guid}/comments")]
+        [HrmAuthorize("HRM.Task.View")]
+        public async Task<ActionResult<In_ApiResponse<List<In_TodoTaskComment>>>> GetComments(Guid taskId, CancellationToken ct)
+            => Ok(ResponseExtention<List<In_TodoTaskComment>>.Ok(await _service.GetCommentsAsync(taskId, ct)));
+
+        // Thêm mới: Endpoint đọc lịch sử chuyển bước của nhiệm vụ cho màn hình 04.1 To-do Kanban.
+        [HttpGet("{taskId:guid}/history")]
+        [HrmAuthorize("HRM.Task.View")]
+        public async Task<ActionResult<In_ApiResponse<List<In_TodoTaskHistory>>>> GetHistory(Guid taskId, CancellationToken ct)
+            => Ok(ResponseExtention<List<In_TodoTaskHistory>>.Ok(await _service.GetHistoryAsync(taskId, ct)));
     }
 }
