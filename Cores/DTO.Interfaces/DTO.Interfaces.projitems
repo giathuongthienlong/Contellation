@@ -108,5 +108,18 @@
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_RoleInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_UserMenuTreeNode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_EndpointAccessCheck.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceDevice.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceDeviceUserMap.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceImportLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceRawPunch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CompanyWifiRule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_QrSessionToken.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_DevicePunchRecord.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_AttendanceFileImportRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_QrLoginCreateRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_QrApproveRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_MobileCheckInRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_KioskPunchRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_MobileAttendanceSummary.cs" />
   </ItemGroup>
 </Project>
