@@ -76,14 +76,18 @@ namespace DAL.HRM
 
         public async Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default)
         {
+            // Sửa: Lưu địa chỉ mới vào Ward2025Id; vẫn hỗ trợ WardId cho client cũ.
+#pragma warning disable CS0618 // Giữ tương thích với tham chiếu địa chỉ cũ.
             var entity = new En_EmployeeAddress
             {
                 IdEmployee = employeeId,
                 AddressType = request.AddressType,
-                WardId = request.WardId,
+                WardId = request.WardId is null or 0 ? null : request.WardId, // Sửa: Ghi NULL cho địa chỉ mới.
+                Ward2025Id = request.Ward2025Id,
                 StreetAddress = request.StreetAddress,
                 IsPrimary = request.IsPrimary
             };
+#pragma warning restore CS0618
             return await _db.HrmDb.InsertAndGetIdentityAsync<En_EmployeeAddress, int>(entity, ct).ConfigureAwait(false);
         }
 
@@ -114,9 +118,13 @@ namespace DAL.HRM
             return await _db.HrmDb.InsertAndGetIdentityAsync<En_EmployeeContact, int>(entity, ct).ConfigureAwait(false);
         }
 
+        // Sửa: Giữ truy vấn danh mục cũ để tương thích với địa chỉ trước 01/07/2025.
+        [System.Obsolete("Dùng GetProvinces2025Async để lấy 34 Tỉnh/Thành phố mới.")]
         public Task<List<In_VnProvince>> GetProvincesAsync(CancellationToken ct = default)
             => _db.HrmDb.SelectAsync<In_VnProvince, En_VnProvince>(new SqlQueryFilter { OrderBy = nameof(En_VnProvince.Name) }, ct);
 
+        // Sửa: Giữ truy vấn danh mục cũ để tương thích với địa chỉ trước 01/07/2025.
+        [System.Obsolete("Địa giới từ 01/07/2025 không còn cấp Quận/Huyện; dùng GetWardsByProvince2025Async.")]
         public Task<List<In_VnDistrict>> GetDistrictsByProvinceAsync(int provinceId, CancellationToken ct = default)
         {
             var filter = new SqlQueryFilter { OrderBy = nameof(En_VnDistrict.Name) };
@@ -124,11 +132,34 @@ namespace DAL.HRM
             return _db.HrmDb.SelectAsync<In_VnDistrict, En_VnDistrict>(filter, ct);
         }
 
+        // Sửa: Giữ truy vấn danh mục cũ để tương thích với địa chỉ trước 01/07/2025.
+        [System.Obsolete("Dùng GetWardsByProvince2025Async để lấy Phường/Xã theo Tỉnh/Thành phố mới.")]
         public Task<List<In_VnWard>> GetWardsByDistrictAsync(int districtId, CancellationToken ct = default)
         {
             var filter = new SqlQueryFilter { OrderBy = nameof(En_VnWard.Name) };
             filter.Equals[nameof(En_VnWard.DistrictId)] = districtId;
             return _db.HrmDb.SelectAsync<In_VnWard, En_VnWard>(filter, ct);
+        }
+
+        // Thêm mới: Truy vấn danh mục 2 cấp bằng bộ sinh truy vấn In_SqlExecute.
+        /// <inheritdoc />
+        public Task<List<In_VnProvince2025>> GetProvinces2025Async(CancellationToken ct = default)
+            => _db.HrmDb.SelectAsync<In_VnProvince2025, En_VnProvince2025>(new SqlQueryFilter { OrderBy = nameof(En_VnProvince2025.Code) }, ct);
+
+        /// <inheritdoc />
+        public Task<List<In_VnWard2025>> GetWardsByProvince2025Async(int provinceId, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_VnWard2025.Name) };
+            filter.Equals[nameof(En_VnWard2025.ProvinceId)] = provinceId;
+            return _db.HrmDb.SelectAsync<In_VnWard2025, En_VnWard2025>(filter, ct);
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> WardExistsAsync(int wardId, bool legacy, CancellationToken ct = default)
+        {
+            if (legacy)
+                return await _db.HrmDb.SelectByIdAsync<En_VnWard>(wardId, ct: ct).ConfigureAwait(false) is not null;
+            return await _db.HrmDb.SelectByIdAsync<En_VnWard2025>(wardId, ct: ct).ConfigureAwait(false) is not null;
         }
 
         public Task<List<In_Department>> GetDepartmentsAsync(CancellationToken ct = default)
