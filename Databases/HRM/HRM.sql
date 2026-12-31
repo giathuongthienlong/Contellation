@@ -16789,6 +16789,300 @@ SET NOEXEC OFF;
 GO
 
 -- Thêm mới: xóa các thủ tục tạm vì đã hoàn tất nâng cấp.
+
+-- ============================================================================
+-- Thêm mới: Phần liên kết máy chấm công, nhập nhật ký chấm công, Wi-Fi nội bộ và phiên QR (đăng nhập & chấm công)
+-- ============================================================================
+
+-- Thêm mới: Bảng [AttendanceDevice] lưu cấu hình máy chấm công theo từng công ty (ZKTeco TCP 4370 / nhập file).
+IF OBJECT_ID(N'[dbo].[AttendanceDevice]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendanceDevice] (
+        [Id]                  VARCHAR(20)   NOT NULL,
+        [CompanyId]           VARCHAR(50)   NOT NULL CONSTRAINT [DF_AttDev_Company] DEFAULT ('CMP_A'),
+        [DeviceCode]          VARCHAR(30)   NOT NULL,
+        [DeviceName]          NVARCHAR(120) NOT NULL,
+        [Protocol]            VARCHAR(20)   NOT NULL CONSTRAINT [DF_AttDev_Protocol] DEFAULT ('ZKTeco')
+                              CONSTRAINT [CK_AttDev_Protocol] CHECK ([Protocol] IN ('ZKTeco', 'FileImport')),
+        [IpAddress]           VARCHAR(64)   NULL,
+        [Port]                INT           NOT NULL CONSTRAINT [DF_AttDev_Port] DEFAULT (4370),
+        [SerialNumber]        VARCHAR(64)   NULL,
+        [Location]            NVARCHAR(200) NULL,
+        [CommKey]             INT           NOT NULL CONSTRAINT [DF_AttDev_CommKey] DEFAULT (0),
+        [SyncIntervalMinutes] INT           NOT NULL CONSTRAINT [DF_AttDev_SyncInt] DEFAULT (30),
+        [AutoSyncEnabled]     BIT           NOT NULL CONSTRAINT [DF_AttDev_AutoSync] DEFAULT (0),
+        [IsActive]            BIT           NOT NULL CONSTRAINT [DF_AttDev_IsActive] DEFAULT (1),
+        [LastSyncAt]          DATETIME2(0)  NULL,
+        [LastSyncStatus]      VARCHAR(20)   NULL,
+        [LastError]           NVARCHAR(500) NULL,
+        [CreateTime]          DATETIME2(0)  NOT NULL CONSTRAINT [DF_AttDev_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]            VARCHAR(50)   NULL,
+        [UpdateTime]          DATETIME2(0)  NULL,
+        [IsDeleted]           BIT           NOT NULL CONSTRAINT [DF_AttDev_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendanceDevice] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+-- Thêm mới: Đảm bảo đầy đủ cột cho bảng [AttendanceDevice] khi nâng cấp CSDL cũ mà không làm mất dữ liệu.
+EXEC #ContellationEnsureColumns @Table=N'AttendanceDevice', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(20)", "nullable": 0, "mode": "key"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_AttDev_Company"},
+{"column": "DeviceCode", "type": "VARCHAR(30)", "nullable": 0, "mode": "normal"},
+{"column": "DeviceName", "type": "NVARCHAR(120)", "nullable": 0, "mode": "normal"},
+{"column": "Protocol", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''ZKTeco'')", "defaultName": "DF_AttDev_Protocol", "check": "([Protocol] IN (''ZKTeco'', ''FileImport''))", "checkName": "CK_AttDev_Protocol"},
+{"column": "IpAddress", "type": "VARCHAR(64)", "nullable": 1, "mode": "normal"},
+{"column": "Port", "type": "INT", "nullable": 0, "mode": "normal", "default": "(4370)", "defaultName": "DF_AttDev_Port"},
+{"column": "SerialNumber", "type": "VARCHAR(64)", "nullable": 1, "mode": "normal"},
+{"column": "Location", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "CommKey", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttDev_CommKey"},
+{"column": "SyncIntervalMinutes", "type": "INT", "nullable": 0, "mode": "normal", "default": "(30)", "defaultName": "DF_AttDev_SyncInt"},
+{"column": "AutoSyncEnabled", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttDev_AutoSync"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_AttDev_IsActive"},
+{"column": "LastSyncAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "LastSyncStatus", "type": "VARCHAR(20)", "nullable": 1, "mode": "normal"},
+{"column": "LastError", "type": "NVARCHAR(500)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AttDev_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttDev_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'AttendanceDevice', @Constraint=N'PK_AttendanceDevice', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AttendanceDevice] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'AttendanceDevice', @Index=N'IX_AttendanceDevice_Company', @Sql=N'CREATE INDEX [IX_AttendanceDevice_Company] ON [dbo].[AttendanceDevice]([CompanyId], [IsActive], [IsDeleted]);';
+GO
+
+-- Thêm mới: Bảng [AttendanceDeviceUserMap] ánh xạ mã người dùng trên máy chấm công với nhân sự trong HRM.
+IF OBJECT_ID(N'[dbo].[AttendanceDeviceUserMap]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendanceDeviceUserMap] (
+        [Id]           BIGINT        IDENTITY(1,1) NOT NULL,
+        [CompanyId]    VARCHAR(50)   NOT NULL CONSTRAINT [DF_AttDevMap_Company] DEFAULT ('CMP_A'),
+        [DeviceId]     VARCHAR(20)   NOT NULL,
+        [DeviceUserId] VARCHAR(50)   NOT NULL,
+        [IdEmployee]   VARCHAR(12)   NOT NULL,
+        [Note]         NVARCHAR(200) NULL,
+        [CreateTime]   DATETIME2(0)  NOT NULL CONSTRAINT [DF_AttDevMap_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]     VARCHAR(50)   NULL,
+        [UpdateTime]   DATETIME2(0)  NULL,
+        [IsDeleted]    BIT           NOT NULL CONSTRAINT [DF_AttDevMap_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendanceDeviceUserMap] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+EXEC #ContellationEnsureColumns @Table=N'AttendanceDeviceUserMap', @Columns=N'[
+{"column": "Id", "type": "BIGINT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_AttDevMap_Company"},
+{"column": "DeviceId", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "refTable": "AttendanceDevice", "refColumn": "Id"},
+{"column": "DeviceUserId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "IdEmployee", "type": "VARCHAR(12)", "nullable": 0, "mode": "normal", "refTable": "EmployeeInformation", "refColumn": "Id"},
+{"column": "Note", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AttDevMap_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttDevMap_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'AttendanceDeviceUserMap', @Constraint=N'PK_AttendanceDeviceUserMap', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AttendanceDeviceUserMap] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'AttendanceDeviceUserMap', @Index=N'IX_AttendanceDeviceUserMap_DevUser', @Sql=N'CREATE INDEX [IX_AttendanceDeviceUserMap_DevUser] ON [dbo].[AttendanceDeviceUserMap]([CompanyId], [DeviceId], [DeviceUserId], [IsDeleted]);';
+GO
+
+-- Thêm mới: Bảng [AttendanceImportLog] lưu lịch sử đồng bộ máy chấm công và nhập file chấm công cùng thống kê lỗi.
+IF OBJECT_ID(N'[dbo].[AttendanceImportLog]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendanceImportLog] (
+        [Id]            BIGINT        IDENTITY(1,1) NOT NULL,
+        [CompanyId]     VARCHAR(50)   NOT NULL CONSTRAINT [DF_AttImp_Company] DEFAULT ('CMP_A'),
+        [DeviceId]      VARCHAR(20)   NULL,
+        [SourceType]    VARCHAR(20)   NOT NULL CONSTRAINT [DF_AttImp_Source] DEFAULT ('DeviceSync')
+                        CONSTRAINT [CK_AttImp_Source] CHECK ([SourceType] IN ('DeviceSync', 'FileImport')),
+        [SourceName]    NVARCHAR(200) NULL,
+        [StartedAt]     DATETIME2(0)  NOT NULL CONSTRAINT [DF_AttImp_Started] DEFAULT (SYSDATETIME()),
+        [FinishedAt]    DATETIME2(0)  NULL,
+        [TotalRows]     INT           NOT NULL CONSTRAINT [DF_AttImp_Total] DEFAULT (0),
+        [ImportedRows]  INT           NOT NULL CONSTRAINT [DF_AttImp_Imported] DEFAULT (0),
+        [DuplicateRows] INT           NOT NULL CONSTRAINT [DF_AttImp_Dup] DEFAULT (0),
+        [FailedRows]    INT           NOT NULL CONSTRAINT [DF_AttImp_Failed] DEFAULT (0),
+        [Status]        VARCHAR(20)   NOT NULL CONSTRAINT [DF_AttImp_Status] DEFAULT ('Success')
+                        CONSTRAINT [CK_AttImp_Status] CHECK ([Status] IN ('Success', 'Partial', 'Failed')),
+        [ErrorSummary]  NVARCHAR(MAX) NULL,
+        [CreateTime]    DATETIME2(0)  NOT NULL CONSTRAINT [DF_AttImp_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]      VARCHAR(50)   NULL,
+        [UpdateTime]    DATETIME2(0)  NULL,
+        [IsDeleted]     BIT           NOT NULL CONSTRAINT [DF_AttImp_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendanceImportLog] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+EXEC #ContellationEnsureColumns @Table=N'AttendanceImportLog', @Columns=N'[
+{"column": "Id", "type": "BIGINT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_AttImp_Company"},
+{"column": "DeviceId", "type": "VARCHAR(20)", "nullable": 1, "mode": "normal"},
+{"column": "SourceType", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''DeviceSync'')", "defaultName": "DF_AttImp_Source", "check": "([SourceType] IN (''DeviceSync'', ''FileImport''))", "checkName": "CK_AttImp_Source"},
+{"column": "SourceName", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "StartedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AttImp_Started"},
+{"column": "FinishedAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "TotalRows", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttImp_Total"},
+{"column": "ImportedRows", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttImp_Imported"},
+{"column": "DuplicateRows", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttImp_Dup"},
+{"column": "FailedRows", "type": "INT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttImp_Failed"},
+{"column": "Status", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''Success'')", "defaultName": "DF_AttImp_Status", "check": "([Status] IN (''Success'', ''Partial'', ''Failed''))", "checkName": "CK_AttImp_Status"},
+{"column": "ErrorSummary", "type": "NVARCHAR(MAX)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AttImp_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttImp_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'AttendanceImportLog', @Constraint=N'PK_AttendanceImportLog', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AttendanceImportLog] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'AttendanceImportLog', @Index=N'IX_AttendanceImportLog_Company', @Sql=N'CREATE INDEX [IX_AttendanceImportLog_Company] ON [dbo].[AttendanceImportLog]([CompanyId], [StartedAt] DESC);';
+GO
+
+-- Thêm mới: Bảng [AttendanceRawPunch] lưu dấu vết bản ghi quẹt chấm công gốc và mã băm chống trùng (dedupe).
+IF OBJECT_ID(N'[dbo].[AttendanceRawPunch]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[AttendanceRawPunch] (
+        [Id]           BIGINT        IDENTITY(1,1) NOT NULL,
+        [CompanyId]    VARCHAR(50)   NOT NULL CONSTRAINT [DF_AttRaw_Company] DEFAULT ('CMP_A'),
+        [DeviceId]     VARCHAR(20)   NULL,
+        [DeviceUserId] VARCHAR(50)   NOT NULL,
+        [IdEmployee]   VARCHAR(12)   NULL,
+        [PunchTime]    DATETIME2(0)  NOT NULL,
+        [PunchState]   VARCHAR(20)   NOT NULL CONSTRAINT [DF_AttRaw_State] DEFAULT ('Auto'),
+        [VerifyMode]   VARCHAR(30)   NULL,
+        [PunchHash]    VARCHAR(64)   NOT NULL,
+        [ImportLogId]  BIGINT        NULL,
+        [AttendanceId] BIGINT        NULL,
+        [CreateTime]   DATETIME2(0)  NOT NULL CONSTRAINT [DF_AttRaw_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]     VARCHAR(50)   NULL,
+        [UpdateTime]   DATETIME2(0)  NULL,
+        [IsDeleted]    BIT           NOT NULL CONSTRAINT [DF_AttRaw_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_AttendanceRawPunch] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+EXEC #ContellationEnsureColumns @Table=N'AttendanceRawPunch', @Columns=N'[
+{"column": "Id", "type": "BIGINT IDENTITY(1,1) NOT NULL", "nullable": 0, "mode": "identity"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_AttRaw_Company"},
+{"column": "DeviceId", "type": "VARCHAR(20)", "nullable": 1, "mode": "normal"},
+{"column": "DeviceUserId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal"},
+{"column": "IdEmployee", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "PunchTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal"},
+{"column": "PunchState", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''Auto'')", "defaultName": "DF_AttRaw_State"},
+{"column": "VerifyMode", "type": "VARCHAR(30)", "nullable": 1, "mode": "normal"},
+{"column": "PunchHash", "type": "VARCHAR(64)", "nullable": 0, "mode": "normal"},
+{"column": "ImportLogId", "type": "BIGINT", "nullable": 1, "mode": "normal"},
+{"column": "AttendanceId", "type": "BIGINT", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_AttRaw_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_AttRaw_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'AttendanceRawPunch', @Constraint=N'PK_AttendanceRawPunch', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_AttendanceRawPunch] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'AttendanceRawPunch', @Index=N'UX_AttendanceRawPunch_Hash', @Sql=N'CREATE UNIQUE INDEX [UX_AttendanceRawPunch_Hash] ON [dbo].[AttendanceRawPunch]([CompanyId], [PunchHash]);';
+GO
+
+-- Thêm mới: Bảng [CompanyWifiRule] cấu hình danh sách Wi-Fi nội bộ (SSID/BSSID) và dải IP/CIDR cho phép chấm công trên Mobile.
+IF OBJECT_ID(N'[dbo].[CompanyWifiRule]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[CompanyWifiRule] (
+        [Id]            VARCHAR(20)   NOT NULL,
+        [CompanyId]     VARCHAR(50)   NOT NULL CONSTRAINT [DF_WifiRule_Company] DEFAULT ('CMP_A'),
+        [RuleName]      NVARCHAR(120) NOT NULL,
+        [WifiSsid]      NVARCHAR(100) NULL,
+        [WifiBssid]     VARCHAR(32)   NULL,
+        [AllowedIpCidr] VARCHAR(64)   NULL,
+        [Location]      NVARCHAR(200) NULL,
+        [IsActive]      BIT           NOT NULL CONSTRAINT [DF_WifiRule_IsActive] DEFAULT (1),
+        [CreateTime]    DATETIME2(0)  NOT NULL CONSTRAINT [DF_WifiRule_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]      VARCHAR(50)   NULL,
+        [UpdateTime]    DATETIME2(0)  NULL,
+        [IsDeleted]     BIT           NOT NULL CONSTRAINT [DF_WifiRule_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_CompanyWifiRule] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+EXEC #ContellationEnsureColumns @Table=N'CompanyWifiRule', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(20)", "nullable": 0, "mode": "key"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_WifiRule_Company"},
+{"column": "RuleName", "type": "NVARCHAR(120)", "nullable": 0, "mode": "normal"},
+{"column": "WifiSsid", "type": "NVARCHAR(100)", "nullable": 1, "mode": "normal"},
+{"column": "WifiBssid", "type": "VARCHAR(32)", "nullable": 1, "mode": "normal"},
+{"column": "AllowedIpCidr", "type": "VARCHAR(64)", "nullable": 1, "mode": "normal"},
+{"column": "Location", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "IsActive", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(1)", "defaultName": "DF_WifiRule_IsActive"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_WifiRule_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_WifiRule_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'CompanyWifiRule', @Constraint=N'PK_CompanyWifiRule', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_CompanyWifiRule] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'CompanyWifiRule', @Index=N'IX_CompanyWifiRule_Company', @Sql=N'CREATE INDEX [IX_CompanyWifiRule_Company] ON [dbo].[CompanyWifiRule]([CompanyId], [IsActive], [IsDeleted]);';
+GO
+
+-- Thêm mới: Bảng [QrSessionToken] quản lý mã QR ngắn hạn cho đăng nhập Desktop (single-use) và QR chấm công xoay vòng.
+IF OBJECT_ID(N'[dbo].[QrSessionToken]', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[QrSessionToken] (
+        [Id]                 VARCHAR(64)   NOT NULL,
+        [CompanyId]          VARCHAR(50)   NOT NULL CONSTRAINT [DF_QrTok_Company] DEFAULT ('CMP_A'),
+        [Purpose]            VARCHAR(20)   NOT NULL CONSTRAINT [CK_QrTok_Purpose] CHECK ([Purpose] IN ('DesktopLogin', 'CheckIn')),
+        [Status]             VARCHAR(20)   NOT NULL CONSTRAINT [DF_QrTok_Status] DEFAULT ('Pending')
+                             CONSTRAINT [CK_QrTok_Status] CHECK ([Status] IN ('Pending', 'Approved', 'Consumed', 'Expired', 'Cancelled')),
+        [RequestedCompanyId] VARCHAR(50)   NULL,
+        [ApprovedUserId]     VARCHAR(50)   NULL,
+        [ApprovedEmployeeId] VARCHAR(12)   NULL,
+        [ApprovedUsername]   NVARCHAR(100) NULL,
+        [ClientInfo]         NVARCHAR(200) NULL,
+        [CreatedAt]          DATETIME2(0)  NOT NULL CONSTRAINT [DF_QrTok_CreatedAt] DEFAULT (SYSDATETIME()),
+        [ExpiresAt]          DATETIME2(0)  NOT NULL,
+        [ApprovedAt]         DATETIME2(0)  NULL,
+        [ConsumedAt]         DATETIME2(0)  NULL,
+        [CreateTime]         DATETIME2(0)  NOT NULL CONSTRAINT [DF_QrTok_CreateTime] DEFAULT (SYSDATETIME()),
+        [UpdateBy]           VARCHAR(50)   NULL,
+        [UpdateTime]         DATETIME2(0)  NULL,
+        [IsDeleted]          BIT           NOT NULL CONSTRAINT [DF_QrTok_IsDeleted] DEFAULT (0),
+        CONSTRAINT [PK_QrSessionToken] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+EXEC #ContellationEnsureColumns @Table=N'QrSessionToken', @Columns=N'[
+{"column": "Id", "type": "VARCHAR(64)", "nullable": 0, "mode": "key"},
+{"column": "CompanyId", "type": "VARCHAR(50)", "nullable": 0, "mode": "normal", "default": "(''CMP_A'')", "defaultName": "DF_QrTok_Company"},
+{"column": "Purpose", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "check": "([Purpose] IN (''DesktopLogin'', ''CheckIn''))", "checkName": "CK_QrTok_Purpose"},
+{"column": "Status", "type": "VARCHAR(20)", "nullable": 0, "mode": "normal", "default": "(''Pending'')", "defaultName": "DF_QrTok_Status", "check": "([Status] IN (''Pending'', ''Approved'', ''Consumed'', ''Expired'', ''Cancelled''))", "checkName": "CK_QrTok_Status"},
+{"column": "RequestedCompanyId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "ApprovedUserId", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "ApprovedEmployeeId", "type": "VARCHAR(12)", "nullable": 1, "mode": "normal"},
+{"column": "ApprovedUsername", "type": "NVARCHAR(100)", "nullable": 1, "mode": "normal"},
+{"column": "ClientInfo", "type": "NVARCHAR(200)", "nullable": 1, "mode": "normal"},
+{"column": "CreatedAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_QrTok_CreatedAt"},
+{"column": "ExpiresAt", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal"},
+{"column": "ApprovedAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "ConsumedAt", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "CreateTime", "type": "DATETIME2(0)", "nullable": 0, "mode": "normal", "default": "(SYSDATETIME())", "defaultName": "DF_QrTok_CreateTime"},
+{"column": "UpdateBy", "type": "VARCHAR(50)", "nullable": 1, "mode": "normal"},
+{"column": "UpdateTime", "type": "DATETIME2(0)", "nullable": 1, "mode": "normal"},
+{"column": "IsDeleted", "type": "BIT", "nullable": 0, "mode": "normal", "default": "(0)", "defaultName": "DF_QrTok_IsDeleted"}
+]';
+GO
+EXEC #ContellationEnsureKey @Table=N'QrSessionToken', @Constraint=N'PK_QrSessionToken', @Kind=N'PRIMARY KEY', @Columns=N'["Id"]', @Definition=N'CONSTRAINT [PK_QrSessionToken] PRIMARY KEY CLUSTERED ([Id] ASC)';
+GO
+EXEC #ContellationEnsureIndex @Table=N'QrSessionToken', @Index=N'IX_QrSessionToken_Purpose_Exp', @Sql=N'CREATE INDEX [IX_QrSessionToken_Purpose_Exp] ON [dbo].[QrSessionToken]([Purpose], [Status], [ExpiresAt]);';
+GO
+
 DROP PROCEDURE IF EXISTS #ContellationEnsureColumns;
 DROP PROCEDURE IF EXISTS #ContellationEnsureForeignKey;
 DROP PROCEDURE IF EXISTS #ContellationEnsureIndex;

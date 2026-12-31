@@ -1116,5 +1116,97 @@ WHERE EXISTS (SELECT 1 FROM [dbo].[Roles] r WHERE r.[RoleId] = s.RId)
   AND NOT EXISTS (SELECT 1 FROM [dbo].[RoleMenuAccess] x WHERE x.[RoleId] = s.RId AND x.[MenuId] = s.MId AND ISNULL(x.[CompanyId], '') = s.Cmp);
 GO
 
+
+-- ============================================================================
+-- 2.24. Dữ liệu mẫu Máy chấm công, Ánh xạ mã chấm công, Cấu hình Wi-Fi nội bộ (idempotent)
+-- ============================================================================
+USE [HRM];
+GO
+
+-- Thêm mới: Seed máy chấm công mẫu cho CMP_A và CMP_AB để kiểm thử liên kết thiết bị và đồng bộ dữ liệu.
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceDevice] WHERE [Id] = 'DEV_A_01')
+BEGIN
+    INSERT INTO [dbo].[AttendanceDevice] ([Id], [CompanyId], [DeviceCode], [DeviceName], [Protocol], [IpAddress], [Port], [SerialNumber], [Location], [CommKey], [SyncIntervalMinutes], [AutoSyncEnabled], [IsActive], [UpdateBy])
+    VALUES ('DEV_A_01', 'CMP_A', 'ZK-A-01', N'Máy chấm công sảnh tầng 1 - Công ty A', 'ZKTeco', '127.0.0.1', 4370, 'ZK2026A0001', N'Sảnh chính tầng 1', 0, 30, 0, 1, 'admin');
+END
+IF NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceDevice] WHERE [Id] = 'DEV_AB_01')
+BEGIN
+    INSERT INTO [dbo].[AttendanceDevice] ([Id], [CompanyId], [DeviceCode], [DeviceName], [Protocol], [IpAddress], [Port], [SerialNumber], [Location], [CommKey], [SyncIntervalMinutes], [AutoSyncEnabled], [IsActive], [UpdateBy])
+    VALUES ('DEV_AB_01', 'CMP_AB', 'ZK-AB-01', N'Máy chấm công văn phòng Công ty AB', 'ZKTeco', '192.168.10.201', 4370, 'ZK2026AB001', N'Văn phòng chi nhánh AB', 0, 30, 0, 1, 'admin');
+END
+GO
+
+-- Thêm mới: Seed ánh xạ mã chấm công trên máy -> nhân sự mẫu (chỉ chèn khi nhân sự và máy đều tồn tại).
+IF EXISTS (SELECT 1 FROM [dbo].[AttendanceDevice] WHERE [Id] = 'DEV_A_01')
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVA001')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceDeviceUserMap] WHERE [DeviceId] = 'DEV_A_01' AND [DeviceUserId] = '1001' AND [IsDeleted] = 0)
+BEGIN
+    INSERT INTO [dbo].[AttendanceDeviceUserMap] ([CompanyId], [DeviceId], [DeviceUserId], [IdEmployee], [Note], [UpdateBy])
+    VALUES ('CMP_A', 'DEV_A_01', '1001', 'NVA001', N'Ánh xạ mẫu NVA001', 'admin');
+END
+IF EXISTS (SELECT 1 FROM [dbo].[AttendanceDevice] WHERE [Id] = 'DEV_A_01')
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVA002')
+   AND NOT EXISTS (SELECT 1 FROM [dbo].[AttendanceDeviceUserMap] WHERE [DeviceId] = 'DEV_A_01' AND [DeviceUserId] = '1002' AND [IsDeleted] = 0)
+BEGIN
+    INSERT INTO [dbo].[AttendanceDeviceUserMap] ([CompanyId], [DeviceId], [DeviceUserId], [IdEmployee], [Note], [UpdateBy])
+    VALUES ('CMP_A', 'DEV_A_01', '1002', 'NVA002', N'Ánh xạ mẫu NVA002', 'admin');
+END
+GO
+
+-- Thêm mới: Seed cấu hình Wi-Fi nội bộ / dải IP cho phép chấm công trên ứng dụng di động theo công ty.
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyWifiRule] WHERE [Id] = 'WIFI_A_01')
+BEGIN
+    INSERT INTO [dbo].[CompanyWifiRule] ([Id], [CompanyId], [RuleName], [WifiSsid], [WifiBssid], [AllowedIpCidr], [Location], [IsActive], [UpdateBy])
+    VALUES ('WIFI_A_01', 'CMP_A', N'Wi-Fi Văn phòng Công ty A', N'Contellation-Office', NULL, '192.168.1.0/24', N'Trụ sở chính Công ty A', 1, 'admin');
+END
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyWifiRule] WHERE [Id] = 'WIFI_A_LOCAL')
+BEGIN
+    INSERT INTO [dbo].[CompanyWifiRule] ([Id], [CompanyId], [RuleName], [WifiSsid], [WifiBssid], [AllowedIpCidr], [Location], [IsActive], [UpdateBy])
+    VALUES ('WIFI_A_LOCAL', 'CMP_A', N'Mạng nội bộ kiểm thử Localhost', N'Contellation-Lab', NULL, '127.0.0.1/32', N'Môi trường kiểm thử cục bộ', 1, 'admin');
+END
+IF NOT EXISTS (SELECT 1 FROM [dbo].[CompanyWifiRule] WHERE [Id] = 'WIFI_AB_01')
+BEGIN
+    INSERT INTO [dbo].[CompanyWifiRule] ([Id], [CompanyId], [RuleName], [WifiSsid], [WifiBssid], [AllowedIpCidr], [Location], [IsActive], [UpdateBy])
+    VALUES ('WIFI_AB_01', 'CMP_AB', N'Wi-Fi Văn phòng Công ty AB', N'Contellation-AB', NULL, '192.168.10.0/24', N'Chi nhánh Công ty AB', 1, 'admin');
+END
+GO
+
+-- Thêm mới: Bổ sung danh mục API Endpoint mới cho Máy chấm công, Wi-Fi nội bộ, Chấm công Kiosk/QR/Wi-Fi vào [UserManagement].
+USE [UserManagement];
+GO
+
+;WITH SrcEpNew AS (
+    SELECT 'EP_HRM_DEV_GET'      AS Id, 'MOD_HRM' AS ModId, 'GET'  AS Mth, '/api/hrm/attendance-devices'                  AS Route, N'Xem danh sách máy chấm công'               AS Name, 'HRM.Attendance.View'  AS Perm
+    UNION ALL SELECT 'EP_HRM_DEV_WRITE',   'MOD_HRM', 'POST', '/api/hrm/attendance-devices',                  N'Thêm/cấu hình máy chấm công',               'HRM.Attendance.Write'
+    UNION ALL SELECT 'EP_HRM_DEV_SYNC',    'MOD_HRM', 'POST', '/api/hrm/attendance-devices/{id}/sync',        N'Đồng bộ dữ liệu từ máy chấm công',          'HRM.Attendance.Write'
+    UNION ALL SELECT 'EP_HRM_DEV_IMPORT',  'MOD_HRM', 'POST', '/api/hrm/attendance-devices/import-file',      N'Nhập nhật ký chấm công từ file CSV/TXT',    'HRM.Attendance.Write'
+    UNION ALL SELECT 'EP_HRM_WIFI_GET',    'MOD_HRM', 'GET',  '/api/hrm/attendance-wifi-rules',               N'Xem cấu hình Wi-Fi nội bộ chấm công',       'HRM.Attendance.View'
+    UNION ALL SELECT 'EP_HRM_WIFI_WRITE',  'MOD_HRM', 'POST', '/api/hrm/attendance-wifi-rules',               N'Cấu hình Wi-Fi nội bộ chấm công',           'HRM.Attendance.Write'
+    UNION ALL SELECT 'EP_HRM_QR_CHECKIN',  'MOD_HRM', 'POST', '/api/hrm/attendance-qr/issue',                 N'Phát mã QR chấm công xoay vòng',            'HRM.Attendance.View'
+    UNION ALL SELECT 'EP_HRM_MOB_CHECKIN', 'MOD_HRM', 'POST', '/api/hrm/mobile-attendance/checkin',           N'Chấm công bằng QR / Wi-Fi / Kiosk',         'HRM.Attendance.View'
+)
+INSERT INTO [dbo].[AppApiEndpoint] ([Id], [ModuleId], [HttpMethod], [RouteTemplate], [DisplayName], [RequiredPermissionCode], [IsActive], [UpdateBy])
+SELECT s.Id, s.ModId, s.Mth, s.Route, s.Name, s.Perm, 1, 'admin'
+FROM SrcEpNew s
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AppApiEndpoint] e WHERE e.[Id] = s.Id OR (e.[HttpMethod] = s.Mth AND e.[RouteTemplate] = s.Route));
+
+;WITH SrcMapNew AS (
+    SELECT 'MENU_HRM_ATT' AS MId, 'EP_HRM_DEV_GET'      AS EId, 'Read'   AS Act
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_DEV_WRITE',   'Create'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_DEV_SYNC',    'Update'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_DEV_IMPORT',  'Create'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_WIFI_GET',    'Read'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_WIFI_WRITE',  'Create'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_QR_CHECKIN',  'Read'
+    UNION ALL SELECT 'MENU_HRM_ATT', 'EP_HRM_MOB_CHECKIN', 'Create'
+)
+INSERT INTO [dbo].[MenuApiMapping] ([MenuId], [EndpointId], [AccessAction])
+SELECT s.MId, s.EId, s.Act
+FROM SrcMapNew s
+WHERE EXISTS (SELECT 1 FROM [dbo].[AppMenu] m WHERE m.[Id] = s.MId)
+  AND EXISTS (SELECT 1 FROM [dbo].[AppApiEndpoint] e WHERE e.[Id] = s.EId)
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[MenuApiMapping] x WHERE x.[MenuId] = s.MId AND x.[EndpointId] = s.EId);
+GO
+
 PRINT N'Hoàn tất nạp dữ liệu kiểm thử Contellation HRM & UserManagement (TestData.sql).';
 GO
