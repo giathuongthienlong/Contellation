@@ -26,8 +26,12 @@ namespace Systems.Interfaces
         string? NewEmployeeId { get; set; }
         string NewRequestType { get; set; }
         string NewLeaveTypeId { get; set; }
-        string NewFromDateTimeText { get; set; }
-        string NewToDateTimeText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewFromDateTimeText kiểu string bằng NewFromDateTime kiểu DateTime?.
+        DateTime? NewFromDateTime { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewToDateTimeText kiểu string bằng NewToDateTime kiểu DateTime?.
+        DateTime? NewToDateTime { get; set; }
         string NewDurationHoursText { get; set; }
         string NewTotalDaysText { get; set; }
         string NewLocation { get; set; }

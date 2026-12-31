@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DateTimePickers/DateTimePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/CalendarWithClocks/CalendarWithClock.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="AttendanceRequestViewTemplate" DataType="{x:Type vmi:In_AttendanceRequestViewModel}">
@@ -57,20 +60,32 @@
                     <StackPanel>
                         <TextBlock Text="Tạo đơn từ mới (Nghỉ phép / OT / Đi muộn / Về sớm / WFH / Công tác / Xác nhận công)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
                         <Grid Margin="0,0,0,8">
+                            <!-- Sửa: Đưa hai DateTimePicker xuống dòng riêng và thêm nhãn vì ngày giờ cần nhiều chỗ hơn TextBox cũ. -->
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.2*" /><ColumnDefinition Width="8" />
                                 <ColumnDefinition Width="1.1*" /><ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="85" /><ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="140" /><ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="140" /><ColumnDefinition Width="8" />
-                                <ColumnDefinition Width="75" />
+                                <ColumnDefinition Width="1.1*" /><ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="90" />
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
                             <ui:ComboBox Grid.Column="0" ItemsSource="{Binding Employees}" DisplayMemberPath="DisplayName" SelectedValuePath="IdEmployee" SelectedValue="{Binding NewEmployeeId, Mode=TwoWay}" />
                             <ui:ComboBox Grid.Column="2" ItemsSource="{Binding RequestTypeOptions}" SelectedItem="{Binding NewRequestType, Mode=TwoWay}" />
                             <ui:ComboBox Grid.Column="4" ItemsSource="{Binding LeaveTypeOptions}" SelectedItem="{Binding NewLeaveTypeId, Mode=TwoWay}" />
-                            <ui:TextBox Grid.Column="6" Text="{Binding NewFromDateTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Từ yyyy-MM-dd HH:mm" />
-                            <ui:TextBox Grid.Column="8" Text="{Binding NewToDateTimeText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Đến yyyy-MM-dd HH:mm" />
-                            <ui:TextBox Grid.Column="10" Text="{Binding NewTotalDaysText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số ngày" />
+                            <ui:TextBox Grid.Column="6" Text="{Binding NewTotalDaysText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số ngày" />
+                            <StackPanel Grid.Row="2" Grid.Column="0">
+                                <TextBlock Text="Từ ngày giờ *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <!-- Sửa: Thay TextBox NewFromDateTimeText bằng DateTimePicker của thư viện để chọn ngày và giờ. -->
+                                <ui:DateTimePicker SelectedDateTime="{Binding NewFromDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" DateTimeFormat="dd/MM/yyyy HH:mm" PlaceholderText="dd/MM/yyyy HH:mm" ToolTip="Từ ngày giờ" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2">
+                                <TextBlock Text="Đến ngày giờ *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                                <!-- Sửa: Thay TextBox NewToDateTimeText bằng DateTimePicker của thư viện để chọn ngày và giờ. -->
+                                <ui:DateTimePicker SelectedDateTime="{Binding NewToDateTime, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" DateTimeFormat="dd/MM/yyyy HH:mm" PlaceholderText="dd/MM/yyyy HH:mm" ToolTip="Đến ngày giờ" />
+                            </StackPanel>
                         </Grid>
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="Gửi đơn" Command="{Binding SubmitRequestCommand}" Margin="10,0,0,0" />

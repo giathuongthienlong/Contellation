@@ -35,8 +35,10 @@ namespace Systems.ViewModels
         private string? _newEmployeeId;
         private string _newRequestType = "LEAVE";
         private string _newLeaveTypeId = "LV_AL";
-        private string _newFromDateTimeText = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") + " 08:00";
-        private string _newToDateTimeText = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd") + " 17:30";
+        // Sửa: Đổi NewFromDateTimeText từ chuỗi sang DateTime? để liên kết trực tiếp với DateTimePicker.
+        private DateTime? _newFromDateTime = DateTime.Today.AddHours(8);
+        // Sửa: Đổi NewToDateTimeText từ chuỗi sang DateTime? để liên kết trực tiếp với DateTimePicker.
+        private DateTime? _newToDateTime = DateTime.Today.AddHours(17).AddMinutes(30);
         private string _newDurationHoursText = "8";
         private string _newTotalDaysText = "1";
         private string _newLocation = string.Empty;
@@ -67,8 +69,12 @@ namespace Systems.ViewModels
         public string? NewEmployeeId { get => _newEmployeeId; set => SetProperty(ref _newEmployeeId, value); }
         public string NewRequestType { get => _newRequestType; set => SetProperty(ref _newRequestType, value); }
         public string NewLeaveTypeId { get => _newLeaveTypeId; set => SetProperty(ref _newLeaveTypeId, value); }
-        public string NewFromDateTimeText { get => _newFromDateTimeText; set => SetProperty(ref _newFromDateTimeText, value); }
-        public string NewToDateTimeText { get => _newToDateTimeText; set => SetProperty(ref _newToDateTimeText, value); }
+        /// <summary>Giá trị ngày được chọn trên DateTimePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewFromDateTimeText bằng NewFromDateTime kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewFromDateTime { get => _newFromDateTime; set => SetProperty(ref _newFromDateTime, value); }
+        /// <summary>Giá trị ngày được chọn trên DateTimePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewToDateTimeText bằng NewToDateTime kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewToDateTime { get => _newToDateTime; set => SetProperty(ref _newToDateTime, value); }
         public string NewDurationHoursText { get => _newDurationHoursText; set => SetProperty(ref _newDurationHoursText, value); }
         public string NewTotalDaysText { get => _newTotalDaysText; set => SetProperty(ref _newTotalDaysText, value); }
         public string NewLocation { get => _newLocation; set => SetProperty(ref _newLocation, value); }
@@ -178,10 +184,18 @@ namespace Systems.ViewModels
                 ShowStatus("Vui lòng chọn nhân sự và nhập lý do gửi đơn.", isError: true);
                 return;
             }
-            if (!DateTime.TryParse(NewFromDateTimeText, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime fromDt) ||
-                !DateTime.TryParse(NewToDateTimeText, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime toDt))
+            // Sửa: Dùng DateTime? từ DateTimePicker thay cho việc phân tích chuỗi.
+            if (!NewFromDateTime.HasValue || !NewToDateTime.HasValue)
             {
-                ShowStatus("Thời gian Từ / Đến không hợp lệ (định dạng yyyy-MM-dd HH:mm).", isError: true);
+                ShowStatus("Vui lòng chọn đầy đủ thời gian bắt đầu và kết thúc.", isError: true);
+                return;
+            }
+            DateTime fromDt = NewFromDateTime.Value;
+            DateTime toDt = NewToDateTime.Value;
+            // Thêm mới: Chặn đơn có thời gian kết thúc trước thời gian bắt đầu.
+            if (fromDt > toDt)
+            {
+                ShowStatus("Thời gian bắt đầu phải trước hoặc bằng thời gian kết thúc.", isError: true);
                 return;
             }
 
