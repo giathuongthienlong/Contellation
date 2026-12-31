@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="PayrollVnViewTemplate" DataType="{x:Type vmi:In_PayrollVnViewModel}">
@@ -108,13 +111,14 @@
                         <ColumnDefinition Width="10" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+                    <!-- Sửa: Thay hai ô nhập Năm và Tháng bằng DatePicker chọn khoảng ngày của kỳ lương. -->
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Năm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ui:TextBox Text="{Binding NewYearText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Từ ngày *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:DatePicker SelectedDate="{Binding NewFromDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="Tháng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ui:TextBox Text="{Binding NewMonthText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Đến ngày *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:DatePicker SelectedDate="{Binding NewToDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" />
                     </StackPanel>
                     <StackPanel Grid.Column="4">
                         <TextBlock Text="Ngày công chuẩn" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />

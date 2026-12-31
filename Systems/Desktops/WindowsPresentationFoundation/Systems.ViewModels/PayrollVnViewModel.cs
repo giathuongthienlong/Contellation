@@ -25,8 +25,9 @@ namespace Systems.ViewModels
         private En_PayrollSummary? _selectedPayslip;
 
         private string _newPeriodId = $"PP{DateTime.Today.Year}{DateTime.Today.Month:D2}";
-        private string _newYearText = DateTime.Today.Year.ToString();
-        private string _newMonthText = DateTime.Today.Month.ToString();
+        // Sửa: Thay năm và tháng dạng chuỗi bằng ngày bắt đầu, kết thúc kỳ lương để dùng DatePicker.
+        private DateTime? _newFromDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        private DateTime? _newToDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(1).AddDays(-1);
         private string _newStandardDaysText = "22";
 
         public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
@@ -50,8 +51,40 @@ namespace Systems.ViewModels
         public decimal TotalNet => Summaries.Sum(x => x.NetSalary);
 
         public string NewPeriodId { get => _newPeriodId; set => SetProperty(ref _newPeriodId, value); }
-        public string NewYearText { get => _newYearText; set => SetProperty(ref _newYearText, value); }
-        public string NewMonthText { get => _newMonthText; set => SetProperty(ref _newMonthText, value); }
+        // Sửa: Xóa NewYearText và NewMonthText; năm, tháng của kỳ lương được lấy từ ngày kết thúc.
+        /// <summary>Ngày bắt đầu của kỳ lương mới.</summary>
+        public DateTime? NewFromDate
+        {
+            get => _newFromDate;
+            set
+            {
+                if (SetProperty(ref _newFromDate, value) && value.HasValue)
+                {
+                    // Thêm mới: Tự chuyển ngày kết thúc về cuối tháng khi người dùng chọn ngày đầu tháng.
+                    DateTime v = value.Value.Date;
+                    if (v.Day == 1)
+                        NewToDate = v.AddMonths(1).AddDays(-1);
+                }
+            }
+        }
+
+        /// <summary>Ngày kết thúc của kỳ lương mới.</summary>
+        public DateTime? NewToDate
+        {
+            get => _newToDate;
+            set
+            {
+                if (SetProperty(ref _newToDate, value) && value.HasValue && _regexPeriod.IsMatch(NewPeriodId ?? string.Empty))
+                {
+                    // Thêm mới: Cập nhật mã kỳ lương nếu mã vẫn theo dạng tự sinh; giữ nguyên mã người dùng tự đặt.
+                    DateTime v = value.Value;
+                    NewPeriodId = $"PP{v.Year}{v.Month:D2}";
+                }
+            }
+        }
+
+        // Thêm mới: Nhận diện mã kỳ lương tự sinh theo năm và tháng.
+        private static readonly System.Text.RegularExpressions.Regex _regexPeriod = new(@"^PP\d{6}$");
         public string NewStandardDaysText { get => _newStandardDaysText; set => SetProperty(ref _newStandardDaysText, value); }
 
         public ICommand RefreshCommand { get; }
@@ -155,22 +188,33 @@ namespace Systems.ViewModels
             if (!CanCreate) { _toast.Warning("Bạn không có quyền tạo kỳ lương.", "04.2 Tính lương chuẩn VN"); return; }
             DateTime next = DateTime.Today.AddMonths(1);
             NewPeriodId = $"PP{next.Year}{next.Month:D2}";
-            NewYearText = next.Year.ToString();
-            NewMonthText = next.Month.ToString();
+            // Sửa: Mặc định kỳ lương mới là cả tháng tiếp theo.
+            NewFromDate = new DateTime(next.Year, next.Month, 1);
+            NewToDate = new DateTime(next.Year, next.Month, 1).AddMonths(1).AddDays(-1);
             NewStandardDaysText = "22";
-            _dialog.ShowDialog(this, "PayrollPeriodCreateDialogTemplate", 520, 460);
+            // Sửa: Nới nhẹ hộp thoại để hai ô chọn ngày hiển thị đầy đủ.
+            _dialog.ShowDialog(this, "PayrollPeriodCreateDialogTemplate", 600, 460);
         }
 
         private async Task CreatePeriodAsync()
         {
-            if (!short.TryParse(NewYearText, out short yr) || !byte.TryParse(NewMonthText, out byte mo) || mo < 1 || mo > 12)
+            // Sửa: Lấy khoảng ngày kỳ lương trực tiếp từ DatePicker và kiểm tra thứ tự ngày.
+            if (!NewFromDate.HasValue || !NewToDate.HasValue)
             {
-                _toast.Warning("Năm hoặc tháng kỳ lương không hợp lệ.", "04.2 Tính lương chuẩn VN");
+                _toast.Error("Vui lòng chọn ngày bắt đầu và ngày kết thúc kỳ lương.", "04.2 Tính lương chuẩn VN");
                 return;
             }
+            DateTime from = NewFromDate.Value.Date;
+            DateTime to = NewToDate.Value.Date;
+            if (from > to)
+            {
+                _toast.Error("Ngày bắt đầu kỳ lương phải trước hoặc bằng ngày kết thúc.", "04.2 Tính lương chuẩn VN");
+                return;
+            }
+            // Sửa: Năm và tháng của kỳ lương được xác định theo ngày kết thúc kỳ.
+            short yr = (short)to.Year;
+            byte mo = (byte)to.Month;
             decimal stdDays = decimal.TryParse(NewStandardDaysText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal d) ? d : 22m;
-            DateTime from = new(yr, mo, 1);
-            DateTime to = from.AddMonths(1).AddDays(-1);
             try
             {
                 await _apiClient.CreatePayrollPeriodAsync(new En_PayrollPeriod
@@ -181,7 +225,8 @@ namespace Systems.ViewModels
                     FromDate = from,
                     ToDate = to,
                     StandardWorkDays = stdDays,
-                    Status = "Open"
+                    // Sửa: Kỳ lương mới dùng Draft theo ràng buộc CK_PayrollPeriod_Status; trước đây Open bị cơ sở dữ liệu từ chối.
+                    Status = "Draft"
                 });
                 _dialog.CloseActiveDialog();
                 _toast.Success("Đã tạo kỳ lương mới.", "04.2 Tính lương chuẩn VN");

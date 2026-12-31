@@ -25,8 +25,11 @@ namespace Systems.Interfaces
 
         // Form tạo kỳ lương mới (Dialog)
         string NewPeriodId { get; set; }
-        string NewYearText { get; set; }
-        string NewMonthText { get; set; }
+        // Sửa: Thay năm, tháng dạng chuỗi bằng khoảng ngày của kỳ lương để liên kết DatePicker.
+        /// <summary>Ngày bắt đầu của kỳ lương mới.</summary>
+        DateTime? NewFromDate { get; set; }
+        /// <summary>Ngày kết thúc của kỳ lương mới.</summary>
+        DateTime? NewToDate { get; set; }
         string NewStandardDaysText { get; set; }
 
         ICommand RefreshCommand { get; }
