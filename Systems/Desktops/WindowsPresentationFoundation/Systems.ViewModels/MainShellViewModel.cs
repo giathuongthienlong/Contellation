@@ -67,6 +67,14 @@ namespace Systems.ViewModels
                     OnPropertyChanged(nameof(IsShiftSetupSelected));
                     OnPropertyChanged(nameof(IsScheduleAttendanceSelected));
                     OnPropertyChanged(nameof(IsAttendanceRequestsSelected));
+                    OnPropertyChanged(nameof(IsTodoKanbanSelected));
+                    OnPropertyChanged(nameof(IsPayrollVnSelected));
+                    OnPropertyChanged(nameof(IsKpiEvaluationSelected));
+                    OnPropertyChanged(nameof(IsViolationsSelected));
+                    OnPropertyChanged(nameof(IsRewardsSelected));
+                    OnPropertyChanged(nameof(IsContractsAssetsTrainingSelected));
+                    OnPropertyChanged(nameof(IsPermissionsSelected));
+                    OnPropertyChanged(nameof(IsInternalChatSelected));
                     OnPropertyChanged(nameof(IsPermissionsFallbackSelected));
                 }
             }
@@ -78,6 +86,15 @@ namespace Systems.ViewModels
         public bool IsShiftSetupSelected => ActiveScreen == E_HrmScreenKey.ShiftSetup;
         public bool IsScheduleAttendanceSelected => ActiveScreen == E_HrmScreenKey.ScheduleAttendance;
         public bool IsAttendanceRequestsSelected => ActiveScreen == E_HrmScreenKey.AttendanceRequests;
+        // Thêm mới: Cờ hiển thị 8 màn hình Operations (04.1–06.2).
+        public bool IsTodoKanbanSelected => ActiveScreen == E_HrmScreenKey.TodoKanban;
+        public bool IsPayrollVnSelected => ActiveScreen == E_HrmScreenKey.PayrollVn;
+        public bool IsKpiEvaluationSelected => ActiveScreen == E_HrmScreenKey.KpiEvaluation;
+        public bool IsViolationsSelected => ActiveScreen == E_HrmScreenKey.Violations;
+        public bool IsRewardsSelected => ActiveScreen == E_HrmScreenKey.Rewards;
+        public bool IsContractsAssetsTrainingSelected => ActiveScreen == E_HrmScreenKey.ContractsAssetsTraining;
+        public bool IsPermissionsSelected => ActiveScreen == E_HrmScreenKey.Permissions;
+        public bool IsInternalChatSelected => ActiveScreen == E_HrmScreenKey.InternalChat;
         public bool IsPermissionsFallbackSelected => ActiveScreen == E_HrmScreenKey.PermissionsFallback;
 
         public string ThemeToggleText => ThemeManager.CurrentTheme == ApplicationTheme.Dark
@@ -176,6 +193,15 @@ namespace Systems.ViewModels
         public In_ShiftSetupViewModel ShiftSetup { get; }
         public In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
         public In_AttendanceRequestViewModel AttendanceRequests { get; }
+        // Thêm mới: 8 ViewModel trang 02 - Operations (04.1–06.2).
+        public In_TodoKanbanViewModel TodoKanban { get; }
+        public In_PayrollVnViewModel PayrollVn { get; }
+        public In_KpiEvaluationViewModel KpiEvaluation { get; }
+        public In_ViolationsViewModel Violations { get; }
+        public In_RewardsViewModel Rewards { get; }
+        public In_ContractsAssetsTrainingViewModel ContractsAssetsTraining { get; }
+        public In_PermissionsViewModel Permissions { get; }
+        public In_InternalChatViewModel InternalChat { get; }
 
         public IRelayCommand SelectModuleCommand { get; }
         public IRelayCommand SelectMenuCommand { get; }
@@ -195,6 +221,14 @@ namespace Systems.ViewModels
             In_ShiftSetupViewModel shiftSetup,
             In_ScheduleAttendanceViewModel scheduleAttendance,
             In_AttendanceRequestViewModel attendanceRequests,
+            In_TodoKanbanViewModel todoKanban,
+            In_PayrollVnViewModel payrollVn,
+            In_KpiEvaluationViewModel kpiEvaluation,
+            In_ViolationsViewModel violations,
+            In_RewardsViewModel rewards,
+            In_ContractsAssetsTrainingViewModel contractsAssetsTraining,
+            In_PermissionsViewModel permissions,
+            In_InternalChatViewModel internalChat,
             In_ToastService? toastService = null,
             In_HrmDialogService? dialogService = null)
         {
@@ -211,6 +245,14 @@ namespace Systems.ViewModels
             ShiftSetup = shiftSetup;
             ScheduleAttendance = scheduleAttendance;
             AttendanceRequests = attendanceRequests;
+            TodoKanban = todoKanban;
+            PayrollVn = payrollVn;
+            KpiEvaluation = kpiEvaluation;
+            Violations = violations;
+            Rewards = rewards;
+            ContractsAssetsTraining = contractsAssetsTraining;
+            Permissions = permissions;
+            InternalChat = internalChat;
 
             // Sửa: Mở 02.2 Hồ sơ chi tiết và 02.3 Lý lịch trích ngang bằng Dialog của Contellation.Custom thay vì chuyển trang riêng; tự tải lại danh sách sau khi lưu.
             if (employeeList is EmployeeListViewModel empListVm)
@@ -512,6 +554,14 @@ namespace Systems.ViewModels
                 case E_HrmScreenKey.ShiftSetup: ShiftSetup.ApplyPermissions(item); break;
                 case E_HrmScreenKey.ScheduleAttendance: ScheduleAttendance.ApplyPermissions(item); break;
                 case E_HrmScreenKey.AttendanceRequests: AttendanceRequests.ApplyPermissions(item); break;
+                case E_HrmScreenKey.TodoKanban: TodoKanban.ApplyPermissions(item); break;
+                case E_HrmScreenKey.PayrollVn: PayrollVn.ApplyPermissions(item); break;
+                case E_HrmScreenKey.KpiEvaluation: KpiEvaluation.ApplyPermissions(item); break;
+                case E_HrmScreenKey.Violations: Violations.ApplyPermissions(item); break;
+                case E_HrmScreenKey.Rewards: Rewards.ApplyPermissions(item); break;
+                case E_HrmScreenKey.ContractsAssetsTraining: ContractsAssetsTraining.ApplyPermissions(item); break;
+                case E_HrmScreenKey.Permissions: Permissions.ApplyPermissions(item); break;
+                case E_HrmScreenKey.InternalChat: InternalChat.ApplyPermissions(item); break;
             }
         }
 
@@ -528,6 +578,14 @@ namespace Systems.ViewModels
             E_HrmScreenKey.ShiftSetup => ShiftSetup.LoadAsync(),
             E_HrmScreenKey.ScheduleAttendance => ScheduleAttendance.LoadAsync(),
             E_HrmScreenKey.AttendanceRequests => AttendanceRequests.LoadAsync(),
+            E_HrmScreenKey.TodoKanban => TodoKanban.LoadAsync(),
+            E_HrmScreenKey.PayrollVn => PayrollVn.LoadAsync(),
+            E_HrmScreenKey.KpiEvaluation => KpiEvaluation.LoadAsync(),
+            E_HrmScreenKey.Violations => Violations.LoadAsync(),
+            E_HrmScreenKey.Rewards => Rewards.LoadAsync(),
+            E_HrmScreenKey.ContractsAssetsTraining => ContractsAssetsTraining.LoadAsync(),
+            E_HrmScreenKey.Permissions => Permissions.LoadAsync(),
+            E_HrmScreenKey.InternalChat => InternalChat.LoadAsync(),
             _ => Task.CompletedTask
         };
 

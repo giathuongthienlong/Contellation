@@ -40,6 +40,15 @@ namespace Systems.Services
             services.AddSingleton<In_ShiftSetupViewModel, ShiftSetupViewModel>();
             services.AddSingleton<In_ScheduleAttendanceViewModel, ScheduleAttendanceViewModel>();
             services.AddSingleton<In_AttendanceRequestViewModel, AttendanceRequestViewModel>();
+            // Thêm mới: Đăng ký 8 ViewModel trang 02 - Operations (04.1–06.2).
+            services.AddSingleton<In_TodoKanbanViewModel, TodoKanbanViewModel>();
+            services.AddSingleton<In_PayrollVnViewModel, PayrollVnViewModel>();
+            services.AddSingleton<In_KpiEvaluationViewModel, KpiEvaluationViewModel>();
+            services.AddSingleton<In_ViolationsViewModel, ViolationsViewModel>();
+            services.AddSingleton<In_RewardsViewModel, RewardsViewModel>();
+            services.AddSingleton<In_ContractsAssetsTrainingViewModel, ContractsAssetsTrainingViewModel>();
+            services.AddSingleton<In_PermissionsViewModel, PermissionsViewModel>();
+            services.AddSingleton<In_InternalChatViewModel, InternalChatViewModel>();
             services.AddSingleton<In_MainShellViewModel, MainShellViewModel>();
             services.AddSingleton<In_MainViewModel, MainViewModel>();
         }

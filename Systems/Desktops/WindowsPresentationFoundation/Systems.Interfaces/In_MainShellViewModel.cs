@@ -38,6 +38,15 @@ namespace Systems.Interfaces
         In_ShiftSetupViewModel ShiftSetup { get; }
         In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
         In_AttendanceRequestViewModel AttendanceRequests { get; }
+        // Thêm mới: 8 ViewModel chức năng của trang 02 - Operations (04.1–06.2).
+        In_TodoKanbanViewModel TodoKanban { get; }
+        In_PayrollVnViewModel PayrollVn { get; }
+        In_KpiEvaluationViewModel KpiEvaluation { get; }
+        In_ViolationsViewModel Violations { get; }
+        In_RewardsViewModel Rewards { get; }
+        In_ContractsAssetsTrainingViewModel ContractsAssetsTraining { get; }
+        In_PermissionsViewModel Permissions { get; }
+        In_InternalChatViewModel InternalChat { get; }
 
         IRelayCommand SelectModuleCommand { get; }
         IRelayCommand SelectMenuCommand { get; }

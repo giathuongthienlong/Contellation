@@ -17,6 +17,15 @@
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ShiftSetupView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ScheduleAttendanceView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/AttendanceRequestView.xaml" />
+        <!-- Thêm mới: Merge trực tiếp 8 màn hình Operations (04.1–06.2) và các Dialog template liên quan. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/TodoKanbanView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/PayrollVnView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/KpiEvaluationView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ViolationsView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/RewardsView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ContractsAssetsTrainingView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/PermissionsView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/InternalChatView.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="MainShellViewTemplate" DataType="{x:Type vmi:In_MainShellViewModel}">
@@ -330,6 +339,31 @@
                     <ContentControl Content="{Binding AttendanceRequests}"
                                     ContentTemplate="{StaticResource AttendanceRequestViewTemplate}"
                                     Visibility="{Binding IsAttendanceRequestsSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <!-- Thêm mới: 8 màn hình trang 02 - Operations (04.1–06.2). -->
+                    <ContentControl Content="{Binding TodoKanban}"
+                                    ContentTemplate="{StaticResource TodoKanbanViewTemplate}"
+                                    Visibility="{Binding IsTodoKanbanSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding PayrollVn}"
+                                    ContentTemplate="{StaticResource PayrollVnViewTemplate}"
+                                    Visibility="{Binding IsPayrollVnSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding KpiEvaluation}"
+                                    ContentTemplate="{StaticResource KpiEvaluationViewTemplate}"
+                                    Visibility="{Binding IsKpiEvaluationSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding Violations}"
+                                    ContentTemplate="{StaticResource ViolationsViewTemplate}"
+                                    Visibility="{Binding IsViolationsSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding Rewards}"
+                                    ContentTemplate="{StaticResource RewardsViewTemplate}"
+                                    Visibility="{Binding IsRewardsSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding ContractsAssetsTraining}"
+                                    ContentTemplate="{StaticResource ContractsAssetsTrainingViewTemplate}"
+                                    Visibility="{Binding IsContractsAssetsTrainingSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding Permissions}"
+                                    ContentTemplate="{StaticResource PermissionsViewTemplate}"
+                                    Visibility="{Binding IsPermissionsSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding InternalChat}"
+                                    ContentTemplate="{StaticResource InternalChatViewTemplate}"
+                                    Visibility="{Binding IsInternalChatSelected, Converter={StaticResource HrmBoolToVis}}" />
 
                     <!-- Màn hình thông tin phân quyền cho các mục menu ngoài Core HRM (Vi phạm, Lương, Phân quyền...) -->
                     <Border Margin="24"
