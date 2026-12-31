@@ -12,5 +12,8 @@ namespace BLL.Interfaces
         Task TransitionStageAsync(Guid taskId, In_UpdateTaskStageRequest request, CancellationToken ct = default);
         Task EvaluateTaskAsync(Guid taskId, In_EvaluateTaskRequest request, CancellationToken ct = default);
         Task<long> AddCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default);
+        // Thêm mới: Lấy bình luận và lịch sử chuyển bước của nhiệm vụ phục vụ màn hình 04.1.
+        Task<List<In_TodoTaskComment>> GetCommentsAsync(Guid taskId, CancellationToken ct = default);
+        Task<List<In_TodoTaskHistory>> GetHistoryAsync(Guid taskId, CancellationToken ct = default);
     }
 }

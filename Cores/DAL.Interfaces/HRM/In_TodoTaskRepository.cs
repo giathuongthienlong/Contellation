@@ -12,5 +12,8 @@ namespace DAL.Interfaces
         Task TransitionStageAsync(Guid taskId, string currentStatus, In_UpdateTaskStageRequest request, CancellationToken ct = default);
         Task EvaluateTaskAsync(Guid taskId, In_EvaluateTaskRequest request, CancellationToken ct = default);
         Task<long> AddCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default);
+        // Thêm mới: Lấy danh sách bình luận và lịch sử chuyển bước của một nhiệm vụ cho hộp thoại chi tiết 04.1.
+        Task<List<In_TodoTaskComment>> GetCommentsAsync(Guid taskId, CancellationToken ct = default);
+        Task<List<In_TodoTaskHistory>> GetHistoryAsync(Guid taskId, CancellationToken ct = default);
     }
 }

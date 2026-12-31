@@ -97,5 +97,19 @@ namespace BLL.HRM
             HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
             return await _repo.AddCommentAsync(taskId, request, ct).ConfigureAwait(false);
         }
+
+        // Thêm mới: Trả bình luận nhiệm vụ sau khi xác nhận nhiệm vụ thuộc phạm vi đọc của người dùng.
+        public async Task<List<In_TodoTaskComment>> GetCommentsAsync(Guid taskId, CancellationToken ct = default)
+        {
+            _ = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            return await _repo.GetCommentsAsync(taskId, ct).ConfigureAwait(false);
+        }
+
+        // Thêm mới: Trả lịch sử chuyển bước nhiệm vụ sau khi xác nhận nhiệm vụ thuộc phạm vi đọc của người dùng.
+        public async Task<List<In_TodoTaskHistory>> GetHistoryAsync(Guid taskId, CancellationToken ct = default)
+        {
+            _ = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
+            return await _repo.GetHistoryAsync(taskId, ct).ConfigureAwait(false);
+        }
     }
 }

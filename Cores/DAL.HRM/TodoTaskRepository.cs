@@ -94,5 +94,21 @@ namespace DAL.HRM
             entity.CreateTime = DateTime.Now;
             return _db.HrmDb.InsertAndGetIdentityAsync<En_TodoTaskComment, long>(entity, ct);
         }
+
+        // Thêm mới: Đọc danh sách bình luận nhiệm vụ qua bộ sinh truy vấn In_SqlExecute.
+        public Task<List<In_TodoTaskComment>> GetCommentsAsync(Guid taskId, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_TodoTaskComment.CreateTime), OrderDescending = false };
+            filter.Equals[nameof(En_TodoTaskComment.TaskId)] = taskId;
+            return _db.HrmDb.SelectAsync<In_TodoTaskComment, En_TodoTaskComment>(filter, ct);
+        }
+
+        // Thêm mới: Đọc lịch sử chuyển bước nhiệm vụ qua bộ sinh truy vấn In_SqlExecute.
+        public Task<List<In_TodoTaskHistory>> GetHistoryAsync(Guid taskId, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_TodoTaskHistory.HistoryId), OrderDescending = true };
+            filter.Equals[nameof(En_TodoTaskHistory.TaskId)] = taskId;
+            return _db.HrmDb.SelectAsync<In_TodoTaskHistory, En_TodoTaskHistory>(filter, ct);
+        }
     }
 }
