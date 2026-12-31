@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Thêm mới: Ứng dụng di động Contellation.Mobile (.NET MAUI 10) chia sẻ hạ tầng DTO, Genaral (hồ sơ Mobile),
+    Contellation.Custom.Maui và Contellation.Icons.Maui với bản Desktop WPF.
+    - iOS / Mac Catalyst chỉ bật trên macOS; Windows chỉ bật trên Windows.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Contellation.Mobile</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12.0</LangVersion>
+
+    <ApplicationTitle>Contellation HRM</ApplicationTitle>
+    <ApplicationId>com.contellation.hrm.mobile</ApplicationId>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- Hồ sơ Mobile cho Contellation.Genaral: chỉ nạp thành phần nhẹ dùng được trên di động -->
+    <ContellationPlatformProfile>Mobile</ContellationPlatformProfile>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Cores\DTO\DTO.csproj" />
+    <ProjectReference Include="..\..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" AdditionalProperties="ContellationPlatformProfile=Mobile" />
+    <ProjectReference Include="..\..\..\Libraries\MAUI\Contellation.Custom.Maui\Contellation.Custom.Maui.csproj" />
+    <ProjectReference Include="..\..\..\Libraries\Icons\Contellation.Icons.Maui\Contellation.Icons.Maui.csproj" />
+  </ItemGroup>
+
+</Project>

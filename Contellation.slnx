@@ -81,4 +81,7 @@
     <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems.ViewModels/Systems.ViewModels.shproj" Id="71f85d8a-b7e4-4594-95ce-862103f6d29a" />
     <Project Path="Systems/Desktops/WindowsPresentationFoundation/Systems/Systems.csproj" Id="4d018653-51c0-47d9-9261-cf8411195d22" />
   </Folder>
+  <Folder Name="/Systems/Mobiles/">
+    <Project Path="Systems/Mobiles/Contellation.Mobile/Contellation.Mobile.csproj" />
+  </Folder>
 </Solution>
