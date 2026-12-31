@@ -6,30 +6,52 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style ô nhập, nút và lịch có đồng hồ mà DateTimePicker sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Boxes/Text/TextBox.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/CalendarWithClocks/CalendarWithClock.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="DateTimePickerBaseStyle" TargetType="{x:Type controls:DateTimePicker}">
         <Setter Property="CaretBrush" Value="{DynamicResource C_TextPrimaryBrush}"/>
-        <Setter Property="Padding" Value="5 0"/>
-        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <!-- Sửa: Đồng bộ màu nền, viền, chữ và khoảng đệm với TextBox và DatePicker, hỗ trợ cả Sáng và Tối. -->
+        <Setter Property="Padding" Value="10,8,4,7"/>
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="MinHeight" Value="24"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- Sửa: Giãn ô nhập để toàn bộ chiều ngang còn lại đều nhận được chuột. -->
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:DateTimePicker}">
                     <Grid x:Name="PART_Root">
+                        <!-- Thêm mới: Tách cột nút lịch để nút không đè lên nội dung ngày giờ. -->
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <!--<Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>-->
                         <Border x:Name="border" Grid.ColumnSpan="2" CornerRadius="4" 
                                 BorderBrush="{DynamicResource C_BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" />
+                        <!-- Sửa: Bỏ viền và nền riêng của ô nhập bên trong để tránh hiện hai lớp viền. -->
                         <controls:TextBox CaretBrush="{TemplateBinding CaretBrush}" 
                                           Foreground="{TemplateBinding Foreground}" Padding="{TemplateBinding Padding}" x:Name="PART_TextBox" 
                                           HorizontalAlignment="Stretch" Focusable="{TemplateBinding Focusable}" 
+                                          Background="Transparent" BorderThickness="0" ClearButtonEnabled="True"
+                                          VerticalAlignment="Stretch"
                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" 
                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                        <controls:Button x:Name="PART_Button" Focusable="False" Height="Auto" Width="Auto" CornerRadius="0"
-                                         HorizontalAlignment="Right" VerticalAlignment="Stretch" FontSize="12" BorderThickness="0" Margin="1"
+                        <!-- Sửa: Đặt nút lịch vào cột riêng, căn giữa theo chiều dọc. -->
+                        <controls:Button x:Name="PART_Button" Grid.Column="1" Focusable="False" Height="24" Width="24" MinWidth="0" Padding="0" CornerRadius="0" Background="Transparent"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="12" BorderThickness="0" Margin="0,0,4,0"
                                          Foreground="{DynamicResource C_TextPrimaryBrush}">
                             <icons:Icon Kind="far:CalendarDays" />
                         </controls:Button>

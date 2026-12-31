@@ -6,6 +6,10 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style nút mở lịch và nút xóa ngày. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Buttons/Normal/Button.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style lịch mà DatePicker sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="DefaultDatePickerTextBoxStyle" TargetType="{x:Type DatePickerTextBox}">
@@ -23,7 +27,10 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type DatePickerTextBox}">
                     <Border Margin="{TemplateBinding Margin}">
-                        <Decorator x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                        <!-- Sửa: Căn giữa chữ ngày theo chiều dọc để thẳng hàng với các TextBox bên cạnh. -->
+                                <Grid>
+                                    <Decorator x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+                                </Grid>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -42,7 +49,11 @@
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <!-- Sửa: Giãn nội dung theo chiều dọc và căn giữa chữ, tránh chữ và nút bị lệch lên trên. -->
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <!-- Thêm mới: Định dạng và ngôn ngữ hiển thị ngày theo tiếng Việt. -->
+        <Setter Property="Language" Value="vi-VN" />
+        <Setter Property="SelectedDateFormat" Value="Short" />
         <Setter Property="MinHeight" Value="24" />
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Padding" Value="10,8,10,7" />
@@ -71,21 +82,34 @@
                                         <DatePickerTextBox x:Name="PART_TextBox" Style="{StaticResource DefaultDatePickerTextBoxStyle}" Margin="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                                            Padding="{TemplateBinding Padding}" ContextMenu="{TemplateBinding ContextMenu}"
                                                            Focusable="{TemplateBinding Focusable}" Foreground="{TemplateBinding Foreground}" />
+                                        <!-- Thêm mới: Hiển thị PlaceholderText khi chưa có ngày; trước đây thuộc tính này không được template sử dụng. -->
+                                        <TextBlock Text="{TemplateBinding PlaceholderText}" Margin="10,0,4,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource C_TextTertiaryBrush}" IsHitTestVisible="False" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=PART_TextBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
                                     </Grid>
 
                                     <!--  Buttons and Icons have no padding from the main element to allow absolute positions if height is larger than the text entry zone  -->
-                                    <controls:Button x:Name="ClearButton" Grid.Column="1" IsTabStop="False"
-                                                     MinWidth="24" MinHeight="24" Margin="0,0,4,0" Padding="0,0,0,0"
+                                    <!-- Sửa: Dùng style nút xóa có sẵn để icon xóa ngày luôn hiển thị ở giao diện Sáng và Tối. -->
+                                    <controls:Button x:Name="ClearButton" Grid.Column="1" IsTabStop="False" Style="{DynamicResource ClearButtonStyle}"
+                                                     Width="24" Height="24" Margin="0,0,4,0"
                                                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                                                     Background="Transparent" BorderBrush="Transparent" Cursor="Arrow" Foreground="{DynamicResource C_TextPrimaryBrush}"
-                                                     Command="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}">
-                                        <icons:Icon Kind="fa:Xmark" />
-                                    </controls:Button>
+                                                     Foreground="{DynamicResource C_TextSecondaryBrush}" ToolTip="Xóa ngày"
+                                                     Command="{Binding Path=TemplateButtonCommand, RelativeSource={RelativeSource TemplatedParent}}" />
 
                                     <!--  Buttons and Icons have no padding from the main element to allow absolute positions if height is larger than the text entry zone  -->
-                                    <controls:Button x:Name="PART_Button" Grid.Column="2" Width="24" Height="24" Margin="0,5,4,0" Padding="0"
-                                                     HorizontalAlignment="Center" VerticalAlignment="Top"
+                                    <!-- Sửa: Căn giữa nút mở lịch theo chiều dọc thay vì lệch theo lề trên. -->
+                                    <controls:Button x:Name="PART_Button" Grid.Column="2" Width="24" Height="24" Margin="0,0,4,0" Padding="0"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"
                                                      Background="Transparent" BorderBrush="Transparent" Cursor="Arrow"
                                                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                                         <icons:Icon Kind="far:CalendarDays" />
@@ -93,18 +117,21 @@
                                 </Grid>
                             </Border>
                             <!--  The Accent Border is a separate element so that changes to the border thickness do not affect the position of the element  -->
-                            <Border x:Name="AccentBorder" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                            <!-- Sửa: Viền nhấn chỉ để trang trí, không chặn chuột tới ô nhập và các nút. -->
+                            <Border x:Name="AccentBorder" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                     BorderThickness="0 0 0 1" CornerRadius="{TemplateBinding Border.CornerRadius}">
                                 <Border.BorderBrush>
                                     <SolidColorBrush Color="{DynamicResource C_BorderColor}" />
                                 </Border.BorderBrush>
                             </Border>
                         </Grid>
-                        <Popup x:Name="PART_Popup" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Top"
-                               AllowsTransparency="True" Placement="Mouse" StaysOpen="False" 
+                        <!-- Sửa: Mở lịch ngay dưới ô nhập thay vì tại vị trí chuột. -->
+                                <Popup x:Name="PART_Popup" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                               AllowsTransparency="True" Placement="Bottom" StaysOpen="False" 
                                PlacementTarget="{Binding ElementName=PART_TextBox}" />
                     </Grid>
                     <ControlTemplate.Triggers>
+                                    <!-- Đã bỏ trigger ẩn nút xóa: chuyển sang DatePickers.cs để nút hiện đúng khi có ngày. -->
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="AccentBorder" Property="BorderThickness" Value="0 0 0 2" />
                             <Setter TargetName="AccentBorder" Property="BorderBrush">

@@ -178,13 +178,47 @@ namespace Contellation.Custom.Controls
         private static object OnCoerceIsDropDownOpen(DependencyObject d, object baseValue)
             => d is DateTimePicker { IsEnabled: false } ? false : baseValue;
 
+        // Thêm mới: Cho phép áp style tùy chỉnh lên phần lịch và đồng hồ trong popup.
         public Style CalendarStyle
         {
             get => (Style)GetValue(CalendarStyleProperty);
             set => SetValue(CalendarStyleProperty, value);
         }
         public static readonly DependencyProperty CalendarStyleProperty = DependencyProperty.Register(nameof(CalendarStyle),
-            typeof(Style), typeof(DateTimePicker), new PropertyMetadata(default(Style)));
+            typeof(Style), typeof(DateTimePicker), new PropertyMetadata(default(Style), OnCalendarStyleChanged));
+
+        /// <summary>Áp dụng style lịch mới cho popup khi CalendarStyle thay đổi.</summary>
+        private static void OnCalendarStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            // Thêm mới: Trước đây CalendarStyle không được đưa xuống CalendarWithClock.
+            if (d is DateTimePicker picker && picker._calendarWithClock != null)
+            {
+                if (e.NewValue is Style style)
+                    picker._calendarWithClock.SetCurrentValue(StyleProperty, style);
+                else
+                    picker._calendarWithClock.ClearValue(StyleProperty);
+            }
+        }
+
+        /// <summary>Chữ gợi ý hiển thị khi ô ngày giờ chưa có giá trị.</summary>
+        public string PlaceholderText
+        {
+            // Thêm mới: Đồng bộ khả năng hiển thị gợi ý với DatePicker.
+            get => (string)GetValue(PlaceholderTextProperty);
+            set => SetValue(PlaceholderTextProperty, value);
+        }
+
+        /// <summary>Định danh thuộc tính phụ thuộc <see cref="PlaceholderText"/>.</summary>
+        public static readonly DependencyProperty PlaceholderTextProperty = DependencyProperty.Register(
+            nameof(PlaceholderText), typeof(string), typeof(DateTimePicker), new PropertyMetadata("dd/MM/yyyy HH:mm", OnPlaceholderTextChanged));
+
+        /// <summary>Cập nhật chữ gợi ý của ô nhập bên trong.</summary>
+        private static void OnPlaceholderTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            // Thêm mới: Chuyển chữ gợi ý xuống TextBox nội bộ.
+            if (d is DateTimePicker picker && picker._textBox != null)
+                Element.SetPlaceholder(picker._textBox, e.NewValue as string);
+        }
 
         public Brush SelectionBrush
         {
@@ -286,12 +320,24 @@ namespace Contellation.Custom.Controls
             _textBox.SetBinding(TextBox.SelectionTextBrushProperty, new Binding(nameof(SelectionTextBrush)) { Source = this });
             _textBox.SetBinding(TextBox.SelectionOpacityProperty, new Binding(nameof(SelectionOpacity)) { Source = this });
             _textBox.SetBinding(TextBox.CaretBrushProperty, new Binding(nameof(CaretBrush)) { Source = this });
+
+            // Thêm mới: Giá trị đã gán hoặc binding trước khi áp template trước đây không hiện vì TextBox nội bộ chưa tồn tại.
+            string initial = SelectedDateTime.HasValue ? DateTimeToString(SelectedDateTime.Value) : string.Empty;
+            SetValueNoCallback(TextProperty, initial);
+            _textBox.SetCurrentValue(TextBox.TextProperty, initial);
+            Element.SetPlaceholder(_textBox, PlaceholderText);
+            Element.SetPlaceholderEnabled(_textBox, true);
         }
 
         private void InitCalendarWithClock()
         {
             _calendarWithClock = new CalendarWithClock { ShowConfirmButton = true };
-            _calendarWithClock.SelectedDateTimeChanged += (_, e) => SelectedDateTime = e.Info;
+            // Sửa: Dùng SetCurrentValue để giữ binding hai chiều; nếu gán trực tiếp, binding sẽ bị ngắt sau lần chọn đầu.
+            _calendarWithClock.SelectedDateTimeChanged += (_, e) =>
+            {
+                if (SelectedDateTime != e.Info)
+                    SetCurrentValue(SelectedDateTimeProperty, e.Info);
+            };
             _calendarWithClock.Confirmed += () => IsDropDownOpen = false;
         }
 
@@ -300,7 +346,8 @@ namespace Contellation.Custom.Controls
         {
             try
             {
-                return dt.ToString(DateTimeFormat, CultureInfo.CurrentCulture);
+                // Sửa: Dùng vi-VN để dấu phân cách và định dạng ngày giờ luôn thống nhất trên mọi máy.
+                return dt.ToString(DateTimeFormat, CultureInfo.GetCultureInfo("vi-VN"));
             }
             catch
             {
@@ -315,8 +362,9 @@ namespace Contellation.Custom.Controls
 
             // Ưu tiên parse theo DateTimeFormat
             // Thử parse với format hiện tại trước
+            // Sửa: Đọc chuỗi theo đúng ngôn ngữ Việt Nam đã dùng để hiển thị.
             if (DateTime.TryParseExact(text, DateTimeFormat,
-                CultureInfo.CurrentCulture, DateTimeStyles.None, out DateTime result))
+                CultureInfo.GetCultureInfo("vi-VN"), DateTimeStyles.None, out DateTime result))
             {
                 return result;
             }
@@ -394,6 +442,10 @@ namespace Contellation.Custom.Controls
                 SetCurrentValue(SelectedDateTimeProperty, null);
                 return;
             }
+
+            // Thêm mới: Không phân tích lại chuỗi không đổi để giữ nguyên giây của giá trị gốc.
+            if (SelectedDateTime.HasValue && currentText == DateTimeToString(SelectedDateTime.Value))
+                return;
 
             DateTime? parsed = ParseText(currentText);
             if (parsed.HasValue)
