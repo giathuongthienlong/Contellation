@@ -66,5 +66,14 @@
     <Compile Include="$(MSBuildThisFileDirectory)SvgQRCode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCodeHelper.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)QRCodeService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\En_QrDecodeResult.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\In_QrDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrBitMatrixDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrCodeDecoder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrFinderDetector.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrFinderPattern.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrImageBinarizer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrPerspectiveSampler.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)QRDecoder\QrReedSolomonDecoder.cs" />
   </ItemGroup>
 </Project>
