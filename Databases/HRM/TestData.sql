@@ -946,5 +946,150 @@ FROM SrcAnn s
 WHERE NOT EXISTS (SELECT 1 FROM [dbo].[InternalAnnouncement] a WHERE a.[CompanyId] = s.Cmp AND a.[Title] = s.Title);
 GO
 
+-- 2.22. Nhắn tin nội bộ (ChatConversation, ChatParticipant, ChatMessage) cho cả 3 công ty (CMP_A, CMP_AB, CMP_AC)
+-- Thêm mới: Bổ sung dữ liệu hội thoại và tin nhắn mẫu cho màn hình 06.2 Nhắn tin nội bộ (chạy lại nhiều lần không trùng).
+DECLARE @ConvA1  UNIQUEIDENTIFIER = 'c0000000-0000-4000-8000-000000000001';
+DECLARE @ConvA2  UNIQUEIDENTIFIER = 'c0000000-0000-4000-8000-000000000002';
+DECLARE @ConvAB1 UNIQUEIDENTIFIER = 'c0000000-0000-4000-8000-000000000003';
+DECLARE @ConvAC1 UNIQUEIDENTIFIER = 'c0000000-0000-4000-8000-000000000004';
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[ChatConversation] WHERE [ConversationId] = @ConvA1)
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVA001')
+BEGIN
+    INSERT INTO [dbo].[ChatConversation] ([ConversationId], [CompanyId], [ConversationType], [Title], [CreatedBy], [CreateTime], [IsArchived])
+    VALUES (@ConvA1, 'CMP_A', 'Group', N'Nhóm HCNS & Tính lương Tháng 12', 'NVA001', DATEADD(HOUR, -18, GETDATE()), 0);
+END;
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[ChatConversation] WHERE [ConversationId] = @ConvA2)
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVA001')
+BEGIN
+    INSERT INTO [dbo].[ChatConversation] ([ConversationId], [CompanyId], [ConversationType], [Title], [CreatedBy], [CreateTime], [IsArchived])
+    VALUES (@ConvA2, 'CMP_A', 'Direct', N'Trao đổi chốt KPI cuối năm', 'NVA001', DATEADD(HOUR, -10, GETDATE()), 0);
+END;
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[ChatConversation] WHERE [ConversationId] = @ConvAB1)
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVAB001')
+BEGIN
+    INSERT INTO [dbo].[ChatConversation] ([ConversationId], [CompanyId], [ConversationType], [Title], [CreatedBy], [CreateTime], [IsArchived])
+    VALUES (@ConvAB1, 'CMP_AB', 'Group', N'Nhóm Kỹ thuật Công ty AB - Release Q4', 'NVAB001', DATEADD(HOUR, -8, GETDATE()), 0);
+END;
+
+IF NOT EXISTS (SELECT 1 FROM [dbo].[ChatConversation] WHERE [ConversationId] = @ConvAC1)
+   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] WHERE [Id] = 'NVAC001')
+BEGIN
+    INSERT INTO [dbo].[ChatConversation] ([ConversationId], [CompanyId], [ConversationType], [Title], [CreatedBy], [CreateTime], [IsArchived])
+    VALUES (@ConvAC1, 'CMP_AC', 'Group', N'Kênh Vận hành Công ty AC - Trực lễ 2027', 'NVAC001', DATEADD(HOUR, -6, GETDATE()), 0);
+END;
+
+;WITH SrcPart AS (
+    SELECT @ConvA1  AS CId, 'NVA001'  AS Emp, 'Owner'  AS Role
+    UNION ALL SELECT @ConvA1,  'NVA002',  'Member'
+    UNION ALL SELECT @ConvA1,  'NVA003',  'Member'
+    UNION ALL SELECT @ConvA2,  'NVA001',  'Owner'
+    UNION ALL SELECT @ConvA2,  'NVA002',  'Member'
+    UNION ALL SELECT @ConvAB1, 'NVAB001', 'Owner'
+    UNION ALL SELECT @ConvAB1, 'NVAB002', 'Member'
+    UNION ALL SELECT @ConvAB1, 'NVAB003', 'Member'
+    UNION ALL SELECT @ConvAC1, 'NVAC001', 'Owner'
+    UNION ALL SELECT @ConvAC1, 'NVAC002', 'Member'
+    UNION ALL SELECT @ConvAC1, 'NVAC003', 'Member'
+)
+INSERT INTO [dbo].[ChatParticipant] ([ConversationId], [IdEmployee], [MemberRole])
+SELECT s.CId, s.Emp, s.Role
+FROM SrcPart s
+WHERE EXISTS (SELECT 1 FROM [dbo].[ChatConversation] c WHERE c.[ConversationId] = s.CId)
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp)
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[ChatParticipant] p WHERE p.[ConversationId] = s.CId AND p.[IdEmployee] = s.Emp);
+
+;WITH SrcMsg AS (
+    SELECT @ConvA1  AS CId, 'NVA001'  AS Sender, N'Chào cả nhóm, mọi người kiểm tra lại bảng công và đơn tăng ca tháng 12 trước 16h hôm nay nhé.' AS Body, -12 AS Hrs
+    UNION ALL SELECT @ConvA1,  'NVA002',  N'Dạ em đã chốt xong BHXH, BHYT, BHTN và thuế TNCN 7 bậc cho khối văn phòng Công ty A ạ.', -11
+    UNION ALL SELECT @ConvA1,  'NVA003',  N'Bộ phận Kiểm toán đã rà soát xong các khoản phụ cấp miễn thuế, số liệu khớp hoàn toàn.', -9
+    UNION ALL SELECT @ConvA2,  'NVA001',  N'Em tổng hợp giúp chị điểm KPI tháng 12 của các nhóm để kịp tính thưởng cuối kỳ nhé.', -8
+    UNION ALL SELECT @ConvA2,  'NVA002',  N'Dạ em đang chạy tổng hợp KPI từ To-do Kanban, khoảng 15 phút nữa em gửi chị xem ạ.', -7
+    UNION ALL SELECT @ConvAB1, 'NVAB001', N'Nhóm AB hoàn tất kiểm thử các nhiệm vụ trạng thái Testing trong sáng nay để chốt Sprint Q4.', -6
+    UNION ALL SELECT @ConvAB1, 'NVAB002', N'Em đã chuyển 2 nhiệm vụ sang Completed và cập nhật biên bản kiểm thử rồi anh ạ.', -5
+    UNION ALL SELECT @ConvAC1, 'NVAC001', N'Mọi người xác nhận lịch phân ca gãy dịp Tết Dương lịch 2027 trên hệ thống nhé.', -4
+    UNION ALL SELECT @ConvAC1, 'NVAC002', N'Em đã nhận lịch ca sáng/chiều ngày 31/12 và đăng ký đầy đủ rồi ạ.', -3
+)
+INSERT INTO [dbo].[ChatMessage] ([ConversationId], [SenderEmployeeId], [MessageType], [Content], [SentAt])
+SELECT s.CId, s.Sender, 'Text', s.Body, DATEADD(HOUR, s.Hrs, SYSUTCDATETIME())
+FROM SrcMsg s
+WHERE EXISTS (SELECT 1 FROM [dbo].[ChatConversation] c WHERE c.[ConversationId] = s.CId)
+  AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Sender)
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[ChatMessage] m WHERE m.[ConversationId] = s.CId AND m.[SenderEmployeeId] = s.Sender AND m.[Content] = s.Body);
+GO
+
+-- 2.23. Danh mục API Endpoint và Ánh xạ Menu - API trong [UserManagement] (phục vụ màn hình 06.1 Phân quyền)
+-- Thêm mới: Bổ sung danh mục Endpoint chuẩn HRM và ánh xạ Menu - API dạng idempotent để màn hình 06.1 có dữ liệu thật.
+USE [UserManagement];
+GO
+
+;WITH SrcEp AS (
+    SELECT 'EP_HRM_TASKS_GET'     AS Id, 'MOD_HRM' AS ModId, 'GET'  AS Mth, '/api/hrm/tasks'                AS Route, N'Xem danh sách To-do Kanban'           AS Name, 'HRM.Task.View'        AS Perm
+    UNION ALL SELECT 'EP_HRM_TASKS_POST',   'MOD_HRM', 'POST', '/api/hrm/tasks',                N'Tạo nhiệm vụ To-do Kanban',           'HRM.Task.Create'
+    UNION ALL SELECT 'EP_HRM_PAY_GET',      'MOD_HRM', 'GET',  '/api/hrm/payroll',              N'Xem bảng lương chuẩn VN',             'HRM.Payroll.View'
+    UNION ALL SELECT 'EP_HRM_PAY_CALC',     'MOD_HRM', 'POST', '/api/hrm/payroll/calculate',    N'Tính bảng lương chuẩn VN',            'HRM.Payroll.Calculate'
+    UNION ALL SELECT 'EP_HRM_KPI_GET',      'MOD_HRM', 'GET',  '/api/hrm/kpi',                  N'Xem đánh giá KPI theo kỳ',            'HRM.Kpi.View'
+    UNION ALL SELECT 'EP_HRM_KPI_CALC',     'MOD_HRM', 'POST', '/api/hrm/kpi/calculate',        N'Tính điểm KPI từ công việc',          'HRM.Kpi.Calculate'
+    UNION ALL SELECT 'EP_HRM_VIOL_GET',     'MOD_HRM', 'GET',  '/api/hrm/violations',           N'Xem biên bản vi phạm & kỷ luật',      'HRM.Violation.View'
+    UNION ALL SELECT 'EP_HRM_VIOL_APP',     'MOD_HRM', 'POST', '/api/hrm/violations/{id}/approve', N'Duyệt biên bản vi phạm',           'HRM.Violation.Approve'
+    UNION ALL SELECT 'EP_HRM_REW_GET',      'MOD_HRM', 'GET',  '/api/hrm/rewards',              N'Xem quyết định khen thưởng',          'HRM.Reward.View'
+    UNION ALL SELECT 'EP_HRM_CONT_GET',     'MOD_HRM', 'GET',  '/api/hrm/contracts',            N'Xem hợp đồng lao động',               'HRM.Contract.View'
+    UNION ALL SELECT 'EP_HRM_ASSET_GET',    'MOD_HRM', 'GET',  '/api/hrm/assets',               N'Xem tài sản & cấp phát',              'HRM.Asset.View'
+    UNION ALL SELECT 'EP_HRM_TRAIN_GET',    'MOD_HRM', 'GET',  '/api/hrm/training/courses',     N'Xem khóa đào tạo & ghi danh',         'HRM.Training.View'
+    UNION ALL SELECT 'EP_HRM_MENUS_GET',    'MOD_HRM', 'GET',  '/api/hrm/menus',                N'Xem danh mục phân quyền Menu - API',  'SYS_ROLE_SYNC'
+    UNION ALL SELECT 'EP_HRM_CHAT_GET',     'MOD_HRM', 'GET',  '/api/hrm/chat/conversations',   N'Xem hội thoại nhắn tin nội bộ',       'HRM.Chat.Send'
+)
+INSERT INTO [dbo].[AppApiEndpoint] ([Id], [ModuleId], [HttpMethod], [RouteTemplate], [DisplayName], [RequiredPermissionCode], [IsActive], [UpdateBy])
+SELECT s.Id, s.ModId, s.Mth, s.Route, s.Name, s.Perm, 1, 'admin'
+FROM SrcEp s
+WHERE NOT EXISTS (SELECT 1 FROM [dbo].[AppApiEndpoint] e WHERE e.[Id] = s.Id OR (e.[HttpMethod] = s.Mth AND e.[RouteTemplate] = s.Route));
+
+;WITH SrcMap AS (
+    SELECT 'MENU_HRM_PAY'  AS MId, 'EP_HRM_TASKS_GET'  AS EId, 'Read'    AS Act
+    UNION ALL SELECT 'MENU_HRM_PAY',  'EP_HRM_TASKS_POST', 'Create'
+    UNION ALL SELECT 'MENU_HRM_PAY',  'EP_HRM_PAY_GET',    'Read'
+    UNION ALL SELECT 'MENU_HRM_PAY',  'EP_HRM_PAY_CALC',   'Approve'
+    UNION ALL SELECT 'MENU_HRM_PAY',  'EP_HRM_KPI_GET',    'Read'
+    UNION ALL SELECT 'MENU_HRM_PAY',  'EP_HRM_KPI_CALC',   'Approve'
+    UNION ALL SELECT 'MENU_HRM_VIOL', 'EP_HRM_VIOL_GET',   'Read'
+    UNION ALL SELECT 'MENU_HRM_VIOL', 'EP_HRM_VIOL_APP',   'Approve'
+    UNION ALL SELECT 'MENU_HRM_VIOL', 'EP_HRM_REW_GET',    'Read'
+    UNION ALL SELECT 'MENU_HRM_EMP',  'EP_HRM_CONT_GET',   'Read'
+    UNION ALL SELECT 'MENU_HRM_EMP',  'EP_HRM_ASSET_GET',  'Read'
+    UNION ALL SELECT 'MENU_HRM_EMP',  'EP_HRM_TRAIN_GET',  'Read'
+    UNION ALL SELECT 'MENU_HRM_PERM', 'EP_HRM_MENUS_GET',  'Read'
+    UNION ALL SELECT 'MENU_HRM_PERM', 'EP_HRM_CHAT_GET',   'Read'
+)
+INSERT INTO [dbo].[MenuApiMapping] ([MenuId], [EndpointId], [AccessAction])
+SELECT s.MId, s.EId, s.Act
+FROM SrcMap s
+WHERE EXISTS (SELECT 1 FROM [dbo].[AppMenu] m WHERE m.[Id] = s.MId)
+  AND EXISTS (SELECT 1 FROM [dbo].[AppApiEndpoint] e WHERE e.[Id] = s.EId)
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[MenuApiMapping] x WHERE x.[MenuId] = s.MId AND x.[EndpointId] = s.EId);
+GO
+
+-- Thêm mới: Cấp quyền Menu mẫu theo vai trò trong phạm vi CMP_A (idempotent) phục vụ màn hình 06.1 Phân quyền.
+;WITH SrcGrant AS (
+    SELECT 'ROL_SYS'     AS RId, 'MENU_HRM_ROOT' AS MId, 'CMP_A' AS Cmp, 1 AS V, 1 AS C, 1 AS U, 1 AS D, 1 AS A
+    UNION ALL SELECT 'ROL_SYS',     'MENU_HRM_EMP',  'CMP_A', 1, 1, 1, 1, 1
+    UNION ALL SELECT 'ROL_SYS',     'MENU_HRM_ATT',  'CMP_A', 1, 1, 1, 1, 1
+    UNION ALL SELECT 'ROL_SYS',     'MENU_HRM_PAY',  'CMP_A', 1, 1, 1, 1, 1
+    UNION ALL SELECT 'ROL_SYS',     'MENU_HRM_VIOL', 'CMP_A', 1, 1, 1, 1, 1
+    UNION ALL SELECT 'ROL_SYS',     'MENU_HRM_PERM', 'CMP_A', 1, 1, 1, 1, 1
+    UNION ALL SELECT 'ROL_HR',      'MENU_HRM_EMP',  'CMP_A', 1, 1, 1, 0, 1
+    UNION ALL SELECT 'ROL_HR',      'MENU_HRM_VIOL', 'CMP_A', 1, 1, 1, 0, 1
+    UNION ALL SELECT 'ROL_PAYROLL', 'MENU_HRM_PAY',  'CMP_A', 1, 1, 1, 0, 1
+    UNION ALL SELECT 'ROL_AUDITOR', 'MENU_HRM_PAY',  'CMP_A', 1, 0, 0, 0, 0
+)
+INSERT INTO [dbo].[RoleMenuAccess] ([RoleId], [MenuId], [CompanyId], [CanView], [CanCreate], [CanUpdate], [CanDelete], [CanApprove], [UpdateBy])
+SELECT s.RId, s.MId, s.Cmp, s.V, s.C, s.U, s.D, s.A, 'admin'
+FROM SrcGrant s
+WHERE EXISTS (SELECT 1 FROM [dbo].[Roles] r WHERE r.[RoleId] = s.RId)
+  AND EXISTS (SELECT 1 FROM [dbo].[AppMenu] m WHERE m.[Id] = s.MId)
+  AND NOT EXISTS (SELECT 1 FROM [dbo].[RoleMenuAccess] x WHERE x.[RoleId] = s.RId AND x.[MenuId] = s.MId AND ISNULL(x.[CompanyId], '') = s.Cmp);
+GO
+
 PRINT N'Hoàn tất nạp dữ liệu kiểm thử Contellation HRM & UserManagement (TestData.sql).';
 GO

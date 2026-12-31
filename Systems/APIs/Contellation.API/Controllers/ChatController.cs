@@ -26,8 +26,12 @@ namespace Contellation.API.Controllers
 
         [HttpGet("conversations")]
         [HrmAuthorize("HRM.Chat.Send")]
-        public async Task<ActionResult<In_ApiResponse<List<In_ChatConversation>>>> GetConversations([FromQuery] string employeeId, CancellationToken ct)
-            => Ok(ResponseExtention<List<In_ChatConversation>>.Ok(await _service.GetEmployeeConversationsAsync(employeeId, ct)));
+        // Sửa: Cho phép employeeId tùy chọn; nếu bỏ trống thì lấy theo EmployeeId của phiên đăng nhập (quản trị viên không có EmployeeId sẽ xem toàn bộ hội thoại trong phạm vi công ty).
+        public async Task<ActionResult<In_ApiResponse<List<In_ChatConversation>>>> GetConversations([FromQuery] string? employeeId = null, CancellationToken ct = default)
+        {
+            string? resolved = !string.IsNullOrWhiteSpace(employeeId) ? employeeId : HttpContext.GetHrmPrincipal()?.EmployeeId;
+            return Ok(ResponseExtention<List<In_ChatConversation>>.Ok(await _service.GetEmployeeConversationsAsync(resolved, ct)));
+        }
 
         [HttpPost("conversations")]
         [HrmAuthorize("HRM.Chat.Send")]
