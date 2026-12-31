@@ -101,21 +101,58 @@ namespace Contellation.API.Controllers
             return Ok(ResponseExtention<int>.Ok(contactId, "Lưu thông tin liên hệ thành công."));
         }
 
-        // Danh mục hành chính 3 cấp Việt Nam (VnProvince -> VnDistrict -> VnWard)
+        // Thêm mới: Danh mục hành chính 2 cấp từ 01/07/2025 (Tỉnh/Thành phố -> Phường/Xã/Đặc khu).
+        /// <summary>Lấy 34 Tỉnh/Thành phố theo địa giới mới.</summary>
+        /// <param name="ct">Token hủy thao tác.</param>
+        /// <returns>Danh sách Tỉnh/Thành phố mới.</returns>
+        [HttpGet("locations/2025/provinces")]
+        [HrmAuthorize]
+        public async Task<ActionResult<In_ApiResponse<List<In_VnProvince2025>>>> GetProvinces2025(CancellationToken ct)
+            => Ok(ResponseExtention<List<In_VnProvince2025>>.Ok(await _service.GetProvinces2025Async(ct)));
+
+        /// <summary>Lấy Phường/Xã/Đặc khu theo Tỉnh/Thành phố mới.</summary>
+        /// <param name="ct">Token hủy thao tác.</param>
+        /// <returns>Danh sách Phường/Xã/Đặc khu mới.</returns>
+        [HttpGet("locations/2025/wards")]
+        [HrmAuthorize]
+        public async Task<ActionResult<In_ApiResponse<List<In_VnWard2025>>>> GetWards2025(CancellationToken ct)
+        {
+            // Thêm mới: Nhận tham số truy vấn dưới dạng object và chuyển sang DTO để kiểm tra trước khi gọi BLL.
+            object requestObj = Request.Query.ToDictionary(
+                pair => pair.Key,
+                pair => (object?)pair.Value.ToString(),
+                System.StringComparer.OrdinalIgnoreCase);
+            In_VnWard2025Query request = ApiRequestMapper.MapAndValidate<In_VnWard2025Query, En_VnWard2025Query>(requestObj);
+            return Ok(ResponseExtention<List<In_VnWard2025>>.Ok(await _service.GetWardsByProvince2025Async(request.ProvinceId, ct)));
+        }
+
+        // Sửa: Giữ nguyên các endpoint cũ và dữ liệu cũ để client trước đây tiếp tục hoạt động.
+        // Sửa: Đánh dấu endpoint cũ là lỗi thời nhưng giữ nguyên đường dẫn và dữ liệu trả về.
+        [System.Obsolete("Dùng locations/2025/provinces.")]
         [HttpGet("locations/provinces")]
         [HrmAuthorize]
+        #pragma warning disable CS0618 // Endpoint cũ chuyển tiếp tới dịch vụ đọc danh mục cũ.
         public async Task<ActionResult<In_ApiResponse<List<In_VnProvince>>>> GetProvinces(CancellationToken ct)
             => Ok(ResponseExtention<List<In_VnProvince>>.Ok(await _service.GetProvincesAsync(ct)));
+        #pragma warning restore CS0618
 
+        // Sửa: Đánh dấu endpoint cũ là lỗi thời nhưng giữ nguyên đường dẫn và dữ liệu trả về.
+        [System.Obsolete("Địa giới mới không còn cấp Quận/Huyện; dùng locations/2025/wards.")]
         [HttpGet("locations/districts")]
         [HrmAuthorize]
+        #pragma warning disable CS0618 // Endpoint cũ chuyển tiếp tới dịch vụ đọc danh mục cũ.
         public async Task<ActionResult<In_ApiResponse<List<In_VnDistrict>>>> GetDistricts([FromQuery] int provinceId, CancellationToken ct)
             => Ok(ResponseExtention<List<In_VnDistrict>>.Ok(await _service.GetDistrictsByProvinceAsync(provinceId, ct)));
+        #pragma warning restore CS0618
 
+        // Sửa: Đánh dấu endpoint cũ là lỗi thời nhưng giữ nguyên đường dẫn và dữ liệu trả về.
+        [System.Obsolete("Dùng locations/2025/wards?provinceId=...")]
         [HttpGet("locations/wards")]
         [HrmAuthorize]
+        #pragma warning disable CS0618 // Endpoint cũ chuyển tiếp tới dịch vụ đọc danh mục cũ.
         public async Task<ActionResult<In_ApiResponse<List<In_VnWard>>>> GetWards([FromQuery] int districtId, CancellationToken ct)
             => Ok(ResponseExtention<List<In_VnWard>>.Ok(await _service.GetWardsByDistrictAsync(districtId, ct)));
+        #pragma warning restore CS0618
 
         [HttpGet("departments")]
         [HrmAuthorize]
