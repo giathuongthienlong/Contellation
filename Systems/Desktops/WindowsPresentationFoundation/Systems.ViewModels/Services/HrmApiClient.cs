@@ -221,7 +221,7 @@ namespace Systems.ViewModels.Services
             return MapList<In_EmployeeAddress, En_EmployeeAddress>(data);
         }
 
-        // Thêm mới: Thêm địa chỉ mới theo WardId (Tỉnh/Quận/Phường) cho nhân sự.
+        // Sửa: Thêm địa chỉ nhân sự theo Ward2025Id của mô hình 2 cấp; vẫn tương thích WardId cũ.
         public async Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default)
         {
             JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/employees/{Uri.EscapeDataString(employeeId)}/addresses", request, requireAuth: true, allowRefreshRetry: true, ct);
@@ -243,6 +243,8 @@ namespace Systems.ViewModels.Services
         }
 
         // Thêm mới: Lấy danh mục Tỉnh/Thành phố Việt Nam.
+        // Sửa: Giữ lời gọi endpoint cũ để tương thích.
+        [System.Obsolete("Dùng GetProvinces2025Async.")]
         public async Task<List<En_VnProvince>> GetProvincesAsync(CancellationToken ct = default)
         {
             JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/locations/provinces", null, requireAuth: true, allowRefreshRetry: true, ct);
@@ -250,6 +252,8 @@ namespace Systems.ViewModels.Services
         }
 
         // Thêm mới: Lấy danh mục Quận/Huyện theo Tỉnh/Thành phố.
+        // Sửa: Giữ lời gọi endpoint cũ để tương thích.
+        [System.Obsolete("Địa giới mới không còn cấp Quận/Huyện; dùng GetWardsByProvince2025Async.")]
         public async Task<List<En_VnDistrict>> GetDistrictsAsync(int provinceId, CancellationToken ct = default)
         {
             JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/locations/districts?provinceId={provinceId}", null, requireAuth: true, allowRefreshRetry: true, ct);
@@ -257,10 +261,28 @@ namespace Systems.ViewModels.Services
         }
 
         // Thêm mới: Lấy danh mục Phường/Xã theo Quận/Huyện.
+        // Sửa: Giữ lời gọi endpoint cũ để tương thích.
+        [System.Obsolete("Dùng GetWardsByProvince2025Async.")]
         public async Task<List<En_VnWard>> GetWardsAsync(int districtId, CancellationToken ct = default)
         {
             JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/locations/wards?districtId={districtId}", null, requireAuth: true, allowRefreshRetry: true, ct);
             return MapList<In_VnWard, En_VnWard>(data);
+        }
+
+        // Thêm mới: Lấy Tỉnh/Thành phố mới và chuyển object nhận được thành lớp DTO.
+        /// <inheritdoc />
+        public async Task<List<En_VnProvince2025>> GetProvinces2025Async(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/locations/2025/provinces", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_VnProvince2025, En_VnProvince2025>(data);
+        }
+
+        // Thêm mới: Lấy trực tiếp Phường/Xã/Đặc khu theo Tỉnh/Thành phố mới.
+        /// <inheritdoc />
+        public async Task<List<En_VnWard2025>> GetWardsByProvince2025Async(int provinceId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/locations/2025/wards?provinceId={provinceId}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_VnWard2025, En_VnWard2025>(data);
         }
 
         public async Task<List<En_Department>> GetDepartmentsAsync(CancellationToken ct = default)

@@ -34,9 +34,26 @@ namespace Systems.Interfaces
         Task<int> AddEmployeeAddressAsync(string employeeId, In_EmployeeAddressBase request, CancellationToken ct = default);
         Task<List<En_EmployeeContact>> GetEmployeeContactsAsync(string employeeId, CancellationToken ct = default);
         Task<int> AddEmployeeContactAsync(string employeeId, In_EmployeeContact request, CancellationToken ct = default);
+        // Sửa: Giữ phương thức cũ để tương thích với danh mục trước 01/07/2025.
+        [System.Obsolete("Dùng GetProvinces2025Async.")]
         Task<List<En_VnProvince>> GetProvincesAsync(CancellationToken ct = default);
+        // Sửa: Giữ phương thức cũ để tương thích với danh mục trước 01/07/2025.
+        [System.Obsolete("Địa giới mới không còn cấp Quận/Huyện; dùng GetWardsByProvince2025Async.")]
         Task<List<En_VnDistrict>> GetDistrictsAsync(int provinceId, CancellationToken ct = default);
+        // Sửa: Giữ phương thức cũ để tương thích với danh mục trước 01/07/2025.
+        [System.Obsolete("Dùng GetWardsByProvince2025Async.")]
         Task<List<En_VnWard>> GetWardsAsync(int districtId, CancellationToken ct = default);
+
+        // Thêm mới: Lấy danh mục hành chính 2 cấp từ 01/07/2025.
+        /// <summary>Lấy 34 Tỉnh/Thành phố theo địa giới mới.</summary>
+        /// <param name="ct">Token hủy thao tác.</param>
+        /// <returns>Danh sách Tỉnh/Thành phố mới.</returns>
+        Task<List<En_VnProvince2025>> GetProvinces2025Async(CancellationToken ct = default);
+        /// <summary>Lấy Phường/Xã/Đặc khu theo Tỉnh/Thành phố mới.</summary>
+        /// <param name="provinceId">Mã Tỉnh/Thành phố mới.</param>
+        /// <param name="ct">Token hủy thao tác.</param>
+        /// <returns>Danh sách Phường/Xã/Đặc khu.</returns>
+        Task<List<En_VnWard2025>> GetWardsByProvince2025Async(int provinceId, CancellationToken ct = default);
         Task<List<En_Department>> GetDepartmentsAsync(CancellationToken ct = default);
         Task<List<En_CompanyPosition>> GetPositionsAsync(CancellationToken ct = default);
         Task<List<En_EmployeeFamily>> GetEmployeeFamilyAsync(string employeeId, CancellationToken ct = default);
