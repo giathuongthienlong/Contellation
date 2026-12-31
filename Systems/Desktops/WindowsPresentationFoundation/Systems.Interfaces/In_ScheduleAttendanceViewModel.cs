@@ -21,13 +21,19 @@ namespace Systems.Interfaces
         int SelectedTabIndex { get; set; }
 
         string? FilterEmployeeId { get; set; }
-        string FromDateText { get; set; }
-        string ToDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay FromDateText kiểu string bằng FromDate kiểu DateTime?.
+        DateTime? FromDate { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay ToDateText kiểu string bằng ToDate kiểu DateTime?.
+        DateTime? ToDate { get; set; }
 
         // Form phân ca & chấm công nhanh
         string? AssignEmployeeId { get; set; }
         string? AssignShiftId { get; set; }
-        string AssignWorkDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay AssignWorkDateText kiểu string bằng AssignWorkDate kiểu DateTime?.
+        DateTime? AssignWorkDate { get; set; }
         bool AssignIsDayOff { get; set; }
         string AssignNote { get; set; }
 

@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="ScheduleAttendanceViewTemplate" DataType="{x:Type vmi:In_ScheduleAttendanceViewModel}">
@@ -47,13 +50,15 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="1.3*" /><ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="1.3*" /><ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="125" /><ColumnDefinition Width="10" />
+                                <!-- Sửa: Nới cột ngày làm việc để hiển thị đủ ngày và các nút của DatePicker. -->
+                                <ColumnDefinition Width="170" /><ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="*" /><ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ui:ComboBox Grid.Column="0" ItemsSource="{Binding Employees}" DisplayMemberPath="DisplayName" SelectedValuePath="IdEmployee" SelectedValue="{Binding AssignEmployeeId, Mode=TwoWay}" />
                             <ui:ComboBox Grid.Column="2" ItemsSource="{Binding Shifts}" DisplayMemberPath="ShiftName" SelectedValuePath="ShiftId" SelectedValue="{Binding AssignShiftId, Mode=TwoWay}" />
-                            <ui:TextBox Grid.Column="4" Text="{Binding AssignWorkDateText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="yyyy-MM-dd" />
+                            <!-- Sửa: Thay TextBox AssignWorkDateText bằng DatePicker của thư viện để chọn ngày. -->
+                            <ui:DatePicker Grid.Column="4" SelectedDate="{Binding AssignWorkDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày làm việc" />
                             <ui:TextBox Grid.Column="6" Text="{Binding AssignNote, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Ghi chú..." />
                             <StackPanel Grid.Column="8" Orientation="Horizontal">
                                 <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Gán lịch ca" Command="{Binding AssignScheduleCommand}" Margin="0,0,6,0" />
@@ -66,7 +71,18 @@
 
                 <!-- 2 Tab: Danh sách Phân ca & Bảng Chấm công chi tiết -->
                 <!-- Sửa: Dùng ui:TabItem của Contellation.Custom để tiêu đề tab theo chủ đề Sáng/Tối và không bị cắt như TabItem gốc của Windows. -->
-                <ui:TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
+                <!-- Thêm mới: Bộ lọc khoảng ngày của lịch phân ca và chấm công bằng DatePicker. -->
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Từ ngày:" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ui:DatePicker Width="180" SelectedDate="{Binding FromDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" Margin="0,0,16,0" />
+                        <TextBlock Text="Đến ngày:" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <ui:DatePicker Width="180" SelectedDate="{Binding ToDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" Margin="0,0,12,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Lọc" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </Border>
+
+<ui:TabControl SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
                     <ui:TabItem Header="1. Lịch phân ca nhân sự">
                         <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
                             <ItemsControl ItemsSource="{Binding Schedules}">

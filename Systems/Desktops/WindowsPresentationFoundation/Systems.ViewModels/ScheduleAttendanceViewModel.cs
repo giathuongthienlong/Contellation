@@ -31,12 +31,15 @@ namespace Systems.ViewModels
         private int _selectedTabIndex;
 
         private string? _filterEmployeeId;
-        private string _fromDateText = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).ToString("yyyy-MM-dd");
-        private string _toDateText = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+        // Sửa: Đổi FromDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _fromDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        // Sửa: Đổi ToDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _toDate = DateTime.Today.AddDays(7);
 
         private string? _assignEmployeeId;
         private string? _assignShiftId;
-        private string _assignWorkDateText = DateTime.Today.ToString("yyyy-MM-dd");
+        // Sửa: Đổi AssignWorkDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _assignWorkDate = DateTime.Today;
         private bool _assignIsDayOff;
         private string _assignNote = string.Empty;
         private En_AttendancePeriod? _selectedPeriod;
@@ -52,17 +55,23 @@ namespace Systems.ViewModels
         public int SelectedTabIndex { get => _selectedTabIndex; set => SetProperty(ref _selectedTabIndex, value); }
 
         public string? FilterEmployeeId { get => _filterEmployeeId; set => SetProperty(ref _filterEmployeeId, value); }
-        public string FromDateText { get => _fromDateText; set => SetProperty(ref _fromDateText, value); }
-        public string ToDateText { get => _toDateText; set => SetProperty(ref _toDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay FromDateText bằng FromDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? FromDate { get => _fromDate; set => SetProperty(ref _fromDate, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay ToDateText bằng ToDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? ToDate { get => _toDate; set => SetProperty(ref _toDate, value); }
 
         public string? AssignEmployeeId { get => _assignEmployeeId; set => SetProperty(ref _assignEmployeeId, value); }
         public string? AssignShiftId { get => _assignShiftId; set => SetProperty(ref _assignShiftId, value); }
-        public string AssignWorkDateText
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay AssignWorkDateText bằng AssignWorkDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? AssignWorkDate
         {
-            get => _assignWorkDateText;
+            get => _assignWorkDate;
             set
             {
-                if (SetProperty(ref _assignWorkDateText, value))
+                if (SetProperty(ref _assignWorkDate, value))
                     EvaluatePeriodLockState();
             }
         }
@@ -104,11 +113,18 @@ namespace Systems.ViewModels
 
         public async Task LoadAsync(CancellationToken ct = default)
         {
+            // Thêm mới: Báo lỗi và không tải dữ liệu khi khoảng ngày lọc bị đảo ngược.
+            if (FromDate.HasValue && ToDate.HasValue && FromDate.Value.Date > ToDate.Value.Date)
+            {
+                ShowStatus("Từ ngày phải trước hoặc bằng đến ngày.", isError: true);
+                return;
+            }
             IsLoading = true;
             try
             {
-                DateTime? from = TryParseDate(FromDateText);
-                DateTime? to = TryParseDate(ToDateText);
+                // Sửa: Lọc theo DateTime? từ DatePicker; để trống nghĩa là không giới hạn phía đó.
+                DateTime? from = FromDate?.Date;
+                DateTime? to = ToDate?.Date;
                 string? empFilter = string.IsNullOrWhiteSpace(FilterEmployeeId) || FilterEmployeeId == "__ALL__" ? null : FilterEmployeeId;
 
                 Task<List<En_EmployeeProfile>> empTask = _apiClient.GetEmployeesAsync(null, null, ct);
@@ -171,7 +187,8 @@ namespace Systems.ViewModels
 
         private void EvaluatePeriodLockState()
         {
-            DateTime target = TryParseDate(AssignWorkDateText) ?? DateTime.Today;
+            // Sửa: Kiểm tra khóa kỳ công theo ngày đã chọn trên DatePicker.
+            DateTime target = AssignWorkDate?.Date ?? DateTime.Today;
             En_AttendancePeriod? locked = Periods.FirstOrDefault(p =>
                 p.FromDate.Date <= target.Date && target.Date <= p.ToDate.Date &&
                 (string.Equals(p.Status, "Locked", StringComparison.OrdinalIgnoreCase) ||
@@ -191,7 +208,9 @@ namespace Systems.ViewModels
                 ShowStatus("Vui lòng chọn nhân sự và ca làm việc.", isError: true);
                 return;
             }
-            DateTime workDate = TryParseDate(AssignWorkDateText) ?? DateTime.Today;
+            // Sửa: Lấy ngày làm việc từ DatePicker và báo lỗi nếu người dùng đã xóa ngày.
+            if (!AssignWorkDate.HasValue) { ShowStatus("Vui lòng chọn ngày làm việc.", isError: true); return; }
+            DateTime workDate = AssignWorkDate.Value.Date;
             IsLoading = true;
             try
             {
@@ -222,7 +241,9 @@ namespace Systems.ViewModels
         private async Task CheckInAsync()
         {
             if (!CanWrite || string.IsNullOrWhiteSpace(AssignEmployeeId) || string.IsNullOrWhiteSpace(AssignShiftId)) return;
-            DateTime workDate = TryParseDate(AssignWorkDateText) ?? DateTime.Today;
+            // Sửa: Lấy ngày làm việc từ DatePicker và báo lỗi nếu người dùng đã xóa ngày.
+            if (!AssignWorkDate.HasValue) { ShowStatus("Vui lòng chọn ngày làm việc.", isError: true); return; }
+            DateTime workDate = AssignWorkDate.Value.Date;
             try
             {
                 En_AttendanceCheckRequest req = new()
@@ -243,7 +264,9 @@ namespace Systems.ViewModels
         private async Task CheckOutAsync()
         {
             if (!CanWrite || string.IsNullOrWhiteSpace(AssignEmployeeId) || string.IsNullOrWhiteSpace(AssignShiftId)) return;
-            DateTime workDate = TryParseDate(AssignWorkDateText) ?? DateTime.Today;
+            // Sửa: Lấy ngày làm việc từ DatePicker và báo lỗi nếu người dùng đã xóa ngày.
+            if (!AssignWorkDate.HasValue) { ShowStatus("Vui lòng chọn ngày làm việc.", isError: true); return; }
+            DateTime workDate = AssignWorkDate.Value.Date;
             try
             {
                 En_AttendanceCheckRequest req = new()
@@ -281,8 +304,7 @@ namespace Systems.ViewModels
             catch (Exception ex) { ShowStatus($"Không thể đổi trạng thái kỳ công: {ex.Message}", isError: true); }
         }
 
-        private static DateTime? TryParseDate(string? text)
-            => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dt) ? dt : null;
+        // Đã xóa TryParseDate: các trường ngày nay là DateTime? nên không còn phân tích chuỗi.
 
         private void ShowStatus(string message, bool isError)
         {
