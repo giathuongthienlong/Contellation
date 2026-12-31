@@ -583,6 +583,285 @@ namespace Systems.ViewModels.Services
             return MapList<In_EmployeeKpiDetail, En_EmployeeKpiDetail>(data);
         }
 
+        
+        // Thêm mới: 04.1 To-do Kanban — gọi các endpoint công việc 3 bước, đánh giá, bình luận và lịch sử.
+        public async Task<List<En_TodoTask>> GetTasksAsync(string? assignedToId, string? departmentId, string? status, CancellationToken ct = default)
+        {
+            List<string> q = new();
+            if (!string.IsNullOrWhiteSpace(assignedToId)) q.Add("assignedToId=" + Uri.EscapeDataString(assignedToId.Trim()));
+            if (!string.IsNullOrWhiteSpace(departmentId)) q.Add("departmentId=" + Uri.EscapeDataString(departmentId.Trim()));
+            if (!string.IsNullOrWhiteSpace(status)) q.Add("status=" + Uri.EscapeDataString(status.Trim()));
+            string url = q.Count == 0 ? "api/hrm/tasks" : "api/hrm/tasks?" + string.Join("&", q);
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_TodoTask, En_TodoTask>(data);
+        }
+
+        public async Task<Guid> CreateTaskAsync(In_TodoTaskCore request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/tasks", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.String && Guid.TryParse(data.GetString(), out Guid id) ? id : Guid.Empty;
+        }
+
+        public Task TransitionTaskStageAsync(Guid taskId, In_UpdateTaskStageRequest request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/tasks/{taskId}/stage", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task EvaluateTaskAsync(Guid taskId, In_EvaluateTaskRequest request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/tasks/{taskId}/evaluate", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_TodoTaskComment>> GetTaskCommentsAsync(Guid taskId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/tasks/{taskId}/comments", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_TodoTaskComment, En_TodoTaskComment>(data);
+        }
+
+        public async Task<long> AddTaskCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/tasks/{taskId}/comments", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractLongId(data);
+        }
+
+        public async Task<List<En_TodoTaskHistory>> GetTaskHistoryAsync(Guid taskId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/tasks/{taskId}/history", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_TodoTaskHistory, En_TodoTaskHistory>(data);
+        }
+
+        // Thêm mới: 04.2 Tính lương chuẩn VN & 04.3 Đánh giá KPI.
+        public Task CreatePayrollPeriodAsync(In_PayrollPeriod request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/periods", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_PayrollSummary>> CalculatePayrollAsync(In_PeriodEmployeeRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/payroll/calculate", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_PayrollSummary, En_PayrollSummary>(data);
+        }
+
+        public async Task<List<En_EmployeeKpiDetail>> CalculateKpiAsync(In_PeriodEmployeeRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/kpi/calculate", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_EmployeeKpiDetail, En_EmployeeKpiDetail>(data);
+        }
+
+        // Thêm mới: 05.1 Vi phạm & Kỷ luật (loại vi phạm, biên bản, chứng cứ, khiếu nại).
+        public async Task<List<En_ViolationType>> GetViolationTypesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/violations/types?page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_ViolationType, En_ViolationType>(data);
+        }
+
+        public Task CreateViolationTypeAsync(In_ViolationType request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/violations/types", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<int> CreateViolationAsync(In_EmployeeViolation request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/violations", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public Task ApproveViolationAsync(int id, bool approve, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/violations/{id}/approve?approve={(approve ? "true" : "false")}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task DeleteViolationAsync(int id, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Delete, $"api/hrm/violations/{id}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_EmployeeViolationEvidence>> GetViolationEvidencesAsync(int violationId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/violations/{violationId}/evidences?page=1&pageSize=50", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeViolationEvidence, En_EmployeeViolationEvidence>(data);
+        }
+
+        public async Task<int> AddViolationEvidenceAsync(int violationId, In_EmployeeViolationEvidence request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/violations/{violationId}/evidences", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public async Task<List<En_EmployeeViolationAppeal>> GetViolationAppealsAsync(int? violationId = null, string? status = null, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", "pageSize=100" };
+            if (violationId.HasValue) q.Add("violationId=" + violationId.Value);
+            if (!string.IsNullOrWhiteSpace(status)) q.Add("status=" + Uri.EscapeDataString(status.Trim()));
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/violations/appeals?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeViolationAppeal, En_EmployeeViolationAppeal>(data);
+        }
+
+        public async Task<int> SubmitViolationAppealAsync(In_EmployeeViolationAppeal request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/violations/appeals", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public Task StartViolationAppealReviewAsync(int appealId, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/violations/appeals/{appealId}/review", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task ResolveViolationAppealAsync(int appealId, In_ResolveAppealRequest request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/violations/appeals/{appealId}/resolve", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        // Thêm mới: 05.2 Khen thưởng.
+        public async Task<List<En_RewardType>> GetRewardTypesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/rewards/types?page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_RewardType, En_RewardType>(data);
+        }
+
+        public Task CreateRewardTypeAsync(In_RewardType request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/rewards/types", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_EmployeeReward>> GetRewardsAsync(string? employeeId = null, int pageSize = 50, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", $"pageSize={pageSize}" };
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/rewards?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeReward, En_EmployeeReward>(data);
+        }
+
+        public async Task<int> CreateRewardAsync(In_EmployeeReward request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/rewards", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public Task ApproveRewardAsync(int id, bool approve, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/rewards/{id}/approve?approve={(approve ? "true" : "false")}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        // Thêm mới: 05.3 Hợp đồng · Tài sản · Đào tạo.
+        public Task UpdateContractAsync(In_EmploymentContract request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Put, "api/hrm/contracts", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_CompanyAsset>> GetAssetsAsync(int pageSize = 50, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/assets?page=1&pageSize={pageSize}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_CompanyAsset, En_CompanyAsset>(data);
+        }
+
+        public Task CreateAssetAsync(In_CompanyAsset request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/assets", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_EmployeeAssetAssignment>> GetAssetAssignmentsAsync(string? employeeId = null, int pageSize = 50, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", $"pageSize={pageSize}" };
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/assets/assignments?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_EmployeeAssetAssignment, En_EmployeeAssetAssignment>(data);
+        }
+
+        public async Task<int> AssignAssetAsync(In_EmployeeAssetAssignment request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/assets/assignments", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public async Task<List<En_TrainingCourse>> GetTrainingCoursesAsync(int pageSize = 50, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/training/courses?page=1&pageSize={pageSize}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_TrainingCourse, En_TrainingCourse>(data);
+        }
+
+        public Task CreateTrainingCourseAsync(In_TrainingCourse request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/training/courses", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_TrainingEnrollment>> GetTrainingEnrollmentsAsync(string? courseId = null, string? employeeId = null, int pageSize = 50, CancellationToken ct = default)
+        {
+            List<string> q = new() { "page=1", $"pageSize={pageSize}" };
+            if (!string.IsNullOrWhiteSpace(courseId)) q.Add("courseId=" + Uri.EscapeDataString(courseId.Trim()));
+            if (!string.IsNullOrWhiteSpace(employeeId)) q.Add("employeeId=" + Uri.EscapeDataString(employeeId.Trim()));
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/training/enrollments?" + string.Join("&", q), null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_TrainingEnrollment, En_TrainingEnrollment>(data);
+        }
+
+        public async Task<int> EnrollTrainingAsync(In_TrainingEnrollment request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/training/enrollments", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thêm mới: 06.1 Phân quyền Menu - API.
+        public async Task<List<En_AppMenu>> GetAllMenusAsync(string? moduleId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(moduleId) ? "api/hrm/menus" : $"api/hrm/menus?moduleId={Uri.EscapeDataString(moduleId.Trim())}";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_AppMenu, En_AppMenu>(data);
+        }
+
+        public Task CreateMenuAsync(In_AppMenu request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/menus", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_AppApiEndpoint>> GetAllEndpointsAsync(string? moduleId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(moduleId) ? "api/hrm/menus/endpoints" : $"api/hrm/menus/endpoints?moduleId={Uri.EscapeDataString(moduleId.Trim())}";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_AppApiEndpoint, En_AppApiEndpoint>(data);
+        }
+
+        public Task CreateEndpointAsync(In_AppApiEndpoint request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/menus/endpoints", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_RoleInfo>> GetAllRolesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/menus/roles", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_RoleInfo, En_RoleInfo>(data);
+        }
+
+        public async Task<List<En_MenuApiMapping>> GetMenuApiMappingsAsync(string? menuId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(menuId) ? "api/hrm/menus/mappings" : $"api/hrm/menus/mappings?menuId={Uri.EscapeDataString(menuId.Trim())}";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_MenuApiMapping, En_MenuApiMapping>(data);
+        }
+
+        public async Task<int> CreateMenuApiMappingAsync(In_MenuApiMapping request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/menus/mappings", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        public async Task<List<En_RoleMenuAccess>> GetRoleMenuGrantsAsync(string? roleId = null, string? menuId = null, CancellationToken ct = default)
+        {
+            List<string> q = new();
+            if (!string.IsNullOrWhiteSpace(roleId)) q.Add("roleId=" + Uri.EscapeDataString(roleId.Trim()));
+            if (!string.IsNullOrWhiteSpace(menuId)) q.Add("menuId=" + Uri.EscapeDataString(menuId.Trim()));
+            string url = q.Count == 0 ? "api/hrm/menus/role-grants" : "api/hrm/menus/role-grants?" + string.Join("&", q);
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_RoleMenuAccess, En_RoleMenuAccess>(data);
+        }
+
+        public async Task<int> GrantRoleMenuAsync(In_RoleMenuAccess request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/menus/role-grants", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractIntId(data);
+        }
+
+        // Thêm mới: 06.2 Nhắn tin nội bộ.
+        public async Task<List<En_ChatConversation>> GetChatConversationsAsync(string? employeeId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(employeeId)
+                ? "api/hrm/chat/conversations"
+                : $"api/hrm/chat/conversations?employeeId={Uri.EscapeDataString(employeeId.Trim())}";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_ChatConversation, En_ChatConversation>(data);
+        }
+
+        public async Task<Guid> CreateChatConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/chat/conversations", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.ValueKind == JsonValueKind.String && Guid.TryParse(data.GetString(), out Guid id) ? id : Guid.Empty;
+        }
+
+        public async Task<List<En_ChatMessage>> GetChatMessagesAsync(Guid conversationId, int limit = 80, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/chat/conversations/{conversationId}/messages?limit={limit}", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_ChatMessage, En_ChatMessage>(data);
+        }
+
+        public async Task<long> SendChatMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/chat/conversations/{conversationId}/messages", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ExtractLongId(data);
+        }
+
+        public Task MarkChatReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, $"api/hrm/chat/conversations/{conversationId}/read", request, requireAuth: true, allowRefreshRetry: true, ct);
+
         private async Task<JsonElement> SendAsync(
             HttpMethod method,
             string relativeUrl,

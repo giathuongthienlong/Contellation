@@ -79,5 +79,68 @@ namespace Systems.Interfaces
         Task<List<En_PayrollPeriod>> GetPayrollPeriodsAsync(CancellationToken ct = default);
         Task<List<En_PayrollSummary>> GetPayrollSummariesAsync(string periodId, CancellationToken ct = default);
         Task<List<En_EmployeeKpiDetail>> GetKpiDetailsAsync(string periodId, CancellationToken ct = default);
+
+        // Thêm mới: 04.1 To-do Kanban (lọc nhiệm vụ, tạo mới, chuyển bước 3 giai đoạn, đánh giá, bình luận & lịch sử).
+        Task<List<En_TodoTask>> GetTasksAsync(string? assignedToId, string? departmentId, string? status, CancellationToken ct = default);
+        Task<Guid> CreateTaskAsync(In_TodoTaskCore request, CancellationToken ct = default);
+        Task TransitionTaskStageAsync(Guid taskId, In_UpdateTaskStageRequest request, CancellationToken ct = default);
+        Task EvaluateTaskAsync(Guid taskId, In_EvaluateTaskRequest request, CancellationToken ct = default);
+        Task<List<En_TodoTaskComment>> GetTaskCommentsAsync(Guid taskId, CancellationToken ct = default);
+        Task<long> AddTaskCommentAsync(Guid taskId, In_TodoTaskComment request, CancellationToken ct = default);
+        Task<List<En_TodoTaskHistory>> GetTaskHistoryAsync(Guid taskId, CancellationToken ct = default);
+
+        // Thêm mới: 04.2 Tính lương chuẩn VN & 04.3 Đánh giá KPI (tạo kỳ lương, chạy tính lương & tính KPI).
+        Task CreatePayrollPeriodAsync(In_PayrollPeriod request, CancellationToken ct = default);
+        Task<List<En_PayrollSummary>> CalculatePayrollAsync(In_PeriodEmployeeRequest request, CancellationToken ct = default);
+        Task<List<En_EmployeeKpiDetail>> CalculateKpiAsync(In_PeriodEmployeeRequest request, CancellationToken ct = default);
+
+        // Thêm mới: 05.1 Vi phạm & Kỷ luật (loại vi phạm, biên bản, duyệt/xóa, chứng cứ, khiếu nại & xử lý khiếu nại).
+        Task<List<En_ViolationType>> GetViolationTypesAsync(CancellationToken ct = default);
+        Task CreateViolationTypeAsync(In_ViolationType request, CancellationToken ct = default);
+        Task<int> CreateViolationAsync(In_EmployeeViolation request, CancellationToken ct = default);
+        Task ApproveViolationAsync(int id, bool approve, CancellationToken ct = default);
+        Task DeleteViolationAsync(int id, CancellationToken ct = default);
+        Task<List<En_EmployeeViolationEvidence>> GetViolationEvidencesAsync(int violationId, CancellationToken ct = default);
+        Task<int> AddViolationEvidenceAsync(int violationId, In_EmployeeViolationEvidence request, CancellationToken ct = default);
+        Task<List<En_EmployeeViolationAppeal>> GetViolationAppealsAsync(int? violationId = null, string? status = null, CancellationToken ct = default);
+        Task<int> SubmitViolationAppealAsync(In_EmployeeViolationAppeal request, CancellationToken ct = default);
+        Task StartViolationAppealReviewAsync(int appealId, CancellationToken ct = default);
+        Task ResolveViolationAppealAsync(int appealId, In_ResolveAppealRequest request, CancellationToken ct = default);
+
+        // Thêm mới: 05.2 Khen thưởng (loại khen thưởng, quyết định, phê duyệt).
+        Task<List<En_RewardType>> GetRewardTypesAsync(CancellationToken ct = default);
+        Task CreateRewardTypeAsync(In_RewardType request, CancellationToken ct = default);
+        Task<List<En_EmployeeReward>> GetRewardsAsync(string? employeeId = null, int pageSize = 50, CancellationToken ct = default);
+        Task<int> CreateRewardAsync(In_EmployeeReward request, CancellationToken ct = default);
+        Task ApproveRewardAsync(int id, bool approve, CancellationToken ct = default);
+
+        // Thêm mới: 05.3 Hợp đồng · Tài sản · Đào tạo (cập nhật hợp đồng, tài sản, cấp phát, khóa học, ghi danh).
+        Task UpdateContractAsync(In_EmploymentContract request, CancellationToken ct = default);
+        Task<List<En_CompanyAsset>> GetAssetsAsync(int pageSize = 50, CancellationToken ct = default);
+        Task CreateAssetAsync(In_CompanyAsset request, CancellationToken ct = default);
+        Task<List<En_EmployeeAssetAssignment>> GetAssetAssignmentsAsync(string? employeeId = null, int pageSize = 50, CancellationToken ct = default);
+        Task<int> AssignAssetAsync(In_EmployeeAssetAssignment request, CancellationToken ct = default);
+        Task<List<En_TrainingCourse>> GetTrainingCoursesAsync(int pageSize = 50, CancellationToken ct = default);
+        Task CreateTrainingCourseAsync(In_TrainingCourse request, CancellationToken ct = default);
+        Task<List<En_TrainingEnrollment>> GetTrainingEnrollmentsAsync(string? courseId = null, string? employeeId = null, int pageSize = 50, CancellationToken ct = default);
+        Task<int> EnrollTrainingAsync(In_TrainingEnrollment request, CancellationToken ct = default);
+
+        // Thêm mới: 06.1 Phân quyền (Menu, API Endpoint, Vai trò, Ánh xạ Menu-API, Quyền Menu theo Vai trò).
+        Task<List<En_AppMenu>> GetAllMenusAsync(string? moduleId = null, CancellationToken ct = default);
+        Task CreateMenuAsync(In_AppMenu request, CancellationToken ct = default);
+        Task<List<En_AppApiEndpoint>> GetAllEndpointsAsync(string? moduleId = null, CancellationToken ct = default);
+        Task CreateEndpointAsync(In_AppApiEndpoint request, CancellationToken ct = default);
+        Task<List<En_RoleInfo>> GetAllRolesAsync(CancellationToken ct = default);
+        Task<List<En_MenuApiMapping>> GetMenuApiMappingsAsync(string? menuId = null, CancellationToken ct = default);
+        Task<int> CreateMenuApiMappingAsync(In_MenuApiMapping request, CancellationToken ct = default);
+        Task<List<En_RoleMenuAccess>> GetRoleMenuGrantsAsync(string? roleId = null, string? menuId = null, CancellationToken ct = default);
+        Task<int> GrantRoleMenuAsync(In_RoleMenuAccess request, CancellationToken ct = default);
+
+        // Thêm mới: 06.2 Nhắn tin nội bộ (hội thoại, tạo hội thoại, tin nhắn, gửi tin, đánh dấu đã đọc).
+        Task<List<En_ChatConversation>> GetChatConversationsAsync(string? employeeId = null, CancellationToken ct = default);
+        Task<Guid> CreateChatConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default);
+        Task<List<En_ChatMessage>> GetChatMessagesAsync(Guid conversationId, int limit = 80, CancellationToken ct = default);
+        Task<long> SendChatMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default);
+        Task MarkChatReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default);
     }
 }

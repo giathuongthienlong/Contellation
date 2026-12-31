@@ -202,4 +202,20 @@
         </Style.Triggers>
     </Style>
 
+
+    <!-- Thêm: Style chuẩn Dark/Light cho header và ô của DataGrid trên các màn hình Operations 04.2–06.1. -->
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource C_SurfaceAltBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextSecondaryBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="BorderBrush" Value="{DynamicResource C_SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style TargetType="DataGridCell">
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+    </Style>
 </ResourceDictionary>
