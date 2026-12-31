@@ -78,7 +78,46 @@
                             <TextBlock Text="Đăng nhập để tiếp tục làm việc"
                                        FontSize="11"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
-                                       Margin="0,4,0,16" />
+                                       Margin="0,4,0,12" />
+
+                            <!-- Thêm mới: Thanh chuyển chế độ Đăng nhập tài khoản / Quét QR bằng Mobile (A3) / Chấm công nhanh Kiosk (A2). -->
+                            <UniformGrid Columns="3" Margin="0,0,0,14">
+                                <ui:Button Content="Tài khoản" Command="{Binding SwitchToPasswordModeCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" Margin="0,0,4,0" Height="30" />
+                                <ui:Button Content="Quét QR Mobile" Command="{Binding SwitchToQrModeCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" Margin="2,0,2,0" Height="30" />
+                                <ui:Button Content="Chấm công" Command="{Binding SwitchToKioskModeCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" Margin="4,0,0,0" Height="30" />
+                            </UniformGrid>
+
+                            <!-- Thêm mới: Khung đăng nhập bằng mã QR từ ứng dụng Mobile (A3). -->
+                            <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="10" Padding="14" Margin="0,0,0,12"
+                                    Visibility="{Binding IsQrLoginMode, Converter={StaticResource HrmBoolToVis}}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border Background="White" Padding="10" CornerRadius="8" HorizontalAlignment="Center">
+                                        <Image Source="{Binding QrLoginImage}" Width="180" Height="180" Stretch="Uniform" />
+                                    </Border>
+                                    <TextBlock Text="{Binding QrLoginCountdownSeconds, StringFormat=Hết hạn sau: {0} giây}"
+                                               FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,8,0,2" />
+                                    <TextBlock Text="{Binding QrLoginStatusText}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                                               Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,10" />
+                                    <ui:Button Content="Tạo mã QR mới" Command="{Binding RefreshQrLoginCommand}" Style="{StaticResource HrmAccentButtonStyle}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Thêm mới: Khung chấm công nhanh (Kiosk) ngay tại màn hình đăng nhập (A2). -->
+                            <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="10" Padding="12" Margin="0,0,0,12"
+                                    Visibility="{Binding IsKioskMode, Converter={StaticResource HrmBoolToVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="Nhập tài khoản bên dưới rồi bấm Chấm công VÀO hoặc RA:"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                                        <ui:Button Content="Chấm công VÀO" Command="{Binding KioskCheckInCommand}" Style="{StaticResource HrmAccentButtonStyle}" Margin="0,0,4,0" Height="34" />
+                                        <ui:Button Content="Chấm công RA" Command="{Binding KioskCheckOutCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" Margin="4,0,0,0" Height="34" />
+                                    </UniformGrid>
+                                    <TextBlock Text="{Binding KioskStatusText}" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
 
                 <!-- Thay đổi: Đã chuyển thông báo inline InfoBar sang Toast nổi (In_ToastService) ở góc trên bên phải. -->
 

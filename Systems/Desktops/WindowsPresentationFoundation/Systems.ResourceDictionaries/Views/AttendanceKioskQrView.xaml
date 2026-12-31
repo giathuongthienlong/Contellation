@@ -1,0 +1,107 @@
+<!-- Thêm mới: Màn hình 03.5 Kiosk Chấm công trực tiếp trên Desktop và phát mã QR chấm công xoay vòng mỗi 30 giây cho Mobile. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="AttendanceKioskQrViewTemplate" DataType="{x:Type vmi:In_AttendanceKioskQrViewModel}">
+        <Grid Margin="20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="Chấm công Kiosk &amp; Mã QR chấm công xoay vòng"
+                           FontSize="18" FontWeight="Bold"
+                           Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                <TextBlock Text="Nhân viên có thể quét mã QR xoay vòng mỗi 30 giây bằng ứng dụng Contellation Mobile, hoặc đăng nhập nhanh tại máy Kiosk này để chấm công vào/ra."
+                           FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Cột trái: Mã QR chấm công xoay vòng -->
+                <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380">
+                        <TextBlock Text="MÃ QR CHẤM CÔNG CHO ỨNG DỤNG MOBILE"
+                                   FontSize="13" FontWeight="Bold" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource C_AccentBrush}" Margin="0,0,0,10" />
+
+                        <Border Background="White" Padding="14" CornerRadius="12" HorizontalAlignment="Center"
+                                BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
+                            <Image Source="{Binding CheckInQrImage}" Width="240" Height="240" Stretch="Uniform" />
+                        </Border>
+
+                        <TextBlock Text="{Binding CountdownSeconds, StringFormat=Tự đổi mã QR mới sau: {0} giây}"
+                                   FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,12,0,4" />
+
+                        <TextBlock Text="{Binding QrStatusText}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,12" />
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:CheckBox Content="Tự xoay mỗi 30s" IsChecked="{Binding AutoRotateEnabled, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <ui:Button Content="Đổi mã ngay" Command="{Binding RotateQrNowCommand}" Style="{StaticResource HrmAccentButtonStyle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Cột phải: Chấm công nhanh (Kiosk & tài khoản hiện tại) -->
+                <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}">
+                    <StackPanel VerticalAlignment="Center" MaxWidth="400">
+                        <TextBlock Text="CHẤM CÔNG NHANH CHO TÀI KHOẢN HIỆN TẠI"
+                                   FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,8" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <ui:Button Content="Chấm công VÀO (Check-in)" Command="{Binding SelfCheckInCommand}" Style="{StaticResource HrmAccentButtonStyle}" Margin="0,0,10,0" />
+                            <ui:Button Content="Chấm công RA (Check-out)" Command="{Binding SelfCheckOutCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" />
+                        </StackPanel>
+
+                        <Border Height="1" Background="{DynamicResource C_SeparatorBrush}" Margin="0,0,0,16" />
+
+                        <TextBlock Text="CHẾ ĐỘ KIOSK (ĐĂNG NHẬP TÀI KHOẢN KHÁC ĐỂ CHẤM CÔNG)"
+                                   FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,10" />
+
+                        <TextBlock Text="Tên đăng nhập / Email" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <ui:TextBox Text="{Binding KioskUsername, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    ui:Element.Placeholder="Nhập tên đăng nhập nhân viên..."
+                                    ui:Element.PlaceholderEnabled="True"
+                                    Height="34" Margin="0,2,0,10" />
+
+                        <TextBlock Text="Mật khẩu" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <ui:PasswordBox Password="{Binding KioskPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        RevealButtonEnabled="True"
+                                        ui:Element.Placeholder="Nhập mật khẩu..."
+                                        ui:Element.PlaceholderEnabled="True"
+                                        Height="34" Margin="0,2,0,10" />
+
+                        <TextBlock Text="Ghi chú (tùy chọn)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <ui:TextBox Text="{Binding KioskNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Height="32" Margin="0,2,0,12" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ui:Button Content="Kiosk — Chấm công VÀO" Command="{Binding KioskCheckInCommand}" Style="{StaticResource HrmAccentButtonStyle}" Margin="0,0,10,0" />
+                            <ui:Button Content="Kiosk — Chấm công RA" Command="{Binding KioskCheckOutCommand}" Style="{StaticResource HrmSecondaryButtonStyle}" />
+                        </StackPanel>
+
+                        <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="8" Padding="10">
+                            <TextBlock Text="{Binding LastPunchResult}" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

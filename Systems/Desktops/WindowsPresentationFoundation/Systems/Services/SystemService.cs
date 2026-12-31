@@ -42,6 +42,9 @@ namespace Systems.Services
             services.AddSingleton<In_ShiftSetupViewModel, ShiftSetupViewModel>();
             services.AddSingleton<In_ScheduleAttendanceViewModel, ScheduleAttendanceViewModel>();
             services.AddSingleton<In_AttendanceRequestViewModel, AttendanceRequestViewModel>();
+            // Thêm mới: Đăng ký ViewModel 03.4 Máy chấm công & Wi-Fi nội bộ và 03.5 Kiosk & QR chấm công.
+            services.AddSingleton<In_AttendanceDevicesViewModel, AttendanceDevicesViewModel>();
+            services.AddSingleton<In_AttendanceKioskQrViewModel, AttendanceKioskQrViewModel>();
             // Thêm mới: Đăng ký 8 ViewModel trang 02 - Operations (04.1–06.2).
             services.AddSingleton<In_TodoKanbanViewModel, TodoKanbanViewModel>();
             services.AddSingleton<In_PayrollVnViewModel, PayrollVnViewModel>();
