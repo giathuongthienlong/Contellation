@@ -1,0 +1,151 @@
+<!-- Thêm mới: Màn hình 05.2 Khen thưởng (Quyết định khen thưởng & Danh mục loại khen thưởng, hỗ trợ đa công ty). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="RewardsViewTemplate" DataType="{x:Type vmi:In_RewardsViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="05.2 Khen thưởng" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="Quản lý quyết định khen thưởng, tiền thưởng, cộng điểm KPI và phê duyệt theo phạm vi công ty" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Tạo khen thưởng" Command="{Binding OpenCreateRewardDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="+ Loại khen thưởng" Command="{Binding OpenCreateTypeDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <UniformGrid Columns="3" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng quyết định khen thưởng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalRewards}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Đã phê duyệt" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding ApprovedRewards}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Tổng tiền khen thưởng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalBonusAmount, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <ui:TabControl>
+                    <ui:TabItem Header="1. Quyết định khen thưởng">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
+                            <DataGrid ItemsSource="{Binding Rewards}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                    <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="88" />
+                                    <DataGridTextColumn Header="Loại" Binding="{Binding IdRewardType}" Width="100" />
+                                    <DataGridTextColumn Header="Ngày" Binding="{Binding RewardDate, StringFormat=dd/MM/yyyy}" Width="92" />
+                                    <DataGridTextColumn Header="Lý do" Binding="{Binding Reason}" Width="220" />
+                                    <DataGridTextColumn Header="Thưởng (đ)" Binding="{Binding BonusAmount, StringFormat={}{0:N0}}" Width="108" />
+                                    <DataGridTextColumn Header="+KPI" Binding="{Binding KpiBonusPoints, StringFormat={}{0:0.##}}" Width="60" />
+                                    <DataGridTextColumn Header="Trạng thái" Binding="{Binding ApprovalStatus}" Width="90" />
+                                    <DataGridTemplateColumn Header="Thao tác" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <StackPanel.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </StackPanel.Visibility>
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Duyệt" Command="{Binding DataContext.ApproveRewardCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" Margin="0,0,8,0" />
+                                                        <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Từ chối" Command="{Binding DataContext.RejectRewardCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                                    </StackPanel>
+                                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </ui:TabItem>
+                    <ui:TabItem Header="2. Danh mục loại khen thưởng">
+                        <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
+                            <DataGrid ItemsSource="{Binding RewardTypes}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="84" />
+                                    <DataGridTextColumn Header="Mã loại" Binding="{Binding Code}" Width="110" />
+                                    <DataGridTextColumn Header="Tên loại khen thưởng" Binding="{Binding DisplayName}" Width="*" />
+                                    <DataGridTextColumn Header="Thưởng mặc định" Binding="{Binding DefaultBonusAmount, StringFormat={}{0:N0} đ}" Width="130" />
+                                    <DataGridTextColumn Header="Điểm KPI cộng" Binding="{Binding DefaultKpiBonusPoints, StringFormat={}{0:0.##}}" Width="100" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </ui:TabItem>
+                </ui:TabControl>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate x:Key="RewardCreateDialogTemplate" DataType="{x:Type vmi:In_RewardsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Tạo quyết định khen thưởng" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <TextBlock Text="Nhân sự *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding NewRewardEmployee}" DisplayMemberPath="DisplayName" Margin="0,0,0,10" />
+                <TextBlock Text="Loại khen thưởng *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:ComboBox ItemsSource="{Binding RewardTypes}" SelectedItem="{Binding NewRewardType}" DisplayMemberPath="DisplayName" Margin="0,0,0,10" />
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardDateText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="2"><TextBlock Text="Tiền thưởng (đ)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardBonusText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="4"><TextBlock Text="Cộng KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewRewardKpiText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                </Grid>
+                <TextBlock Text="Lý do khen thưởng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding NewRewardReason, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" Margin="0,0,0,14" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu khen thưởng" Command="{Binding CreateRewardCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="RewardTypeCreateDialogTemplate" DataType="{x:Type vmi:In_RewardsViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Thêm loại khen thưởng" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:TextBox Text="{Binding NewTypeCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mã loại (VD: RW_STAR)" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewTypeName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên loại khen thưởng" Margin="0,0,0,8" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ui:TextBox Grid.Column="0" Text="{Binding NewTypeBonusText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Thưởng mặc định (đ)" />
+                    <ui:TextBox Grid.Column="2" Text="{Binding NewTypeKpiText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Cộng KPI" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu loại" Command="{Binding CreateTypeCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
