@@ -4,6 +4,8 @@ namespace DTO.Interfaces.HRM
     public interface In_PayrollSummary
     {
         string PayId { get; set; }
+        // Thêm mới: Bổ sung CompanyId để API (.NET 6+) luôn tuần tự hóa phạm vi công ty cho quy tắc chỉ xem công ty con trên WPF.
+        string? CompanyId { get; set; }
         string? PeriodId { get; set; }
         string IdEmployee { get; set; }
         string EmployeeName { get; set; }
