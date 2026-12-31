@@ -1,0 +1,234 @@
+<!-- Thêm mới: Màn hình 05.3 Hợp đồng · Tài sản · Đào tạo (3 tab kèm Dialog tạo mới cho từng phân hệ, đa công ty chỉ xem công ty con). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="ContractsAssetsTrainingViewTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="05.3 Hợp đồng · Tài sản · Đào tạo" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="Theo dõi hợp đồng lao động sắp hết hạn, tài sản cấp phát và các khóa đào tạo nội bộ" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0"><StackPanel><TextBlock Text="Tổng hợp đồng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" /><TextBlock Text="{Binding TotalContracts}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" /></StackPanel></Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0"><StackPanel><TextBlock Text="HĐ sắp hết hạn (30 ngày)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" /><TextBlock Text="{Binding ExpiringContracts}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_WarningBrush}" Margin="0,4,0,0" /></StackPanel></Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0"><StackPanel><TextBlock Text="Tài sản công ty" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" /><TextBlock Text="{Binding TotalAssets}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" /></StackPanel></Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}"><StackPanel><TextBlock Text="Khóa đào tạo" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" /><TextBlock Text="{Binding TotalCourses}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" /></StackPanel></Border>
+                </UniformGrid>
+
+                <ui:TabControl>
+                    <!-- Tab 1: Hợp đồng lao động -->
+                    <ui:TabItem Header="1. Hợp đồng lao động">
+                        <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm hợp đồng" Command="{Binding OpenCreateContractDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource HrmCardBorderStyle}">
+                                <DataGrid ItemsSource="{Binding Contracts}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                        <DataGridTextColumn Header="Số HĐ" Binding="{Binding ContractNumber}" Width="130" />
+                                        <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="88" />
+                                        <DataGridTextColumn Header="Loại HĐ" Binding="{Binding ContractType}" Width="110" />
+                                        <DataGridTextColumn Header="Bắt đầu" Binding="{Binding StartDate, StringFormat=dd/MM/yyyy}" Width="92" />
+                                        <DataGridTextColumn Header="Kết thúc" Binding="{Binding EndDate, StringFormat=dd/MM/yyyy}" Width="92" />
+                                        <DataGridTextColumn Header="Lương CB" Binding="{Binding BaseSalary, StringFormat={}{0:N0} đ}" Width="116" />
+                                        <DataGridTextColumn Header="Trạng thái" Binding="{Binding ContractStatus}" Width="90" />
+                                        <DataGridTemplateColumn Header="Quyền" Width="*">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1" HorizontalAlignment="Left">
+                                                        <Border.Visibility>
+                                                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                                <Binding Path="CompanyId" />
+                                                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                            </MultiBinding>
+                                                        </Border.Visibility>
+                                                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+                        </StackPanel>
+                    </ui:TabItem>
+
+                    <!-- Tab 2: Tài sản & Cấp phát -->
+                    <ui:TabItem Header="2. Tài sản &amp; Cấp phát">
+                        <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm tài sản" Command="{Binding OpenCreateAssetDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="+ Cấp phát tài sản" Command="{Binding OpenAssignAssetDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Danh mục tài sản" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                    <DataGrid ItemsSource="{Binding Assets}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                            <DataGridTextColumn Header="Mã TS" Binding="{Binding AssetCode}" Width="110" />
+                                            <DataGridTextColumn Header="Tên tài sản" Binding="{Binding DisplayName}" Width="*" />
+                                            <DataGridTextColumn Header="Nhóm" Binding="{Binding Category}" Width="110" />
+                                            <DataGridTextColumn Header="Serial" Binding="{Binding SerialNumber}" Width="130" />
+                                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding AssetStatus}" Width="96" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource HrmCardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Lịch sử cấp phát cho nhân sự" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                    <DataGrid ItemsSource="{Binding AssetAssignments}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                            <DataGridTextColumn Header="Mã TS" Binding="{Binding IdAsset}" Width="110" />
+                                            <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="90" />
+                                            <DataGridTextColumn Header="Ngày giao" Binding="{Binding AssignedDate, StringFormat=dd/MM/yyyy}" Width="96" />
+                                            <DataGridTextColumn Header="Tình trạng" Binding="{Binding ConditionOnAssign}" Width="*" />
+                                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="96" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ui:TabItem>
+
+                    <!-- Tab 3: Đào tạo -->
+                    <ui:TabItem Header="3. Đào tạo">
+                        <StackPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+                                <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Tạo khóa học" Command="{Binding OpenCreateCourseDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="+ Ghi danh nhân sự" Command="{Binding OpenEnrollDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Danh sách khóa đào tạo" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                    <DataGrid ItemsSource="{Binding Courses}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                            <DataGridTextColumn Header="Mã khóa" Binding="{Binding CourseCode}" Width="110" />
+                                            <DataGridTextColumn Header="Tên khóa học" Binding="{Binding DisplayName}" Width="*" />
+                                            <DataGridTextColumn Header="Giảng viên" Binding="{Binding Trainer}" Width="150" />
+                                            <DataGridTextColumn Header="Bắt đầu" Binding="{Binding StartDate, StringFormat=dd/MM/yyyy}" Width="96" />
+                                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="96" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource HrmCardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Danh sách ghi danh &amp; chứng chỉ" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                                    <DataGrid ItemsSource="{Binding Enrollments}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                                            <DataGridTextColumn Header="Mã khóa" Binding="{Binding IdCourse}" Width="110" />
+                                            <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="90" />
+                                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding EnrollmentStatus}" Width="110" />
+                                            <DataGridTextColumn Header="Điểm" Binding="{Binding Score, StringFormat={}{0:0.##}}" Width="70" />
+                                            <DataGridTextColumn Header="Chứng chỉ" Binding="{Binding CertificateIssued}" Width="*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ui:TabItem>
+                </ui:TabControl>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <!-- Dialogs for 05.3 -->
+    <DataTemplate x:Key="ContractCreateDialogTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Thêm hợp đồng lao động" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding NewContractEmployee}" DisplayMemberPath="DisplayName" ToolTip="Chọn nhân sự..." Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewContractNumber, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Số hợp đồng" Margin="0,0,0,8" />
+                <ui:ComboBox ItemsSource="{Binding ContractTypeOptions}" SelectedItem="{Binding NewContractType}" Margin="0,0,0,8" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <ui:TextBox Grid.Column="0" Text="{Binding NewContractStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Bắt đầu" />
+                    <ui:TextBox Grid.Column="2" Text="{Binding NewContractEndText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Kết thúc" />
+                    <ui:TextBox Grid.Column="4" Text="{Binding NewContractSalaryText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Lương CB" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu hợp đồng" Command="{Binding CreateContractCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="AssetCreateDialogTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Thêm tài sản công ty" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:TextBox Text="{Binding NewAssetCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mã tài sản" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewAssetName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên tài sản" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewAssetCategory, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhóm (Laptop, Màn hình...)" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewAssetSerial, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Số Serial" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu tài sản" Command="{Binding CreateAssetCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="AssetAssignDialogTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Cấp phát tài sản cho nhân sự" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:ComboBox ItemsSource="{Binding Assets}" SelectedItem="{Binding AssignAssetItem}" DisplayMemberPath="DisplayName" Margin="0,0,0,8" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding AssignEmployee}" DisplayMemberPath="DisplayName" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding AssignCondition, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tình trạng khi giao" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Cấp phát" Command="{Binding AssignAssetCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CourseCreateDialogTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Tạo khóa đào tạo mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:TextBox Text="{Binding NewCourseCode, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Mã khóa học" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewCourseName, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên khóa học" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewCourseTrainer, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Giảng viên" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewCourseStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Ngày bắt đầu (yyyy-MM-dd)" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tạo khóa học" Command="{Binding CreateCourseCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="CourseEnrollDialogTemplate" DataType="{x:Type vmi:In_ContractsAssetsTrainingViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Ghi danh nhân sự vào khóa đào tạo" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:ComboBox ItemsSource="{Binding Courses}" SelectedItem="{Binding EnrollCourse}" DisplayMemberPath="DisplayName" Margin="0,0,0,8" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding EnrollEmployee}" DisplayMemberPath="DisplayName" Margin="0,0,0,12" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Ghi danh" Command="{Binding EnrollCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
