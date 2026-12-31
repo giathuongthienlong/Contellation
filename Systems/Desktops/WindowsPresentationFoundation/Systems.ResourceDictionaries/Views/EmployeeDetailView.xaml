@@ -1,4 +1,4 @@
-<!-- Thêm mới: Màn hình 02.2 Hồ sơ nhân sự chi tiết 8 tab — Thông tin chung, Liên hệ & Địa chỉ 3 cấp VN, Gia đình, Ngân hàng, Hợp đồng, Giấy tờ hẹn nộp, Đánh giá thử việc, Công tác & Chế độ. -->
+<!-- Thêm mới: Màn hình 02.2 Hồ sơ nhân sự chi tiết 8 tab — Thông tin chung, Liên hệ & Địa chỉ 2 cấp VN, Gia đình, Ngân hàng, Hợp đồng, Giấy tờ hẹn nộp, Đánh giá thử việc, Công tác & Chế độ. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
@@ -168,23 +168,22 @@
 
                             <Border Style="{StaticResource HrmCardBorderStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Địa chỉ hành chính 3 cấp Việt Nam (Tỉnh / Quận / Phường)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                                    <!-- Sửa: Cập nhật tiêu đề theo địa giới 2 cấp áp dụng từ 01/07/2025. -->
+                                        <TextBlock Text="Địa chỉ hành chính 2 cấp Việt Nam (Tỉnh/Thành phố / Phường/Xã)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
                                     <Grid Margin="0,0,0,10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="120" /><ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="10" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <ui:ComboBox Grid.Column="0" ItemsSource="{Binding AddressTypeOptions}" SelectedItem="{Binding NewAddressType, Mode=TwoWay}" />
-                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
-                                        <ui:ComboBox Grid.Column="2" ItemsSource="{Binding Provinces}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedProvince, Mode=TwoWay}" ui:Element.Placeholder="Chọn Tỉnh/Thành phố" ToolTip="Chọn Tỉnh/Thành phố" ui:Element.PlaceholderEnabled="True" />
-                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
-                                        <ui:ComboBox Grid.Column="4" ItemsSource="{Binding Districts}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedDistrict, Mode=TwoWay}" ui:Element.Placeholder="Chọn Quận/Huyện" ToolTip="Chọn Quận/Huyện" ui:Element.PlaceholderEnabled="True" />
-                                        <!-- Sửa: Đơn vị hành chính chỉ có thuộc tính Name, không có DisplayName nên trước đây ô chọn bị trống; thêm gợi ý khi chưa chọn. -->
-                                        <ui:ComboBox Grid.Column="6" ItemsSource="{Binding Wards}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedWard, Mode=TwoWay}" ui:Element.Placeholder="Chọn Phường/Xã" ToolTip="Chọn Phường/Xã" ui:Element.PlaceholderEnabled="True" />
-                                    </Grid>
-                                    <DockPanel Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" /><ColumnDefinition Width="10" />
+                                                <!-- Sửa: Bỏ cột Quận/Huyện và chia đều chiều rộng cho hai cấp địa chỉ còn lại. -->
+                                                <ColumnDefinition Width="*" /><ColumnDefinition Width="10" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:ComboBox Grid.Column="0" ItemsSource="{Binding AddressTypeOptions}" SelectedItem="{Binding NewAddressType, Mode=TwoWay}" />
+                                            <!-- Sửa: Hiển thị 34 Tỉnh/Thành phố mới bằng thuộc tính Name. -->
+                                            <ui:ComboBox Grid.Column="2" ItemsSource="{Binding Provinces2025}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedProvince2025, Mode=TwoWay}" ui:Element.Placeholder="Chọn Tỉnh/Thành phố" ToolTip="Chọn Tỉnh/Thành phố" ui:Element.PlaceholderEnabled="True" />
+                                            <!-- Sửa: Chọn trực tiếp Phường/Xã/Đặc khu theo Tỉnh/Thành phố, bỏ ô Quận/Huyện. -->
+                                            <ui:ComboBox Grid.Column="4" ItemsSource="{Binding Wards2025}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedWard2025, Mode=TwoWay}" ui:Element.Placeholder="Chọn Phường/Xã" ToolTip="Chọn Phường/Xã/Đặc khu" ui:Element.PlaceholderEnabled="True" />
+                                        </Grid>
+                                        <DockPanel Margin="0,0,0,12">
                                         <Button DockPanel.Dock="Right" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm địa chỉ" Command="{Binding AddAddressCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" Margin="10,0,0,0" />
                                         <ui:CheckBox DockPanel.Dock="Right" Content="Địa chỉ chính" IsChecked="{Binding NewAddressIsPrimary, Mode=TwoWay}" VerticalAlignment="Center" Margin="10,0,0,0" />
                                         <!-- Sửa: Bật chữ gợi ý vì mặc định thư viện đang tắt, giúp người dùng biết cần nhập thông tin gì. -->
@@ -197,6 +196,8 @@
                                                     <StackPanel>
                                                         <TextBlock Text="{Binding AddressType}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_LinkBrush}" />
                                                         <TextBlock Text="{Binding FullAddress}" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                        <!-- Thêm mới: Cho biết địa chỉ vẫn giữ theo địa giới cũ; người dùng có thể thêm địa chỉ mới nếu cần. -->
+                                                        <TextBlock Text="Địa chỉ cũ (trước 01/07/2025)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Visibility="{Binding IsLegacy, Converter={StaticResource HrmBoolToVis}}" />
                                                     </StackPanel>
                                                 </Border>
                                             </DataTemplate>
