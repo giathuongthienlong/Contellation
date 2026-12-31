@@ -1,0 +1,178 @@
+<!-- Thêm mới: Màn hình 04.2 Tính lương chuẩn VN (BHXH 8%, BHYT 1.5%, BHTN 1%, thuế TNCN 7 bậc, Dialog tạo kỳ lương & chi tiết phiếu lương). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="PayrollVnViewTemplate" DataType="{x:Type vmi:In_PayrollVnViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="04.2 Tính lương chuẩn VN" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="BHXH 8% · BHYT 1.5% · BHTN 1% · Giảm trừ bản thân 11tr &amp; NPT 4.4tr · Thuế TNCN lũy tiến 7 bậc" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:ComboBox Width="160" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" DisplayMemberPath="PeriodId" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="+ Kỳ lương" Command="{Binding OpenCreatePeriodDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tính lương VN" Command="{Binding CalculatePayrollCommand}" Visibility="{Binding CanApprove, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 4 thẻ tổng quỹ lương -->
+                <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng lương Gross" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalGross, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng BHXH / BHYT / BHTN" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalInsurance, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng thuế TNCN (7 bậc)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalPit, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_WarningBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Tổng thực nhận (Net)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalNet, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Bảng lương chi tiết -->
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <DataGrid ItemsSource="{Binding Summaries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                            <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="86" />
+                            <DataGridTextColumn Header="Họ và tên" Binding="{Binding EmployeeName}" Width="160" />
+                            <DataGridTextColumn Header="Công" Binding="{Binding TotalWorkDay, StringFormat={}{0:0.#}}" Width="58" />
+                            <DataGridTextColumn Header="Gross (đ)" Binding="{Binding GrossSalary, StringFormat={}{0:N0}}" Width="110" />
+                            <DataGridTextColumn Header="BHXH" Binding="{Binding SocialInsurance, StringFormat={}{0:N0}}" Width="92" />
+                            <DataGridTextColumn Header="BHYT+BHTN" Binding="{Binding HealthInsurance, StringFormat={}{0:N0}}" Width="92" />
+                            <DataGridTextColumn Header="Thuế TNCN" Binding="{Binding PIT, StringFormat={}{0:N0}}" Width="96" />
+                            <DataGridTextColumn Header="Thực nhận (Net)" Binding="{Binding NetSalary, StringFormat={}{0:N0}}" Width="118" />
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding PayrollStatus}" Width="90" />
+                            <DataGridTemplateColumn Header="Thao tác" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Phiếu lương"
+                                                    Command="{Binding DataContext.OpenPayslipDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Margin="0,0,8,0" />
+                                            <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1">
+                                                <Border.Visibility>
+                                                    <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                        <Binding Path="CompanyId" />
+                                                        <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                    </MultiBinding>
+                                                </Border.Visibility>
+                                                <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <!-- Dialog tạo kỳ lương mới -->
+    <DataTemplate x:Key="PayrollPeriodCreateDialogTemplate" DataType="{x:Type vmi:In_PayrollVnViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Tạo kỳ lương mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <TextBlock Text="Mã kỳ lương (VD: PP202701)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding NewPeriodId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Năm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewYearText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tháng" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewMonthText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Ngày công chuẩn" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewStandardDaysText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tạo kỳ lương" Command="{Binding CreatePeriodCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog chi tiết phiếu lương chuẩn VN -->
+    <DataTemplate x:Key="PayrollPayslipDialogTemplate" DataType="{x:Type vmi:In_PayrollVnViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="PHIẾU LƯƠNG CHI TIẾT (CHUẨN VN)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}">
+                            <Run Text="{Binding SelectedPayslip.EmployeeName}" /><Run Text=" (" /><Run Text="{Binding SelectedPayslip.IdEmployee}" /><Run Text=") · Công ty: " /><Run Text="{Binding SelectedPayslip.CompanyId}" />
+                        </TextBlock>
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" />
+                </DockPanel>
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,10">
+                    <UniformGrid Columns="2">
+                        <TextBlock Text="{Binding SelectedPayslip.BaseSalary, StringFormat=Lương cơ bản: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.InsuranceSalary, StringFormat=Lương đóng BH: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.ActualBasePay, StringFormat=Lương theo công: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.OvertimePay, StringFormat=Lương tăng ca (OT): {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.Allowance, StringFormat=Phụ cấp chịu thuế: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.NonTaxableAllowance, StringFormat=Phụ cấp miễn thuế: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.Bonus, StringFormat=Thưởng khác: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.KpiBonus, StringFormat=Thưởng KPI: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                    </UniformGrid>
+                </Border>
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,10">
+                    <UniformGrid Columns="2">
+                        <TextBlock Text="{Binding SelectedPayslip.SocialInsurance, StringFormat=BHXH (8%): -{0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.HealthInsurance, StringFormat=BHYT (1.5%): -{0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.UnemploymentInsurance, StringFormat=BHTN (1%): -{0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.PersonalDeduction, StringFormat=Giảm trừ bản thân: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.DependentDeduction, StringFormat=Giảm trừ NPT: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.TaxableIncome, StringFormat=Thu nhập tính thuế: {0:N0} đ}" Margin="0,3" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.PIT, StringFormat=Thuế TNCN (7 bậc): -{0:N0} đ}" Margin="0,3" FontWeight="SemiBold" Foreground="{DynamicResource C_WarningBrush}" />
+                        <TextBlock Text="{Binding SelectedPayslip.KpiGrade, StringFormat=Xếp loại KPI: {0}}" Margin="0,3" Foreground="{DynamicResource C_AccentBrush}" />
+                    </UniformGrid>
+                </Border>
+                <Border Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}">
+                    <DockPanel LastChildFill="False">
+                        <TextBlock DockPanel.Dock="Left" Text="{Binding SelectedPayslip.GrossSalary, StringFormat=Tổng Gross: {0:N0} đ}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedPayslip.NetSalary, StringFormat=THỰC NHẬN (NET): {0:N0} đ}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" />
+                    </DockPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
