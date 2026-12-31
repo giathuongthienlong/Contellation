@@ -26,6 +26,9 @@
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/ContractsAssetsTrainingView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/PermissionsView.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/InternalChatView.xaml" />
+        <!-- Thêm mới: Merge 03.4 Máy chấm công & Wi-Fi nội bộ và 03.5 Kiosk & QR chấm công. -->
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/AttendanceDevicesView.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Views/AttendanceKioskQrView.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="MainShellViewTemplate" DataType="{x:Type vmi:In_MainShellViewModel}">
@@ -365,6 +368,13 @@
                     <ContentControl Content="{Binding InternalChat}"
                                     ContentTemplate="{StaticResource InternalChatViewTemplate}"
                                     Visibility="{Binding IsInternalChatSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <!-- Thêm mới: Vùng hiển thị màn hình 03.4 Máy chấm công & Wi-Fi và 03.5 Kiosk & QR chấm công. -->
+                    <ContentControl Content="{Binding AttendanceDevices}"
+                                    ContentTemplate="{StaticResource AttendanceDevicesViewTemplate}"
+                                    Visibility="{Binding IsAttendanceDevicesSelected, Converter={StaticResource HrmBoolToVis}}" />
+                    <ContentControl Content="{Binding AttendanceKioskQr}"
+                                    ContentTemplate="{StaticResource AttendanceKioskQrViewTemplate}"
+                                    Visibility="{Binding IsAttendanceKioskQrSelected, Converter={StaticResource HrmBoolToVis}}" />
 
                     <!-- Màn hình thông tin phân quyền cho các mục menu ngoài Core HRM (Vi phạm, Lương, Phân quyền...) -->
                     <Border Margin="24"
