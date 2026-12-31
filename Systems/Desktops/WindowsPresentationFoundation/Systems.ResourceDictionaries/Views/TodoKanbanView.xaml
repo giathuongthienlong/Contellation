@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <!-- Thẻ công việc dùng chung cho 3 cột Kanban -->
@@ -52,11 +55,14 @@
             <StackPanel Margin="24,18,24,24">
                 <DockPanel LastChildFill="False" Margin="0,0,0,14">
                     <StackPanel DockPanel.Dock="Left">
-                        <TextBlock Text="04.1 To-do Kanban" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
-                        <TextBlock Text="Quy trình 3 bước bắt buộc: Nhiệm vụ được giao → Kiểm thử → Hoàn thành &amp; Đánh giá KPI" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="04.1 Bảng theo dõi công việc" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="Quy trình 3 bước bắt buộc: Đã giao → Đang kiểm thử → Hoàn thành &amp; Đánh giá KPI" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Giao nhiệm vụ" Command="{Binding OpenCreateDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Giao công việc" Command="{Binding OpenCreateDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
                         <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
                     </StackPanel>
                 </DockPanel>
@@ -65,7 +71,8 @@
                 <UniformGrid Columns="4" Margin="0,0,0,14">
                     <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="Nhiệm vụ được giao" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="Đã giao" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             <TextBlock Text="{Binding AssignedCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
@@ -77,7 +84,8 @@
                     </Border>
                     <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="Đã hoàn thành" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="Hoàn thành" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             <TextBlock Text="{Binding CompletedCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
                         </StackPanel>
                     </Border>
@@ -92,7 +100,8 @@
                 <!-- Thanh lọc -->
                 <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <ui:TextBox Width="240" Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tìm mã nhiệm vụ, tiêu đề, người nhận..." Margin="0,0,10,0" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <ui:TextBox Width="240" Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tìm mã công việc, tiêu đề, người nhận..." Margin="0,0,10,0" />
                         <ui:ComboBox Width="200" ItemsSource="{Binding Departments}" SelectedItem="{Binding FilterDepartment}" DisplayMemberPath="DisplayName" ToolTip="Tất cả phòng ban" Margin="0,0,10,0" />
                         <ui:ComboBox Width="220" ItemsSource="{Binding Employees}" SelectedItem="{Binding FilterEmployee}" DisplayMemberPath="DisplayName" ToolTip="Tất cả nhân sự" />
                     </WrapPanel>
@@ -111,7 +120,8 @@
                     <!-- Cột 1: Assigned -->
                     <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="{Binding AssignedCount, StringFormat=1. Nhiệm vụ được giao ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="{Binding AssignedCount, StringFormat=1. Đã giao ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
                             <ItemsControl ItemsSource="{Binding AssignedTasks}" ItemTemplate="{StaticResource TodoKanbanCardTemplate}" />
                         </StackPanel>
                     </Border>
@@ -119,7 +129,8 @@
                     <!-- Cột 2: Testing -->
                     <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="{Binding TestingCount, StringFormat=2. Kiểm thử ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,0,0,10" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="{Binding TestingCount, StringFormat=2. Đang kiểm thử ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,0,0,10" />
                             <ItemsControl ItemsSource="{Binding TestingTasks}" ItemTemplate="{StaticResource TodoKanbanCardTemplate}" />
                         </StackPanel>
                     </Border>
@@ -140,7 +151,8 @@
     <DataTemplate x:Key="TodoTaskCreateDialogTemplate" DataType="{x:Type vmi:In_TodoKanbanViewModel}">
         <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
             <StackPanel>
-                <TextBlock Text="Giao nhiệm vụ mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                <TextBlock Text="Giao công việc mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -148,12 +160,14 @@
                         <ColumnDefinition Width="2*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Mã nhiệm vụ" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="Mã công việc" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
                         <ui:TextBox Text="{Binding NewTaskCode, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Tiêu đề *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ui:TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhập tiêu đề nhiệm vụ..." />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <ui:TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhập tiêu đề công việc..." />
                     </StackPanel>
                 </Grid>
                 <TextBlock Text="Mô tả chi tiết" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
@@ -184,13 +198,16 @@
                         <ui:TextBox Text="{Binding NewWeightText, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="Hạn hoàn thành (yyyy-MM-dd)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <ui:TextBox Text="{Binding NewDueDateText, UpdateSourceTrigger=PropertyChanged}" />
+                        <!-- Sửa: Bỏ hướng dẫn định dạng máy vì ngày đã chọn bằng lịch và hiển thị dd/MM/yyyy. -->
+                        <TextBlock Text="Hạn hoàn thành (dd/MM/yyyy)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <!-- Sửa: Thay TextBox NewDueDateText bằng DatePicker của thư viện để chọn ngày. -->
+                        <ui:DatePicker SelectedDate="{Binding NewDueDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn hạn hoàn thành" />
                     </StackPanel>
                 </Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
-                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu nhiệm vụ" Command="{Binding CreateTaskCommand}" />
+                    <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu công việc" Command="{Binding CreateTaskCommand}" />
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -207,7 +224,8 @@
                 <TextBlock FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,10">
                     <Run Text="Mã: " /><Run Text="{Binding SelectedTask.TaskCode}" />
                     <Run Text=" · Công ty: " /><Run Text="{Binding SelectedTask.CompanyId}" />
-                    <Run Text=" · Trạng thái: " /><Run Text="{Binding SelectedTask.StatusName}" />
+                    <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                    <Run Text=" · Trạng thái: " /><Run Text="{Binding SelectedTask.Status, Converter={StaticResource HrmTaskStatusToVietnamese}}" />
                     <Run Text=" · Điểm: " /><Run Text="{Binding SelectedTask.Score10, StringFormat={}{0:0.##}}" />
                 </TextBlock>
                 <TextBlock Text="{Binding SelectedTask.Description}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
@@ -215,11 +233,13 @@
                 <!-- Chuyển bước -->
                 <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12" Visibility="{Binding IsSelectedTaskWritable, Converter={StaticResource HrmBoolToVis}}">
                     <StackPanel>
-                        <TextBlock Text="Chuyển bước &amp; Đánh giá nhiệm vụ" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="Chuyển bước &amp; Đánh giá công việc" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
                         <ui:TextBox Text="{Binding StageNote, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Ghi chú chuyển bước..." Margin="0,0,0,8" />
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Chuyển sang Kiểm thử" Command="{Binding MoveToTestingCommand}" Visibility="{Binding CanTransitionToTesting, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
-                            <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Hoàn thành (Pass)" Command="{Binding MoveToCompletedCommand}" Visibility="{Binding CanTransitionToCompleted, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Hoàn thành (Đạt)" Command="{Binding MoveToCompletedCommand}" Visibility="{Binding CanTransitionToCompleted, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
                             <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Trả lại bước 1" Command="{Binding ReturnToAssignedCommand}" Visibility="{Binding CanReturnToAssigned, Converter={StaticResource HrmBoolToVis}}" />
                         </StackPanel>
                         <Grid>

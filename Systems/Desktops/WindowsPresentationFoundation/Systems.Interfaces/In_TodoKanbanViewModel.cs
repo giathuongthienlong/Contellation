@@ -37,7 +37,9 @@ namespace Systems.Interfaces
         En_Department? NewAssignedDepartment { get; set; }
         byte NewPriority { get; set; }
         string NewWeightText { get; set; }
-        string NewDueDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewDueDateText kiểu string bằng NewDueDate kiểu DateTime?.
+        DateTime? NewDueDate { get; set; }
 
         // Chi tiết / Chuyển bước / Đánh giá / Bình luận (Dialog)
         En_TodoTask? SelectedTask { get; set; }

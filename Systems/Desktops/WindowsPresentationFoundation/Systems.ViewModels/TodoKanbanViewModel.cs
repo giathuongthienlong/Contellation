@@ -35,7 +35,8 @@ namespace Systems.ViewModels
         private En_Department? _newAssignedDepartment;
         private byte _newPriority = 2;
         private string _newWeightText = "1.0";
-        private string _newDueDateText = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewDueDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newDueDate = DateTime.Today.AddDays(7);
 
         private En_TodoTask? _selectedTask;
         private string _stageNote = string.Empty;
@@ -72,7 +73,9 @@ namespace Systems.ViewModels
         public En_Department? NewAssignedDepartment { get => _newAssignedDepartment; set => SetProperty(ref _newAssignedDepartment, value); }
         public byte NewPriority { get => _newPriority; set => SetProperty(ref _newPriority, value); }
         public string NewWeightText { get => _newWeightText; set => SetProperty(ref _newWeightText, value); }
-        public string NewDueDateText { get => _newDueDateText; set => SetProperty(ref _newDueDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewDueDateText bằng NewDueDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewDueDate { get => _newDueDate; set => SetProperty(ref _newDueDate, value); }
 
         public En_TodoTask? SelectedTask
         {
@@ -172,7 +175,8 @@ namespace Systems.ViewModels
             }
             catch (Exception ex)
             {
-                _toast.Error(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Error(ex.Message, "04.1 Bảng theo dõi công việc");
             }
             finally
             {
@@ -215,7 +219,8 @@ namespace Systems.ViewModels
 
         private void OpenCreateDialog()
         {
-            if (!CanCreate) { _toast.Warning("Bạn không có quyền tạo nhiệm vụ.", "04.1 To-do Kanban"); return; }
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            if (!CanCreate) { _toast.Warning("Bạn không có quyền tạo công việc.", "04.1 Bảng theo dõi công việc"); return; }
             NewTaskCode = $"TSK-{DateTime.Now:MMddHHmm}";
             NewTitle = string.Empty;
             NewDescription = string.Empty;
@@ -223,17 +228,25 @@ namespace Systems.ViewModels
             NewAssignedDepartment = Departments.FirstOrDefault(d => string.Equals(d.CompanyId, ActiveCompanyId, StringComparison.OrdinalIgnoreCase)) ?? Departments.FirstOrDefault();
             NewPriority = 2;
             NewWeightText = "1.0";
-            NewDueDateText = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd");
+            // Sửa: Đặt lại NewDueDate bằng DateTime thay cho chuỗi.
+            NewDueDate = DateTime.Today.AddDays(7);
             _dialog.ShowDialog(this, "TodoTaskCreateDialogTemplate", width: 640, maxHeight: 680);
         }
 
         private async Task CreateTaskAsync()
         {
-            if (string.IsNullOrWhiteSpace(NewTitle)) { _toast.Warning("Vui lòng nhập tiêu đề nhiệm vụ.", "04.1 To-do Kanban"); return; }
-            if (NewAssignedTo is null && NewAssignedDepartment is null) { _toast.Warning("Vui lòng chọn nhân sự hoặc phòng ban nhận việc.", "04.1 To-do Kanban"); return; }
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            if (string.IsNullOrWhiteSpace(NewTitle)) { _toast.Warning("Vui lòng nhập tiêu đề công việc.", "04.1 Bảng theo dõi công việc"); return; }
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            if (NewAssignedTo is null && NewAssignedDepartment is null) { _toast.Warning("Vui lòng chọn nhân sự hoặc phòng ban nhận việc.", "04.1 Bảng theo dõi công việc"); return; }
 
             decimal weight = decimal.TryParse(NewWeightText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal w) && w > 0 ? w : 1m;
-            DateTime? dueDate = DateTime.TryParse(NewDueDateText, out DateTime dt) ? dt : DateTime.Today.AddDays(7);
+            // Sửa: Lấy hạn hoàn thành từ DatePicker và kiểm tra không trước ngày bắt đầu.
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            if (!NewDueDate.HasValue) { _toast.Error("Vui lòng chọn hạn hoàn thành.", "04.1 Bảng theo dõi công việc"); return; }
+            DateTime? dueDate = NewDueDate?.Date;
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            if (dueDate!.Value.Date < DateTime.Today) { _toast.Error("Hạn hoàn thành không được trước ngày bắt đầu là hôm nay.", "04.1 Bảng theo dõi công việc"); return; }
             string actorId = ResolveActorEmployeeId();
 
             try
@@ -254,12 +267,14 @@ namespace Systems.ViewModels
                 };
                 await _apiClient.CreateTaskAsync(req);
                 _dialog.CloseActiveDialog();
-                _toast.Success("Đã tạo nhiệm vụ mới thành công.", "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Success("Đã tạo công việc mới thành công.", "04.1 Bảng theo dõi công việc");
                 await LoadAsync();
             }
             catch (Exception ex)
             {
-                _toast.Error(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Error(ex.Message, "04.1 Bảng theo dõi công việc");
             }
         }
 
@@ -285,7 +300,8 @@ namespace Systems.ViewModels
             }
             catch (Exception ex)
             {
-                _toast.Warning(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Warning(ex.Message, "04.1 Bảng theo dõi công việc");
             }
         }
 
@@ -301,16 +317,18 @@ namespace Systems.ViewModels
                     ChangedByEmployeeId = actorId,
                     TesterEmployeeId = targetStatus == "Testing" || targetStatus == "Completed" ? actorId : null,
                     TestResult = targetStatus == "Completed" ? TestResultText : null,
-                    Note = string.IsNullOrWhiteSpace(StageNote) ? $"Chuyển trạng thái sang {targetStatus}" : StageNote.Trim()
+                    Note = string.IsNullOrWhiteSpace(StageNote) ? $"Chuyển trạng thái sang {Services.HrmTaskStatusText.Get(targetStatus)}" : StageNote.Trim()
                 };
                 await _apiClient.TransitionTaskStageAsync(SelectedTask.TaskId, req);
-                _toast.Success($"Đã chuyển nhiệm vụ sang {targetStatus}.", "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Success($"Đã chuyển công việc sang trạng thái {Services.HrmTaskStatusText.Get(targetStatus)}.", "04.1 Bảng theo dõi công việc");
                 _dialog.CloseActiveDialog();
                 await LoadAsync();
             }
             catch (Exception ex)
             {
-                _toast.Error(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Error(ex.Message, "04.1 Bảng theo dõi công việc");
             }
         }
 
@@ -319,7 +337,8 @@ namespace Systems.ViewModels
             if (SelectedTask is null || !IsSelectedTaskWritable) return;
             if (!decimal.TryParse(EvalScoreText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal score) || score < 0 || score > 10)
             {
-                _toast.Warning("Điểm đánh giá phải từ 0 đến 10.", "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Warning("Điểm đánh giá phải từ 0 đến 10.", "04.1 Bảng theo dõi công việc");
                 return;
             }
             try
@@ -331,13 +350,15 @@ namespace Systems.ViewModels
                     EvaluationComment = EvalComment?.Trim()
                 };
                 await _apiClient.EvaluateTaskAsync(SelectedTask.TaskId, req);
-                _toast.Success("Đã lưu đánh giá nhiệm vụ.", "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Success("Đã lưu đánh giá công việc.", "04.1 Bảng theo dõi công việc");
                 _dialog.CloseActiveDialog();
                 await LoadAsync();
             }
             catch (Exception ex)
             {
-                _toast.Error(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Error(ex.Message, "04.1 Bảng theo dõi công việc");
             }
         }
 
@@ -357,11 +378,13 @@ namespace Systems.ViewModels
                 var list = await _apiClient.GetTaskCommentsAsync(SelectedTask.TaskId);
                 TaskComments.Clear();
                 foreach (En_TodoTaskComment c in list) TaskComments.Add(c);
-                _toast.Success("Đã gửi bình luận.", "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Success("Đã gửi bình luận.", "04.1 Bảng theo dõi công việc");
             }
             catch (Exception ex)
             {
-                _toast.Error(ex.Message, "04.1 To-do Kanban");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Error(ex.Message, "04.1 Bảng theo dõi công việc");
             }
         }
 
