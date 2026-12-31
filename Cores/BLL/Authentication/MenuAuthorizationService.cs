@@ -118,5 +118,17 @@ namespace BLL.Authentication
             _cache.RemoveByPrefix(CacheScope);
             return id;
         }
+
+        // Thêm mới: Đọc danh sách vai trò RBAC phục vụ màn hình 06.1 Phân quyền.
+        public Task<List<In_RoleInfo>> GetAllRolesAsync(CancellationToken ct = default)
+            => _repo.GetAllRolesAsync(ct);
+
+        // Thêm mới: Đọc danh sách ánh xạ Menu - API phục vụ màn hình 06.1 Phân quyền.
+        public Task<List<In_MenuApiMapping>> GetMenuApiMappingsAsync(string? menuId = null, CancellationToken ct = default)
+            => _repo.GetMenuApiMappingsAsync(menuId, ct);
+
+        // Thêm mới: Đọc danh sách quyền Menu theo vai trò phục vụ màn hình 06.1 Phân quyền.
+        public Task<List<In_RoleMenuAccess>> GetRoleMenuAccessAsync(string? roleId = null, string? menuId = null, CancellationToken ct = default)
+            => _repo.GetRoleMenuAccessAsync(roleId, menuId, ct);
     }
 }

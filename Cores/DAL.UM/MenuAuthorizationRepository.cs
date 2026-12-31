@@ -71,5 +71,30 @@ namespace DAL.UM
             En_RoleMenuAccess entity = grant is En_RoleMenuAccess c ? c : ObjectMapper.MapObjectToClass<En_RoleMenuAccess>(grant);
             return _db.UserManagementDb.InsertAndGetIdentityAsync<En_RoleMenuAccess, int>(entity, ct);
         }
+
+        // Thêm mới: Lấy danh sách vai trò RBAC từ [UserManagement].[dbo].[Roles] qua In_SqlExecute.
+        public Task<List<In_RoleInfo>> GetAllRolesAsync(CancellationToken ct = default)
+            => _db.UserManagementDb.SelectAsync<In_RoleInfo, En_RoleInfo>(
+                new SqlQueryFilter { OrderBy = nameof(En_RoleInfo.ManagementLevel) }, ct);
+
+        // Thêm mới: Lấy danh sách ánh xạ Menu - API qua In_SqlExecute (hỗ trợ lọc theo MenuId).
+        public Task<List<In_MenuApiMapping>> GetMenuApiMappingsAsync(string? menuId = null, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_MenuApiMapping.Id), OrderDescending = true };
+            if (!string.IsNullOrWhiteSpace(menuId))
+                filter.Equals[nameof(En_MenuApiMapping.MenuId)] = menuId.Trim();
+            return _db.UserManagementDb.SelectAsync<In_MenuApiMapping, En_MenuApiMapping>(filter, ct);
+        }
+
+        // Thêm mới: Lấy danh sách quyền Menu theo vai trò qua In_SqlExecute (hỗ trợ lọc theo RoleId / MenuId).
+        public Task<List<In_RoleMenuAccess>> GetRoleMenuAccessAsync(string? roleId = null, string? menuId = null, CancellationToken ct = default)
+        {
+            var filter = new SqlQueryFilter { OrderBy = nameof(En_RoleMenuAccess.Id), OrderDescending = true };
+            if (!string.IsNullOrWhiteSpace(roleId))
+                filter.Equals[nameof(En_RoleMenuAccess.RoleId)] = roleId.Trim();
+            if (!string.IsNullOrWhiteSpace(menuId))
+                filter.Equals[nameof(En_RoleMenuAccess.MenuId)] = menuId.Trim();
+            return _db.UserManagementDb.SelectAsync<In_RoleMenuAccess, En_RoleMenuAccess>(filter, ct);
+        }
     }
 }
