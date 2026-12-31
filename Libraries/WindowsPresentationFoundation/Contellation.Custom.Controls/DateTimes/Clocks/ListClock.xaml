@@ -8,13 +8,27 @@
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="ClockListBoxItemStyle" TargetType="ListBoxItem" >
+        <!-- Thêm mới: Dùng màu chữ theo chủ đề để mục giờ, phút, giây đọc rõ trên nền Tối. -->
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type ListBoxItem}">
+                    <Border Background="{TemplateBinding Background}" Padding="4,2">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
+            <!-- Sửa: Dùng màu di chuột và màu chọn riêng để phân biệt rõ mục đang chọn. -->
             <Trigger Property="IsMouseOver" Value="true">
-                <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource Col_FillHoverBrush}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="true">
-                <Setter Property="Background" Value="{DynamicResource C_SurfaceBackgroundBrush}"/>
-                <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource C_SelectionBackgroundBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource C_SelectionTextBrush}"/>
             </Trigger>
             <Trigger Property="IsEnabled" Value="false">
                 <Setter Property="Opacity" Value=".4"/>
@@ -23,7 +37,11 @@
     </Style>
 
     <Style x:Key="ClockListBoxStyle" TargetType="ListBox">
-        <Setter Property="MaxHeight" Value="100"/>
+        <!-- Thêm mới: Nền và chữ của danh sách đồng hồ theo chủ đề Sáng/Tối. -->
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}"/>
+        <!-- Sửa: Cho phép danh sách giờ, phút cao hơn để xem được nhiều lựa chọn. -->
+        <Setter Property="MaxHeight" Value="120"/>
         <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource ClockListBoxItemStyle}"/>
@@ -46,14 +64,18 @@
                                 <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
-                                <RowDefinition/>
+                                <!-- Sửa: Tiêu đề chỉ chiếm chiều cao cần thiết, dành phần còn lại cho danh sách giờ và phút. -->
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition/>
                                 <RowDefinition Height="0"/>
                             </Grid.RowDefinitions>
                             
-                            <TextBlock Grid.Column="0" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Giờ"/>
-                            <TextBlock Grid.Column="1" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Phút"/>
-                            <TextBlock Grid.Column="2" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Giây"/>
+                            <!-- Sửa: Tiêu đề Giờ dùng màu chữ theo chủ đề. -->
+                            <TextBlock Grid.Column="0" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Giờ" Foreground="{DynamicResource C_TextPrimaryBrush}"/>
+                            <!-- Sửa: Tiêu đề Phút dùng màu chữ theo chủ đề. -->
+                            <TextBlock Grid.Column="1" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Phút" Foreground="{DynamicResource C_TextPrimaryBrush}"/>
+                            <!-- Sửa: Tiêu đề Giây dùng màu chữ theo chủ đề. -->
+                            <TextBlock Grid.Column="2" Grid.Row="0" HorizontalAlignment="Center" VerticalAlignment="Center" Text="Giây" Foreground="{DynamicResource C_TextPrimaryBrush}"/>
 
                             <ListBox BorderBrush="{DynamicResource C_BorderBrush}" BorderThickness="0.5" Padding="0" Grid.Row="1" Grid.Column="0" x:Name="PART_HourList" Style="{StaticResource ClockListBoxStyle}"/>
                             <ListBox BorderBrush="{DynamicResource C_BorderBrush}" BorderThickness="0.5" Padding="0" Grid.Row="1" Grid.Column="1" x:Name="PART_MinuteList" Style="{StaticResource ClockListBoxStyle}"/>

@@ -91,6 +91,8 @@ namespace Contellation.Custom.Controls
         {
             var ctl = (CalendarWithClock)d;
             var v = (DateTime?)e.NewValue;
+            // Thêm mới: Đồng bộ lịch và đồng hồ mỗi khi giá trị bên ngoài thay đổi, không chỉ ở lần mở đầu tiên.
+            ctl.SyncCalendar(v);
             ctl.OnSelectedDateTimeChanged(new FunctionEventArgs<DateTime?>(SelectedDateTimeChangedEvent, ctl) { Info = v });
         }
 
@@ -188,6 +190,8 @@ namespace Contellation.Custom.Controls
 
         private void ButtonConfirm_OnClick(object sender, RoutedEventArgs e)
         {
+            // Sửa: Ghép lại ngày và giờ đang hiển thị ngay trước khi xác nhận để lưu đúng giờ, phút, giây.
+            UpdateDisplayTime();
             SelectedDateTime = DisplayDateTime;
             Confirmed?.Invoke();
         }
@@ -210,6 +214,30 @@ namespace Contellation.Custom.Controls
             };
             //TitleElement.SetBackground(_calendar, Brushes.Transparent);
             _calendar.SelectedDatesChanged += Calendar_SelectedDatesChanged;
+            // Thêm mới: Calendar gốc không tự nhận style của thư viện nên cần gán để lịch đổi màu theo Sáng/Tối.
+            _calendar.SetResourceReference(StyleProperty, "DefaultCalendarStyle");
+            _calendar.SetCurrentValue(LanguageProperty, System.Windows.Markup.XmlLanguage.GetLanguage("vi-VN"));
+            _calendar.FirstDayOfWeek = DayOfWeek.Monday;
+        }
+
+        /// <summary>Đưa lịch và đồng hồ về giá trị ngày giờ được chọn.</summary>
+        private void SyncCalendar(DateTime? value)
+        {
+            // Thêm mới: Tránh vòng lặp sự kiện khi người dùng xác nhận lại đúng giá trị đang hiển thị.
+            if (_calendar == null || _clock == null) return;
+            if (!value.HasValue)
+            {
+                _calendar.SetCurrentValue(System.Windows.Controls.Calendar.SelectedDateProperty, null);
+                return;
+            }
+            DateTime v = value.Value;
+            if (_calendar.SelectedDate != v.Date || _clock.SelectedTime != v)
+            {
+                SetValueNoCallback(DisplayDateTimeProperty, v);
+                _clock.SetCurrentValue(ClockBase.SelectedTimeProperty, (DateTime?)v);
+                _calendar.SetCurrentValue(System.Windows.Controls.Calendar.SelectedDateProperty, (DateTime?)v.Date);
+                _calendar.SetCurrentValue(System.Windows.Controls.Calendar.DisplayDateProperty, v);
+            }
         }
 
         private void Calendar_SelectedDatesChanged(object? sender, SelectionChangedEventArgs e)
@@ -225,7 +253,8 @@ namespace Contellation.Custom.Controls
             if (_calendar.SelectedDate != null)
             {
                 var date = _calendar.SelectedDate.Value;
-                var time = _clock.DisplayTime;
+                // Sửa: Ưu tiên giá trị đang chọn trong danh sách đồng hồ.
+                var time = _clock.GetCurrentListTime();
 
                 var result = new DateTime(date.Year, date.Month, date.Day, time.Hour, time.Minute, time.Second);
                 SetValueNoCallback(DisplayDateTimeProperty, result);

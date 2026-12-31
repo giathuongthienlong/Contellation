@@ -82,6 +82,9 @@ namespace Contellation.Custom.Controls
             }
 
             AppliedTemplate = true;
+            // Thêm mới: Nhận thêm sự kiện thay đổi lựa chọn từ các danh sách con, kể cả khi sự kiện đã được xử lý.
+            RemoveHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler(ClockLists_SelectionChanged));
+            AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler(ClockLists_SelectionChanged), true);
             if (SelectedTime.HasValue)
             {
                 Update(SelectedTime.Value);
@@ -114,6 +117,18 @@ namespace Contellation.Custom.Controls
             DisplayTime = time;
         }
 
+        /// <summary>Cập nhật thời gian khi người dùng chọn giờ, phút hoặc giây.</summary>
+        private void ClockLists_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // Thêm mới: Chỉ cập nhật sau khi template đã sẵn sàng.
+            if (AppliedTemplate && (ReferenceEquals(e.OriginalSource, _hourList) || ReferenceEquals(e.OriginalSource, _minuteList) || ReferenceEquals(e.OriginalSource, _secondList)))
+            {
+                DateTime current = GetCurrentListTime();
+                if (DisplayTime != current)
+                    DisplayTime = current;
+            }
+        }
+
         private void HourList_SelectionChanged(object sender, SelectionChangedEventArgs e) => Update();
 
         private void MinuteList_SelectionChanged(object sender, SelectionChangedEventArgs e) => Update();
@@ -129,6 +144,21 @@ namespace Contellation.Custom.Controls
             }
 
             selector.ItemsSource = list;
+        }
+
+        /// <summary>Lấy trực tiếp giờ, phút, giây đang được chọn trong các danh sách.</summary>
+        internal DateTime GetCurrentListTime()
+        {
+            // Thêm mới: Đọc giá trị hiển thị thực tế để khi xác nhận không mất giờ người dùng vừa chọn.
+            if (AppliedTemplate && _hourList != null && _minuteList != null && _secondList != null &&
+                _hourList.SelectedIndex is >= 0 and < 24 &&
+                _minuteList.SelectedIndex is >= 0 and < 60 &&
+                _secondList.SelectedIndex is >= 0 and < 60)
+            {
+                DateTime d = DisplayTime;
+                return new DateTime(d.Year, d.Month, d.Day, _hourList.SelectedIndex, _minuteList.SelectedIndex, _secondList.SelectedIndex, d.Kind);
+            }
+            return DisplayTime;
         }
 
         [SuppressMessage("ReSharper", "MergeIntoPattern")]

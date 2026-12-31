@@ -5,6 +5,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/Generic/Style.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style lịch và đồng hồ mà CalendarWithClock sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Clocks/ListClock.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style x:Key="CalendarWithClockBaseStyle" TargetType="{x:Type controls:CalendarWithClock}">
@@ -35,7 +38,8 @@
                                 </Grid.RowDefinitions>
                                 <Border Margin="4" CornerRadius="4" Grid.ColumnSpan="2" Height="42" VerticalAlignment="Top" Background="{TemplateBinding Background}"/>
                                 <ContentPresenter Grid.Column="0" Grid.Row="0" Grid.RowSpan="2" x:Name="PART_CalendarPresenter" Margin="8,4,8,8" />
-                                <ContentPresenter x:Name="PART_ClockPresenter" Grid.Column="0" Grid.Row="2" Height="95"/>
+                                <!-- Sửa: Tăng chiều cao đồng hồ để danh sách giờ, phút, giây hiển thị được nhiều dòng. -->
+                                <ContentPresenter x:Name="PART_ClockPresenter" Grid.Column="0" Grid.Row="2" Height="155"/>
                                 <controls:Button Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Visibility="{TemplateBinding ShowConfirmButton,Converter={StaticResource Boolean2VisibilityConverter}}" 
                                     x:Name="PART_ButtonConfirm" Content="Xác nhận" HorizontalAlignment="Center" Margin="0,0,0,19" Width="180" VerticalAlignment="Bottom"/>
                             </Grid>
