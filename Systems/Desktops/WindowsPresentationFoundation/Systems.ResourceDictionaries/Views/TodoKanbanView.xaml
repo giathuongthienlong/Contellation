@@ -1,0 +1,270 @@
+<!-- Thêm mới: Màn hình 04.1 To-do Kanban (bảng 3 cột Assigned -> Testing -> Completed, bộ lọc, Dialog tạo mới & chi tiết/chuyển bước/đánh giá/bình luận). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Thẻ công việc dùng chung cho 3 cột Kanban -->
+    <DataTemplate x:Key="TodoKanbanCardTemplate">
+        <Border Background="{DynamicResource C_SurfaceBackgroundBrush}"
+                BorderBrush="{DynamicResource C_SeparatorBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,0,0,10">
+            <StackPanel>
+                <DockPanel LastChildFill="False" Margin="0,0,0,4">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding TaskCode}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_AccentBrush}" />
+                    <!-- Nhãn Chỉ xem cho nhiệm vụ thuộc công ty con khi đứng ở công ty mẹ -->
+                    <Border DockPanel.Dock="Right" Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1" Margin="6,0,0,0">
+                        <Border.Visibility>
+                            <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                <Binding Path="CompanyId" />
+                                <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                            </MultiBinding>
+                        </Border.Visibility>
+                        <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                    </Border>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CompanyId}" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                <TextBlock Text="{Binding AssignedToName, StringFormat=Thực hiện: {0}}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                <TextBlock Text="{Binding AssignedDepartmentName, StringFormat=Phòng ban: {0}}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,6" />
+                <DockPanel LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding DueDate, StringFormat=Hạn: {0:dd/MM/yyyy}}" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right"
+                            Style="{StaticResource HrmLinkButtonStyle}"
+                            Content="Chi tiết"
+                            Command="{Binding DataContext.OpenDetailDialogCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                            CommandParameter="{Binding}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Màn hình chính 04.1 To-do Kanban -->
+    <DataTemplate x:Key="TodoKanbanViewTemplate" DataType="{x:Type vmi:In_TodoKanbanViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="04.1 To-do Kanban" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="Quy trình 3 bước bắt buộc: Nhiệm vụ được giao → Kiểm thử → Hoàn thành &amp; Đánh giá KPI" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Giao nhiệm vụ" Command="{Binding OpenCreateDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 4 thẻ thống kê -->
+                <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Nhiệm vụ được giao" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding AssignedCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Đang kiểm thử" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TestingCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Đã hoàn thành" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding CompletedCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Trễ hạn" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding LateCount}" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource C_ErrorBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- Thanh lọc -->
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,14">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:TextBox Width="240" Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tìm mã nhiệm vụ, tiêu đề, người nhận..." Margin="0,0,10,0" />
+                        <ui:ComboBox Width="200" ItemsSource="{Binding Departments}" SelectedItem="{Binding FilterDepartment}" DisplayMemberPath="DisplayName" ToolTip="Tất cả phòng ban" Margin="0,0,10,0" />
+                        <ui:ComboBox Width="220" ItemsSource="{Binding Employees}" SelectedItem="{Binding FilterEmployee}" DisplayMemberPath="DisplayName" ToolTip="Tất cả nhân sự" />
+                    </WrapPanel>
+                </Border>
+
+                <!-- 3 cột Kanban -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Cột 1: Assigned -->
+                    <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="{Binding AssignedCount, StringFormat=1. Nhiệm vụ được giao ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding AssignedTasks}" ItemTemplate="{StaticResource TodoKanbanCardTemplate}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cột 2: Testing -->
+                    <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="{Binding TestingCount, StringFormat=2. Kiểm thử ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding TestingTasks}" ItemTemplate="{StaticResource TodoKanbanCardTemplate}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cột 3: Completed -->
+                    <Border Grid.Column="4" Style="{StaticResource HrmCardBorderStyle}" Background="{DynamicResource C_SurfaceAltBrush}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="{Binding CompletedCount, StringFormat=3. Hoàn thành ({0})}" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,0,0,10" />
+                            <ItemsControl ItemsSource="{Binding CompletedTasks}" ItemTemplate="{StaticResource TodoKanbanCardTemplate}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <!-- Dialog tạo nhiệm vụ mới -->
+    <DataTemplate x:Key="TodoTaskCreateDialogTemplate" DataType="{x:Type vmi:In_TodoKanbanViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Giao nhiệm vụ mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="2*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Mã nhiệm vụ" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewTaskCode, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Tiêu đề *" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhập tiêu đề nhiệm vụ..." />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Mô tả chi tiết" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                <ui:TextBox Text="{Binding NewDescription, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" Height="70" Margin="0,0,0,10" />
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Nhân sự nhận việc" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding NewAssignedTo}" DisplayMemberPath="DisplayName" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Phòng ban" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:ComboBox ItemsSource="{Binding Departments}" SelectedItem="{Binding NewAssignedDepartment}" DisplayMemberPath="DisplayName" />
+                    </StackPanel>
+                </Grid>
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Trọng số KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewWeightText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Hạn hoàn thành (yyyy-MM-dd)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <ui:TextBox Text="{Binding NewDueDateText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Lưu nhiệm vụ" Command="{Binding CreateTaskCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Dialog chi tiết nhiệm vụ (Chuyển bước, Đánh giá, Bình luận) -->
+    <DataTemplate x:Key="TodoTaskDetailDialogTemplate" DataType="{x:Type vmi:In_TodoKanbanViewModel}">
+        <ui:ScrollViewer MaxHeight="700" VerticalScrollBarVisibility="Auto" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel Margin="20">
+                <DockPanel LastChildFill="False" Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Left" Text="{Binding SelectedTask.Title}" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" MaxWidth="560" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" />
+                </DockPanel>
+                <TextBlock FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,10">
+                    <Run Text="Mã: " /><Run Text="{Binding SelectedTask.TaskCode}" />
+                    <Run Text=" · Công ty: " /><Run Text="{Binding SelectedTask.CompanyId}" />
+                    <Run Text=" · Trạng thái: " /><Run Text="{Binding SelectedTask.StatusName}" />
+                    <Run Text=" · Điểm: " /><Run Text="{Binding SelectedTask.Score10, StringFormat={}{0:0.##}}" />
+                </TextBlock>
+                <TextBlock Text="{Binding SelectedTask.Description}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <!-- Chuyển bước -->
+                <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,0,12" Visibility="{Binding IsSelectedTaskWritable, Converter={StaticResource HrmBoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Chuyển bước &amp; Đánh giá nhiệm vụ" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <ui:TextBox Text="{Binding StageNote, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Ghi chú chuyển bước..." Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Chuyển sang Kiểm thử" Command="{Binding MoveToTestingCommand}" Visibility="{Binding CanTransitionToTesting, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Hoàn thành (Pass)" Command="{Binding MoveToCompletedCommand}" Visibility="{Binding CanTransitionToCompleted, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Trả lại bước 1" Command="{Binding ReturnToAssignedCommand}" Visibility="{Binding CanReturnToAssigned, Converter={StaticResource HrmBoolToVis}}" />
+                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0" Text="{Binding EvalScoreText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Điểm /10" />
+                            <ui:TextBox Grid.Column="2" Text="{Binding EvalComment, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhận xét đánh giá KPI..." />
+                            <Button Grid.Column="4" Style="{StaticResource HrmAccentButtonStyle}" Content="Chấm điểm" Command="{Binding EvaluateTaskCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Bình luận -->
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Bình luận trao đổi" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding TaskComments}" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding IdEmployee}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_AccentBrush}" />
+                                            <TextBlock Text="{Binding Content}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Visibility="{Binding IsSelectedTaskWritable, Converter={StaticResource HrmBoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0" Text="{Binding NewCommentText, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhập bình luận..." />
+                            <Button Grid.Column="2" Style="{StaticResource HrmAccentButtonStyle}" Content="Gửi" Command="{Binding AddCommentCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>
