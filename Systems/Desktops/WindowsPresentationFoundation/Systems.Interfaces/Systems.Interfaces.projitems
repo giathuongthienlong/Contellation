@@ -36,5 +36,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)In_ScheduleAttendanceViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_AttendanceRequestViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)In_HrmDialogService.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_TodoKanbanViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_PayrollVnViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_KpiEvaluationViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ViolationsViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_RewardsViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_ContractsAssetsTrainingViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_PermissionsViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)In_InternalChatViewModel.cs" />
   </ItemGroup>
 </Project>
