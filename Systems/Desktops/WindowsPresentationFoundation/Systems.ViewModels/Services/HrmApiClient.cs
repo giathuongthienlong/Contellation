@@ -1183,6 +1183,132 @@ namespace Systems.ViewModels.Services
                 : null;
         }
 
+        // Thêm mới: Các hàm gọi API máy chấm công, Wi-Fi nội bộ, QR đăng nhập Desktop và Kiosk chấm công.
+        public async Task<List<En_AttendanceDevice>> GetAttendanceDevicesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/attendance-devices?page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_AttendanceDevice, En_AttendanceDevice>(data);
+        }
+
+        public Task CreateAttendanceDeviceAsync(In_AttendanceDevice request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/attendance-devices", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task UpdateAttendanceDeviceAsync(string id, In_AttendanceDevice request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Put, $"api/hrm/attendance-devices/{Uri.EscapeDataString(id)}", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task DeleteAttendanceDeviceAsync(string id, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Delete, $"api/hrm/attendance-devices/{Uri.EscapeDataString(id)}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<(bool Success, string Message)> TestAttendanceDeviceAsync(string id, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/attendance-devices/{Uri.EscapeDataString(id)}/test", new { }, requireAuth: true, allowRefreshRetry: true, ct);
+            bool ok = data.TryGetProperty("success", out JsonElement sEl) && sEl.ValueKind == JsonValueKind.True;
+            string msg = data.TryGetProperty("message", out JsonElement mEl) ? (mEl.GetString() ?? string.Empty) : string.Empty;
+            return (ok, msg);
+        }
+
+        public async Task<En_AttendanceImportLog> SyncAttendanceDeviceAsync(string id, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, $"api/hrm/attendance-devices/{Uri.EscapeDataString(id)}/sync", new { }, requireAuth: true, allowRefreshRetry: true, ct);
+            return ObjectMapper.MapObjectToClass<En_AttendanceImportLog>(data);
+        }
+
+        public async Task<En_AttendanceImportLog> ImportAttendanceFileAsync(In_AttendanceFileImportRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/attendance-devices/import-file", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return ObjectMapper.MapObjectToClass<En_AttendanceImportLog>(data);
+        }
+
+        public async Task<List<En_AttendanceDeviceUserMap>> GetDeviceUserMapsAsync(string deviceId, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/attendance-devices/{Uri.EscapeDataString(deviceId)}/user-maps", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapList<In_AttendanceDeviceUserMap, En_AttendanceDeviceUserMap>(data);
+        }
+
+        public Task UpsertDeviceUserMapAsync(In_AttendanceDeviceUserMap request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/attendance-devices/user-maps", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task DeleteDeviceUserMapAsync(long mapId, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Delete, $"api/hrm/attendance-devices/user-maps/{mapId}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<List<En_AttendanceImportLog>> GetAttendanceImportLogsAsync(string? deviceId = null, CancellationToken ct = default)
+        {
+            string url = string.IsNullOrWhiteSpace(deviceId)
+                ? "api/hrm/attendance-devices/import-logs?page=1&pageSize=50"
+                : $"api/hrm/attendance-devices/import-logs?deviceId={Uri.EscapeDataString(deviceId)}&page=1&pageSize=50";
+            JsonElement data = await SendAsync(HttpMethod.Get, url, null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_AttendanceImportLog, En_AttendanceImportLog>(data);
+        }
+
+        public async Task<List<En_CompanyWifiRule>> GetCompanyWifiRulesAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, "api/hrm/attendance-wifi-rules?page=1&pageSize=100", null, requireAuth: true, allowRefreshRetry: true, ct);
+            return MapPagedOrArray<In_CompanyWifiRule, En_CompanyWifiRule>(data);
+        }
+
+        public Task CreateCompanyWifiRuleAsync(In_CompanyWifiRule request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Post, "api/hrm/attendance-wifi-rules", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task UpdateCompanyWifiRuleAsync(string id, In_CompanyWifiRule request, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Put, $"api/hrm/attendance-wifi-rules/{Uri.EscapeDataString(id)}", request, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public Task DeleteCompanyWifiRuleAsync(string id, CancellationToken ct = default)
+            => SendAsync(HttpMethod.Delete, $"api/hrm/attendance-wifi-rules/{Uri.EscapeDataString(id)}", null, requireAuth: true, allowRefreshRetry: true, ct);
+
+        public async Task<(string Token, string QrPayload, string QrPngBase64, int LifetimeSeconds)> CreateLoginQrAsync(string? requestedCompanyId = null, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/auth/qr/create", new En_QrLoginCreateRequest
+            {
+                RequestedCompanyId = requestedCompanyId,
+                ClientInfo = $"Contellation.WPF/{Environment.MachineName}"
+            }, requireAuth: false, allowRefreshRetry: false, ct);
+            return (
+                data.TryGetProperty("token", out JsonElement t) ? t.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("qrPayload", out JsonElement p) ? p.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("qrPngBase64", out JsonElement b) ? b.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("lifetimeSeconds", out JsonElement l) && l.TryGetInt32(out int sec) ? sec : 90
+            );
+        }
+
+        public async Task<(string Status, In_LoginResponse? Login, string? Message)> PollLoginQrAsync(string token, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Get, $"api/hrm/auth/qr/{Uri.EscapeDataString(token)}/poll", null, requireAuth: false, allowRefreshRetry: false, ct);
+            string status = data.TryGetProperty("status", out JsonElement s) ? s.GetString() ?? "Pending" : "Pending";
+            string? msg = data.TryGetProperty("message", out JsonElement m) ? m.GetString() : null;
+            In_LoginResponse? login = null;
+            if (string.Equals(status, "Approved", StringComparison.OrdinalIgnoreCase) && data.TryGetProperty("login", out JsonElement lEl))
+            {
+                login = ObjectMapper.MapObjectToClass<In_LoginResponse, En_LoginResponse>(lEl);
+                _session.ApplyLoginResponse(login);
+            }
+            return (status, login, msg);
+        }
+
+        public async Task<(string Token, string QrPayload, string QrPngBase64, int RotateAfterSeconds)> IssueCheckInQrAsync(CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/attendance-qr/issue", new { }, requireAuth: true, allowRefreshRetry: true, ct);
+            return (
+                data.TryGetProperty("token", out JsonElement t) ? t.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("qrPayload", out JsonElement p) ? p.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("qrPngBase64", out JsonElement b) ? b.GetString() ?? string.Empty : string.Empty,
+                data.TryGetProperty("rotateAfterSeconds", out JsonElement r) && r.TryGetInt32(out int sec) ? sec : 30
+            );
+        }
+
+        public async Task<string> MobileCheckInAsync(In_MobileCheckInRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/mobile-attendance/checkin", request, requireAuth: true, allowRefreshRetry: true, ct);
+            return data.TryGetProperty("message", out JsonElement m) ? (m.GetString() ?? "Chấm công thành công.") : "Chấm công thành công.";
+        }
+
+        public async Task<string> KioskLoginPunchAsync(In_KioskPunchRequest request, CancellationToken ct = default)
+        {
+            JsonElement data = await SendAsync(HttpMethod.Post, "api/hrm/mobile-attendance/kiosk-punch", request, requireAuth: false, allowRefreshRetry: false, ct);
+            if (data.TryGetProperty("punch", out JsonElement pEl) && pEl.TryGetProperty("message", out JsonElement mEl))
+                return mEl.GetString() ?? "Chấm công Kiosk thành công.";
+            return "Chấm công Kiosk thành công.";
+        }
+
         public void Dispose()
         {
             _refreshGate.Dispose();

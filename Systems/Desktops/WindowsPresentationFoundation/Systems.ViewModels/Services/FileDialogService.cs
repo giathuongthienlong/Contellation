@@ -26,5 +26,21 @@ namespace Systems.ViewModels.Services
             bool? result = owner is not null ? dialog.ShowDialog(owner) : dialog.ShowDialog();
             return result == true ? dialog.FileName : null;
         }
+
+        // Thêm mới: Mở hộp thoại OpenFileDialog của WPF để chọn tệp chấm công CSV/TXT.
+        public string? ShowOpenFileDialog(string filter, string title)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Title = title,
+                Filter = filter,
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            Window? owner = Application.Current?.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive)
+                ?? Application.Current?.MainWindow;
+            bool? result = owner is not null ? dialog.ShowDialog(owner) : dialog.ShowDialog();
+            return result == true ? dialog.FileName : null;
+        }
     }
 }

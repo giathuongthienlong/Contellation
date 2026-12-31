@@ -249,6 +249,11 @@ namespace Systems.ViewModels.Services
                 return E_HrmScreenKey.ScheduleAttendance;
             if (code == "HRM_ATTENDANCE_REQUESTS" || route == "/hrm/attendance-requests")
                 return E_HrmScreenKey.AttendanceRequests;
+            // Thêm mới: Ánh xạ màn hình 03.4 Máy chấm công & Wi-Fi và 03.5 Kiosk & QR chấm công.
+            if (code == "HRM_ATTENDANCE_DEVICES" || route == "/hrm/attendance-devices")
+                return E_HrmScreenKey.AttendanceDevices;
+            if (code == "HRM_ATTENDANCE_KIOSK_QR" || route == "/hrm/attendance-kiosk-qr")
+                return E_HrmScreenKey.AttendanceKioskQr;
             // Thêm mới: Ánh xạ 8 màn hình Operations (04.1–06.2).
             if (code == "HRM_TODO_KANBAN" || route == "/hrm/tasks")
                 return E_HrmScreenKey.TodoKanban;
@@ -285,6 +290,9 @@ namespace Systems.ViewModels.Services
                 yield return CloneWith(node, "HRM_SHIFT_SETUP", "03.1 Cấu hình Ca làm việc", "/hrm/shifts");
                 yield return CloneWith(node, "HRM_SCHEDULE_ATTENDANCE", "03.2 Phân ca & Chấm công", "/hrm/attendance");
                 yield return CloneWith(node, "HRM_ATTENDANCE_REQUESTS", "03.3 Đơn từ & Phép năm", "/hrm/attendance-requests");
+                // Thêm mới: Bổ sung màn hình 03.4 Máy chấm công & Wi-Fi nội bộ và 03.5 Kiosk & QR chấm công.
+                yield return CloneWith(node, "HRM_ATTENDANCE_DEVICES", "03.4 Máy chấm công & Wi-Fi", "/hrm/attendance-devices");
+                yield return CloneWith(node, "HRM_ATTENDANCE_KIOSK_QR", "03.5 Kiosk & QR chấm công", "/hrm/attendance-kiosk-qr");
                 yield break;
             }
             // Thêm mới: Mở rộng 3 nhóm menu Operations thành 8 màn hình chi tiết 04.1–06.2 kế thừa đầy đủ cờ quyền từ API.
