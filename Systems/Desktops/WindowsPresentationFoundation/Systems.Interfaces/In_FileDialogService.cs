@@ -10,5 +10,7 @@ namespace Systems.Interfaces
         /// <param name="defaultExtension">Phần mở rộng mặc định, ví dụ .csv.</param>
         /// <param name="title">Tiêu đề hộp thoại.</param>
         string? ShowSaveFileDialog(string defaultFileName, string filter, string defaultExtension, string title);
+        // Thêm mới: Mở hộp thoại chọn tệp CSV/TXT xuất từ máy chấm công để nhập dữ liệu.
+        string? ShowOpenFileDialog(string filter, string title);
     }
 }

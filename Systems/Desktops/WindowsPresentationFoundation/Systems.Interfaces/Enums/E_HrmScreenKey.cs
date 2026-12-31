@@ -23,6 +23,9 @@ namespace Systems.Interfaces.Enums
         Rewards = 13,
         ContractsAssetsTraining = 14,
         Permissions = 15,
-        InternalChat = 16
+        InternalChat = 16,
+        // Thêm mới: Màn hình 03.4 Máy chấm công & Wi-Fi nội bộ và 03.5 Kiosk & QR chấm công.
+        AttendanceDevices = 17,
+        AttendanceKioskQr = 18
     }
 }
