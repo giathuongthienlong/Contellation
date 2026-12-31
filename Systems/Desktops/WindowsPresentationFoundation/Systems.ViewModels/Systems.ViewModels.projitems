@@ -27,6 +27,8 @@
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmApiException.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmDashboardAggregator.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmMenuTreeHelper.cs" />
+    <!-- Thêm mới: Dịch trạng thái công việc sang tiếng Việt. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Services\HrmTaskStatusText.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmPreferenceStore.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmSessionStore.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Models\En_OrgTreeNode.cs" />
@@ -48,5 +50,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)InternalChatViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Services\HrmDialogService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmCompanyWritableConverter.cs" />
+    <!-- Thêm mới: Đăng ký bộ chuyển đổi trạng thái công việc cho XAML. -->
+    <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmTaskStatusConverter.cs" />
   </ItemGroup>
 </Project>

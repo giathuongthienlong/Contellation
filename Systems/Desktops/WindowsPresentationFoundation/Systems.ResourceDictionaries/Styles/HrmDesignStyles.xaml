@@ -5,6 +5,8 @@
                     xmlns:conv="clr-namespace:Systems.ViewModels.Converters">
 
     <BooleanToVisibilityConverter x:Key="HrmBoolToVis" />
+    <!-- Thêm mới: Hiển thị trạng thái công việc bằng tiếng Việt. -->
+    <conv:HrmTaskStatusConverter x:Key="HrmTaskStatusToVietnamese" />
     <!-- Thêm mới: Bộ chuyển đổi kiểm tra dữ liệu thuộc công ty hiện tại hay công ty con (chỉ xem). -->
     <conv:HrmCompanyWritableConverter x:Key="HrmCompanyWritableToVis" />
 
