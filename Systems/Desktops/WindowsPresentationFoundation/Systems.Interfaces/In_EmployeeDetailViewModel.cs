@@ -26,7 +26,9 @@ namespace Systems.Interfaces
         // Tab 1: Thông tin chung
         string EmployeeId { get; set; }
         string DisplayName { get; set; }
-        string BirthdayText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay BirthdayText kiểu string bằng Birthday kiểu DateTime?.
+        DateTime? Birthday { get; set; }
         string GenderOption { get; set; }
         string CitizenId { get; set; }
         string TaxCode { get; set; }
@@ -35,7 +37,9 @@ namespace Systems.Interfaces
         string? SelectedDepartmentId { get; set; }
         string? SelectedPositionId { get; set; }
         string EmploymentStatus { get; set; }
-        string HireDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay HireDateText kiểu string bằng HireDate kiểu DateTime?.
+        DateTime? HireDate { get; set; }
         string CompanyId { get; }
 
         ObservableCollection<En_Department> Departments { get; }
@@ -52,6 +56,20 @@ namespace Systems.Interfaces
         En_VnProvince? SelectedProvince { get; set; }
         En_VnDistrict? SelectedDistrict { get; set; }
         En_VnWard? SelectedWard { get; set; }
+
+        // Thêm mới: Công khai các ngày của hợp đồng, gia đình, giấy tờ và thử việc để giao diện liên kết với DatePicker.
+        /// <summary>Ngày bắt đầu hợp đồng mới.</summary>
+        DateTime? NewContractStartDate { get; set; }
+        /// <summary>Ngày kết thúc hợp đồng mới; có thể để trống.</summary>
+        DateTime? NewContractEndDate { get; set; }
+        /// <summary>Hạn nộp giấy tờ mới.</summary>
+        DateTime? NewDocDueDate { get; set; }
+        /// <summary>Ngày sinh người thân; có thể để trống.</summary>
+        DateTime? NewFamilyDob { get; set; }
+        /// <summary>Ngày bắt đầu thử việc.</summary>
+        DateTime? NewProbStartDate { get; set; }
+        /// <summary>Ngày kết thúc thử việc.</summary>
+        DateTime? NewProbEndDate { get; set; }
 
         // Tab 3–8
         ObservableCollection<En_EmployeeFamily> FamilyMembers { get; }

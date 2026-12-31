@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="EmployeeDetailViewTemplate" DataType="{x:Type vmi:In_EmployeeDetailViewModel}">
@@ -77,8 +80,10 @@
                                     <ui:TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Nguyễn Văn A" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="0" Grid.Column="4">
-                                    <TextBlock Text="Ngày sinh (yyyy-MM-dd)" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                                    <ui:TextBox Text="{Binding BirthdayText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="1995-05-20" />
+                                    <!-- Sửa: Bỏ hướng dẫn định dạng máy vì ngày đã chọn bằng lịch và hiển thị dd/MM/yyyy. -->
+                                    <TextBlock Text="Ngày sinh" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <!-- Sửa: Thay TextBox BirthdayText bằng DatePicker của thư viện để chọn ngày. -->
+                                    <ui:DatePicker SelectedDate="{Binding Birthday, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày sinh (dd/MM/yyyy)" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Row="2" Grid.Column="0">
@@ -112,8 +117,10 @@
                                     <ui:ComboBox ItemsSource="{Binding EmploymentStatusOptions}" SelectedItem="{Binding EmploymentStatus, Mode=TwoWay}" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="6" Grid.Column="2">
-                                    <TextBlock Text="Ngày vào làm (yyyy-MM-dd)" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                                    <ui:TextBox Text="{Binding HireDateText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <!-- Sửa: Bỏ hướng dẫn định dạng máy vì ngày đã chọn bằng lịch và hiển thị dd/MM/yyyy. -->
+                                    <TextBlock Text="Ngày vào làm" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                                    <!-- Sửa: Thay TextBox HireDateText bằng DatePicker của thư viện để chọn ngày. -->
+                                    <ui:DatePicker SelectedDate="{Binding HireDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày vào làm (dd/MM/yyyy)" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="6" Grid.Column="4">
                                     <TextBlock Text="Số người phụ thuộc / Công ty" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
@@ -207,6 +214,11 @@
                                     <ui:CheckBox Grid.Column="6" Content="Người phụ thuộc" IsChecked="{Binding NewFamilyIsDependent, Mode=TwoWay}" VerticalAlignment="Center" />
                                     <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm người thân" Command="{Binding AddFamilyCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
+                                <!-- Thêm mới: Cho phép chọn ngày sinh người thân bằng DatePicker; trước đây thuộc tính này chưa có trên giao diện. -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Ngày sinh người thân" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ui:DatePicker Width="180" SelectedDate="{Binding NewFamilyDob, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Ngày sinh người thân (có thể để trống)" />
+                                </StackPanel>
                                 <ItemsControl ItemsSource="{Binding FamilyMembers}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -275,15 +287,17 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" /><ColumnDefinition Width="8" />
                                         <ColumnDefinition Width="120" /><ColumnDefinition Width="8" />
-                                        <ColumnDefinition Width="115" /><ColumnDefinition Width="8" />
-                                        <ColumnDefinition Width="115" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="160" /><ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="160" /><ColumnDefinition Width="8" />
                                         <ColumnDefinition Width="120" /><ColumnDefinition Width="8" />
                                         <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
+                                    <!-- Sửa: Đã nới cột ngày hợp đồng để đủ chỗ cho DatePicker. --></Grid.ColumnDefinitions>
                                     <ui:TextBox Grid.Column="0" Text="{Binding NewContractNumber, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Số HĐ *" />
                                     <ui:ComboBox Grid.Column="2" ItemsSource="{Binding ContractTypeOptions}" SelectedItem="{Binding NewContractType, Mode=TwoWay}" />
-                                    <ui:TextBox Grid.Column="4" Text="{Binding NewContractStartText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Từ ngày" />
-                                    <ui:TextBox Grid.Column="6" Text="{Binding NewContractEndText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Đến ngày" />
+                                    <!-- Sửa: Thay TextBox NewContractStartText bằng DatePicker của thư viện để chọn ngày. -->
+                                    <ui:DatePicker Grid.Column="4" SelectedDate="{Binding NewContractStartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày bắt đầu hợp đồng" />
+                                    <!-- Sửa: Thay TextBox NewContractEndText bằng DatePicker của thư viện để chọn ngày. -->
+                                    <ui:DatePicker Grid.Column="6" SelectedDate="{Binding NewContractEndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày kết thúc hợp đồng (có thể để trống)" />
                                     <ui:TextBox Grid.Column="8" Text="{Binding NewBaseSalaryText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Lương cơ bản" />
                                     <Button Grid.Column="10" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm HĐ" Command="{Binding AddContractCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
@@ -324,7 +338,8 @@
                                     </Grid.ColumnDefinitions>
                                     <ui:TextBox Grid.Column="0" Text="{Binding NewDocType, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Loại" />
                                     <ui:TextBox Grid.Column="2" Text="{Binding NewDocName, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Tên giấy tờ cần nộp *" />
-                                    <ui:TextBox Grid.Column="4" Text="{Binding NewDocDueDateText, UpdateSourceTrigger=PropertyChanged}" ui:Element.Placeholder="Hạn nộp" />
+                                    <!-- Sửa: Thay TextBox NewDocDueDateText bằng DatePicker của thư viện để chọn ngày. -->
+                                    <ui:DatePicker Grid.Column="4" SelectedDate="{Binding NewDocDueDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn hạn nộp giấy tờ" />
                                     <ui:ComboBox Grid.Column="6" ItemsSource="{Binding DocStatusOptions}" SelectedItem="{Binding NewDocStatus, Mode=TwoWay}" />
                                     <Button Grid.Column="8" Style="{StaticResource HrmAccentButtonStyle}" Content="+ Thêm giấy tờ" Command="{Binding AddRequiredDocumentCommand}" Visibility="{Binding CanSave, Converter={StaticResource HrmBoolToVis}}" />
                                 </Grid>
@@ -355,6 +370,13 @@
                     <ui:TabItem Header="7. Đánh giá thử việc">
                         <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,10,0,0">
                             <StackPanel>
+                                <!-- Thêm mới: Cho phép chọn khoảng thời gian thử việc bằng DatePicker thay cho giá trị cố định trước đây. -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Thử việc từ ngày" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ui:DatePicker Width="180" SelectedDate="{Binding NewProbStartDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" Margin="0,0,16,0" />
+                                    <TextBlock Text="Đến ngày" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <ui:DatePicker Width="180" SelectedDate="{Binding NewProbEndDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" />
+                                </StackPanel>
                                 <Grid Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="100" /><ColumnDefinition Width="8" />

@@ -33,7 +33,8 @@ namespace Systems.ViewModels
         // Tab 1: Thông tin chung
         private string _employeeId = string.Empty;
         private string _displayName = string.Empty;
-        private string _birthdayText = string.Empty;
+        // Sửa: Đổi BirthdayText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _birthday;
         private string _genderOption = "Nam";
         private string _citizenId = string.Empty;
         private string _taxCode = string.Empty;
@@ -42,7 +43,8 @@ namespace Systems.ViewModels
         private string? _selectedDepartmentId;
         private string? _selectedPositionId;
         private string _employmentStatus = "Active";
-        private string _hireDateText = DateTime.Today.ToString("yyyy-MM-dd");
+        // Sửa: Đổi HireDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _hireDate = DateTime.Today;
         private string _companyId = string.Empty;
 
         // Tab 2: Liên hệ & Địa chỉ 3 cấp VN
@@ -63,7 +65,8 @@ namespace Systems.ViewModels
         // Tab 3: Gia đình
         private string _newFamilyFullName = string.Empty;
         private string _newFamilyRelationship = "Vợ/Chồng";
-        private string _newFamilyDobText = string.Empty;
+        // Sửa: Đổi NewFamilyDobText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newFamilyDob;
         private string _newFamilyPhone = string.Empty;
         private string _newFamilyOccupation = string.Empty;
         private bool _newFamilyIsDependent;
@@ -80,22 +83,27 @@ namespace Systems.ViewModels
         // Tab 5: Hợp đồng
         private string _newContractNumber = string.Empty;
         private string _newContractType = "FixedTerm";
-        private string _newContractStartText = DateTime.Today.ToString("yyyy-MM-dd");
-        private string _newContractEndText = DateTime.Today.AddYears(1).ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewContractStartText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newContractStartDate = DateTime.Today;
+        // Sửa: Đổi NewContractEndText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newContractEndDate = DateTime.Today.AddYears(1);
         private string _newBaseSalaryText = "15000000";
         private string _newInsuranceSalaryText = "15000000";
 
         // Tab 6: Giấy tờ hẹn nộp
         private string _newDocType = "CCCD";
         private string _newDocName = string.Empty;
-        private string _newDocDueDateText = DateTime.Today.AddDays(14).ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewDocDueDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newDocDueDate = DateTime.Today.AddDays(14);
         private bool _newDocIsMandatory = true;
         private string _newDocStatus = "Pending";
 
         // Tab 7: Đánh giá thử việc
         private string _newProbEvaluatorId = "EMP001";
-        private string _newProbStartText = DateTime.Today.AddMonths(-2).ToString("yyyy-MM-dd");
-        private string _newProbEndText = DateTime.Today.ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewProbStartText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newProbStartDate = DateTime.Today.AddMonths(-2);
+        // Sửa: Đổi NewProbEndText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newProbEndDate = DateTime.Today;
         private string _newProbSkillText = "8.5";
         private string _newProbAttitudeText = "9.0";
         private string _newProbCultureText = "8.5";
@@ -142,7 +150,9 @@ namespace Systems.ViewModels
 
         public string EmployeeId { get => _employeeId; set { SetProperty(ref _employeeId, value); OnPropertyChanged(nameof(HeaderTitle)); } }
         public string DisplayName { get => _displayName; set { SetProperty(ref _displayName, value); OnPropertyChanged(nameof(HeaderTitle)); } }
-        public string BirthdayText { get => _birthdayText; set => SetProperty(ref _birthdayText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay BirthdayText bằng Birthday kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? Birthday { get => _birthday; set => SetProperty(ref _birthday, value); }
         public string GenderOption { get => _genderOption; set => SetProperty(ref _genderOption, value); }
         public string CitizenId { get => _citizenId; set => SetProperty(ref _citizenId, value); }
         public string TaxCode { get => _taxCode; set => SetProperty(ref _taxCode, value); }
@@ -151,7 +161,9 @@ namespace Systems.ViewModels
         public string? SelectedDepartmentId { get => _selectedDepartmentId; set => SetProperty(ref _selectedDepartmentId, value); }
         public string? SelectedPositionId { get => _selectedPositionId; set => SetProperty(ref _selectedPositionId, value); }
         public string EmploymentStatus { get => _employmentStatus; set => SetProperty(ref _employmentStatus, value); }
-        public string HireDateText { get => _hireDateText; set => SetProperty(ref _hireDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay HireDateText bằng HireDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? HireDate { get => _hireDate; set => SetProperty(ref _hireDate, value); }
         public string CompanyId
         {
             get => _companyId;
@@ -201,7 +213,9 @@ namespace Systems.ViewModels
 
         public string NewFamilyFullName { get => _newFamilyFullName; set => SetProperty(ref _newFamilyFullName, value); }
         public string NewFamilyRelationship { get => _newFamilyRelationship; set => SetProperty(ref _newFamilyRelationship, value); }
-        public string NewFamilyDobText { get => _newFamilyDobText; set => SetProperty(ref _newFamilyDobText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewFamilyDobText bằng NewFamilyDob kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewFamilyDob { get => _newFamilyDob; set => SetProperty(ref _newFamilyDob, value); }
         public string NewFamilyPhone { get => _newFamilyPhone; set => SetProperty(ref _newFamilyPhone, value); }
         public string NewFamilyOccupation { get => _newFamilyOccupation; set => SetProperty(ref _newFamilyOccupation, value); }
         public bool NewFamilyIsDependent { get => _newFamilyIsDependent; set => SetProperty(ref _newFamilyIsDependent, value); }
@@ -216,20 +230,30 @@ namespace Systems.ViewModels
 
         public string NewContractNumber { get => _newContractNumber; set => SetProperty(ref _newContractNumber, value); }
         public string NewContractType { get => _newContractType; set => SetProperty(ref _newContractType, value); }
-        public string NewContractStartText { get => _newContractStartText; set => SetProperty(ref _newContractStartText, value); }
-        public string NewContractEndText { get => _newContractEndText; set => SetProperty(ref _newContractEndText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewContractStartText bằng NewContractStartDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewContractStartDate { get => _newContractStartDate; set => SetProperty(ref _newContractStartDate, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewContractEndText bằng NewContractEndDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewContractEndDate { get => _newContractEndDate; set => SetProperty(ref _newContractEndDate, value); }
         public string NewBaseSalaryText { get => _newBaseSalaryText; set => SetProperty(ref _newBaseSalaryText, value); }
         public string NewInsuranceSalaryText { get => _newInsuranceSalaryText; set => SetProperty(ref _newInsuranceSalaryText, value); }
 
         public string NewDocType { get => _newDocType; set => SetProperty(ref _newDocType, value); }
         public string NewDocName { get => _newDocName; set => SetProperty(ref _newDocName, value); }
-        public string NewDocDueDateText { get => _newDocDueDateText; set => SetProperty(ref _newDocDueDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewDocDueDateText bằng NewDocDueDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewDocDueDate { get => _newDocDueDate; set => SetProperty(ref _newDocDueDate, value); }
         public bool NewDocIsMandatory { get => _newDocIsMandatory; set => SetProperty(ref _newDocIsMandatory, value); }
         public string NewDocStatus { get => _newDocStatus; set => SetProperty(ref _newDocStatus, value); }
 
         public string NewProbEvaluatorId { get => _newProbEvaluatorId; set => SetProperty(ref _newProbEvaluatorId, value); }
-        public string NewProbStartText { get => _newProbStartText; set => SetProperty(ref _newProbStartText, value); }
-        public string NewProbEndText { get => _newProbEndText; set => SetProperty(ref _newProbEndText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewProbStartText bằng NewProbStartDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewProbStartDate { get => _newProbStartDate; set => SetProperty(ref _newProbStartDate, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewProbEndText bằng NewProbEndDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewProbEndDate { get => _newProbEndDate; set => SetProperty(ref _newProbEndDate, value); }
         public string NewProbSkillText { get => _newProbSkillText; set => SetProperty(ref _newProbSkillText, value); }
         public string NewProbAttitudeText { get => _newProbAttitudeText; set => SetProperty(ref _newProbAttitudeText, value); }
         public string NewProbCultureText { get => _newProbCultureText; set => SetProperty(ref _newProbCultureText, value); }
@@ -308,14 +332,16 @@ namespace Systems.ViewModels
             HasStatusMessage = false;
             EmployeeId = "EMP" + DateTime.Now.ToString("HHmmss");
             DisplayName = string.Empty;
-            BirthdayText = "1995-01-01";
+            // Sửa: Giữ ngày sinh mặc định của hồ sơ mới nhưng lưu dưới dạng DateTime.
+            Birthday = new DateTime(1995, 1, 1);
             GenderOption = "Nam";
             CitizenId = string.Empty;
             TaxCode = string.Empty;
             SocialInsuranceNo = string.Empty;
             DependentCount = 0;
             EmploymentStatus = "Active";
-            HireDateText = DateTime.Today.ToString("yyyy-MM-dd");
+            // Sửa: Đặt lại HireDate bằng DateTime thay cho chuỗi.
+            HireDate = DateTime.Today;
             CompanyId = _session.ActiveCompanyId;
             ClearChildLists();
             try
@@ -347,7 +373,8 @@ namespace Systems.ViewModels
                 En_EmployeeProfile profile = await _apiClient.GetEmployeeByIdAsync(employeeId, ct);
                 EmployeeId = profile.IdEmployee;
                 DisplayName = profile.DisplayName;
-                BirthdayText = profile.Birthday?.ToString("yyyy-MM-dd") ?? string.Empty;
+                // Sửa: Lấy trực tiếp ngày sinh từ API, giữ null nếu hồ sơ chưa có dữ liệu.
+                Birthday = profile.Birthday?.Date;
                 GenderOption = profile.Gender == false ? "Nữ" : "Nam";
                 CitizenId = profile.CitizenId ?? string.Empty;
                 TaxCode = profile.TaxCode ?? string.Empty;
@@ -356,7 +383,8 @@ namespace Systems.ViewModels
                 SelectedDepartmentId = profile.IdDepartment;
                 SelectedPositionId = profile.IdPosition;
                 EmploymentStatus = string.IsNullOrWhiteSpace(profile.EmploymentStatus) ? "Active" : profile.EmploymentStatus;
-                HireDateText = profile.HireDate?.ToString("yyyy-MM-dd") ?? string.Empty;
+                // Sửa: Lấy trực tiếp ngày vào làm từ API, giữ null nếu hồ sơ chưa có dữ liệu.
+                HireDate = profile.HireDate?.Date;
                 CompanyId = string.IsNullOrWhiteSpace(profile.CompanyId) ? _session.ActiveCompanyId : profile.CompanyId;
                 NewAccountHolder = profile.DisplayName.ToUpperInvariant();
 
@@ -467,11 +495,19 @@ namespace Systems.ViewModels
                 return;
             }
 
+            // Thêm mới: Ngày sinh phải hợp lệ và không được sau ngày vào làm hoặc hôm nay.
+            if (Birthday.HasValue && (Birthday.Value.Date > DateTime.Today || (HireDate.HasValue && Birthday.Value.Date > HireDate.Value.Date)))
+            {
+                ShowStatus("Ngày sinh không được sau hôm nay hoặc sau ngày vào làm.", isError: true);
+                return;
+            }
+
             IsLoading = true;
             try
             {
-                DateTime? birthday = TryParseDate(BirthdayText);
-                DateTime? hireDate = TryParseDate(HireDateText);
+                // Sửa: Dùng trực tiếp DateTime? từ DatePicker và bỏ phần giờ trước khi gửi API.
+                DateTime? birthday = Birthday?.Date;
+                DateTime? hireDate = HireDate?.Date;
                 bool gender = !string.Equals(GenderOption, "Nữ", StringComparison.OrdinalIgnoreCase);
 
                 if (IsCreateMode)
@@ -605,6 +641,8 @@ namespace Systems.ViewModels
         {
             if (IsCreateMode) { ShowStatus("Vui lòng lưu Thông tin chung trước khi thêm quan hệ gia đình.", isError: true); return; }
             if (string.IsNullOrWhiteSpace(NewFamilyFullName)) { ShowStatus("Vui lòng nhập họ tên người thân.", isError: true); return; }
+            // Thêm mới: Chặn ngày sinh người thân ở tương lai.
+            if (NewFamilyDob.HasValue && NewFamilyDob.Value.Date > DateTime.Today) { ShowStatus("Ngày sinh người thân không được sau hôm nay.", isError: true); return; }
             try
             {
                 En_EmployeeFamily req = new()
@@ -612,7 +650,8 @@ namespace Systems.ViewModels
                     IdEmployee = EmployeeId,
                     FullName = NewFamilyFullName.Trim(),
                     Relationship = NewFamilyRelationship.Trim(),
-                    DateOfBirth = TryParseDate(NewFamilyDobText),
+                    // Sửa: Lấy ngày sinh người thân trực tiếp từ DatePicker.
+                    DateOfBirth = NewFamilyDob?.Date,
                     Phone = NullIfEmpty(NewFamilyPhone),
                     Occupation = NullIfEmpty(NewFamilyOccupation),
                     IsDependent = NewFamilyIsDependent,
@@ -621,7 +660,9 @@ namespace Systems.ViewModels
                 await _apiClient.AddEmployeeFamilyAsync(req);
                 NewFamilyFullName = string.Empty;
                 NewFamilyPhone = string.Empty;
+                // Sửa: Xóa luôn ngày sinh đã chọn sau khi thêm người thân, chuẩn bị cho lần nhập tiếp theo.
                 NewFamilyOccupation = string.Empty;
+                NewFamilyDob = null;
                 Replace(FamilyMembers, await _apiClient.GetEmployeeFamilyAsync(EmployeeId));
                 ShowStatus("Đã thêm thành viên gia đình thành công.", isError: false);
             }
@@ -656,6 +697,9 @@ namespace Systems.ViewModels
         {
             if (IsCreateMode) { ShowStatus("Vui lòng lưu Thông tin chung trước khi thêm hợp đồng.", isError: true); return; }
             if (string.IsNullOrWhiteSpace(NewContractNumber)) { ShowStatus("Vui lòng nhập số hợp đồng.", isError: true); return; }
+            // Thêm mới: Kiểm tra ngày bắt đầu bắt buộc và thứ tự ngày hợp đồng.
+            if (!NewContractStartDate.HasValue) { ShowStatus("Vui lòng chọn ngày bắt đầu hợp đồng.", isError: true); return; }
+            if (NewContractEndDate.HasValue && NewContractStartDate.Value.Date > NewContractEndDate.Value.Date) { ShowStatus("Ngày bắt đầu hợp đồng phải trước hoặc bằng ngày kết thúc.", isError: true); return; }
             try
             {
                 En_EmploymentContract req = new()
@@ -663,8 +707,9 @@ namespace Systems.ViewModels
                     IdEmployee = EmployeeId,
                     ContractNumber = NewContractNumber.Trim(),
                     ContractType = NewContractType,
-                    StartDate = TryParseDate(NewContractStartText) ?? DateTime.Today,
-                    EndDate = TryParseDate(NewContractEndText),
+                    // Sửa: Lấy ngày hợp đồng trực tiếp từ DatePicker; ngày kết thúc có thể để trống.
+                    StartDate = NewContractStartDate.Value.Date,
+                    EndDate = NewContractEndDate?.Date,
                     BaseSalary = ParseDecimal(NewBaseSalaryText),
                     InsuranceSalary = ParseDecimal(NewInsuranceSalaryText),
                     ContractStatus = "Active"
@@ -681,6 +726,8 @@ namespace Systems.ViewModels
         {
             if (IsCreateMode) { ShowStatus("Vui lòng lưu Thông tin chung trước khi thêm giấy tờ.", isError: true); return; }
             if (string.IsNullOrWhiteSpace(NewDocName)) { ShowStatus("Vui lòng nhập tên giấy tờ.", isError: true); return; }
+            // Thêm mới: Không tự thay ngày khác khi người dùng xóa hạn nộp.
+            if (!NewDocDueDate.HasValue) { ShowStatus("Vui lòng chọn hạn nộp giấy tờ.", isError: true); return; }
             try
             {
                 En_EmployeeRequiredDocument req = new()
@@ -688,7 +735,8 @@ namespace Systems.ViewModels
                     IdEmployee = EmployeeId,
                     DocumentType = NewDocType.Trim(),
                     DocumentName = NewDocName.Trim(),
-                    DueDate = TryParseDate(NewDocDueDateText) ?? DateTime.Today.AddDays(14),
+                    // Sửa: Lấy hạn nộp trực tiếp từ DatePicker.
+                    DueDate = NewDocDueDate.Value.Date,
                     IsMandatory = NewDocIsMandatory,
                     Status = NewDocStatus
                 };
@@ -707,6 +755,9 @@ namespace Systems.ViewModels
         private async Task AddProbationAsync()
         {
             if (IsCreateMode) { ShowStatus("Vui lòng lưu Thông tin chung trước khi thêm đánh giá thử việc.", isError: true); return; }
+            // Thêm mới: Kiểm tra khoảng thời gian thử việc trước khi lưu.
+            if (!NewProbStartDate.HasValue || !NewProbEndDate.HasValue) { ShowStatus("Vui lòng chọn ngày bắt đầu và kết thúc thử việc.", isError: true); return; }
+            if (NewProbStartDate.Value.Date > NewProbEndDate.Value.Date) { ShowStatus("Ngày bắt đầu thử việc phải trước hoặc bằng ngày kết thúc.", isError: true); return; }
             try
             {
                 decimal skill = ParseDecimal(NewProbSkillText);
@@ -716,8 +767,9 @@ namespace Systems.ViewModels
                 {
                     IdEmployee = EmployeeId,
                     EvaluatorId = string.IsNullOrWhiteSpace(NewProbEvaluatorId) ? "EMP001" : NewProbEvaluatorId.Trim(),
-                    ProbationStartDate = TryParseDate(NewProbStartText) ?? DateTime.Today.AddMonths(-2),
-                    ProbationEndDate = TryParseDate(NewProbEndText) ?? DateTime.Today,
+                    // Sửa: Lấy khoảng thời gian thử việc trực tiếp từ DatePicker.
+                    ProbationStartDate = NewProbStartDate.Value.Date,
+                    ProbationEndDate = NewProbEndDate.Value.Date,
                     EvaluationDate = DateTime.Today,
                     SkillScore = skill,
                     AttitudeScore = attitude,
@@ -752,8 +804,7 @@ namespace Systems.ViewModels
             foreach (T item in items) target.Add(item);
         }
 
-        private static DateTime? TryParseDate(string? text)
-            => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dt) ? dt : null;
+        // Đã xóa TryParseDate: các trường ngày nay là DateTime? nên không còn phân tích chuỗi.
 
         private static decimal ParseDecimal(string? text)
             => decimal.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal d) ? d : 0m;
