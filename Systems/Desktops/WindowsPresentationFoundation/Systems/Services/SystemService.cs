@@ -23,6 +23,8 @@ namespace Systems.Services
             services.AddSingleton<HrmDashboardAggregator>();
             // Thêm mới: Đăng ký dịch vụ mở Dialog Contellation.Custom cho 02.2 Hồ sơ chi tiết và 02.3 Lý lịch trích ngang.
             services.AddSingleton<In_HrmDialogService, HrmDialogService>();
+            // Thêm mới: Cung cấp hộp thoại chọn nơi lưu tệp cho các ViewModel xuất dữ liệu.
+            services.AddSingleton<In_FileDialogService, FileDialogService>();
             // Thêm mới: Đăng ký dịch vụ Toast từ Contellation.Custom cho toàn bộ ViewModel, hiện góc trên phải qua host MainToastHost.
             services.AddSingleton<In_ToastService>(_ => new ToastService
             {

@@ -23,6 +23,8 @@ namespace Systems.ViewModels
         private readonly In_HrmSessionStore? _session;
         // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.1 Danh sách nhân sự.
         private readonly In_ToastService _toast;
+        // Thêm mới: Dịch vụ chọn vị trí lưu tệp xuất, cho phép thay bằng dịch vụ giả khi kiểm thử.
+        private readonly In_FileDialogService _fileDialog;
         private readonly List<En_EmployeeProfile> _allFiltered = new();
 
         private bool _isLoading;
@@ -102,11 +104,14 @@ namespace Systems.ViewModels
 
         private List<En_EmployeeProfile> _rawEmployees = new();
 
-        public EmployeeListViewModel(In_HrmApiClient apiClient, In_HrmSessionStore? session = null, In_ToastService? toastService = null)
+        // Sửa: Bổ sung dịch vụ chọn nơi lưu tệp; giữ tương thích các lời gọi cũ bằng giá trị mặc định.
+        public EmployeeListViewModel(In_HrmApiClient apiClient, In_HrmSessionStore? session = null, In_ToastService? toastService = null, In_FileDialogService? fileDialogService = null)
         {
             _apiClient = apiClient;
             _session = session;
             _toast = toastService ?? ToastService.Default;
+            // Thêm mới: Dùng dịch vụ được đăng ký trong DI hoặc dịch vụ WPF mặc định.
+            _fileDialog = fileDialogService ?? new Systems.ViewModels.Services.FileDialogService();
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             SearchCommand = new RelayCommand<object>(_ => _ = LoadAsync());
             AddEmployeeCommand = new RelayCommand<object>(_ => { if (CanCreate) AddEmployeeRequested?.Invoke(); });
@@ -225,8 +230,10 @@ namespace Systems.ViewModels
         {
             try
             {
-                string fileName = $"HRM_NhanSu_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
-                string outPath = Path.Combine(Path.GetTempPath(), fileName);
+                // Sửa: Bỏ vị trí lưu cố định trong thư mục tạm; cho người dùng chọn nơi lưu, hủy thì không xuất.
+                string fileName = $"DanhSachNhanSu_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+                string? outPath = _fileDialog.ShowSaveFileDialog(fileName, "Tệp CSV (*.csv)|*.csv", ".csv", "Lưu danh sách nhân sự");
+                if (string.IsNullOrWhiteSpace(outPath)) return;
                 StringBuilder sb = new();
                 sb.AppendLine("MaNV,HoTen,PhongBan,ChucVu,DienThoai,EmailCongViec,CongTy,TrangThai");
                 foreach (En_EmployeeProfile e in _allFiltered)

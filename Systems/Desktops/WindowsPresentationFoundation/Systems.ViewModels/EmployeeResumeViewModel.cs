@@ -22,6 +22,8 @@ namespace Systems.ViewModels
         private readonly In_HrmSessionStore _session;
         // Thêm mới: Dịch vụ Toast thay thế InfoBar trên màn hình 02.3 Lý lịch trích ngang.
         private readonly In_ToastService _toast;
+        // Thêm mới: Dịch vụ chọn vị trí lưu tệp xuất, cho phép thay bằng dịch vụ giả khi kiểm thử.
+        private readonly In_FileDialogService _fileDialog;
 
         private bool _isLoading;
         private bool _hasStatusMessage;
@@ -98,11 +100,14 @@ namespace Systems.ViewModels
         // Thêm mới: Sự kiện đóng hộp thoại 02.3 Lý lịch trích ngang.
         public event Action? CloseRequested;
 
-        public EmployeeResumeViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null)
+        // Sửa: Bổ sung dịch vụ chọn nơi lưu tệp; giữ tương thích các lời gọi cũ bằng giá trị mặc định.
+        public EmployeeResumeViewModel(In_HrmApiClient apiClient, In_HrmSessionStore session, In_ToastService? toastService = null, In_FileDialogService? fileDialogService = null)
         {
             _apiClient = apiClient;
             _session = session;
             _toast = toastService ?? ToastService.Default;
+            // Thêm mới: Dùng dịch vụ được đăng ký trong DI hoặc dịch vụ WPF mặc định.
+            _fileDialog = fileDialogService ?? new Systems.ViewModels.Services.FileDialogService();
             RefreshCommand = new RelayCommand<object>(_ => _ = LoadAsync(Profile?.IdEmployee));
             BackToDetailCommand = new RelayCommand<object>(_ => { if (Profile is not null) BackToDetailRequested?.Invoke(Profile.IdEmployee); });
             CloseDialogCommand = new RelayCommand<object>(_ => CloseRequested?.Invoke());
@@ -186,8 +191,11 @@ namespace Systems.ViewModels
             if (Profile is null) return;
             try
             {
-                string fileName = $"LyLichTrichNgang_{Profile.IdEmployee}_{DateTime.Now:yyyyMMdd_HHmmss}.html";
-                string outPath = Path.Combine(Path.GetTempPath(), fileName);
+                // Sửa: Bỏ vị trí lưu cố định trong thư mục tạm; cho người dùng chọn nơi lưu, hủy thì không xuất.
+                string safeId = string.Concat((Profile.IdEmployee ?? string.Empty).Select(ch => Path.GetInvalidFileNameChars().Contains(ch) ? '_' : ch));
+                string fileName = $"LyLichTrichNgang_{safeId}_{DateTime.Now:yyyyMMdd_HHmm}.html";
+                string? outPath = _fileDialog.ShowSaveFileDialog(fileName, "Tệp HTML (*.html)|*.html", ".html", "Lưu lý lịch trích ngang");
+                if (string.IsNullOrWhiteSpace(outPath)) return;
                 StringBuilder sb = new();
                 sb.AppendLine("<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'><title>Lý lịch trích ngang</title>");
                 sb.AppendLine("<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:820px;margin:24px auto;color:#111}h1{text-align:center}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left}</style></head><body>");
