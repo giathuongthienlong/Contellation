@@ -1,0 +1,120 @@
+<!-- Thêm mới: Màn hình 04.3 Đánh giá KPI nhân sự theo kỳ lương (tổng hợp điểm từ To-do Kanban, xếp loại A/B/C/D, thưởng KPI). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="KpiEvaluationViewTemplate" DataType="{x:Type vmi:In_KpiEvaluationViewModel}">
+        <ui:ScrollViewer Background="{DynamicResource C_WindowBackgroundBrush}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,18,24,24">
+                <DockPanel LastChildFill="False" Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="04.3 Đánh giá KPI" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="Tự động tổng hợp điểm KPI (thang 10 / 5 sao) từ tỷ lệ hoàn thành &amp; đúng hạn To-do Kanban" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ui:ComboBox Width="160" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" DisplayMemberPath="PeriodId" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tính KPI từ Kanban" Command="{Binding CalculateKpiCommand}" Visibility="{Binding CanApprove, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <UniformGrid Columns="4" Margin="0,0,0,14">
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Điểm KPI trung bình" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding AverageScore10, StringFormat={}{0:0.##} / 10}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Nhân sự xếp loại A" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding GradeACount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}" Margin="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="Tổng nhân sự đã chấm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalEvaluated}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource HrmCardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Tổng quỹ thưởng KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalKpiBonus, StringFormat={}{0:N0} đ}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <DataGrid ItemsSource="{Binding KpiRows}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowHeaderWidth="0" Background="{DynamicResource C_SurfaceBackgroundBrush}" RowBackground="{DynamicResource C_SurfaceBackgroundBrush}" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
+                            <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="88" />
+                            <DataGridTextColumn Header="Họ và tên" Binding="{Binding EmployeeName}" Width="165" />
+                            <DataGridTextColumn Header="Phòng ban" Binding="{Binding DepartmentName}" Width="140" />
+                            <DataGridTextColumn Header="Task" Binding="{Binding TotalTasks}" Width="56" />
+                            <DataGridTextColumn Header="Xong" Binding="{Binding CompletedTasks}" Width="56" />
+                            <DataGridTextColumn Header="Đúng hạn" Binding="{Binding OnTimeTasks}" Width="74" />
+                            <DataGridTextColumn Header="Điểm /10" Binding="{Binding KpiScore10, StringFormat={}{0:0.##}}" Width="76" />
+                            <DataGridTextColumn Header="Sao /5" Binding="{Binding KpiStar5, StringFormat={}{0:0.##}}" Width="64" />
+                            <DataGridTextColumn Header="Xếp loại" Binding="{Binding KpiGrade}" Width="70" />
+                            <DataGridTextColumn Header="Thưởng KPI (đ)" Binding="{Binding KpiBonusAmount, StringFormat={}{0:N0}}" Width="118" />
+                            <DataGridTemplateColumn Header="Thao tác" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource HrmLinkButtonStyle}" Content="Chi tiết"
+                                                    Command="{Binding DataContext.OpenDetailDialogCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}" Margin="0,0,8,0" />
+                                            <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="6,1">
+                                                <Border.Visibility>
+                                                    <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                        <Binding Path="CompanyId" />
+                                                        <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=DataGrid}" />
+                                                    </MultiBinding>
+                                                </Border.Visibility>
+                                                <TextBlock Text="Chỉ xem" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </StackPanel>
+        </ui:ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate x:Key="KpiDetailDialogTemplate" DataType="{x:Type vmi:In_KpiEvaluationViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <DockPanel LastChildFill="False" Margin="0,0,0,12">
+                    <TextBlock DockPanel.Dock="Left" Text="Chi tiết kết quả KPI" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" />
+                </DockPanel>
+                <Border Style="{StaticResource HrmCardBorderStyle}">
+                    <UniformGrid Columns="2">
+                        <TextBlock Text="{Binding SelectedKpi.EmployeeName, StringFormat=Nhân sự: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SelectedKpi.CompanyId, StringFormat=Công ty: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.DepartmentName, StringFormat=Phòng ban: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.PeriodId, StringFormat=Kỳ lương: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.TotalTasks, StringFormat=Tổng nhiệm vụ: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.CompletedTasks, StringFormat=Đã hoàn thành: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.OnTimeTasks, StringFormat=Đúng hạn: {0}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.TotalWeight, StringFormat=Tổng trọng số: {0:0.##}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.KpiScore10, StringFormat=Điểm KPI: {0:0.##} / 10}" Margin="0,4" FontWeight="Bold" Foreground="{DynamicResource C_AccentBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.KpiGrade, StringFormat=Xếp loại: {0}}" Margin="0,4" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.KpiBonusRate, StringFormat=Hệ số thưởng: {0:P0}}" Margin="0,4" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding SelectedKpi.KpiBonusAmount, StringFormat=Thưởng KPI: {0:N0} đ}" Margin="0,4" FontWeight="Bold" Foreground="{DynamicResource C_SuccessBrush}" />
+                    </UniformGrid>
+                </Border>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
