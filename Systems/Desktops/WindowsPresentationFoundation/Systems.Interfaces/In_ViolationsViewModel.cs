@@ -28,7 +28,9 @@ namespace Systems.Interfaces
         // Dialog lập biên bản vi phạm
         En_EmployeeProfile? NewViolationEmployee { get; set; }
         En_ViolationType? NewViolationType { get; set; }
-        string NewViolationDateText { get; set; }
+        /// <summary>Giá trị ngày giờ có thể để trống, dùng cho bộ chọn ngày.</summary>
+        // Sửa: Thay NewViolationDateText kiểu string bằng NewViolationDate kiểu DateTime?.
+        DateTime? NewViolationDate { get; set; }
         string NewViolationPenaltyText { get; set; }
         string NewViolationKpiText { get; set; }
         string NewViolationDesc { get; set; }

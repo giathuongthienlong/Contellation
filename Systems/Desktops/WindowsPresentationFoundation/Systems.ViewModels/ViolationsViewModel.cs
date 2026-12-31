@@ -25,7 +25,8 @@ namespace Systems.ViewModels
 
         private En_EmployeeProfile? _newViolationEmployee;
         private En_ViolationType? _newViolationType;
-        private string _newViolationDateText = DateTime.Today.ToString("yyyy-MM-dd");
+        // Sửa: Đổi NewViolationDateText từ chuỗi sang DateTime? để liên kết trực tiếp với DatePicker.
+        private DateTime? _newViolationDate = DateTime.Today;
         private string _newViolationPenaltyText = "200000";
         private string _newViolationKpiText = "0.5";
         private string _newViolationDesc = string.Empty;
@@ -78,7 +79,9 @@ namespace Systems.ViewModels
                 }
             }
         }
-        public string NewViolationDateText { get => _newViolationDateText; set => SetProperty(ref _newViolationDateText, value); }
+        /// <summary>Giá trị ngày được chọn trên DatePicker; null khi chưa chọn.</summary>
+        // Sửa: Thay NewViolationDateText bằng NewViolationDate kiểu DateTime? bỏ bước nhập ngày dạng chuỗi.
+        public DateTime? NewViolationDate { get => _newViolationDate; set => SetProperty(ref _newViolationDate, value); }
         public string NewViolationPenaltyText { get => _newViolationPenaltyText; set => SetProperty(ref _newViolationPenaltyText, value); }
         public string NewViolationKpiText { get => _newViolationKpiText; set => SetProperty(ref _newViolationKpiText, value); }
         public string NewViolationDesc { get => _newViolationDesc; set => SetProperty(ref _newViolationDesc, value); }
@@ -184,7 +187,8 @@ namespace Systems.ViewModels
         {
             NewViolationEmployee = Employees.FirstOrDefault(e => string.Equals(e.CompanyId, ActiveCompanyId, StringComparison.OrdinalIgnoreCase)) ?? Employees.FirstOrDefault();
             NewViolationType = ViolationTypes.FirstOrDefault(t => string.Equals(t.CompanyId, ActiveCompanyId, StringComparison.OrdinalIgnoreCase)) ?? ViolationTypes.FirstOrDefault();
-            NewViolationDateText = DateTime.Today.ToString("yyyy-MM-dd");
+            // Sửa: Đặt lại NewViolationDate bằng DateTime thay cho chuỗi.
+            NewViolationDate = DateTime.Today;
             NewViolationDesc = string.Empty;
             _dialog.ShowDialog(this, "ViolationCreateDialogTemplate", 620, 560);
         }
@@ -192,7 +196,9 @@ namespace Systems.ViewModels
         private async Task CreateViolationAsync()
         {
             if (NewViolationEmployee is null || NewViolationType is null) { _toast.Warning("Vui lòng chọn nhân sự và loại vi phạm.", "05.1 Vi phạm & Kỷ luật"); return; }
-            DateTime vDate = DateTime.TryParse(NewViolationDateText, out DateTime dt) ? dt : DateTime.Today;
+            // Sửa: Lấy ngày vi phạm từ DatePicker thay vì phân tích chuỗi.
+            if (!NewViolationDate.HasValue) { _toast.Error("Vui lòng chọn ngày vi phạm.", "05.1 Vi phạm & Kỷ luật"); return; }
+            DateTime vDate = NewViolationDate.Value.Date;
             decimal pen = decimal.TryParse(NewViolationPenaltyText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal p) ? p : 0m;
             decimal kpi = decimal.TryParse(NewViolationKpiText, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal k) ? k : 0m;
             try

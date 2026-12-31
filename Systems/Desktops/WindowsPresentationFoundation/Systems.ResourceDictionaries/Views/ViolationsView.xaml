@@ -6,6 +6,9 @@
 
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+        <!-- Thêm mới: Merge trực tiếp style của các control chọn ngày giờ mà màn hình này sử dụng. -->
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/DatePickers/DatePicker.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Contellation.Custom;component/DateTimes/Calendars/Calendar.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <DataTemplate x:Key="ViolationsViewTemplate" DataType="{x:Type vmi:In_ViolationsViewModel}">
@@ -171,7 +174,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày vi phạm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationDateText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                    <StackPanel Grid.Column="0"><TextBlock Text="Ngày vi phạm" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><!-- Sửa: Thay TextBox NewViolationDateText bằng DatePicker của thư viện để chọn ngày. --><ui:DatePicker SelectedDate="{Binding NewViolationDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="dd/MM/yyyy" ToolTip="Chọn ngày vi phạm" /></StackPanel>
                     <StackPanel Grid.Column="2"><TextBlock Text="Tiền phạt (đ)" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationPenaltyText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                     <StackPanel Grid.Column="4"><TextBlock Text="Trừ điểm KPI" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" /><ui:TextBox Text="{Binding NewViolationKpiText, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                 </Grid>
