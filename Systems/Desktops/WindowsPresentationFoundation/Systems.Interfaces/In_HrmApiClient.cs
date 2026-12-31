@@ -142,5 +142,31 @@ namespace Systems.Interfaces
         Task<List<En_ChatMessage>> GetChatMessagesAsync(Guid conversationId, int limit = 80, CancellationToken ct = default);
         Task<long> SendChatMessageAsync(Guid conversationId, In_SendMessageRequest request, CancellationToken ct = default);
         Task MarkChatReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default);
+
+        // Thêm mới: Máy chấm công, ánh xạ nhân sự, lịch sử nhập và nhập tệp CSV/TXT (03.4).
+        Task<List<En_AttendanceDevice>> GetAttendanceDevicesAsync(CancellationToken ct = default);
+        Task CreateAttendanceDeviceAsync(In_AttendanceDevice request, CancellationToken ct = default);
+        Task UpdateAttendanceDeviceAsync(string id, In_AttendanceDevice request, CancellationToken ct = default);
+        Task DeleteAttendanceDeviceAsync(string id, CancellationToken ct = default);
+        Task<(bool Success, string Message)> TestAttendanceDeviceAsync(string id, CancellationToken ct = default);
+        Task<En_AttendanceImportLog> SyncAttendanceDeviceAsync(string id, CancellationToken ct = default);
+        Task<En_AttendanceImportLog> ImportAttendanceFileAsync(In_AttendanceFileImportRequest request, CancellationToken ct = default);
+        Task<List<En_AttendanceDeviceUserMap>> GetDeviceUserMapsAsync(string deviceId, CancellationToken ct = default);
+        Task UpsertDeviceUserMapAsync(In_AttendanceDeviceUserMap request, CancellationToken ct = default);
+        Task DeleteDeviceUserMapAsync(long mapId, CancellationToken ct = default);
+        Task<List<En_AttendanceImportLog>> GetAttendanceImportLogsAsync(string? deviceId = null, CancellationToken ct = default);
+
+        // Thêm mới: Cấu hình Wi-Fi nội bộ chấm công theo công ty (03.4).
+        Task<List<En_CompanyWifiRule>> GetCompanyWifiRulesAsync(CancellationToken ct = default);
+        Task CreateCompanyWifiRuleAsync(In_CompanyWifiRule request, CancellationToken ct = default);
+        Task UpdateCompanyWifiRuleAsync(string id, In_CompanyWifiRule request, CancellationToken ct = default);
+        Task DeleteCompanyWifiRuleAsync(string id, CancellationToken ct = default);
+
+        // Thêm mới: QR đăng nhập Desktop (A3), QR chấm công xoay vòng & chấm công Kiosk (A2, B2).
+        Task<(string Token, string QrPayload, string QrPngBase64, int LifetimeSeconds)> CreateLoginQrAsync(string? requestedCompanyId = null, CancellationToken ct = default);
+        Task<(string Status, In_LoginResponse? Login, string? Message)> PollLoginQrAsync(string token, CancellationToken ct = default);
+        Task<(string Token, string QrPayload, string QrPngBase64, int RotateAfterSeconds)> IssueCheckInQrAsync(CancellationToken ct = default);
+        Task<string> MobileCheckInAsync(In_MobileCheckInRequest request, CancellationToken ct = default);
+        Task<string> KioskLoginPunchAsync(In_KioskPunchRequest request, CancellationToken ct = default);
     }
 }

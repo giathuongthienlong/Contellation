@@ -38,6 +38,9 @@ namespace Systems.Interfaces
         In_ShiftSetupViewModel ShiftSetup { get; }
         In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
         In_AttendanceRequestViewModel AttendanceRequests { get; }
+        // Thêm mới: ViewModel 03.4 Máy chấm công & Wi-Fi và 03.5 Kiosk & QR chấm công.
+        In_AttendanceDevicesViewModel AttendanceDevices { get; }
+        In_AttendanceKioskQrViewModel AttendanceKioskQr { get; }
         // Thêm mới: 8 ViewModel chức năng của trang 02 - Operations (04.1–06.2).
         In_TodoKanbanViewModel TodoKanban { get; }
         In_PayrollVnViewModel PayrollVn { get; }
