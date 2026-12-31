@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Thêm mới: AppShell thanh điều hướng 4 mục chính của Contellation.Mobile (Chấm công, Cá nhân, Vi phạm & Khen thưởng, Công việc). -->
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:Contellation.Mobile.Views"
+       x:Class="Contellation.Mobile.AppShell"
+       Shell.FlyoutBehavior="Disabled"
+       Title="Contellation HRM">
+
+  <TabBar>
+    <ShellContent Title="Chấm công"
+                  Route="attendance"
+                  ContentTemplate="{DataTemplate views:AttendancePage}" />
+    <ShellContent Title="Cá nhân"
+                  Route="profile"
+                  ContentTemplate="{DataTemplate views:ProfilePage}" />
+    <ShellContent Title="Kỷ luật"
+                  Route="violations"
+                  ContentTemplate="{DataTemplate views:ViolationsRewardsPage}" />
+    <ShellContent Title="Công việc"
+                  Route="tasks"
+                  ContentTemplate="{DataTemplate views:TasksPage}" />
+  </TabBar>
+
+</Shell>
