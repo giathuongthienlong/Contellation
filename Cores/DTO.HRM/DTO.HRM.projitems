@@ -79,5 +79,18 @@
     <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeBankAccount.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeRequiredDocument.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_EmployeeProbationEvaluation.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceDevice.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceDeviceUserMap.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceImportLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceRawPunch.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_CompanyWifiRule.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_QrSessionToken.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_DevicePunchRecord.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_AttendanceFileImportRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_QrLoginCreateRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_QrApproveRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_MobileCheckInRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_KioskPunchRequest.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_MobileAttendanceSummary.cs" />
   </ItemGroup>
 </Project>
