@@ -159,6 +159,10 @@ namespace BLL.Authentication
             _cache.RemoveByPrefix($"auth:modules:{request.UserId}");
         }
 
+        // Thêm mới: Cấp JWT + RefreshToken cho phiên đăng nhập bằng mã QR đã được ứng dụng Mobile phê duyệt, áp dụng đầy đủ quy tắc đa công ty.
+        public Task<In_LoginResponse> IssueLoginForApprovedQrAsync(Guid userId, string username, string? employeeId, string? preferredCompanyId, string? ipAddress, CancellationToken ct = default)
+            => IssueLoginResponseAsync(userId, username, null, employeeId, mustChangePassword: false, preferredCompanyId, ipAddress, ct);
+
         private async Task<In_LoginResponse> IssueLoginResponseAsync(
             Guid userId,
             string username,

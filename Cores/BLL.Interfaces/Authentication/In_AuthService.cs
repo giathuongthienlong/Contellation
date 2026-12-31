@@ -10,6 +10,8 @@ namespace BLL.Interfaces
         Task<In_LoginResponse> LoginAsync(In_Login request, string? ipAddress, string? userAgent, CancellationToken ct = default);
         Task<In_LoginResponse> RefreshTokenAsync(In_RefreshTokenRequest request, string? ipAddress, CancellationToken ct = default);
         Task LogoutAsync(In_RefreshTokenRequest request, CancellationToken ct = default);
+        // Thêm mới: Cấp JWT + RefreshToken cho phiên đăng nhập bằng mã QR đã được ứng dụng Mobile xác nhận.
+        Task<In_LoginResponse> IssueLoginForApprovedQrAsync(Guid userId, string username, string? employeeId, string? preferredCompanyId, string? ipAddress, CancellationToken ct = default);
         Task<In_LoginResponse> SwitchCompanyAsync(HrmJwtPrincipal principal, In_SwitchCompanyRequest request, string? ipAddress, CancellationToken ct = default);
         Task<List<En_Company>> GetAccessibleCompaniesAsync(Guid userId, CancellationToken ct = default);
         Task<List<En_AppModule>> GetAllowedModulesAsync(Guid userId, string? companyId = null, CancellationToken ct = default);
