@@ -22,11 +22,10 @@ namespace Systems.Interfaces
         ObservableCollection<In_CompanyOption> CompanyOptions { get; }
         In_CompanyOption? SelectedCompany { get; set; }
 
-        ObservableCollection<In_ModuleOption> ModuleOptions { get; }
-        In_ModuleOption? SelectedModule { get; set; }
+        // Xóa: Bỏ danh sách và phân hệ được chọn khỏi hợp đồng đăng nhập để đồng bộ với ViewModel.
 
         IRelayCommand LoginCommand { get; }
-        IRelayCommand SelectModuleCommand { get; }
+        // Xóa: Bỏ lệnh chọn phân hệ; menu chính đã có lệnh chuyển phân hệ riêng.
         IRelayCommand ToggleThemeCommand { get; }
         IRelayCommand ForgotPasswordCommand { get; }
 

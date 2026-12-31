@@ -34,7 +34,7 @@ namespace Systems.ViewModels
         private bool _hasError;
         private string _errorMessage = string.Empty;
         private In_CompanyOption? _selectedCompany;
-        private In_ModuleOption? _selectedModule;
+        // Xóa: Bỏ trường lưu phân hệ được chọn vì màn hình đăng nhập không còn cho chọn phân hệ.
 
         public string UsernameOrEmail
         {
@@ -95,7 +95,7 @@ namespace Systems.ViewModels
 
         public string SubmitButtonText => IsLoading
             ? "Đang xác thực..."
-            : $"Đăng nhập vào {SelectedModule?.ShortName ?? "HRM"}";
+            : "Đăng nhập"; // Sửa: Nút đăng nhập dùng chung cho toàn bộ nền tảng Contellation.
 
         public string ThemeToggleText => ThemeManager.CurrentTheme == ApplicationTheme.Dark
             ? "Giao diện: Tối 🌙"
@@ -111,24 +111,10 @@ namespace Systems.ViewModels
             set => SetProperty(ref _selectedCompany, value);
         }
 
-        public ObservableCollection<In_ModuleOption> ModuleOptions { get; } = new();
-
-        public In_ModuleOption? SelectedModule
-        {
-            get => _selectedModule;
-            set
-            {
-                if (SetProperty(ref _selectedModule, value))
-                {
-                    foreach (In_ModuleOption mod in ModuleOptions)
-                        mod.IsSelected = ReferenceEquals(mod, value);
-                    OnPropertyChanged(nameof(SubmitButtonText));
-                }
-            }
-        }
+        // Xóa: Bỏ danh sách và thuộc tính chọn phân hệ truy cập; việc chọn phân hệ thực hiện trên menu chính.
 
         public IRelayCommand LoginCommand => _loginCommand;
-        public IRelayCommand SelectModuleCommand { get; }
+        // Xóa: Bỏ lệnh chọn phân hệ cùng với nhóm nút tương ứng.
         public IRelayCommand ToggleThemeCommand { get; }
         public IRelayCommand ForgotPasswordCommand { get; }
 
@@ -142,7 +128,7 @@ namespace Systems.ViewModels
             _toast = toastService ?? ToastService.Default;
 
             _loginCommand = new RelayCommand<object>(_ => _ = ExecuteLoginAsync(), _ => !IsLoading);
-            SelectModuleCommand = new RelayCommand<object>(OnSelectModule);
+            // Xóa: Không còn khởi tạo lệnh chọn phân hệ trước khi đăng nhập.
             ToggleThemeCommand = new RelayCommand<object>(_ => ToggleTheme());
             ForgotPasswordCommand = new RelayCommand<object>(_ => ShowError("Vui lòng liên hệ quản trị viên hệ thống (SYS_ADMIN) để đặt lại mật khẩu tài khoản."));
 
@@ -179,27 +165,10 @@ namespace Systems.ViewModels
                 ShellDisplayText = "Công ty con AC"
             });
 
-            ModuleOptions.Add(new En_ModuleOption
-            {
-                ModuleCode = "HRM",
-                DisplayName = "HRM — Nhân sự",
-                ShortName = "HRM",
-                StatusText = "Đã cấp quyền ✓",
-                IsAllowed = true,
-                IsSelected = true
-            });
-            ModuleOptions.Add(new En_ModuleOption
-            {
-                ModuleCode = "CRM",
-                DisplayName = "CRM — Khách hàng",
-                ShortName = "CRM",
-                StatusText = "Đã cấp quyền ✓",
-                IsAllowed = true,
-                IsSelected = false
-            });
+            // Xóa: Bỏ dữ liệu khởi tạo cho các thẻ chọn phân hệ.
 
             SelectedCompany = CompanyOptions[0];
-            SelectedModule = ModuleOptions[0];
+            // Xóa: Bỏ phân hệ mặc định trước đây chọn sẵn trên màn hình đăng nhập.
         }
 
         private void LoadSavedPreferences()
@@ -213,26 +182,10 @@ namespace Systems.ViewModels
             if (savedComp is not null)
                 SelectedCompany = savedComp;
 
-            In_ModuleOption? savedMod = ModuleOptions.FirstOrDefault(m => string.Equals(m.ModuleCode, pref.PreferredModuleCode, StringComparison.OrdinalIgnoreCase));
-            if (savedMod is not null)
-                SelectedModule = savedMod;
+            // Xóa: Không khôi phục phân hệ đã lưu; phân hệ được chọn theo quyền sau khi xác thực.
         }
 
-        private void OnSelectModule(object? parameter)
-        {
-            if (parameter is In_ModuleOption mod && mod.IsAllowed)
-            {
-                SelectedModule = mod;
-                return;
-            }
-
-            if (parameter is string code)
-            {
-                In_ModuleOption? found = ModuleOptions.FirstOrDefault(m => string.Equals(m.ModuleCode, code, StringComparison.OrdinalIgnoreCase) && m.IsAllowed);
-                if (found is not null)
-                    SelectedModule = found;
-            }
-        }
+        // Xóa: Bỏ hàm OnSelectModule vì màn hình đăng nhập không còn xử lý việc chọn phân hệ.
 
         private void ToggleTheme()
         {
@@ -275,12 +228,11 @@ namespace Systems.ViewModels
                 // Xóa mật khẩu khỏi bộ nhớ ViewModel ngay sau khi xác thực thành công.
                 Password = string.Empty;
 
-                // Kiểm tra quyền truy cập phân hệ người dùng đã chọn trên thẻ ModulePicker.
-                string chosenModule = SelectedModule?.ModuleCode ?? "HRM";
-                List<En_AppModule> allowedModules = new();
+                // Sửa: Tự mở HRM nếu được cấp quyền, nếu không thì mở phân hệ đầu tiên tài khoản được phép sử dụng.
+                // Vẫn tải danh sách phân hệ từ API để cập nhật quyền mới nhất vào phiên làm việc.
                 try
                 {
-                    allowedModules = await _apiClient.GetMyModulesAsync();
+                    await _apiClient.GetMyModulesAsync();
                 }
                 catch
                 {
@@ -288,19 +240,13 @@ namespace Systems.ViewModels
                 }
 
                 IReadOnlyList<string> effectiveModules = _session.AllowedModules;
-                if (effectiveModules.Count > 0 && !effectiveModules.Contains(chosenModule, StringComparer.OrdinalIgnoreCase))
+                string chosenModule = "HRM";
+                if (effectiveModules.Count > 0 && !effectiveModules.Contains("HRM", StringComparer.OrdinalIgnoreCase))
                 {
-                    // Cập nhật trạng thái thẻ phân hệ cho người dùng thấy rõ quyền thật của tài khoản.
-                    foreach (In_ModuleOption opt in ModuleOptions)
-                    {
-                        bool allowed = effectiveModules.Any(x => string.Equals(x, opt.ModuleCode, StringComparison.OrdinalIgnoreCase));
-                        opt.IsAllowed = allowed;
-                        opt.StatusText = allowed ? "Đã cấp quyền ✓" : "Chưa cấp quyền";
-                    }
-
-                    chosenModule = effectiveModules[0];
-                    SelectedModule = ModuleOptions.FirstOrDefault(m => string.Equals(m.ModuleCode, chosenModule, StringComparison.OrdinalIgnoreCase))
-                                     ?? SelectedModule;
+                    // Sửa: Chọn phân hệ theo thứ tự của menu chính; nếu tài khoản chỉ có phân hệ khác thì mở phân hệ đó.
+                    string[] knownModules = { "HRM", "CRM" };
+                    chosenModule = knownModules.FirstOrDefault(code => effectiveModules.Contains(code, StringComparer.OrdinalIgnoreCase))
+                        ?? effectiveModules[0];
                 }
                 _session.ActiveModuleCode = chosenModule;
 
@@ -323,7 +269,7 @@ namespace Systems.ViewModels
                 SavePreferences();
                 // Thêm mới: Hiện Toast thành công khi đăng nhập hợp lệ.
                 _toast.Clear();
-                _toast.Success($"Đăng nhập thành công ({_session.Username}).", "Contellation HRM");
+                _toast.Success($"Đăng nhập thành công ({_session.Username}).", "Contellation"); // Sửa: Thông báo sau đăng nhập dùng tên chung của nền tảng.
                 LoginSucceeded?.Invoke(this, EventArgs.Empty);
             }
             catch (HrmApiException ex)
@@ -347,7 +293,7 @@ namespace Systems.ViewModels
                 RememberMe = RememberMe,
                 UsernameOrEmail = RememberMe ? UsernameOrEmail.Trim() : string.Empty,
                 PreferredCompanyId = SelectedCompany?.CompanyId ?? "CMP_A",
-                PreferredModuleCode = SelectedModule?.ModuleCode ?? "HRM",
+                // Xóa: Không lưu phân hệ chọn trước khi đăng nhập nữa; vẫn lưu tên đăng nhập, công ty và giao diện.
                 IsDarkTheme = ThemeManager.CurrentTheme == ApplicationTheme.Dark
             });
         }

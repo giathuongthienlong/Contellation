@@ -26,14 +26,16 @@
                         <Border Width="44" Height="44" CornerRadius="10"
                                 Background="{DynamicResource C_AccentBrush}"
                                 Margin="0,0,12,0" />
-                        <TextBlock Text="CONTELLATION HRM"
+                        <!-- Sửa: Chỉ hiển thị tên nền tảng vì Contellation gồm nhiều phân hệ, không riêng HRM. -->
+                        <TextBlock Text="Contellation"
                                    VerticalAlignment="Center"
                                    FontSize="20"
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource C_TextPrimaryBrush}" />
                     </StackPanel>
 
-                    <TextBlock Text="Nền tảng quản trị nhân sự đa công ty chuẩn doanh nghiệp Việt Nam"
+                    <!-- Sửa: Giới thiệu nền tảng quản trị doanh nghiệp đa phân hệ, đa công ty. -->
+                    <TextBlock Text="Nền tảng quản trị doanh nghiệp hợp nhất nhiều phân hệ và nhiều công ty"
                                FontSize="15"
                                FontWeight="SemiBold"
                                TextWrapping="Wrap"
@@ -42,15 +44,14 @@
                                Margin="0,0,0,18" />
 
                     <StackPanel>
-                        <TextBlock Text="• Hỗ trợ cấu trúc Tổng công ty → Công ty con (A xem A+AB+AC; AB chỉ xem AB)"
-                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                        <!-- Sửa: Thay phần mô tả chỉ về nhân sự bằng các đặc điểm chung của nền tảng, bỏ thuật ngữ kỹ thuật. -->
+                        <TextBlock Text="• Tích hợp nhân sự (HRM), quản lý khách hàng (CRM) và các phân hệ có thể mở rộng về sau." FontSize="13" TextWrapping="Wrap" LineHeight="20"
                                    Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBlock Text="• Phân quyền SQL Server Database Roles (db_hrm_*) kết hợp phân quyền Module HRM / CRM"
-                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                        <TextBlock Text="• Công ty mẹ chỉ xem dữ liệu của công ty con; mỗi công ty con chỉ thấy dữ liệu của chính mình." FontSize="13" TextWrapping="Wrap" LineHeight="20"
                                    Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
-                        <TextBlock Text="• Chấm công đa ca (Hành chính, Part-time, Ca gãy), theo dõi công việc 3 bước &amp; Tính lương chuẩn VN"
-                                   FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                        <TextBlock Text="• Phân quyền theo vai trò cho từng menu và API, để mỗi người chỉ truy cập chức năng được giao." FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                                   Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Bảo vệ tài khoản và tách biệt dữ liệu giữa các công ty, bảo đảm an toàn thông tin doanh nghiệp." FontSize="13" TextWrapping="Wrap" LineHeight="20"
                                    Foreground="{DynamicResource C_TextSecondaryBrush}" />
                     </StackPanel>
                 </StackPanel>
@@ -73,7 +74,8 @@
                                        FontSize="20"
                                        FontWeight="Bold"
                                        Foreground="{DynamicResource C_TextPrimaryBrush}" />
-                            <TextBlock Text="Xác thực qua UserManagement (PBKDF2-HMAC-SHA512 + JWT)"
+                            <!-- Sửa: Dùng lời dẫn thân thiện thay cho thông tin kỹ thuật về xác thực. -->
+                            <TextBlock Text="Đăng nhập để tiếp tục làm việc"
                                        FontSize="11"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
                                        Margin="0,4,0,16" />
@@ -86,8 +88,10 @@
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
                                        Margin="0,0,0,4" />
+                            <!-- Thêm mới: Bật chữ gợi ý đã khai báo cho ô tên đăng nhập vì mặc định chữ gợi ý đang tắt. -->
                             <ui:TextBox Text="{Binding UsernameOrEmail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                         ui:Element.Placeholder="admin hoặc admin@contellation.vn"
+                                        ui:Element.PlaceholderEnabled="True"
                                         Height="34"
                                         Margin="0,0,0,12" />
 
@@ -97,9 +101,11 @@
                                        FontWeight="Medium"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}"
                                        Margin="0,0,0,4" />
+                            <!-- Thêm mới: Bật chữ gợi ý cho ô mật khẩu khi chưa nhập. -->
                             <ui:PasswordBox Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                             RevealButtonEnabled="True"
                                             ui:Element.Placeholder="Nhập mật khẩu..."
+                                            ui:Element.PlaceholderEnabled="True"
                                             Height="34"
                                             Margin="0,0,0,12" />
 
@@ -117,78 +123,7 @@
                                       Height="34"
                                       Margin="0,0,0,14" />
 
-                            <!-- Phân hệ truy cập (theo quyền tài khoản) -->
-                            <TextBlock Text="Phân hệ truy cập (theo quyền tài khoản)"
-                                       FontSize="11"
-                                       FontWeight="Medium"
-                                       Foreground="{DynamicResource C_TextSecondaryBrush}"
-                                       Margin="0,0,0,6" />
-                            <ItemsControl ItemsSource="{Binding ModuleOptions}" Margin="0,0,0,16">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Columns="2" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <!-- Sửa: Bỏ viền nút mặc định của Windows để nút chỉ hiện nội dung và màu chủ đề của khung bên trong. -->
-                                        <Button Style="{StaticResource HrmFlatButtonStyle}" Command="{Binding DataContext.SelectModuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}"
-                                                IsEnabled="{Binding IsAllowed}"
-                                                Margin="0,0,8,0"
-                                                Padding="0"
-                                                BorderThickness="0"
-                                                Background="Transparent"
-                                                Cursor="Hand">
-                                            <Border CornerRadius="6" Padding="12,10" Height="56">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="Background" Value="{DynamicResource C_SurfaceAltBrush}" />
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource C_BorderBrush}" />
-                                                        <Setter Property="BorderThickness" Value="1" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                <Setter Property="Background" Value="{DynamicResource Col_SelectionHighlightBrush}" />
-                                                                <Setter Property="BorderBrush" Value="{DynamicResource C_SelectionBackgroundBrush}" />
-                                                                <Setter Property="BorderThickness" Value="1.5" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Border.Style>
-                                                <StackPanel VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Medium">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter Property="Foreground" Value="{DynamicResource C_LinkBrush}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <TextBlock Text="{Binding StatusText}" FontSize="11" Margin="0,2,0,0">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Foreground" Value="{DynamicResource C_SuccessBrush}" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter Property="Foreground" Value="{DynamicResource C_LinkBrush}" />
-                                                                    </DataTrigger>
-                                                                    <DataTrigger Binding="{Binding IsAllowed}" Value="False">
-                                                                        <Setter Property="Foreground" Value="{DynamicResource C_TextDisabledBrush}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </Border>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <!-- Xóa: Bỏ nhóm chọn phân hệ truy cập vì người dùng đã chuyển phân hệ trên menu sau khi đăng nhập. -->
 
                             <!-- Nút đăng nhập chính -->
                             <Button Style="{StaticResource HrmAccentButtonStyle}"

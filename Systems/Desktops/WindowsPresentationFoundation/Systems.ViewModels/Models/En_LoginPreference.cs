@@ -9,7 +9,7 @@ namespace Systems.ViewModels.Models
         public bool RememberMe { get; set; } = true;
         public string UsernameOrEmail { get; set; } = string.Empty;
         public string PreferredCompanyId { get; set; } = "CMP_A";
-        public string PreferredModuleCode { get; set; } = "HRM";
+        // Xóa: Bỏ trường lưu phân hệ đăng nhập vì không còn được sử dụng; tệp cũ vẫn đọc được do JSON bỏ qua trường không xác định.
         public bool IsDarkTheme { get; set; }
     }
 }
