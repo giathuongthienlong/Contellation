@@ -70,3 +70,5 @@ xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custo
 ## Thay đổi
 
 - **Sửa lỗi không hiện ký tự mật khẩu:** PART_ContentHost dùng PassiveScrollViewer với DefaultTextBoxScrollViewerStyle giống ui:TextBox. Padding chỉ áp dụng một lần ở Grid ngoài, nên ký tự che và mật khẩu khi hiện đều đọc được trong ô thấp.
+
+- **Sửa căn chỉnh ô mật khẩu:** Padding mặc định đổi từ 12,8,8,8 sang 10,8,10,7, giống ui:TextBox. PART_ContentHost kéo giãn hết chiều ngang và dùng vùng cuộn riêng không có thanh cuộn. Chữ che, mật khẩu khi hiện và chữ gợi ý đều căn giữa theo chiều dọc; Padding vẫn chỉ áp dụng một lần.
