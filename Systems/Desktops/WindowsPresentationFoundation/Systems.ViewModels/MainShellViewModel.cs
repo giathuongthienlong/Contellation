@@ -589,6 +589,9 @@ namespace Systems.ViewModels
             E_HrmScreenKey.ShiftSetup => ShiftSetup.LoadAsync(),
             E_HrmScreenKey.ScheduleAttendance => ScheduleAttendance.LoadAsync(),
             E_HrmScreenKey.AttendanceRequests => AttendanceRequests.LoadAsync(),
+            // Thêm mới: Tải dữ liệu cho màn hình 03.4 Máy chấm công & Wi-Fi và 03.5 Kiosk & QR chấm công.
+            E_HrmScreenKey.AttendanceDevices => AttendanceDevices.LoadAsync(),
+            E_HrmScreenKey.AttendanceKioskQr => AttendanceKioskQr.LoadAsync(),
             E_HrmScreenKey.TodoKanban => TodoKanban.LoadAsync(),
             E_HrmScreenKey.PayrollVn => PayrollVn.LoadAsync(),
             E_HrmScreenKey.KpiEvaluation => KpiEvaluation.LoadAsync(),
