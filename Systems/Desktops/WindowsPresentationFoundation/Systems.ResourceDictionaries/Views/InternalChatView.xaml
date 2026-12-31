@@ -1,0 +1,133 @@
+<!-- Thêm mới: Màn hình 06.2 Nhắn tin nội bộ (giao diện 2 cột: danh sách hội thoại + khung tin nhắn, chỉ xem cho hội thoại công ty con). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:Contellation.Custom.Controls;assembly=Contellation.Custom"
+                    xmlns:vmi="clr-namespace:Systems.Interfaces">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Systems;component/Styles/HrmDesignStyles.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <DataTemplate x:Key="InternalChatViewTemplate" DataType="{x:Type vmi:In_InternalChatViewModel}">
+        <Grid Background="{DynamicResource C_WindowBackgroundBrush}" Margin="24,18,24,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,14">
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="06.2 Nhắn tin nội bộ" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                    <TextBlock Text="Trao đổi trực tiếp, nhóm phòng ban và công việc theo phạm vi công ty" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="+ Tạo hội thoại" Command="{Binding OpenCreateConvDialogCommand}" Visibility="{Binding CanCreate, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Cột trái: Danh sách hội thoại -->
+                <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}">
+                    <DockPanel>
+                        <ui:TextBox DockPanel.Dock="Top" Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tìm cuộc hội thoại..." Margin="0,0,0,10" />
+                        <ListBox ItemsSource="{Binding Conversations}" SelectedItem="{Binding SelectedConversation}" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <DockPanel LastChildFill="False">
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding ConversationType}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource C_AccentBrush}" />
+                                                <Border DockPanel.Dock="Right" Background="{DynamicResource C_SurfaceBackgroundBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="8" Padding="5,1" Margin="6,0,0,0">
+                                                    <Border.Visibility>
+                                                        <MultiBinding Converter="{StaticResource HrmCompanyWritableToVis}" ConverterParameter="invert">
+                                                            <Binding Path="CompanyId" />
+                                                            <Binding Path="DataContext.ActiveCompanyId" RelativeSource="{RelativeSource AncestorType=ListBox}" />
+                                                        </MultiBinding>
+                                                    </Border.Visibility>
+                                                    <TextBlock Text="Chỉ xem" FontSize="9" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                </Border>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding CompanyId}" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource C_TextPrimaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <!-- Cột phải: Nội dung tin nhắn -->
+                <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                            <DockPanel LastChildFill="False">
+                                <StackPanel DockPanel.Dock="Left">
+                                    <TextBlock Text="{Binding SelectedConversation.Title}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}">
+                                        <Run Text="Loại: " /><Run Text="{Binding SelectedConversation.ConversationType}" />
+                                        <Run Text=" · Công ty: " /><Run Text="{Binding SelectedConversation.CompanyId}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <Border DockPanel.Dock="Right" Background="{DynamicResource C_SurfaceAltBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center" Visibility="{Binding IsSelectedConversationReadOnly, Converter={StaticResource HrmBoolToVis}}">
+                                    <TextBlock Text="Hội thoại công ty con — Chỉ xem" FontSize="11" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                </Border>
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Khung nhập tin nhắn (chỉ hiện khi thuộc công ty đang làm việc) -->
+                        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0" Visibility="{Binding IsSelectedConversationWritable, Converter={StaticResource HrmBoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0" Text="{Binding MessageDraft, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Nhập tin nhắn nội bộ..." />
+                            <Button Grid.Column="2" Style="{StaticResource HrmAccentButtonStyle}" Content="Gửi tin" Command="{Binding SendMessageCommand}" />
+                        </Grid>
+
+                        <ui:ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Messages}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource C_SurfaceAltBrush}" CornerRadius="8" Padding="12,8" Margin="0,0,0,8">
+                                            <StackPanel>
+                                                <DockPanel LastChildFill="False" Margin="0,0,0,3">
+                                                    <TextBlock DockPanel.Dock="Left" Text="{Binding SenderName}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource C_AccentBrush}" />
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SentAt, StringFormat=dd/MM HH:mm}" FontSize="10" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Content}" FontSize="12" Foreground="{DynamicResource C_TextPrimaryBrush}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ui:ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ChatCreateConversationDialogTemplate" DataType="{x:Type vmi:In_InternalChatViewModel}">
+        <Border Padding="20" Background="{DynamicResource C_SurfaceBackgroundBrush}">
+            <StackPanel>
+                <TextBlock Text="Tạo cuộc hội thoại mới" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" Margin="0,0,0,12" />
+                <ui:ComboBox ItemsSource="{Binding ConvTypeOptions}" SelectedItem="{Binding NewConvType}" Margin="0,0,0,8" />
+                <ui:TextBox Text="{Binding NewConvTitle, UpdateSourceTrigger=PropertyChanged}" ui:Element.PlaceholderEnabled="True" ui:Element.Placeholder="Tên cuộc hội thoại *" Margin="0,0,0,8" />
+                <ui:ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding NewConvParticipant}" DisplayMemberPath="DisplayName" ToolTip="Mời nhân sự tham gia..." Margin="0,0,0,14" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Đóng" Command="{Binding CloseDialogCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tạo hội thoại" Command="{Binding CreateConversationCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>
