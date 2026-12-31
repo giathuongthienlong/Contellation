@@ -55,7 +55,7 @@
                                 <DataGrid ItemsSource="{Binding Devices}"
                                           SelectedItem="{Binding SelectedDevice, Mode=TwoWay}"
                                           AutoGenerateColumns="False" IsReadOnly="True"
-                                          Background="Transparent" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
+                                          Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Mã máy" Binding="{Binding DeviceCode}" Width="90" />
                                         <DataGridTextColumn Header="Tên máy chấm công" Binding="{Binding DeviceName}" Width="*" />
@@ -170,7 +170,7 @@
                         </Border>
 
                         <Border Grid.Row="1" Style="{StaticResource HrmCardBorderStyle}">
-                            <DataGrid ItemsSource="{Binding UserMaps}" AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
+                            <DataGrid ItemsSource="{Binding UserMaps}" AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Mã máy" Binding="{Binding DeviceId}" Width="110" />
                                     <DataGridTextColumn Header="Mã trên máy" Binding="{Binding DeviceUserId}" Width="140" />
@@ -185,7 +185,7 @@
                 <!-- Tab 3: Lịch sử đồng bộ & lỗi -->
                 <TabItem Header="3. Lịch sử đồng bộ &amp; Lỗi">
                     <Border Margin="0,12,0,0" Style="{StaticResource HrmCardBorderStyle}">
-                        <DataGrid ItemsSource="{Binding ImportLogs}" AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
+                        <DataGrid ItemsSource="{Binding ImportLogs}" AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Thời điểm" Binding="{Binding StartedAt, StringFormat=dd/MM/yyyy HH:mm:ss}" Width="145" />
                                 <DataGridTextColumn Header="Nguồn" Binding="{Binding SourceType}" Width="95" />
@@ -212,7 +212,7 @@
 
                         <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}">
                             <DataGrid ItemsSource="{Binding WifiRules}" SelectedItem="{Binding SelectedWifiRule, Mode=TwoWay}"
-                                      AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
+                                      AutoGenerateColumns="False" IsReadOnly="True" Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="{DynamicResource C_SurfaceAltBrush}" Foreground="{DynamicResource C_TextPrimaryBrush}" HeadersVisibility="Column" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource C_SeparatorBrush}" BorderBrush="{DynamicResource C_SeparatorBrush}" BorderThickness="1">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Tên quy tắc" Binding="{Binding RuleName}" Width="*" />
                                     <DataGridTextColumn Header="Công ty" Binding="{Binding CompanyId}" Width="80" />
