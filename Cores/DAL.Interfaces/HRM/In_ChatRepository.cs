@@ -6,7 +6,8 @@ namespace DAL.Interfaces
 {
     public interface In_ChatRepository
     {
-        Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default);
+        // Sửa: Cho phép employeeId tùy chọn để quản trị viên xem các hội thoại thuộc phạm vi công ty được phép.
+        Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string? employeeId, CancellationToken ct = default);
         Task<Guid> CreateConversationAsync(In_CreateConversationRequest request, CancellationToken ct = default);
         // Thêm mới: Lấy CompanyId của hội thoại trong phạm vi đọc của request (null nếu không thấy).
         Task<string?> GetConversationCompanyIdAsync(Guid conversationId, CancellationToken ct = default);

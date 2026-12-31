@@ -15,16 +15,20 @@ namespace DAL.HRM
             _db = db;
         }
 
-        public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default)
+        // Sửa: Cho phép employeeId rỗng (ví dụ tài khoản quản trị không gắn mã nhân viên) để xem toàn bộ hội thoại trong phạm vi công ty được đọc.
+        public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string? employeeId, CancellationToken ct = default)
         {
+            List<In_ChatConversation> all = await _db.HrmDb.SelectAsync<In_ChatConversation, En_ChatConversation>(
+                new SqlQueryFilter { OrderBy = nameof(En_ChatConversation.CreateTime), OrderDescending = true }, ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(employeeId))
+                return all;
+
             var pFilter = new SqlQueryFilter();
-            pFilter.Equals[nameof(En_ChatParticipant.IdEmployee)] = employeeId;
+            pFilter.Equals[nameof(En_ChatParticipant.IdEmployee)] = employeeId.Trim();
             List<En_ChatParticipant> memberships = await _db.HrmDb.SelectAsync<En_ChatParticipant>(pFilter, ct).ConfigureAwait(false);
             if (memberships.Count == 0) return new List<In_ChatConversation>();
 
             var ids = memberships.Select(m => m.ConversationId).Distinct().ToHashSet();
-            List<In_ChatConversation> all = await _db.HrmDb.SelectAsync<In_ChatConversation, En_ChatConversation>(
-                new SqlQueryFilter { OrderBy = nameof(En_ChatConversation.CreateTime), OrderDescending = true }, ct).ConfigureAwait(false);
             return all.Where(c => ids.Contains(c.ConversationId)).ToList();
         }
 

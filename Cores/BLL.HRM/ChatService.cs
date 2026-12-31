@@ -48,12 +48,15 @@ namespace BLL.HRM
             HrmTenantGuard.EnsureWritable(companyId, $"Không tìm thấy nhân sự có mã '{employeeId}'.", "EMPLOYEE_NOT_FOUND");
         }
 
-        public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string employeeId, CancellationToken ct = default)
+        // Sửa: Cho phép employeeId rỗng (quản trị viên không gắn mã nhân sự) xem toàn bộ hội thoại thuộc phạm vi công ty được đọc.
+        public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string? employeeId, CancellationToken ct = default)
         {
-            // Thêm mới: Chỉ xem hội thoại của nhân viên thuộc phạm vi đọc; danh sách hội thoại đã được lọc theo CompanyId.
-            string? companyId = await _employeeRepo.GetEmployeeCompanyIdAsync(employeeId, ct).ConfigureAwait(false);
-            if (companyId is null && SqlTenantScopeAccessor.Current is not null)
-                return new List<In_ChatConversation>();
+            if (!string.IsNullOrWhiteSpace(employeeId))
+            {
+                string? companyId = await _employeeRepo.GetEmployeeCompanyIdAsync(employeeId, ct).ConfigureAwait(false);
+                if (companyId is null && SqlTenantScopeAccessor.Current is not null)
+                    return new List<In_ChatConversation>();
+            }
             return await _repo.GetEmployeeConversationsAsync(employeeId, ct).ConfigureAwait(false);
         }
 
