@@ -67,6 +67,8 @@ namespace Systems.ViewModels
                     OnPropertyChanged(nameof(IsShiftSetupSelected));
                     OnPropertyChanged(nameof(IsScheduleAttendanceSelected));
                     OnPropertyChanged(nameof(IsAttendanceRequestsSelected));
+                OnPropertyChanged(nameof(IsAttendanceDevicesSelected));
+                OnPropertyChanged(nameof(IsAttendanceKioskQrSelected));
                     OnPropertyChanged(nameof(IsTodoKanbanSelected));
                     OnPropertyChanged(nameof(IsPayrollVnSelected));
                     OnPropertyChanged(nameof(IsKpiEvaluationSelected));
@@ -86,6 +88,9 @@ namespace Systems.ViewModels
         public bool IsShiftSetupSelected => ActiveScreen == E_HrmScreenKey.ShiftSetup;
         public bool IsScheduleAttendanceSelected => ActiveScreen == E_HrmScreenKey.ScheduleAttendance;
         public bool IsAttendanceRequestsSelected => ActiveScreen == E_HrmScreenKey.AttendanceRequests;
+        // Thêm mới: Cờ hiển thị màn hình 03.4 Máy chấm công & Wi-Fi và 03.5 Kiosk & QR chấm công.
+        public bool IsAttendanceDevicesSelected => ActiveScreen == E_HrmScreenKey.AttendanceDevices;
+        public bool IsAttendanceKioskQrSelected => ActiveScreen == E_HrmScreenKey.AttendanceKioskQr;
         // Thêm mới: Cờ hiển thị 8 màn hình Operations (04.1–06.2).
         public bool IsTodoKanbanSelected => ActiveScreen == E_HrmScreenKey.TodoKanban;
         public bool IsPayrollVnSelected => ActiveScreen == E_HrmScreenKey.PayrollVn;
@@ -193,6 +198,8 @@ namespace Systems.ViewModels
         public In_ShiftSetupViewModel ShiftSetup { get; }
         public In_ScheduleAttendanceViewModel ScheduleAttendance { get; }
         public In_AttendanceRequestViewModel AttendanceRequests { get; }
+        public In_AttendanceDevicesViewModel AttendanceDevices { get; }
+        public In_AttendanceKioskQrViewModel AttendanceKioskQr { get; }
         // Thêm mới: 8 ViewModel trang 02 - Operations (04.1–06.2).
         public In_TodoKanbanViewModel TodoKanban { get; }
         public In_PayrollVnViewModel PayrollVn { get; }
@@ -221,6 +228,8 @@ namespace Systems.ViewModels
             In_ShiftSetupViewModel shiftSetup,
             In_ScheduleAttendanceViewModel scheduleAttendance,
             In_AttendanceRequestViewModel attendanceRequests,
+            In_AttendanceDevicesViewModel attendanceDevices,
+            In_AttendanceKioskQrViewModel attendanceKioskQr,
             In_TodoKanbanViewModel todoKanban,
             In_PayrollVnViewModel payrollVn,
             In_KpiEvaluationViewModel kpiEvaluation,
@@ -245,6 +254,8 @@ namespace Systems.ViewModels
             ShiftSetup = shiftSetup;
             ScheduleAttendance = scheduleAttendance;
             AttendanceRequests = attendanceRequests;
+            AttendanceDevices = attendanceDevices;
+            AttendanceKioskQr = attendanceKioskQr;
             TodoKanban = todoKanban;
             PayrollVn = payrollVn;
             KpiEvaluation = kpiEvaluation;

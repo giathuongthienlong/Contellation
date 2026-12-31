@@ -54,5 +54,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmCompanyWritableConverter.cs" />
     <!-- Thêm mới: Đăng ký bộ chuyển đổi trạng thái công việc cho XAML. -->
     <Compile Include="$(MSBuildThisFileDirectory)Converters\HrmTaskStatusConverter.cs" />
+      <Compile Include="$(MSBuildThisFileDirectory)AttendanceDevicesViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)AttendanceKioskQrViewModel.cs" />
   </ItemGroup>
 </Project>
