@@ -21,6 +21,15 @@ namespace BLL.HRM
         /// <summary>
         /// Kiểm tra luật chuyển bước bắt buộc: Assigned -> Testing -> Completed (và cho phép Testing trả lại Assigned khi chưa đạt).
         /// </summary>
+        // Thêm mới: Đổi mã trạng thái thành tiếng Việt chỉ để hiển thị trong thông báo lỗi.
+        private static string StatusLabel(string? status) => (status ?? string.Empty).ToUpperInvariant() switch
+        {
+            "ASSIGNED" => "Đã giao",
+            "TESTING" => "Đang kiểm thử",
+            "COMPLETED" => "Hoàn thành",
+            _ => status ?? string.Empty
+        };
+
         public static bool IsValidStageTransition(string currentStatus, string targetStatus)
         {
             if (string.Equals(currentStatus, "Assigned", StringComparison.OrdinalIgnoreCase))
@@ -40,7 +49,8 @@ namespace BLL.HRM
         {
             In_TodoTask? task = await _repo.GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
             if (task is null)
-                throw new HrmBusinessException($"Không tìm thấy nhiệm vụ '{taskId}'.", 404, "TASK_NOT_FOUND");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                throw new HrmBusinessException($"Không tìm thấy công việc '{taskId}'.", 404, "TASK_NOT_FOUND");
             return task;
         }
 
@@ -48,7 +58,8 @@ namespace BLL.HRM
         {
             HrmSecurityHelper.EnsureValid(request);
             if (string.IsNullOrWhiteSpace(request.AssignedToEmployeeId) && string.IsNullOrWhiteSpace(request.AssignedDepartmentId))
-                throw new HrmBusinessException("Nhiệm vụ phải được giao cho ít nhất một nhân viên hoặc một phòng ban.", 400, "MISSING_ASSIGNEE");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                throw new HrmBusinessException("Công việc phải được giao cho ít nhất một nhân viên hoặc một phòng ban.", 400, "MISSING_ASSIGNEE");
 
             return await _repo.CreateTaskAsync(request, updatedBy, ct).ConfigureAwait(false);
         }
@@ -61,13 +72,15 @@ namespace BLL.HRM
             if (!IsValidStageTransition(task.Status, request.TargetStatus))
             {
                 throw new HrmBusinessException(
-                    $"Không thể chuyển trạng thái từ '{task.Status}' sang '{request.TargetStatus}'. Quy trình hợp lệ: Assigned -> Testing -> Completed (hoặc Testing trả về Assigned).",
+                    // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                    $"Không thể chuyển trạng thái từ '{StatusLabel(task.Status)}' sang '{StatusLabel(request.TargetStatus)}'. Quy trình hợp lệ: Đã giao -> Đang kiểm thử -> Hoàn thành (hoặc Đang kiểm thử trả về Đã giao).",
                     400,
                     "INVALID_STAGE_TRANSITION");
             }
 
             // Thêm mới: Chỉ chuyển bước nhiệm vụ thuộc công ty đang làm việc (kể cả khi đang xem cả công ty con).
-            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy công việc '{taskId}'.", "TASK_NOT_FOUND");
             await _repo.TransitionStageAsync(taskId, task.Status, request, ct).ConfigureAwait(false);
         }
 
@@ -79,13 +92,15 @@ namespace BLL.HRM
             if (string.Equals(task.Status, "Assigned", StringComparison.OrdinalIgnoreCase))
             {
                 throw new HrmBusinessException(
-                    "Nhiệm vụ đang ở bước 'Nhiệm vụ được giao' (Assigned), phải qua bước 'Kiểm thử' (Testing) trước khi chấm điểm hoàn thành.",
+                    // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                    "Công việc đang ở bước 'Đã giao', phải qua bước 'Đang kiểm thử' trước khi chấm điểm hoàn thành.",
                     400,
                     "TASK_NOT_TESTED");
             }
 
             // Thêm mới: Chỉ đánh giá nhiệm vụ thuộc công ty đang làm việc.
-            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy công việc '{taskId}'.", "TASK_NOT_FOUND");
             await _repo.EvaluateTaskAsync(taskId, request, ct).ConfigureAwait(false);
         }
 
@@ -94,7 +109,8 @@ namespace BLL.HRM
             HrmSecurityHelper.EnsureValid(request);
             // Thêm mới: Bình luận không có CompanyId; chỉ cho bình luận nhiệm vụ thuộc công ty đang làm việc.
             In_TodoTask task = await GetTaskByIdAsync(taskId, ct).ConfigureAwait(false);
-            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy nhiệm vụ '{taskId}'.", "TASK_NOT_FOUND");
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            HrmTenantGuard.EnsureWritable((task as En_TodoTask)?.CompanyId, $"Không tìm thấy công việc '{taskId}'.", "TASK_NOT_FOUND");
             return await _repo.AddCommentAsync(taskId, request, ct).ConfigureAwait(false);
         }
 

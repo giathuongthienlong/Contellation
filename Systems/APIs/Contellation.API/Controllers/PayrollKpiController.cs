@@ -47,7 +47,8 @@ namespace Contellation.API.Controllers
             In_PeriodEmployeeRequest request = ApiRequestMapper.MapAndValidate<In_PeriodEmployeeRequest, En_CalculateKpiRequest>(requestObj);
             HrmJwtPrincipal principal = HttpContext.GetHrmPrincipal()!;
             List<In_EmployeeKpiDetail> data = await _service.CalculateKpiAsync(request, principal.EmployeeId ?? principal.Username, ct);
-            return Ok(ResponseExtention<List<In_EmployeeKpiDetail>>.Ok(data, "Tính KPI từ To-do Task thành công."));
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            return Ok(ResponseExtention<List<In_EmployeeKpiDetail>>.Ok(data, "Tính KPI từ Bảng theo dõi công việc thành công."));
         }
 
         [HttpGet("kpi")]

@@ -116,11 +116,28 @@ namespace Systems.ViewModels.Services
             return orderedSections;
         }
 
+        // Thêm mới: Hiển thị tên tiếng Việt cho mục công việc ngay cả khi cơ sở dữ liệu chưa chạy lại script;
+        // chỉ thay tên mặc định cũ, giữ nguyên tên mà người dùng đã tự đặt.
+        private static string TranslateTaskMenuName(In_UserMenuTreeNode node)
+        {
+            string code = (node.MenuCode ?? string.Empty).Trim().ToUpperInvariant();
+            string route = (node.RoutePath ?? string.Empty).Trim().ToLowerInvariant();
+            if (code is "HRM_TODO_KANBAN" or "HRM_TASKS" || route is "/hrm/tasks" or "/tasks")
+            {
+                if (node.DisplayName is "04.1 To-do Kanban" or "To-do Kanban" or "To-do Task (3 bước)" or "To-do Task" or "To-do Kanban (3 bước)")
+                    return code == "HRM_TODO_KANBAN" || node.DisplayName.StartsWith("04.1", StringComparison.Ordinal)
+                        ? "04.1 Bảng theo dõi công việc"
+                        : "Bảng theo dõi công việc";
+            }
+            return node.DisplayName;
+        }
+
         private static In_SidebarNavItem ToNavItem(In_UserMenuTreeNode node) => new En_SidebarNavItem
         {
             Id = node.Id,
             MenuCode = node.MenuCode,
-            DisplayName = node.DisplayName,
+            // Sửa: Ánh xạ tên menu công việc cũ sang tiếng Việt.
+            DisplayName = TranslateTaskMenuName(node),
             RoutePath = node.RoutePath,
             IconKey = node.IconKey,
             // Thêm mới: Ánh xạ mã menu / IconKey sang chuỗi biểu tượng Contellation.Icons (fa:...) để hiện khi menu mở rộng lẫn thu gọn.
@@ -273,7 +290,8 @@ namespace Systems.ViewModels.Services
             // Thêm mới: Mở rộng 3 nhóm menu Operations thành 8 màn hình chi tiết 04.1–06.2 kế thừa đầy đủ cờ quyền từ API.
             if (code == "HRM_PAYROLL")
             {
-                yield return CloneWith(node, "HRM_TODO_KANBAN", "04.1 To-do Kanban", "/hrm/tasks");
+                // Sửa: Đổi tên hiển thị mục 04.1 sang tiếng Việt, giữ nguyên mã menu và đường dẫn.
+                yield return CloneWith(node, "HRM_TODO_KANBAN", "04.1 Bảng theo dõi công việc", "/hrm/tasks");
                 yield return CloneWith(node, "HRM_PAYROLL_VN", "04.2 Tính lương chuẩn VN", "/hrm/payroll");
                 yield return CloneWith(node, "HRM_KPI_EVAL", "04.3 Đánh giá KPI", "/hrm/kpi");
                 yield break;
@@ -400,7 +418,8 @@ namespace Systems.ViewModels.Services
                     Title = "CÔNG VIỆC & LƯƠNG",
                     Items = new List<In_SidebarNavItem>
                     {
-                        new En_SidebarNavItem { Id = "HRM_TASKS", MenuCode = "HRM_TASKS", DisplayName = "To-do Task (3 bước)", RoutePath = "/tasks", IconKind = ResolveIconKind("HRM_TASKS", null, "/tasks"), CanView = true },
+                        // Sửa: Dịch tên mục công việc trong menu dự phòng.
+                        new En_SidebarNavItem { Id = "HRM_TASKS", MenuCode = "HRM_TASKS", DisplayName = "Bảng theo dõi công việc", RoutePath = "/tasks", IconKind = ResolveIconKind("HRM_TASKS", null, "/tasks"), CanView = true },
                         new En_SidebarNavItem { Id = "HRM_PAYROLL", MenuCode = "HRM_PAYROLL", DisplayName = "Tính lương chuẩn VN", RoutePath = "/payroll", IconKind = ResolveIconKind("HRM_PAYROLL", null, "/payroll"), CanView = true },
                         new En_SidebarNavItem { Id = "HRM_KPI", MenuCode = "HRM_KPI", DisplayName = "Đánh giá KPI", RoutePath = "/kpi", IconKind = ResolveIconKind("HRM_KPI", null, "/kpi"), CanView = true }
                     }
