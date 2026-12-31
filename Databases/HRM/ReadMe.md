@@ -41,7 +41,7 @@ Thư mục này chứa bộ script T-SQL thuần (tương thích **SQL Server 20
 
 ## 5 Phân hệ trong `HRM.sql`
 
-1. **Quản lý Nhân sự:** Thông tin cá nhân (CCCD, MST, BHXH, người phụ thuộc, ngân hàng), liên hệ (`EmployeeContact`), địa chỉ đa cấp (`EmployeeAddress` chỉ lưu `WardId`, nối tới danh mục chuẩn hóa `VnWard` -> `VnDistrict` -> `VnProvince` gồm đủ 63 tỉnh/thành + mẫu Quận/Huyện, Phường/Xã của Hà Nội, Đà Nẵng, TP.HCM), bằng cấp (`Education`), chứng chỉ (`Catificate`), bảo hiểm & quyền lợi (`Insurance`, `EmployeeInsurance`, `CompanyPolicy`, `EmployeePolicy`), kinh nghiệm (`WorkHistory`), chức vụ – chức danh (`CompanyPosition`, `EmployeePosition`) và cây phòng ban (`Department`, `EmployeeDepartmentHistory`).
+1. **Quản lý Nhân sự:** Thông tin cá nhân (CCCD, MST, BHXH, người phụ thuộc, ngân hàng), liên hệ (`EmployeeContact`), địa chỉ đa cấp (EmployeeAddress lưu Ward2025Id cho địa chỉ 2 cấp VnWard2025 -> VnProvince2025; địa chỉ cũ giữ WardId nối tới VnWard -> VnDistrict -> VnProvince), bằng cấp (`Education`), chứng chỉ (`Catificate`), bảo hiểm & quyền lợi (`Insurance`, `EmployeeInsurance`, `CompanyPolicy`, `EmployeePolicy`), kinh nghiệm (`WorkHistory`), chức vụ – chức danh (`CompanyPosition`, `EmployeePosition`) và cây phòng ban (`Department`, `EmployeeDepartmentHistory`).
 2. **Ca làm việc & Chấm công:** `ShiftType` (có Part-time, Ca gãy), `WorkShift`, `WorkShiftSegment` (các khung giờ của ca, ca gãy có 2 khung), `EmployeeShiftSchedule`, `AttendanceLog`, `Timesheet`, `PublicHoliday`, `LeaveType`, `LeaveRequest`, `OvertimeRequest`.
 3. **To-do Task theo cấp bậc / phòng ban:** `TodoTask`, `TodoTaskHistory`, `TodoTaskComment` với đúng 3 bước trạng thái bắt buộc (`Assigned` -> `Testing` -> `Completed`) và chấm điểm thang 10 (`Score10`) tự động quy đổi sang thang 5 sao (`StarRating` PERSISTED).
 4. **Tính lương chuẩn Việt Nam & KPI tạm tính theo To-do Task:** `VnPayrollConfig`, `VnPitTaxBracket` (7 bậc lũy tiến 5%–35%), `EmployeeContract`, `EmployeeAllowance`, `EmployeeKpiSummary`, `PayrollPeriod`, `Pay`, `PayrollDetail`, cùng 2 thủ tục `sp_CalculateEmployeeKpiFromTasks` và `sp_CalculateVnPayroll`.
@@ -50,6 +50,14 @@ Thư mục này chứa bộ script T-SQL thuần (tương thích **SQL Server 20
 ## Cập nhật theo góp ý (tinh gọn bảng + View)
 
 - **Ca làm việc:** thêm loại ca `ST_PT` (Part-time) và các ca mẫu: Hành chính 08:00–17:00, Ca sáng, Ca chiều, Ca đêm, Part-time Sáng/Chiều/Tối/Cuối tuần, Ca gãy Sáng–Chiều, Sáng–Tối, Chiều–Tối. Khung giờ chi tiết nằm trong `WorkShiftSegment`; bỏ `BreakStartTime`/`BreakEndTime` khỏi `WorkShift`.
-- **Địa chỉ:** `EmployeeAddress` chỉ còn `AddressId`, `IdEmployee`, `AddressType`, `WardId`, `StreetAddress`, `IsPrimary`, `CreateTime`.
+- **Địa chỉ:** EmployeeAddress giữ AddressId, IdEmployee, AddressType, WardId, StreetAddress, IsPrimary, CreateTime và được bổ sung Ward2025Id.
 - **Tinh gọn:** bỏ `ChatConversation.LastMessageAt` (lấy qua View). Có khối nâng cấp idempotent cho DB đã chạy bản trước; nếu `EmployeeAddress` cũ đã có dữ liệu thì script dừng và báo để chuyển đổi thủ công, tránh mất dữ liệu.
 - **View tổng hợp:** `vw_EmployeeAddressDetail`, `vw_EmployeeProfile`, `vw_WorkShiftDetail`, `vw_AttendanceDetail`, `vw_TodoTaskDetail`, `vw_EmployeeKpiDetail`, `vw_PayrollSummary`, `vw_ChatMessageDetail` (kèm `GRANT SELECT` theo vai trò `db_hrm_*`).
+
+## Thay đổi: Địa giới hành chính 2 cấp từ 01/07/2025
+
+- VnProvince2025 chứa 34 Tỉnh/Thành phố; VnWard2025 chứa 3.321 Phường/Xã/Đặc khu (687 Phường, 2.621 Xã, 13 Đặc khu).
+- Nguồn: https://provinces.open-api.vn/api/v2/?depth=2, lấy ngày 31/12/2026.
+- VnProvince, VnDistrict, VnWard được giữ nguyên làm danh mục cũ. Địa chỉ cũ tiếp tục hiển thị theo tên cũ; script không tự chuyển đổi địa chỉ.
+- Trong EmployeeAddress, địa chỉ mới dùng Ward2025Id và để WardId = NULL; địa chỉ cũ dùng WardId và để Ward2025Id = NULL.
+- Nâng cấp: chạy Databases/HRM/HRM.sql trước khi chạy API và ứng dụng mới. Chỉ chạy lại Databases/HRM/TestData.sql trên môi trường kiểm thử nếu cần thêm địa chỉ mẫu mới; các địa chỉ mẫu cũ vẫn được giữ.

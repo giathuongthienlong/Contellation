@@ -428,24 +428,35 @@ WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeContact] c WHERE c.[IdEmployee] =
   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
 
--- 2.5. Địa chỉ 3 cấp Việt Nam (EmployeeAddress: Permanent / Temporary / Hometown)
+-- Sửa: Địa chỉ mẫu dùng mô hình 2 cấp từ 01/07/2025 (Permanent / Temporary / Hometown).
+-- Tra cứu theo mã chính thức thay vì Id tự tăng; không dùng dữ liệu dự phòng để tránh gán sai Phường/Xã.
 ;WITH SrcAddr AS (
-    SELECT 'NVA001'  AS Emp, 'Permanent' AS AType, 1 AS WardId, N'120 Nguyễn Huệ'         AS Street, CAST(1 AS BIT) AS IsPrim
-    UNION ALL SELECT 'NVA001',  'Hometown',  2, N'Số 15 Phố Trúc Bạch',    0
-    UNION ALL SELECT 'NVA002',  'Permanent', 3, N'45 Lê Lợi',              1
-    UNION ALL SELECT 'NVA002',  'Temporary', 4, N'88 Hai Bà Trưng',        0
-    UNION ALL SELECT 'NVA003',  'Permanent', 5, N'22 Võ Văn Tần',          1
-    UNION ALL SELECT 'NVA004',  'Temporary', 6, N'19A Điện Biên Phủ',      1
-    UNION ALL SELECT 'NV001',   'Permanent', 7, N'34 Võ Văn Ngân',         1
-    UNION ALL SELECT 'NVAB001', 'Permanent', 8, N'102 Xa lộ Hà Nội',       1
-    UNION ALL SELECT 'NVAB002', 'Temporary', 9, N'56 Phạm Văn Đồng',       1
-    UNION ALL SELECT 'NVAC001', 'Permanent', 10, N'78 Nguyễn Văn Linh',    1
-    UNION ALL SELECT 'NVAC002', 'Hometown',  11, N'14 Bạch Đằng',          1
+    SELECT 'NVA001' AS Emp, 'Permanent' AS AType, '79' AS ProvinceCode, '26740' AS WardCode, N'120 Nguyễn Huệ' AS Street, CAST(1 AS BIT) AS IsPrim
+    UNION ALL SELECT 'NVA001', 'Hometown', '01', '00070', N'Số 15 Phố Trúc Bạch', CAST(0 AS BIT)
+    UNION ALL SELECT 'NVA002', 'Permanent', '79', '26743', N'45 Lê Lợi', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVA002', 'Temporary', '01', '00082', N'88 Hai Bà Trưng', CAST(0 AS BIT)
+    UNION ALL SELECT 'NVA003', 'Permanent', '79', '27139', N'22 Võ Văn Tần', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVA004', 'Temporary', '01', '00004', N'19A Điện Biên Phủ', CAST(1 AS BIT)
+    UNION ALL SELECT 'NV001', 'Permanent', '79', '26800', N'34 Võ Văn Ngân', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVAB001', 'Permanent', '79', '27094', N'102 Xa lộ Hà Nội', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVAB002', 'Temporary', '79', '26890', N'56 Phạm Văn Đồng', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVAC001', 'Permanent', '92', '31135', N'78 Nguyễn Văn Linh', CAST(1 AS BIT)
+    UNION ALL SELECT 'NVAC002', 'Hometown', '48', '20242', N'14 Bạch Đằng', CAST(1 AS BIT)
 )
-INSERT INTO [dbo].[EmployeeAddress] ([IdEmployee], [AddressType], [WardId], [StreetAddress], [IsPrimary])
-SELECT s.Emp, s.AType, ISNULL((SELECT TOP 1 [Id] FROM [dbo].[VnWard] WHERE [Id] = s.WardId), (SELECT TOP 1 [Id] FROM [dbo].[VnWard] ORDER BY [Id])), s.Street, s.IsPrim
+INSERT INTO [dbo].[EmployeeAddress] ([IdEmployee], [AddressType], [WardId], [Ward2025Id], [StreetAddress], [IsPrimary])
+SELECT s.Emp, s.AType, NULL, w.[Id], s.Street,
+       -- Sửa: Nếu nhân sự đã có địa chỉ cùng loại từ trước, thêm địa chỉ mẫu mới ở dạng không phải địa chỉ chính.
+       CASE WHEN EXISTS (SELECT 1 FROM [dbo].[EmployeeAddress] a WHERE a.[IdEmployee] = s.Emp AND a.[AddressType] = s.AType)
+            THEN CAST(0 AS BIT) ELSE s.IsPrim END
 FROM SrcAddr s
-WHERE NOT EXISTS (SELECT 1 FROM [dbo].[EmployeeAddress] a WHERE a.[IdEmployee] = s.Emp AND a.[AddressType] = s.AType)
+INNER JOIN [dbo].[VnWard2025] w ON w.[Code] = s.WardCode
+INNER JOIN [dbo].[VnProvince2025] p ON p.[Id] = w.[ProvinceId] AND p.[Code] = s.ProvinceCode
+-- Sửa: Chỉ thêm một địa chỉ mới cho mỗi nhân sự và loại địa chỉ; chạy lại không tạo trùng và giữ nguyên địa chỉ cũ.
+WHERE NOT EXISTS (
+        SELECT 1 FROM [dbo].[EmployeeAddress] a
+        WHERE a.[IdEmployee] = s.Emp AND a.[AddressType] = s.AType
+          AND (a.[Ward2025Id] IS NOT NULL)
+      )
   -- Sửa: Chỉ thêm địa chỉ khi nhân sự đã tồn tại, tránh Msg 547 khóa ngoại.
   AND EXISTS (SELECT 1 FROM [dbo].[EmployeeInformation] e WHERE e.[Id] = s.Emp);
 GO
