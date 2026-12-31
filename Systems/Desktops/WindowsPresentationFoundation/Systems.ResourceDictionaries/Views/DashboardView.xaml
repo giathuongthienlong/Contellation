@@ -85,7 +85,8 @@
                     <!-- Card 3: To-do Task đang chạy -->
                     <Border Style="{StaticResource HrmCardBorderStyle}" Margin="6,0">
                         <StackPanel>
-                            <TextBlock Text="TO-DO TASK ĐANG CHẠY"
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="CÔNG VIỆC ĐANG CHẠY"
                                        FontSize="11" FontWeight="Medium"
                                        Foreground="{DynamicResource C_TextSecondaryBrush}" />
                             <TextBlock Text="{Binding ActiveTasksValue}"
@@ -126,7 +127,8 @@
                     <!-- Cột trái: Phân bổ nhân sự & chấm công theo Công ty con -->
                     <Border Grid.Column="0" Style="{StaticResource HrmCardBorderStyle}" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="Phân bổ nhân sự &amp; chấm công theo Công ty con (Multi-Company)"
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="Phân bổ nhân sự &amp; chấm công theo công ty con"
                                        FontSize="14" FontWeight="SemiBold"
                                        Foreground="{DynamicResource C_TextPrimaryBrush}"
                                        Margin="0,0,0,14" />
@@ -157,7 +159,8 @@
                     <!-- Cột phải: Phê duyệt nhanh -->
                     <Border Grid.Column="2" Style="{StaticResource HrmCardBorderStyle}">
                         <StackPanel>
-                            <TextBlock Text="Phê duyệt nhanh (Đơn từ · Vi phạm · Kiểm thử Task)"
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <TextBlock Text="Phê duyệt nhanh (Đơn từ · Vi phạm · Kiểm thử công việc)"
                                        FontSize="14" FontWeight="SemiBold"
                                        Foreground="{DynamicResource C_TextPrimaryBrush}"
                                        Margin="0,0,0,12" />
@@ -238,10 +241,12 @@
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Đơn vị" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                         <TextBlock Grid.Column="1" Text="Số NV" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
-                                        <TextBlock Grid.Column="2" Text="Quỹ lương Gross" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                                        <TextBlock Grid.Column="2" Text="Quỹ lương trước khấu trừ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                         <TextBlock Grid.Column="3" Text="BHXH/BHYT/BHTN (NV)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                         <TextBlock Grid.Column="4" Text="Thuế TNCN (7 bậc)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
-                                        <TextBlock Grid.Column="5" Text="KPI TB (Task)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
+                                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                                        <TextBlock Grid.Column="5" Text="KPI trung bình (Công việc)" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                         <TextBlock Grid.Column="6" Text="Trạng thái" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource C_TextSecondaryBrush}" />
                                     </Grid>
                                 </Border>

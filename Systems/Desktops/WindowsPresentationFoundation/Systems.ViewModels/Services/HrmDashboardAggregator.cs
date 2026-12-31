@@ -256,10 +256,12 @@ namespace Systems.ViewModels.Services
             {
                 items.Add(new En_DashboardApprovalItem
                 {
-                    Category = "To-do Task",
+                    // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                    Category = "Công việc",
                     EmployeeAndUnit = string.IsNullOrWhiteSpace(t.AssignedToName) ? (t.AssignedToEmployeeId ?? "Chưa giao") : t.AssignedToName!,
                     Content = t.Title,
-                    StatusText = string.IsNullOrWhiteSpace(t.StatusName) ? t.Status : t.StatusName,
+                    // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                    StatusText = HrmTaskStatusText.Get(t.Status),
                     StatusKind = string.Equals(t.Status, "Completed", StringComparison.OrdinalIgnoreCase)
                         ? E_BadgeStatusKind.Success
                         : E_BadgeStatusKind.Info
@@ -409,11 +411,13 @@ namespace Systems.ViewModels.Services
         private static string MapRequestTypeVi(string? requestType) => (requestType ?? string.Empty).ToUpperInvariant() switch
         {
             "LEAVE" or "ANNUAL_LEAVE" => "Nghỉ phép",
-            "OVERTIME" or "OT" => "Tăng ca OT",
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            "OVERTIME" or "OT" => "Làm thêm giờ",
             "LATE_ARRIVAL" => "Đi muộn",
             "EARLY_LEAVE" => "Về sớm",
             // Sửa: Nhận thêm mã ONLINE_WFH mà API lưu để Dashboard hiển thị đúng tên đơn làm từ xa.
-            "ONLINE_WFH" or "WFH" => "Làm từ xa (WFH)",
+            // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+            "ONLINE_WFH" or "WFH" => "Làm việc từ xa",
             "BUSINESS_TRIP" => "Công tác",
             _ => "Đơn từ"
         };

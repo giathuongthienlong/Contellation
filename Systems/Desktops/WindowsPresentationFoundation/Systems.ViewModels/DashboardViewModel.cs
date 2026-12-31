@@ -107,7 +107,8 @@ namespace Systems.ViewModels
             }
             catch (Exception ex)
             {
-                ErrorMessage = $"Không thể tải dữ liệu Dashboard: {ex.Message}";
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                ErrorMessage = $"Không thể tải dữ liệu trang tổng quan: {ex.Message}";
                 HasError = true;
                 _toast.Error(ErrorMessage, "Lỗi tải dữ liệu");
             }
