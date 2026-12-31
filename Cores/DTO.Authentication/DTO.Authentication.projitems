@@ -24,6 +24,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)En_AppApiEndpoint.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_MenuApiMapping.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_RoleMenuAccess.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_RoleInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_UserMenuTreeNode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_EndpointAccessCheck.cs" />
   </ItemGroup>

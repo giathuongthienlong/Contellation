@@ -105,6 +105,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_AppApiEndpoint.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_MenuApiMapping.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_RoleMenuAccess.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_RoleInfo.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_UserMenuTreeNode.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Authentication\In_EndpointAccessCheck.cs" />
   </ItemGroup>
