@@ -14,11 +14,13 @@
                 <DockPanel LastChildFill="False" Margin="0,0,0,14">
                     <StackPanel DockPanel.Dock="Left">
                         <TextBlock Text="04.3 Đánh giá KPI" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource C_TextPrimaryBrush}" />
-                        <TextBlock Text="Tự động tổng hợp điểm KPI (thang 10 / 5 sao) từ tỷ lệ hoàn thành &amp; đúng hạn To-do Kanban" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="Tự động tổng hợp điểm KPI (thang 10 / 5 sao) từ tỷ lệ hoàn thành &amp; đúng hạn trên Bảng theo dõi công việc" FontSize="12" Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <ui:ComboBox Width="160" ItemsSource="{Binding Periods}" SelectedItem="{Binding SelectedPeriod}" DisplayMemberPath="PeriodId" Margin="0,0,8,0" />
-                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tính KPI từ Kanban" Command="{Binding CalculateKpiCommand}" Visibility="{Binding CanApprove, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <Button Style="{StaticResource HrmAccentButtonStyle}" Content="Tính KPI từ bảng công việc" Command="{Binding CalculateKpiCommand}" Visibility="{Binding CanApprove, Converter={StaticResource HrmBoolToVis}}" Margin="0,0,8,0" />
                         <Button Style="{StaticResource HrmSecondaryButtonStyle}" Content="Làm mới" Command="{Binding RefreshCommand}" />
                     </StackPanel>
                 </DockPanel>
@@ -57,7 +59,8 @@
                             <DataGridTextColumn Header="Mã NV" Binding="{Binding IdEmployee}" Width="88" />
                             <DataGridTextColumn Header="Họ và tên" Binding="{Binding EmployeeName}" Width="165" />
                             <DataGridTextColumn Header="Phòng ban" Binding="{Binding DepartmentName}" Width="140" />
-                            <DataGridTextColumn Header="Task" Binding="{Binding TotalTasks}" Width="56" />
+                            <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                            <DataGridTextColumn Header="Công việc" Binding="{Binding TotalTasks}" Width="56" />
                             <DataGridTextColumn Header="Xong" Binding="{Binding CompletedTasks}" Width="56" />
                             <DataGridTextColumn Header="Đúng hạn" Binding="{Binding OnTimeTasks}" Width="74" />
                             <DataGridTextColumn Header="Điểm /10" Binding="{Binding KpiScore10, StringFormat={}{0:0.##}}" Width="76" />

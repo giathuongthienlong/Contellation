@@ -48,7 +48,8 @@
                         <TextBlock Text="• Phân quyền SQL Server Database Roles (db_hrm_*) kết hợp phân quyền Module HRM / CRM"
                                    FontSize="13" TextWrapping="Wrap" LineHeight="20"
                                    Foreground="{DynamicResource C_TextSecondaryBrush}" Margin="0,0,0,4" />
-                        <TextBlock Text="• Chấm công đa ca (Hành chính, Part-time, Ca gãy), To-do Task 3 bước &amp; Tính lương chuẩn VN"
+                        <!-- Sửa: Dịch nhãn hiển thị sang tiếng Việt thống nhất. -->
+                        <TextBlock Text="• Chấm công đa ca (Hành chính, Part-time, Ca gãy), theo dõi công việc 3 bước &amp; Tính lương chuẩn VN"
                                    FontSize="13" TextWrapping="Wrap" LineHeight="20"
                                    Foreground="{DynamicResource C_TextSecondaryBrush}" />
                     </StackPanel>

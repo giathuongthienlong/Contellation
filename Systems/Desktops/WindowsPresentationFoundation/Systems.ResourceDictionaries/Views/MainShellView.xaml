@@ -228,13 +228,14 @@
                                                                         </Style>
                                                                     </icons:Icon.Style>
                                                                 </icons:Icon>
+                                                                <!-- Sửa: Cho phép tên menu dài xuống dòng để hiện đủ tên tiếng Việt. -->
                                                                 <TextBlock Grid.Column="2"
                                                                            Text="{Binding DisplayName}"
                                                                            VerticalAlignment="Center"
                                                                            Margin="2,0,8,0"
                                                                            Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=DockPanel}, Converter={StaticResource HrmBoolToVis}}"
                                                                            FontSize="12"
-                                                                           TextTrimming="CharacterEllipsis">
+                                                                           TextWrapping="Wrap">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
                                                                             <Setter Property="Foreground" Value="{DynamicResource C_TextPrimaryBrush}" />

@@ -124,7 +124,8 @@ namespace Systems.ViewModels
                 KpiRows.Clear();
                 foreach (En_EmployeeKpiDetail r in rows) KpiRows.Add(r);
                 RaiseSummary();
-                _toast.Success($"Đã tổng hợp KPI kỳ {SelectedPeriod.PeriodId} từ To-do Kanban.", "04.3 Đánh giá KPI");
+                // Sửa: Dịch nội dung hiển thị sang tiếng Việt, giữ nguyên mã nội bộ.
+                _toast.Success($"Đã tổng hợp KPI kỳ {SelectedPeriod.PeriodId} từ Bảng theo dõi công việc.", "04.3 Đánh giá KPI");
             }
             catch (Exception ex)
             {
