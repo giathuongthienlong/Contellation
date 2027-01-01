@@ -96,5 +96,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)En_MobileCheckInRequest.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_KioskPunchRequest.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)En_MobileAttendanceSummary.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)En_ChatConversationSummary.cs" />
   </ItemGroup>
 </Project>
