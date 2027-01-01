@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Thêm mới: Project DTO riêng cho Mobile; chỉ tham chiếu Contellation.Genaral.Mobile để tránh trùng assembly.
+       Thư mục riêng giúp Visual Studio và CLI dùng cùng đường dẫn bin/obj mặc định. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Giữ tên assembly và namespace gốc để tương thích với DTO hiện có. -->
+    <AssemblyName>DTO</AssemblyName>
+    <RootNamespace>DTO</RootNamespace>
+    <ContellationPlatformProfile>Mobile</ContellationPlatformProfile>
+  </PropertyGroup>
+
+  <Import Project="..\Contellation.Cores.Packages.props" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Libraries\Genaral\Contellation.Genaral.Mobile\Contellation.Genaral.Mobile.csproj" />
+    <!-- Dùng chung mã nguồn trong thư mục DTO gốc, loại trừ các tệp do build sinh ra. -->
+    <Compile Include="..\DTO\**\*.cs" Exclude="..\DTO\bin\**;..\DTO\obj\**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Import Project="..\DTO.Authentication\DTO.Authentication.projitems" Label="Shared" />
+  <Import Project="..\DTO.Enums\DTO.Enums.projitems" Label="Shared" />
+  <Import Project="..\DTO.Interfaces\DTO.Interfaces.projitems" Label="Shared" />
+
+  <!-- Phân luồng Shared Project theo module được bật -->
+  <Import Project="..\DTO.HRM\DTO.HRM.projitems" Label="Shared" Condition="'$(UseContellationHrm)' == 'true'" />
+  <Import Project="..\DTO.CRM\DTO.CRM.projitems" Label="Shared" Condition="'$(UseContellationCrm)' == 'true'" />
+
+  <Import Project="..\Contellation.Cores.Packages.targets" />
+
+</Project>

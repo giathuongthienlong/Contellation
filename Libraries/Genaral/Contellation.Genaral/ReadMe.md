@@ -86,7 +86,9 @@ router.ApplyPlatformProfile(AppPlatform.Mobile);
 |---|---|
 | Target framework | `net6.0` |
 | Ngôn ngữ | C# 12, nullable, implicit usings |
-| Gói NuGet hiện có | `Microsoft.Extensions.DependencyInjection` 6.0.2, `System.Configuration.ConfigurationManager` 11.0.0 |
+| Gói NuGet hiện có | `Microsoft.Extensions.DependencyInjection` 6.0.2 |
 | SQL | Không còn `System.Data.SqlClient`; dùng TDS thuần BCL trong Servers |
+
+Bản ứng dụng di động dùng project riêng `Libraries/Genaral/Contellation.Genaral.Mobile/Contellation.Genaral.Mobile.csproj`, cố định hồ sơ Mobile và có thư mục `bin/`/`obj/` riêng, để Visual Studio và CLI build giống nhau.
 
 Các tệp thử nghiệm SqlClient cũ (commit `3d1ca58`) đã gỡ khỏi `.projitems` và **không được đụng tới**.

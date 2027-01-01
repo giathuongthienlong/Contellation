@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Sửa: Bỏ tách thư mục theo hồ sơ của commit 0d8271f vì Visual Studio không tạo đúng đường dẫn đó.
+       Bản Mobile nay là project riêng Contellation.Genaral.Mobile; project này giữ nguyên bin/ và obj/ mặc định. -->
+
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -10,21 +13,10 @@
   <!-- Thêm mới: Nạp hồ sơ nền tảng ContellationPlatformProfile (mặc định All) trước khi import các Shared Project. -->
   <Import Project="..\Contellation.Genaral.Packages.props" />
 
-  <!-- Thêm mới: Tách thư mục trung gian và thư mục đầu ra theo hồ sơ nền tảng để Contellation.Genaral không ghi đè khi build song song Mobile với WPF/API trong cùng solution.
-       Hồ sơ All giữ nguyên đường dẫn cũ; SDK vẫn tự thêm Configuration và TargetFramework. -->
-  <PropertyGroup Condition="'$(ContellationPlatformProfile)' != '' and '$(ContellationPlatformProfile)' != 'All'">
-    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">bin\</BaseOutputPath>
-    <BaseOutputPath Condition="!HasTrailingSlash('$(BaseOutputPath)')">$(BaseOutputPath)\</BaseOutputPath>
-    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == ''">obj\</BaseIntermediateOutputPath>
-    <BaseIntermediateOutputPath Condition="!HasTrailingSlash('$(BaseIntermediateOutputPath)')">$(BaseIntermediateOutputPath)\</BaseIntermediateOutputPath>
-    <OutputPath Condition="'$(OutputPath)' == ''">$(BaseOutputPath)$(ContellationPlatformProfile)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath Condition="'$(IntermediateOutputPath)' == ''">$(BaseIntermediateOutputPath)$(ContellationPlatformProfile)\$(Configuration)\</IntermediateOutputPath>
-  </PropertyGroup>
-
   <ItemGroup>
     <!-- Thay đổi: Đã gỡ System.Data.SqlClient; kết nối SQL Server dùng trình điều khiển MS-TDS 7.4 thuần .NET BCL trong Contellation.Genaral.Servers. -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.2" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="11.0.0" />
+    <!-- Đã xóa tham chiếu NuGet System.Configuration.ConfigurationManager 11.0.0 vì mã nguồn không sử dụng và gói này không hỗ trợ net6.0. -->
   </ItemGroup>
 
   <!-- Thêm mới: Import có điều kiện toàn bộ Shared Project Contellation.Genaral theo cờ UseContellationXxx. -->

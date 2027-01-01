@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Thêm mới: Project Contellation.Genaral riêng cho Mobile để Visual Studio và CLI build giống nhau.
+       Thư mục riêng giúp bin/ và obj/ không xung đột với bản All của WPF và API. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12.0</LangVersion>
+    <!-- Giữ tên assembly và namespace gốc để tương thích với các kiểu hiện có. -->
+    <AssemblyName>Contellation.Genaral</AssemblyName>
+    <RootNamespace>Contellation.Genaral</RootNamespace>
+    <!-- Cố định hồ sơ Mobile trước khi nạp cấu hình các Shared Project. -->
+    <ContellationPlatformProfile>Mobile</ContellationPlatformProfile>
+  </PropertyGroup>
+
+  <Import Project="..\Contellation.Genaral.Packages.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="6.0.2" />
+    <!-- Dùng chung mã nguồn gốc, không sao chép tệp. -->
+    <Compile Include="..\Contellation.Genaral\GeneralService.cs" Link="GeneralService.cs" />
+  </ItemGroup>
+
+  <Import Project="..\Contellation.Genaral.Packages.targets" />
+
+</Project>
