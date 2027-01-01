@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- Thêm mới: Cấu hình ứng dụng MacCatalyst chuẩn của .NET MAUI. -->
+<dict>
+    <!-- Quyền riêng tư và mạng cho ứng dụng MacCatalyst; đồng bộ với các chức năng của bản Android. -->
+    <key>NSCameraUsageDescription</key>
+    <string>Contellation HRM cần quyền Camera để quét mã QR chấm công.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Contellation HRM cần truy cập mạng nội bộ để kết nối máy chủ API.</string>
+    <!-- Cho phép HTTP giống bản Android để người dùng kết nối API nội bộ; kết nối HTTPS vẫn được sử dụng bình thường. -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <true/>
+    </dict>
+    <!-- Mac App Store yêu cầu khai báo ứng dụng có sử dụng mã hóa hay không. -->
+    
+    <!-- <key>ITSAppUsesNonExemptEncryption</key> -->
+    
+
+    <!-- Phân loại ứng dụng trên Mac App Store. -->
+    
+    <!-- <key>LSApplicationCategoryType</key> -->
+    <!-- <string>public.app-category.YOUR-CATEGORY-HERE</string> -->
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>2</integer>
+	</array>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.lifestyle</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>XSAppIconAssets</key>
+	<string>Assets.xcassets/appicon.appiconset</string>
+</dict>
+</plist>
