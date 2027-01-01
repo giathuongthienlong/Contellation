@@ -239,6 +239,78 @@ namespace Contellation.Mobile.Services
             return env.Message ?? "Giao công việc thành công.";
         }
 
+        // Thêm mới: Các phương thức gọi API Nhắn tin nội bộ (06.2) dùng chung với Desktop WPF.
+
+        /// <summary>Lấy danh sách hội thoại nội bộ kèm số tin chưa đọc và tin nhắn mới nhất.</summary>
+        public async Task<List<En_ChatConversationSummary>> GetChatConversationSummariesAsync(CancellationToken ct = default)
+        {
+            using HttpConnect http = (HttpConnect)CreateHttp();
+            En_MobileApiEnvelope? env = await http.GetAsync<En_MobileApiEnvelope>(
+                BuildUrl("api/hrm/chat/conversations/summaries"), _bearerToken: _session.AccessToken, _cancellationToken: ct);
+            return DeserializeData<List<En_ChatConversationSummary>>(env, "Không tải được danh sách hội thoại.") ?? new List<En_ChatConversationSummary>();
+        }
+
+        /// <summary>Lấy danh sách tin nhắn trong một hội thoại (tối đa <paramref name="limit"/> tin mới nhất).</summary>
+        public async Task<List<En_ChatMessage>> GetChatMessagesAsync(Guid conversationId, int limit = 50, CancellationToken ct = default)
+        {
+            using HttpConnect http = (HttpConnect)CreateHttp();
+            En_MobileApiEnvelope? env = await http.GetAsync<En_MobileApiEnvelope>(
+                BuildUrl($"api/hrm/chat/conversations/{conversationId}/messages?limit={limit}"), _bearerToken: _session.AccessToken, _cancellationToken: ct);
+            return DeserializeData<List<En_ChatMessage>>(env, "Không tải được tin nhắn.") ?? new List<En_ChatMessage>();
+        }
+
+        /// <summary>Gửi tin nhắn mới trong một hội thoại.</summary>
+        public async Task<long> SendChatMessageAsync(Guid conversationId, string content, CancellationToken ct = default)
+        {
+            using HttpConnect http = (HttpConnect)CreateHttp();
+            object payload = new En_SendMessageRequest
+            {
+                SenderEmployeeId = _session.EmployeeId ?? _session.Username,
+                MessageType = "Text",
+                Content = content.Trim()
+            };
+
+            En_MobileApiEnvelope? env = await http.PostAsync<object, En_MobileApiEnvelope>(
+                BuildUrl($"api/hrm/chat/conversations/{conversationId}/messages"), payload, _bearerToken: _session.AccessToken, _cancellationToken: ct);
+            return DeserializeData<long>(env, "Không gửi được tin nhắn.");
+        }
+
+        /// <summary>Đánh dấu đã đọc một tin nhắn để cập nhật số tin chưa đọc.</summary>
+        public async Task MarkChatMessageReadAsync(Guid conversationId, long messageId, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(_session.EmployeeId))
+            {
+                return;
+            }
+
+            using HttpConnect http = (HttpConnect)CreateHttp();
+            object payload = new En_MarkMessageReadRequest
+            {
+                MessageId = messageId,
+                IdEmployee = _session.EmployeeId
+            };
+
+            await http.PostAsync<object, En_MobileApiEnvelope>(
+                BuildUrl($"api/hrm/chat/conversations/{conversationId}/read"), payload, _bearerToken: _session.AccessToken, _cancellationToken: ct);
+        }
+
+        /// <summary>Tạo hội thoại 1:1 (Direct) hoặc nhóm (Group) mới trong phạm vi công ty.</summary>
+        public async Task<Guid> CreateChatConversationAsync(string conversationType, string title, List<string> participantEmployeeIds, CancellationToken ct = default)
+        {
+            using HttpConnect http = (HttpConnect)CreateHttp();
+            object payload = new En_CreateConversationRequest
+            {
+                ConversationType = conversationType,
+                Title = title.Trim(),
+                CreatedBy = _session.EmployeeId ?? _session.Username,
+                ParticipantEmployeeIds = participantEmployeeIds
+            };
+
+            En_MobileApiEnvelope? env = await http.PostAsync<object, En_MobileApiEnvelope>(
+                BuildUrl("api/hrm/chat/conversations"), payload, _bearerToken: _session.AccessToken, _cancellationToken: ct);
+            return DeserializeData<Guid>(env, "Không tạo được cuộc hội thoại mới.");
+        }
+
         /// <summary>Lấy danh sách nhân sự trong công ty để chọn người nhận việc khi phân công.</summary>
         public async Task<List<En_EmployeeProfile>> GetEmployeesAsync(CancellationToken ct = default)
         {

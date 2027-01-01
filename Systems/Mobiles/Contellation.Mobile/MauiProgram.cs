@@ -28,12 +28,15 @@ namespace Contellation.Mobile
             builder.Services.AddSingleton<ProfileViewModel>();
             builder.Services.AddSingleton<ViolationsRewardsViewModel>();
             builder.Services.AddSingleton<TasksViewModel>();
+            // Thêm mới: Đăng ký ViewModel & Page Nhắn tin nội bộ.
+            builder.Services.AddSingleton<ChatViewModel>();
 
             builder.Services.AddTransient<LoginPage>();
             builder.Services.AddTransient<AttendancePage>();
             builder.Services.AddTransient<ProfilePage>();
             builder.Services.AddTransient<ViolationsRewardsPage>();
             builder.Services.AddTransient<TasksPage>();
+            builder.Services.AddTransient<ChatPage>();
             builder.Services.AddTransient<AppShell>();
 
             return builder.Build();
