@@ -17,7 +17,7 @@ Cập nhật `appsettings.Development.json` hoặc đặt biến môi trường 
 | Nhóm | Tiền tố | Endpoints tiêu biểu |
 |---|---|---|
 | Xác thực & SQL Roles | `/api/hrm/auth` | `POST /login`, `POST /refresh`, `POST /logout`, `GET /me/permissions`, `POST /users`, `POST /sync-sql-role` |
-| Nhân sự & Địa chỉ VN | `/api/hrm` | `GET/POST /employees`, `GET/PUT/DELETE /employees/{id}`, `GET/POST /employees/{id}/addresses`, `GET /locations/provinces|districts|wards`, `GET /departments`, `GET /positions` |
+| Nhân sự & Địa chỉ VN | `/api/hrm` | `GET/POST /employees`, `GET/PUT/DELETE /employees/{id}`, `GET/POST /employees/{id}/addresses`, `GET /locations/2025/provinces`, `GET /locations/2025/wards?provinceId=...`, endpoint cũ (Obsolete) `GET /locations/provinces|districts|wards`, `GET /departments`, `GET /positions` |
 | Ca làm việc & Chấm công | `/api/hrm` | `GET /shifts/types`, `GET /shifts`, `POST /schedules`, `POST /attendance/check-in|check-out`, `GET /attendance`, `POST /leaves`, `POST /overtimes` |
 | To-do Task (3 bước + 5★) | `/api/hrm/tasks` | `GET/POST /tasks`, `POST /{taskId}/stage`, `POST /{taskId}/evaluate`, `POST /{taskId}/comments` |
 | Lương VN & KPI | `/api/hrm` | `GET/POST /periods`, `POST /kpi/calculate`, `GET /kpi`, `POST /payroll/calculate`, `GET /payroll` |

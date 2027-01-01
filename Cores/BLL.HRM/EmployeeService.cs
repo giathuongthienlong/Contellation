@@ -66,6 +66,17 @@ namespace BLL.HRM
             HrmSecurityHelper.EnsureValid(request);
             // Thêm mới: Chỉ thêm địa chỉ cho nhân viên thuộc công ty đang làm việc.
             await EnsureEmployeeWritableAsync(employeeId, ct).ConfigureAwait(false);
+            // Thêm mới: Mỗi địa chỉ phải tham chiếu đúng một Phường/Xã mới hoặc cũ có thật.
+#pragma warning disable CS0618 // Vẫn chấp nhận WardId từ client cũ.
+            int legacyWardId = request.WardId ?? 0;
+#pragma warning restore CS0618
+            bool hasNew = request.Ward2025Id.HasValue;
+            bool hasLegacy = legacyWardId != 0;
+            if (hasNew == hasLegacy || legacyWardId < 0 || (hasNew && request.Ward2025Id!.Value <= 0))
+                throw new HrmBusinessException("Vui lòng chọn đúng một Phường/Xã/Đặc khu.", 400, "VALIDATION_ERROR");
+            int wardId = hasNew ? request.Ward2025Id!.Value : legacyWardId;
+            if (!await _repo.WardExistsAsync(wardId, legacy: !hasNew, ct).ConfigureAwait(false))
+                throw new HrmBusinessException("Không tìm thấy Phường/Xã/Đặc khu đã chọn.", 400, "VALIDATION_ERROR");
             return await _repo.AddEmployeeAddressAsync(employeeId, request, ct).ConfigureAwait(false);
         }
 
@@ -102,9 +113,28 @@ namespace BLL.HRM
             HrmTenantGuard.EnsureWritable(companyId, $"Không tìm thấy nhân sự có mã '{employeeId}'.", "EMPLOYEE_NOT_FOUND");
         }
 
+        // Sửa: Giữ phương thức cũ để đọc danh mục trước 01/07/2025.
+        [System.Obsolete("Dùng GetProvinces2025Async để lấy 34 Tỉnh/Thành phố mới.")]
         public Task<List<In_VnProvince>> GetProvincesAsync(CancellationToken ct = default) => _repo.GetProvincesAsync(ct);
+        // Sửa: Giữ phương thức cũ để đọc danh mục trước 01/07/2025.
+        [System.Obsolete("Địa giới từ 01/07/2025 không còn cấp Quận/Huyện; dùng GetWardsByProvince2025Async.")]
         public Task<List<In_VnDistrict>> GetDistrictsByProvinceAsync(int provinceId, CancellationToken ct = default) => _repo.GetDistrictsByProvinceAsync(provinceId, ct);
+        // Sửa: Giữ phương thức cũ để đọc danh mục trước 01/07/2025.
+        [System.Obsolete("Dùng GetWardsByProvince2025Async để lấy Phường/Xã theo Tỉnh/Thành phố mới.")]
         public Task<List<In_VnWard>> GetWardsByDistrictAsync(int districtId, CancellationToken ct = default) => _repo.GetWardsByDistrictAsync(districtId, ct);
+
+        // Thêm mới: Chuyển yêu cầu danh mục hành chính 2 cấp xuống DAL.
+        /// <inheritdoc />
+        public Task<List<In_VnProvince2025>> GetProvinces2025Async(CancellationToken ct = default)
+            => _repo.GetProvinces2025Async(ct);
+
+        /// <inheritdoc />
+        public Task<List<In_VnWard2025>> GetWardsByProvince2025Async(int provinceId, CancellationToken ct = default)
+        {
+            if (provinceId <= 0)
+                throw new HrmBusinessException("Tỉnh/Thành phố không hợp lệ.", 400, "VALIDATION_ERROR");
+            return _repo.GetWardsByProvince2025Async(provinceId, ct);
+        }
         public Task<List<In_Department>> GetDepartmentsAsync(CancellationToken ct = default) => _repo.GetDepartmentsAsync(ct);
         public Task<List<In_CompanyPosition>> GetPositionsAsync(CancellationToken ct = default) => _repo.GetPositionsAsync(ct);
     }
