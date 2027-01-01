@@ -237,6 +237,29 @@ dotnet build Contellation.slnx
 
 Trên hệ điều hành không phải Windows, thêm `-p:EnableWindowsTargeting=true` khi build project WPF. Project MAUI trên Linux chỉ build được `net10.0-android`.
 
+### Build và cài Contellation.Mobile lên điện thoại Android
+
+Trên Windows, `dotnet build Systems/Mobiles/Contellation.Mobile/Contellation.Mobile.csproj` không có `-f` sẽ build cả Android và Windows, mỗi nền tảng có thư mục đầu ra riêng. Khi chỉ cần Android, luôn thêm `-f net10.0-android`.
+
+Bật **Gỡ lỗi USB** trên điện thoại, cắm cáp và cho phép máy tính kết nối. Chạy tại thư mục gốc của repo:
+
+```powershell
+adb devices
+dotnet build Systems/Mobiles/Contellation.Mobile/Contellation.Mobile.csproj -f net10.0-android -t:Run
+```
+
+Nếu có nhiều thiết bị, thêm `-p:Device=<serial>` với serial lấy từ `adb devices`. Chỉ cài mà không mở ứng dụng thì dùng `-t:Install`.
+
+Tạo APK độc lập đã ký bằng khóa debug để cài thủ công:
+
+```powershell
+dotnet build Systems/Mobiles/Contellation.Mobile/Contellation.Mobile.csproj -f net10.0-android -c Debug -p:AndroidPackageFormat=apk -p:EmbedAssembliesIntoApk=true
+(Resolve-Path "Systems/Mobiles/Contellation.Mobile/bin/Debug/net10.0-android/com.contellation.hrm.mobile-Signed.apk").Path
+adb -d install -r "Systems/Mobiles/Contellation.Mobile/bin/Debug/net10.0-android/com.contellation.hrm.mobile-Signed.apk"
+```
+
+Trên điện thoại thật, địa chỉ API `10.0.2.2` của Android Emulator không dùng được; nhập địa chỉ máy chủ mà điện thoại truy cập được ở màn hình đăng nhập.
+
 ## Quy trình nhánh
 
 - Làm việc trên **nhánh riêng**, không đẩy thẳng lên `main`.
