@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Thêm mới: Màn hình Nhắn tin nội bộ Mobile (danh sách hội thoại kèm số tin chưa đọc, cửa sổ bong bóng tin nhắn, tạo chat 1:1 & nhóm). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:cm="clr-namespace:Contellation.Custom.Maui.Controls;assembly=Contellation.Custom.Maui"
+             x:Class="Contellation.Mobile.Views.ChatPage"
+             x:Name="ChatPageRoot"
+             Title="Nhắn tin"
+             BackgroundColor="{DynamicResource WindowBackground}">
+  <Grid RowDefinitions="*,Auto" Padding="14" RowSpacing="10">
+
+    <!-- 1. Chế độ Danh sách hội thoại -->
+    <Grid Grid.Row="0" RowDefinitions="Auto,*" RowSpacing="12" IsVisible="{Binding IsListMode}">
+      <Grid Grid.Row="0" ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+        <cm:Button Grid.Column="0" Text="+ Chat 1:1" Appearance="Primary" Command="{Binding OpenNewDirectCommand}" HeightRequest="42" />
+        <cm:Button Grid.Column="1" Text="+ Tạo nhóm" Appearance="Secondary" Command="{Binding OpenNewGroupCommand}" HeightRequest="42" />
+        <cm:Button Grid.Column="2" Text="↻" Appearance="Secondary" Command="{Binding RefreshCommand}" HeightRequest="42" WidthRequest="46" />
+      </Grid>
+
+      <CollectionView Grid.Row="1"
+                      ItemsSource="{Binding Conversations}"
+                      EmptyView="Chưa có cuộc hội thoại nào.">
+        <CollectionView.ItemTemplate>
+          <DataTemplate>
+            <Border Style="{StaticResource CardFrameStyle}" Margin="0,0,0,10">
+              <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding BindingContext.OpenConversationCommand, Source={x:Reference ChatPageRoot}}"
+                                      CommandParameter="{Binding .}" />
+              </Border.GestureRecognizers>
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                <Label Grid.Row="0" Grid.Column="0"
+                       Text="{Binding Title}"
+                       Style="{StaticResource SectionTitleStyle}"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Row="0" Grid.Column="1"
+                       Text="{Binding LastMessageAt, StringFormat='{0:HH:mm dd/MM}'}"
+                       Style="{StaticResource MutedLabelStyle}" />
+
+                <Label Grid.Row="1" Grid.Column="0"
+                       Text="{Binding LastMessageContent, TargetNullValue='Chưa có tin nhắn nào'}"
+                       FontSize="13"
+                       TextColor="{DynamicResource WindowForeground}"
+                       LineBreakMode="TailTruncation" />
+
+                <Border Grid.Row="1" Grid.Column="1"
+                        BackgroundColor="{DynamicResource AccentBrush}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="8,2"
+                        HorizontalOptions="End"
+                        IsVisible="{Binding UnreadCount}">
+                  <Label Text="{Binding UnreadCount}"
+                         FontSize="12"
+                         FontAttributes="Bold"
+                         TextColor="{DynamicResource AccentForeground}" />
+                </Border>
+
+                <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                       Text="{Binding ConversationType, StringFormat='Loại: {0}'}"
+                       Style="{StaticResource MutedLabelStyle}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </CollectionView.ItemTemplate>
+      </CollectionView>
+    </Grid>
+
+    <!-- 2. Chế độ Cửa sổ hội thoại (bong bóng tin nhắn + gửi) -->
+    <Grid Grid.Row="0" RowDefinitions="Auto,*,Auto" RowSpacing="10" IsVisible="{Binding IsConversationMode}">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <cm:Button Grid.Column="0" Text="← Quay lại" Appearance="Secondary" Command="{Binding BackToListCommand}" HeightRequest="38" />
+        <Label Grid.Column="1"
+               Text="{Binding ActiveConversationTitle}"
+               Style="{StaticResource SectionTitleStyle}"
+               VerticalTextAlignment="Center"
+               LineBreakMode="TailTruncation" />
+      </Grid>
+
+      <CollectionView Grid.Row="1"
+                      ItemsSource="{Binding Messages}"
+                      EmptyView="Hãy gửi tin nhắn đầu tiên!">
+        <CollectionView.ItemTemplate>
+          <DataTemplate>
+            <Border Margin="0,0,0,8"
+                    Padding="12,8"
+                    MaximumWidthRequest="300"
+                    HorizontalOptions="{Binding BubbleAlignment}"
+                    BackgroundColor="{DynamicResource ControlBackground}"
+                    Stroke="{DynamicResource ControlBorderBrush}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12">
+              <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsMine}" Value="True">
+                  <Setter Property="BackgroundColor" Value="{DynamicResource AccentBrush}" />
+                  <Setter Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                </DataTrigger>
+              </Border.Triggers>
+              <VerticalStackLayout Spacing="3">
+                <Label Text="{Binding SenderName}" FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource ControlForegroundSecondary}">
+                  <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsMine}" Value="True">
+                      <Setter Property="TextColor" Value="{DynamicResource AccentForeground}" />
+                    </DataTrigger>
+                  </Label.Triggers>
+                </Label>
+                <Label Text="{Binding Content}" FontSize="14" TextColor="{DynamicResource WindowForeground}">
+                  <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsMine}" Value="True">
+                      <Setter Property="TextColor" Value="{DynamicResource AccentForeground}" />
+                    </DataTrigger>
+                  </Label.Triggers>
+                </Label>
+                <Label Text="{Binding TimeText}" FontSize="10" HorizontalTextAlignment="End" TextColor="{DynamicResource ControlForegroundSecondary}">
+                  <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsMine}" Value="True">
+                      <Setter Property="TextColor" Value="{DynamicResource AccentForeground}" />
+                    </DataTrigger>
+                  </Label.Triggers>
+                </Label>
+              </VerticalStackLayout>
+            </Border>
+          </DataTemplate>
+        </CollectionView.ItemTemplate>
+      </CollectionView>
+
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <cm:TextBox Grid.Column="0" Text="{Binding DraftMessage}" Placeholder="Nhập tin nhắn..." />
+        <cm:Button Grid.Column="1" Text="Gửi" Appearance="Primary" Command="{Binding SendMessageCommand}" HeightRequest="44" WidthRequest="76" />
+      </Grid>
+    </Grid>
+
+    <!-- 3. Chế độ Tạo hội thoại 1:1 hoặc Nhóm -->
+    <ScrollView Grid.Row="0" IsVisible="{Binding IsNewChatMode}">
+      <Border Style="{StaticResource CardFrameStyle}">
+        <VerticalStackLayout Spacing="12">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <cm:Button Grid.Column="0" Text="← Hủy" Appearance="Secondary" Command="{Binding BackToListCommand}" HeightRequest="38" />
+            <Label Grid.Column="1" Text="{Binding NewChatHeading}" Style="{StaticResource SectionTitleStyle}" VerticalTextAlignment="Center" />
+          </Grid>
+
+          <VerticalStackLayout Spacing="6" IsVisible="{Binding IsGroupNewChat}">
+            <Label Text="Tên nhóm trò chuyện" Style="{StaticResource MutedLabelStyle}" />
+            <cm:TextBox Text="{Binding NewGroupTitle}" Placeholder="VD: Nhóm dự án HRM" />
+          </VerticalStackLayout>
+
+          <Label Text="Chọn đồng nghiệp (cùng phạm vi công ty)" Style="{StaticResource MutedLabelStyle}" />
+          <cm:ComboBox ItemsSource="{Binding Colleagues}"
+                       SelectedItem="{Binding SelectedColleague}"
+                       DisplayMemberPath="DisplayName"
+                       Placeholder="Chọn nhân sự" />
+
+          <cm:Button Text="+ Thêm vào nhóm"
+                     Appearance="Secondary"
+                     Command="{Binding AddGroupMemberCommand}"
+                     IsVisible="{Binding IsGroupNewChat}"
+                     HeightRequest="40" />
+
+          <CollectionView ItemsSource="{Binding SelectedGroupMembers}"
+                          IsVisible="{Binding IsGroupNewChat}"
+                          MaximumHeightRequest="140">
+            <CollectionView.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" Padding="4">
+                  <Label Grid.Column="0" Text="{Binding DisplayName}" VerticalTextAlignment="Center" TextColor="{DynamicResource WindowForeground}" />
+                  <cm:Button Grid.Column="1"
+                             Text="Xóa"
+                             Appearance="Danger"
+                             Command="{Binding BindingContext.RemoveGroupMemberCommand, Source={x:Reference ChatPageRoot}}"
+                             CommandParameter="{Binding .}"
+                             HeightRequest="32" />
+                </Grid>
+              </DataTemplate>
+            </CollectionView.ItemTemplate>
+          </CollectionView>
+
+          <cm:Button Text="Bắt đầu hội thoại"
+                     Appearance="Primary"
+                     Command="{Binding CreateConversationCommand}"
+                     HeightRequest="46" />
+        </VerticalStackLayout>
+      </Border>
+    </ScrollView>
+
+    <Label Grid.Row="1"
+           Text="{Binding StatusMessage}"
+           IsVisible="{Binding HasStatusMessage}"
+           Style="{StaticResource MutedLabelStyle}"
+           HorizontalTextAlignment="Center" />
+  </Grid>
+</ContentPage>

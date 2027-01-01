@@ -20,6 +20,10 @@
     <ShellContent Title="Công việc"
                   Route="tasks"
                   ContentTemplate="{DataTemplate views:TasksPage}" />
+    <!-- Thêm mới: Tab thứ 5 cho tính năng Nhắn tin nội bộ (06.2) trên Mobile -->
+    <ShellContent Title="Nhắn tin"
+                  Route="chat"
+                  ContentTemplate="{DataTemplate views:ChatPage}" />
   </TabBar>
 
 </Shell>
