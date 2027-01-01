@@ -52,9 +52,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Sửa: Truyền hồ sơ Mobile qua DTO để DTO và ứng dụng dùng cùng một bản Contellation.Genaral, tránh hai tiến trình ghi chung một DLL. -->
-    <ProjectReference Include="..\..\..\Cores\DTO\DTO.csproj" AdditionalProperties="ContellationPlatformProfile=$(ContellationPlatformProfile)" />
-    <ProjectReference Include="..\..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" AdditionalProperties="ContellationPlatformProfile=Mobile" />
+    <!-- Sửa: Tham chiếu trực tiếp các project Mobile riêng, không dùng AdditionalProperties, để Visual Studio và CLI cùng tìm đúng DLL. -->
+    <ProjectReference Include="..\..\..\Cores\DTO.Mobile\DTO.Mobile.csproj" />
+    <ProjectReference Include="..\..\..\Libraries\Genaral\Contellation.Genaral.Mobile\Contellation.Genaral.Mobile.csproj" />
     <ProjectReference Include="..\..\..\Libraries\MAUI\Contellation.Custom.Maui\Contellation.Custom.Maui.csproj" />
     <ProjectReference Include="..\..\..\Libraries\Icons\Contellation.Icons.Maui\Contellation.Icons.Maui.csproj" />
   </ItemGroup>

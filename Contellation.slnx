@@ -19,6 +19,8 @@
     <Project Path="Cores/DTO.HRM/DTO.HRM.shproj" Id="b3a9ef73-45c8-48c5-87f1-e85d328f6888" />
     <Project Path="Cores/DTO.Interfaces/DTO.Interfaces.shproj" Id="2839d2a1-7d83-4b52-b56d-c1f971d7238f" />
     <Project Path="Cores/DTO/DTO.csproj" />
+    <!-- Thêm mới: Project riêng cho ứng dụng Mobile để Visual Studio build cùng solution. -->
+    <Project Path="Cores/DTO.Mobile/DTO.Mobile.csproj" />
   </Folder>
   <Folder Name="/Libraries/" />
   <Folder Name="/Libraries/Core/">
@@ -35,6 +37,8 @@
     <Project Path="Libraries/Genaral/Contellation.Genaral.Structs/Contellation.Genaral.Structs.shproj" Id="d5fdf51d-b1f2-4c17-9fd9-c26aee369bc8" />
     <Project Path="Libraries/Genaral/Contellation.Genaral.Validations/Contellation.Genaral.Validations.shproj" Id="4f6e3a81-9c2d-4b5a-8e1f-2a7c9d4b6e10" />
     <Project Path="Libraries/Genaral/Contellation.Genaral/Contellation.Genaral.csproj" />
+    <!-- Thêm mới: Project riêng cho ứng dụng Mobile để Visual Studio build cùng solution. -->
+    <Project Path="Libraries/Genaral/Contellation.Genaral.Mobile/Contellation.Genaral.Mobile.csproj" />
     <Project Path="Libraries/Genaral/Contellation.General.Converters/Contellation.General.Converters.shproj" Id="086d5eaf-0dbe-4aa4-b915-115c370f3539" />
     <Project Path="Libraries/Genaral/Contellation.General.Event/Contellation.General.Event.shproj" Id="6c37c21e-9e6b-48d3-8499-7af802fa47cd" />
     <Project Path="Libraries/Genaral/Contellation.General.Exceptions/Contellation.General.Exceptions.shproj" Id="a01ee467-3294-440c-bef8-7cfae3d0e65e" />

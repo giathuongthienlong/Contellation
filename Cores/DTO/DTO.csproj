@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Sửa: Bỏ các thuộc tính toàn cục và đường dẫn theo hồ sơ của commit 0d8271f để Visual Studio build đúng.
+       Bản Mobile nay là project riêng DTO.Mobile; DTO giữ nguyên tham chiếu và bin/obj mặc định. -->
+
   <!-- Thêm mới: Nạp bộ cờ phân luồng Shared Project (UseContellationHrm, UseContellationCrm) cho tầng DTO. -->
   <Import Project="..\Contellation.Cores.Packages.props" />
 
@@ -9,21 +12,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <!-- Thêm mới: Tách thư mục trung gian và thư mục đầu ra theo hồ sơ nền tảng để DTO không ghi đè khi build song song Mobile với WPF/API trong cùng solution.
-       Hồ sơ All giữ nguyên đường dẫn cũ; SDK vẫn tự thêm Configuration và TargetFramework. -->
-  <PropertyGroup Condition="'$(ContellationPlatformProfile)' != '' and '$(ContellationPlatformProfile)' != 'All'">
-    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">bin\</BaseOutputPath>
-    <BaseOutputPath Condition="!HasTrailingSlash('$(BaseOutputPath)')">$(BaseOutputPath)\</BaseOutputPath>
-    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == ''">obj\</BaseIntermediateOutputPath>
-    <BaseIntermediateOutputPath Condition="!HasTrailingSlash('$(BaseIntermediateOutputPath)')">$(BaseIntermediateOutputPath)\</BaseIntermediateOutputPath>
-    <OutputPath Condition="'$(OutputPath)' == ''">$(BaseOutputPath)$(ContellationPlatformProfile)\$(Configuration)\</OutputPath>
-    <IntermediateOutputPath Condition="'$(IntermediateOutputPath)' == ''">$(BaseIntermediateOutputPath)$(ContellationPlatformProfile)\$(Configuration)\</IntermediateOutputPath>
-  </PropertyGroup>
-
   <ItemGroup>
-    <ProjectReference Include="..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" Condition="'$(ContellationPlatformProfile)' == ''" />
-    <!-- Thêm mới: Chuyển tiếp hồ sơ được ứng dụng gọi chỉ định xuống Contellation.Genaral; Desktop và API không chỉ định nên vẫn dùng hồ sơ All mặc định. -->
-    <ProjectReference Include="..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" Condition="'$(ContellationPlatformProfile)' != ''" AdditionalProperties="ContellationPlatformProfile=$(ContellationPlatformProfile)" />
+    <ProjectReference Include="..\..\Libraries\Genaral\Contellation.Genaral\Contellation.Genaral.csproj" />
   </ItemGroup>
 
   <Import Project="..\DTO.Authentication\DTO.Authentication.projitems" Label="Shared" />
