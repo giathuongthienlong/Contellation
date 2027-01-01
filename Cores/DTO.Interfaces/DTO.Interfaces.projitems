@@ -58,6 +58,10 @@
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnProvince.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnDistrict.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnWard.cs" />
+    <!-- Thêm mới: Biên dịch DTO/interface phục vụ địa giới hành chính 2 cấp từ 01/07/2025. -->
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnProvince2025.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnWard2025.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)HRM\In_VnWard2025Query.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_Department.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_CompanyPosition.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)HRM\In_EmployeeContact.cs" />
