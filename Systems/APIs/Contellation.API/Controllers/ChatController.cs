@@ -33,6 +33,15 @@ namespace Contellation.API.Controllers
             return Ok(ResponseExtention<List<In_ChatConversation>>.Ok(await _service.GetEmployeeConversationsAsync(resolved, ct)));
         }
 
+        // Thêm mới: Endpoint trả danh sách hội thoại kèm số tin chưa đọc và tin nhắn mới nhất cho ứng dụng Mobile & Desktop.
+        [HttpGet("conversations/summaries")]
+        [HrmAuthorize("HRM.Chat.Send")]
+        public async Task<ActionResult<In_ApiResponse<List<In_ChatConversationSummary>>>> GetConversationSummaries([FromQuery] string? employeeId = null, CancellationToken ct = default)
+        {
+            string? resolved = !string.IsNullOrWhiteSpace(employeeId) ? employeeId : HttpContext.GetHrmPrincipal()?.EmployeeId;
+            return Ok(ResponseExtention<List<In_ChatConversationSummary>>.Ok(await _service.GetConversationSummariesAsync(resolved, ct)));
+        }
+
         [HttpPost("conversations")]
         [HrmAuthorize("HRM.Chat.Send")]
         public async Task<ActionResult<In_ApiResponse<Guid>>> CreateConversation([FromBody] object requestObj, CancellationToken ct)

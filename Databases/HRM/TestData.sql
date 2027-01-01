@@ -1050,7 +1050,9 @@ GO
     UNION ALL SELECT 'EP_HRM_ASSET_GET',    'MOD_HRM', 'GET',  '/api/hrm/assets',               N'Xem tài sản & cấp phát',              'HRM.Asset.View'
     UNION ALL SELECT 'EP_HRM_TRAIN_GET',    'MOD_HRM', 'GET',  '/api/hrm/training/courses',     N'Xem khóa đào tạo & ghi danh',         'HRM.Training.View'
     UNION ALL SELECT 'EP_HRM_MENUS_GET',    'MOD_HRM', 'GET',  '/api/hrm/menus',                N'Xem danh mục phân quyền Menu - API',  'SYS_ROLE_SYNC'
-    UNION ALL SELECT 'EP_HRM_CHAT_GET',     'MOD_HRM', 'GET',  '/api/hrm/chat/conversations',   N'Xem hội thoại nhắn tin nội bộ',       'HRM.Chat.Send'
+    UNION ALL SELECT 'EP_HRM_CHAT_GET',     'MOD_HRM', 'GET',  '/api/hrm/chat/conversations',           N'Xem hội thoại nhắn tin nội bộ',       'HRM.Chat.Send'
+    -- Thêm mới: Ánh xạ quyền cho endpoint tóm tắt hội thoại (số tin chưa đọc & tin nhắn cuối) dùng trên Mobile.
+    UNION ALL SELECT 'EP_HRM_CHAT_SUMMARY', 'MOD_HRM', 'GET',  '/api/hrm/chat/conversations/summaries', N'Xem tóm tắt hội thoại và tin chưa đọc', 'HRM.Chat.Send'
 )
 INSERT INTO [dbo].[AppApiEndpoint] ([Id], [ModuleId], [HttpMethod], [RouteTemplate], [DisplayName], [RequiredPermissionCode], [IsActive], [UpdateBy])
 SELECT s.Id, s.ModId, s.Mth, s.Route, s.Name, s.Perm, 1, 'admin'
