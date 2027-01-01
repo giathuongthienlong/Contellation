@@ -1,4 +1,5 @@
-// Thêm mới: ViewModel màn hình 02.2 Hồ sơ nhân sự chi tiết 8 tab — hỗ trợ tạo mới, chỉnh sửa, địa chỉ 3 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, thử việc và công tác.
+// Sửa: Cập nhật địa chỉ sang mô hình 2 cấp từ 01/07/2025.
+// Thêm mới: ViewModel màn hình 02.2 Hồ sơ nhân sự chi tiết 8 tab — hỗ trợ tạo mới, chỉnh sửa, địa chỉ 2 cấp VN, gia đình, ngân hàng, hợp đồng, giấy tờ quá hạn, thử việc và công tác.
 using Contellation.Custom.Controls;
 using Contellation.Custom.Interfaces.Control;
 using Contellation.Custom.Extensions.Inputs;
@@ -47,7 +48,7 @@ namespace Systems.ViewModels
         private DateTime? _hireDate = DateTime.Today;
         private string _companyId = string.Empty;
 
-        // Tab 2: Liên hệ & Địa chỉ 3 cấp VN
+        // Sửa: Tab 2 chuyển sang địa chỉ 2 cấp VN.
         private string _personalPhone = string.Empty;
         private string _workPhone = string.Empty;
         private string _personalEmail = string.Empty;
@@ -58,12 +59,12 @@ namespace Systems.ViewModels
         private string _newAddressType = "Current";
         private string _newStreetAddress = string.Empty;
         private bool _newAddressIsPrimary = true;
-        private En_VnProvince? _selectedProvince;
-        private En_VnDistrict? _selectedDistrict;
-        private En_VnWard? _selectedWard;
+        // Sửa: Bỏ cấp Quận/Huyện; chỉ lưu Tỉnh/Thành phố và Phường/Xã mới đang chọn.
+        private En_VnProvince2025? _selectedProvince2025;
+        private En_VnWard2025? _selectedWard2025;
         // Thêm mới: Đánh dấu lượt tải mới nhất để phản hồi chậm của địa chỉ cũ không ghi đè lựa chọn hiện tại.
-        private int _districtLoadVersion;
         private int _wardLoadVersion;
+        // Sửa: Đã xóa bộ đếm tải Quận/Huyện vì không còn tải cấp Quận/Huyện.
 
         // Tab 3: Gia đình
         private string _newFamilyFullName = string.Empty;
@@ -192,27 +193,33 @@ namespace Systems.ViewModels
         public string NewStreetAddress { get => _newStreetAddress; set => SetProperty(ref _newStreetAddress, value); }
         public bool NewAddressIsPrimary { get => _newAddressIsPrimary; set => SetProperty(ref _newAddressIsPrimary, value); }
 
-        public En_VnProvince? SelectedProvince
+        // Thêm mới: Đổi Tỉnh/Thành phố sẽ tải trực tiếp danh sách Phường/Xã/Đặc khu.
+        /// <summary>Tỉnh/Thành phố mới đang chọn.</summary>
+        public En_VnProvince2025? SelectedProvince2025
         {
-            get => _selectedProvince;
+            get => _selectedProvince2025;
             set
             {
-                if (SetProperty(ref _selectedProvince, value))
-                    _ = LoadDistrictsForProvinceAsync(value?.Id ?? 0);
+                if (SetProperty(ref _selectedProvince2025, value))
+                    _ = LoadWardsForProvince2025Async(value?.Id ?? 0);
             }
         }
 
-        public En_VnDistrict? SelectedDistrict
-        {
-            get => _selectedDistrict;
-            set
-            {
-                if (SetProperty(ref _selectedDistrict, value))
-                    _ = LoadWardsForDistrictAsync(value?.Id ?? 0);
-            }
-        }
+        /// <summary>Phường/Xã/Đặc khu mới đang chọn.</summary>
+        public En_VnWard2025? SelectedWard2025 { get => _selectedWard2025; set => SetProperty(ref _selectedWard2025, value); }
 
-        public En_VnWard? SelectedWard { get => _selectedWard; set => SetProperty(ref _selectedWard, value); }
+        // Sửa: Giữ các thuộc tính cũ làm bí danh tương thích; giao diện mới không còn sử dụng.
+        /// <summary>Thuộc tính cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng SelectedProvince2025.")]
+        public En_VnProvince? SelectedProvince { get; set; }
+
+        /// <summary>Thuộc tính cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng SelectedProvince2025 và SelectedWard2025.")]
+        public En_VnDistrict? SelectedDistrict { get; set; }
+
+        /// <summary>Thuộc tính cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng SelectedWard2025.")]
+        public En_VnWard? SelectedWard { get; set; }
 
         public string NewFamilyFullName { get => _newFamilyFullName; set => SetProperty(ref _newFamilyFullName, value); }
         public string NewFamilyRelationship { get => _newFamilyRelationship; set => SetProperty(ref _newFamilyRelationship, value); }
@@ -274,9 +281,25 @@ namespace Systems.ViewModels
 
         public ObservableCollection<En_EmployeeContact> Contacts { get; } = new();
         public ObservableCollection<En_EmployeeAddress> Addresses { get; } = new();
+        // Sửa: Chuyển danh sách chọn địa chỉ sang mô hình 2 cấp.
+        /// <summary>Danh sách 34 Tỉnh/Thành phố mới.</summary>
+        public ObservableCollection<En_VnProvince2025> Provinces2025 { get; } = new();
+        /// <summary>Danh sách Phường/Xã/Đặc khu mới.</summary>
+        public ObservableCollection<En_VnWard2025> Wards2025 { get; } = new();
+
+        // Sửa: Giữ các danh sách cũ để không làm hỏng mã đang dùng API công khai trước đây.
+        /// <summary>Danh sách cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng Provinces2025.")]
         public ObservableCollection<En_VnProvince> Provinces { get; } = new();
+
+        /// <summary>Danh sách cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng Provinces2025 và Wards2025.")]
         public ObservableCollection<En_VnDistrict> Districts { get; } = new();
+
+        /// <summary>Danh sách cũ giữ để tương thích.</summary>
+        [System.Obsolete("Dùng Wards2025.")]
         public ObservableCollection<En_VnWard> Wards { get; } = new();
+
         public ObservableCollection<En_EmployeeFamily> FamilyMembers { get; } = new();
         public ObservableCollection<En_EmployeeBankAccount> BankAccounts { get; } = new();
         public ObservableCollection<En_EmploymentContract> Contracts { get; } = new();
@@ -407,16 +430,18 @@ namespace Systems.ViewModels
         {
             Task<List<En_Department>> dTask = _apiClient.GetDepartmentsAsync(ct);
             Task<List<En_CompanyPosition>> pTask = _apiClient.GetPositionsAsync(ct);
-            Task<List<En_VnProvince>> provTask = _apiClient.GetProvincesAsync(ct);
+            Task<List<En_VnProvince2025>> provTask = _apiClient.GetProvinces2025Async(ct); // Sửa: Tải 34 Tỉnh/Thành phố mới.
             Task<List<En_WorkRegime>> regTask = _apiClient.GetWorkRegimesAsync(ct);
             await Task.WhenAll(dTask, pTask, provTask, regTask);
 
             Replace(Departments, dTask.Result);
             Replace(Positions, pTask.Result);
-            Replace(Provinces, provTask.Result);
+            // Sửa: Hiển thị danh sách Tỉnh/Thành phố mới.
+            Replace(Provinces2025, provTask.Result);
             Replace(WorkRegimes, regTask.Result);
-            if (SelectedProvince is null && Provinces.Count > 0)
-                SelectedProvince = Provinces[0];
+            // Sửa: Chọn Tỉnh/Thành phố mới đầu tiên khi mở màn hình.
+            if (SelectedProvince2025 is null && Provinces2025.Count > 0)
+                SelectedProvince2025 = Provinces2025[0];
         }
 
         private async Task LoadEmployeeSubRecordsAsync(string employeeId, CancellationToken ct)
@@ -462,56 +487,26 @@ namespace Systems.ViewModels
             Replace(RecentRequests, reqTask.Result);
         }
 
-        // Sửa: Xóa lựa chọn Quận/Huyện và Phường/Xã ngay khi đổi Tỉnh/Thành phố, bỏ qua kết quả tải đã cũ.
-        private async Task LoadDistrictsForProvinceAsync(int provinceId)
+        // Sửa: Đã bỏ bước tải Quận/Huyện vì từ 01/07/2025 Phường/Xã trực thuộc trực tiếp Tỉnh/Thành phố.
+        // Xóa Phường/Xã đã chọn ngay khi đổi Tỉnh/Thành phố và bỏ qua kết quả tải đã cũ.
+        private async Task LoadWardsForProvince2025Async(int provinceId)
         {
-            int version = ++_districtLoadVersion;
-            _wardLoadVersion++;
-            SetProperty(ref _selectedDistrict, null, nameof(SelectedDistrict));
-            SelectedWard = null;
-            Districts.Clear();
-            Wards.Clear();
+            int version = ++_wardLoadVersion;
+            SelectedWard2025 = null;
+            Wards2025.Clear();
             if (provinceId <= 0) return;
             try
             {
-                List<En_VnDistrict> list = await _apiClient.GetDistrictsAsync(provinceId);
-                if (version != _districtLoadVersion) return;
-                Replace(Districts, list);
-                if (Districts.Count > 0)
-                {
-                    SelectedDistrict = Districts[0];
-                }
-                else
-                {
-                    _toast.Warning($"Tỉnh/Thành phố {SelectedProvince?.Name} chưa có dữ liệu Quận/Huyện.", "Địa chỉ");
-                }
-            }
-            catch (Exception ex)
-            {
-                if (version == _districtLoadVersion)
-                    _toast.Error($"Không thể tải danh sách Quận/Huyện: {ex.Message}", "Địa chỉ");
-            }
-        }
-
-        // Sửa: Xóa Phường/Xã đã chọn khi đổi Quận/Huyện và chỉ nhận dữ liệu của Quận/Huyện hiện tại.
-        private async Task LoadWardsForDistrictAsync(int districtId)
-        {
-            int version = ++_wardLoadVersion;
-            SelectedWard = null;
-            Wards.Clear();
-            if (districtId <= 0) return;
-            try
-            {
-                List<En_VnWard> list = await _apiClient.GetWardsAsync(districtId);
+                List<En_VnWard2025> list = await _apiClient.GetWardsByProvince2025Async(provinceId);
                 if (version != _wardLoadVersion) return;
-                Replace(Wards, list);
-                if (Wards.Count > 0)
+                Replace(Wards2025, list);
+                if (Wards2025.Count > 0)
                 {
-                    SelectedWard = Wards[0];
+                    SelectedWard2025 = Wards2025[0];
                 }
                 else
                 {
-                    _toast.Warning($"Quận/Huyện {SelectedDistrict?.Name} chưa có dữ liệu Phường/Xã.", "Địa chỉ");
+                    _toast.Warning($"Tỉnh/Thành phố {SelectedProvince2025?.Name} chưa có dữ liệu Phường/Xã.", "Địa chỉ");
                 }
             }
             catch (Exception ex)
@@ -650,9 +645,12 @@ namespace Systems.ViewModels
         private async Task AddAddressAsync()
         {
             if (IsCreateMode) { ShowStatus("Vui lòng lưu Thông tin chung trước khi thêm địa chỉ.", isError: true); return; }
-            if (SelectedWard is null || string.IsNullOrWhiteSpace(NewStreetAddress))
+            // Sửa: Chỉ yêu cầu Tỉnh/Thành phố và Phường/Xã; chặn Phường/Xã không thuộc tỉnh đang chọn.
+            if (SelectedProvince2025 is null || SelectedWard2025 is null
+                || SelectedWard2025.ProvinceId != SelectedProvince2025.Id
+                || string.IsNullOrWhiteSpace(NewStreetAddress))
             {
-                ShowStatus("Vui lòng chọn đầy đủ Tỉnh/Quận/Phường và nhập số nhà, đường.", isError: true);
+                ShowStatus("Vui lòng chọn đầy đủ Tỉnh/Thành phố, Phường/Xã và nhập số nhà, đường.", isError: true);
                 return;
             }
             try
@@ -660,14 +658,15 @@ namespace Systems.ViewModels
                 En_CreateEmployeeAddressRequest req = new()
                 {
                     AddressType = NewAddressType,
-                    WardId = SelectedWard.Id,
+                    // Sửa: Gửi mã Phường/Xã mới thay cho mã Phường/Xã cũ.
+                    Ward2025Id = SelectedWard2025.Id,
                     StreetAddress = NewStreetAddress.Trim(),
                     IsPrimary = NewAddressIsPrimary
                 };
                 await _apiClient.AddEmployeeAddressAsync(EmployeeId, req);
                 NewStreetAddress = string.Empty;
                 Replace(Addresses, await _apiClient.GetEmployeeAddressesAsync(EmployeeId));
-                ShowStatus("Đã thêm địa chỉ hành chính 3 cấp thành công.", isError: false);
+                ShowStatus("Đã thêm địa chỉ hành chính 2 cấp thành công.", isError: false); // Sửa: Thông báo theo mô hình địa chỉ mới.
             }
             catch (Exception ex) { ShowStatus($"Lỗi thêm địa chỉ: {ex.Message}", isError: true); }
         }

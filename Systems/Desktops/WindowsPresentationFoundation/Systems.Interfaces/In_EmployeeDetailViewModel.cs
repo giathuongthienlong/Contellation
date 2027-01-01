@@ -47,15 +47,37 @@ namespace Systems.Interfaces
         ObservableCollection<string> GenderOptions { get; }
         ObservableCollection<string> EmploymentStatusOptions { get; }
 
-        // Tab 2: Liên hệ & Địa chỉ 3 cấp Việt Nam
+        // Sửa: Tab 2 dùng địa chỉ 2 cấp Việt Nam (Tỉnh/Thành phố -> Phường/Xã).
         ObservableCollection<En_EmployeeContact> Contacts { get; }
         ObservableCollection<En_EmployeeAddress> Addresses { get; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng Provinces2025.")]
         ObservableCollection<En_VnProvince> Provinces { get; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng Provinces2025 và Wards2025.")]
         ObservableCollection<En_VnDistrict> Districts { get; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng Wards2025.")]
         ObservableCollection<En_VnWard> Wards { get; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng SelectedProvince2025.")]
         En_VnProvince? SelectedProvince { get; set; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng SelectedProvince2025 và SelectedWard2025.")]
         En_VnDistrict? SelectedDistrict { get; set; }
+        // Sửa: Giữ tên thuộc tính cũ, đánh dấu lỗi thời vì giao diện đã chuyển sang 2 cấp.
+        [System.Obsolete("Dùng SelectedWard2025.")]
         En_VnWard? SelectedWard { get; set; }
+
+        // Thêm mới: Hai cấp địa chỉ áp dụng từ 01/07/2025.
+        /// <summary>Danh sách 34 Tỉnh/Thành phố mới.</summary>
+        ObservableCollection<En_VnProvince2025> Provinces2025 { get; }
+        /// <summary>Danh sách Phường/Xã/Đặc khu của Tỉnh/Thành phố mới đang chọn.</summary>
+        ObservableCollection<En_VnWard2025> Wards2025 { get; }
+        /// <summary>Tỉnh/Thành phố mới đang chọn.</summary>
+        En_VnProvince2025? SelectedProvince2025 { get; set; }
+        /// <summary>Phường/Xã/Đặc khu mới đang chọn.</summary>
+        En_VnWard2025? SelectedWard2025 { get; set; }
 
         // Thêm mới: Công khai các ngày của hợp đồng, gia đình, giấy tờ và thử việc để giao diện liên kết với DatePicker.
         /// <summary>Ngày bắt đầu hợp đồng mới.</summary>
