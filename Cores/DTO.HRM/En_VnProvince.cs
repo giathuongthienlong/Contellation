@@ -5,7 +5,8 @@ using DTO.Interfaces.HRM;
 namespace DTO.HRM
 {
     [SqlTable("VnProvince", Schema = "dbo")]
-    public sealed class En_VnProvince : En_VnAdminUnit, In_VnProvince
+    // Sửa: Cho phép En_VnProvince2025 kế thừa các thuộc tính Tỉnh/Thành phố thay vì khai báo lặp lại.
+    public class En_VnProvince : En_VnAdminUnit, In_VnProvince
     {
         // Sửa: Ánh xạ đúng khóa Id của bảng địa giới hành chính.
         [SqlColumn("Id")]
