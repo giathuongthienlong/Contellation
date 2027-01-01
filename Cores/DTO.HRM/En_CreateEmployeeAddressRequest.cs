@@ -13,9 +13,18 @@ namespace DTO.HRM
         [Display(Name = "Loại địa chỉ")]
         public string AddressType { get; set; } = "Current";
 
+        // Sửa: Giữ thuộc tính WardId cũ để tương thích; cho phép NULL vì địa chỉ mới chỉ trỏ tới Ward2025Id.
+        /// <summary>Mã Phường/Xã theo địa giới cũ trước 01/07/2025.</summary>
+        [System.Obsolete("Dùng Ward2025Id cho địa chỉ theo mô hình 2 cấp từ 01/07/2025.")]
+        [Range(0, int.MaxValue, ErrorMessage = "{0} phải là mã Phường/Xã hợp lệ.")]
+        [Display(Name = "Phường/Xã")]
+        public int? WardId { get; set; }
+
+        // Thêm mới: Lưu tham chiếu tới Phường/Xã/Đặc khu mới.
+        /// <summary>Mã Phường/Xã/Đặc khu theo địa giới từ 01/07/2025.</summary>
         [Range(1, int.MaxValue, ErrorMessage = "{0} phải là mã Phường/Xã hợp lệ.")]
         [Display(Name = "Phường/Xã")]
-        public int WardId { get; set; }
+        public int? Ward2025Id { get; set; }
 
         [Required(ErrorMessage = "{0} không được để trống.")]
         [StringLength(250)]
