@@ -49,6 +49,18 @@ namespace BLL.HRM
         }
 
         // Sửa: Cho phép employeeId rỗng (quản trị viên không gắn mã nhân sự) xem toàn bộ hội thoại thuộc phạm vi công ty được đọc.
+        // Thêm mới: Trả danh sách tóm tắt hội thoại kèm số tin chưa đọc và tin nhắn cuối trong phạm vi công ty được phép.
+        public async Task<List<In_ChatConversationSummary>> GetConversationSummariesAsync(string? employeeId, CancellationToken ct = default)
+        {
+            if (!string.IsNullOrWhiteSpace(employeeId))
+            {
+                string? companyId = await _employeeRepo.GetEmployeeCompanyIdAsync(employeeId, ct).ConfigureAwait(false);
+                if (companyId is null && SqlTenantScopeAccessor.Current is not null)
+                    return new List<In_ChatConversationSummary>();
+            }
+            return await _repo.GetConversationSummariesAsync(employeeId, ct).ConfigureAwait(false);
+        }
+
         public async Task<List<In_ChatConversation>> GetEmployeeConversationsAsync(string? employeeId, CancellationToken ct = default)
         {
             if (!string.IsNullOrWhiteSpace(employeeId))

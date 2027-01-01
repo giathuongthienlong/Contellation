@@ -102,14 +102,87 @@ namespace DAL.HRM
             return _db.HrmDb.InsertAndGetIdentityAsync<En_ChatMessage, long>(msg, ct);
         }
 
-        public Task MarkMessageReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default)
+        // Thêm mới: Tính tóm tắt hội thoại (tin nhắn cuối + số tin chưa đọc) hoàn toàn bằng In_SqlExecute (không viết tay SQL).
+        public async Task<List<In_ChatConversationSummary>> GetConversationSummariesAsync(string? employeeId, CancellationToken ct = default)
         {
+            List<In_ChatConversation> convs = await GetEmployeeConversationsAsync(employeeId, ct).ConfigureAwait(false);
+            if (convs.Count == 0)
+            {
+                return new List<In_ChatConversationSummary>();
+            }
+
+            HashSet<long> readMessageIds = new();
+            if (!string.IsNullOrWhiteSpace(employeeId))
+            {
+                var readFilter = new SqlQueryFilter();
+                readFilter.Equals[nameof(En_MarkMessageReadRequest.IdEmployee)] = employeeId.Trim();
+                List<En_MarkMessageReadRequest> reads = await _db.HrmDb.SelectAsync<En_MarkMessageReadRequest>(readFilter, ct).ConfigureAwait(false);
+                foreach (En_MarkMessageReadRequest r in reads)
+                {
+                    readMessageIds.Add(r.MessageId);
+                }
+            }
+
+            List<In_ChatConversationSummary> result = new(convs.Count);
+            foreach (In_ChatConversation conv in convs)
+            {
+                List<In_ChatMessage> msgs = await GetMessagesAsync(conv.ConversationId, 50, ct).ConfigureAwait(false);
+                // Sửa: Chọn tin nhắn mới nhất theo SentAt giảm dần và MessageId giảm dần để tránh nhầm thứ tự khi hai tin gửi trong cùng một giây.
+                In_ChatMessage? last = msgs.OrderByDescending(m => m.SentAt).ThenByDescending(m => m.MessageId).FirstOrDefault();
+
+                int unread = 0;
+                if (!string.IsNullOrWhiteSpace(employeeId))
+                {
+                    string emp = employeeId.Trim();
+                    foreach (In_ChatMessage m in msgs)
+                    {
+                        if (!string.Equals(m.SenderEmployeeId, emp, StringComparison.OrdinalIgnoreCase) && !readMessageIds.Contains(m.MessageId))
+                        {
+                            unread++;
+                        }
+                    }
+                }
+
+                result.Add(new En_ChatConversationSummary
+                {
+                    ConversationId = conv.ConversationId,
+                    ConversationType = conv.ConversationType,
+                    Title = conv.Title,
+                    IdDepartment = conv.IdDepartment,
+                    TaskId = conv.TaskId,
+                    CreatedBy = conv.CreatedBy,
+                    CreateTime = conv.CreateTime,
+                    IsArchived = conv.IsArchived,
+                    CompanyId = conv.CompanyId,
+                    UnreadCount = unread,
+                    LastMessageId = last?.MessageId,
+                    LastMessageContent = last?.Content,
+                    LastMessageSenderName = last?.SenderName,
+                    LastMessageAt = last?.SentAt ?? conv.CreateTime
+                });
+            }
+
+            return result.OrderByDescending(x => x.LastMessageAt ?? x.CreateTime).ToList();
+        }
+
+        // Sửa: Kiểm tra tồn tại trước khi chèn [ChatMessageRead] để gọi đánh dấu đã đọc nhiều lần không bị lỗi trùng khóa.
+        public async Task MarkMessageReadAsync(Guid conversationId, In_MarkMessageReadRequest request, CancellationToken ct = default)
+        {
+            var check = new SqlQueryFilter();
+            check.Equals[nameof(En_MarkMessageReadRequest.MessageId)] = request.MessageId;
+            check.Equals[nameof(En_MarkMessageReadRequest.IdEmployee)] = request.IdEmployee;
+            List<En_MarkMessageReadRequest> existing = await _db.HrmDb.SelectAsync<En_MarkMessageReadRequest>(check, ct).ConfigureAwait(false);
+            if (existing.Count > 0)
+            {
+                return;
+            }
+
             var entity = new En_MarkMessageReadRequest
             {
                 MessageId = request.MessageId,
                 IdEmployee = request.IdEmployee
             };
-            return _db.HrmDb.InsertAsync(entity, ct);
+            await _db.HrmDb.InsertAsync(entity, ct).ConfigureAwait(false);
         }
     }
 }
