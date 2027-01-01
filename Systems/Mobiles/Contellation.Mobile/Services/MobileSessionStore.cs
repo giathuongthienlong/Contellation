@@ -15,7 +15,15 @@ namespace Contellation.Mobile.Services
         /// <summary>URL gốc của Contellation.API (mặc định 10.0.2.2:5000 cho Android Emulator).</summary>
         public string ApiBaseUrl
         {
+            // Sửa: Windows và Mac Catalyst kết nối API cùng máy qua localhost; Android vẫn dùng địa chỉ giả lập.
+#if WINDOWS || MACCATALYST
+            get => Preferences.Default.Get(PrefApiBaseUrlKey, "http://localhost:5108");
+#elif IOS
+            // iOS Simulator truy cập máy Mac qua localhost.
+            get => Preferences.Default.Get(PrefApiBaseUrlKey, "http://localhost:5108");
+#else
             get => Preferences.Default.Get(PrefApiBaseUrlKey, "http://10.0.2.2:5000");
+#endif
             set => Preferences.Default.Set(PrefApiBaseUrlKey, value.Trim().TrimEnd('/'));
         }
 

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  // Thêm mới: Cho phép Visual Studio và dotnet run chạy bản Windows không đóng gói.
+  // Người dùng vẫn chọn thiết bị Android trong Visual Studio như trước; Android được giữ ở đầu danh sách TargetFrameworks.
+  "profiles": {
+    "Windows Machine": {
+      "commandName": "Project"
+    }
+  }
+}

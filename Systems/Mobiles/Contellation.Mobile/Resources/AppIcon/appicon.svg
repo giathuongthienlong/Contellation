@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thêm mới: Biểu tượng ứng dụng nội bộ để MAUI sinh các kích thước biểu tượng cho Windows, iOS và Mac Catalyst. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="456" height="456" viewBox="0 0 456 456">
+  <rect width="456" height="456" rx="80" fill="#2563EB"/>
+  <path d="M300 155 A100 100 0 1 0 300 301" fill="none" stroke="#FFFFFF" stroke-width="42" stroke-linecap="round"/>
+</svg>

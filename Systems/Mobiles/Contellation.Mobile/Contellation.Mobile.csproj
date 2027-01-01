@@ -33,6 +33,20 @@
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</TargetPlatformMinVersion>
   </PropertyGroup>
 
+  <!-- Thêm mới: Cấu hình WinUI không đóng gói để chạy trực tiếp bằng F5 hoặc dotnet run; chỉ áp dụng cho Windows. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <!-- Windows cần ứng dụng giao diện WinExe; giữ nguyên Exe cho Android và các nền tảng khác. -->
+    <OutputType>WinExe</OutputType>
+    <WindowsPackageType Condition="'$(WindowsPackageType)' == ''">None</WindowsPackageType>
+  </PropertyGroup>
+
+  <!-- Thêm mới: Tạo biểu tượng từ SVG tự viết cho Windows, iOS và Mac Catalyst; không thay đổi biểu tượng Android hiện tại. -->
+  <ItemGroup Condition="'$(TargetFramework)' != '' and $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'android'">
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#2563EB" />
+    <!-- Thêm mới: Dùng cùng biểu tượng cho màn hình khởi động để manifest MSIX có ảnh SplashScreen hợp lệ. -->
+    <MauiSplashScreen Include="Resources\AppIcon\appicon.svg" Color="#2563EB" BaseSize="128,128" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
   </ItemGroup>
